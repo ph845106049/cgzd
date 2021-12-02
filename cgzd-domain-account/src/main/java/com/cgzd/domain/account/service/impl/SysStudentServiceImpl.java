@@ -22,7 +22,7 @@ import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.bean.BeanUtils;
 import com.cgzd.feign.market.feign.MarketFeign;
 import com.cgzd.feign.order.feign.OrderFeign;
-import com.cgzd.order.common.vo.OrderGoodsCourseVo;
+import com.cgzd.order.common.vo.OrderProjectCourseVo;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -122,12 +122,12 @@ public class SysStudentServiceImpl implements SysStudentService {
         }
         // 获取课程信息
         List<Long> userIds = list.stream().map(l -> Long.valueOf(l.getUserId())).collect(Collectors.toList());
-        Map<String, List<OrderGoodsCourseVo>> courseInfos = getCourseInfos(userIds);
+        Map<String, List<OrderProjectCourseVo>> courseInfos = getCourseInfos(userIds);
         // 参数赋值
         list.forEach(vo -> {
             vo.setAge(DateUtil.getAge(vo.getBirthday()));
             // 设置课程数
-            List<OrderGoodsCourseVo> courses = courseInfos.get(String.valueOf(vo.getUserId()));
+            List<OrderProjectCourseVo> courses = courseInfos.get(String.valueOf(vo.getUserId()));
             vo.setCourseCount(courses != null ? courses.size() : 0);
             // TODO 设置课程顾问
             vo.setCourseConsultant("无");
@@ -137,8 +137,8 @@ public class SysStudentServiceImpl implements SysStudentService {
         return new PageInfo<>(list);
     }
 
-    private Map<String, List<OrderGoodsCourseVo>> getCourseInfos(List<Long> userIds) {
-        BaseResponse<Map<String, List<OrderGoodsCourseVo>>> result = orderFeign.getOrderCourseByUserId(userIds);
+    private Map<String, List<OrderProjectCourseVo>> getCourseInfos(List<Long> userIds) {
+        BaseResponse<Map<String, List<OrderProjectCourseVo>>> result = orderFeign.getOrderCourseByUserId(userIds);
         log.info("get course list by user_id list, parameter = {}, result = {}", JSONObject.toJSONString(userIds)
                 , JSONObject.toJSONString(result));
         if (result == null || result.getData() == null) {
