@@ -1,0 +1,39 @@
+package com.cgzd.feign.account.feign;
+
+import com.cgzd.common.pojo.account.vo.SysStudentItemVo;
+import com.cgzd.common.pojo.account.vo.SysStudentVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.feign.account.fallback.StudentFeignFallback;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
+
+/**
+ * @author haoran.wu
+ * @Date 2021-11-22
+ */
+@FeignClient(value = "cgzd-account", fallbackFactory = StudentFeignFallback.class, path = "/account/student", contextId = "accountStudent")
+public interface StudentFeign {
+
+    /**
+     * 根据学员id列表查询学员列表
+     *
+     * @param idList 学员idList
+     * @return 学员列表
+     */
+    @PostMapping("/system/getList/v1")
+    BaseResponse<List<SysStudentItemVo>> getStudentsByIdList(@RequestBody List<Long> idList);
+
+    /**
+     * 支付报名课程成功后创建学员信息
+     *
+     * @param userId 用户id
+     * @return success or error
+     */
+    @PostMapping("/system/create/v1/userId/{userId}")
+    public BaseResponse<SysStudentVo> createStudent(@PathVariable("userId") String userId);
+
+}
