@@ -162,7 +162,7 @@
     </select>
 
     <update id="updateSysUserMobile">
-        update sys_user set phonenumber=#{mobile} where phonenumber=#{oldMobile}
+        update sys_user set phonenumber=#{mobile},user_name=#{mobile} where phonenumber=#{oldMobile}
     </update>
 
 </mapper>
