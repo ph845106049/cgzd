@@ -9,10 +9,10 @@
         <artifactId>cgzd-account</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
-    <artifactId>cgzd-doamin-account</artifactId>
+    <artifactId>cgzd-domain-account</artifactId>
     <version>1.0-SNAPSHOT</version>
-    <name>cgzd-doamin-account</name>
-    <description>cgzd-doamin-account</description>
+    <name>cgzd-domain-account</name>
+    <description>cgzd-domain-account</description>
 
     <properties>
         <java.version>1.8</java.version>
