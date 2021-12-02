@@ -1,0 +1,56 @@
+package com.cgzd.domain.account.service;
+
+import com.cgzd.common.account.dto.SysStudentDto;
+import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.SysStudentItemVo;
+import com.cgzd.common.account.vo.SysStudentVo;
+import com.github.pagehelper.PageInfo;
+
+import java.util.List;
+
+public interface SysStudentService {
+
+    /**
+     * 根据用户id生成学员信息
+     *
+     * @param userId 用户id
+     */
+    SysStudentVo createStudent(String userId);
+
+    /**
+     * 更新学员信息
+     *
+     * @param dto 入参实体
+     */
+    void updateStudent(SysStudentDto dto);
+
+    /**
+     * 获取学员管理分页列表
+     *
+     * @param dto 查询参数
+     * @return 学员分页列表
+     */
+    PageInfo<SysStudentItemVo> getStudentPageList(SysStudentSearchDto dto);
+
+    /**
+     * 根据学员id查询学员信息
+     *
+     * @param id 学员id
+     * @return 学员信息
+     */
+    SysStudentVo getStudentById(Long id);
+
+    /**
+     * 校验学员是否存在
+     * @param id 学员id
+     */
+    void checkIdExists(String id);
+
+    /**
+     * 根据学员id列表查询学员列表
+     *
+     * @param idList 学员idList
+     * @return 学员列表
+     */
+    List<SysStudentItemVo> getStudentsByIdList(List<Long> idList);
+}

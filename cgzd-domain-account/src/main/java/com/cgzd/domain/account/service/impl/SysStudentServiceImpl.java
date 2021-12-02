@@ -1,0 +1,319 @@
+package com.cgzd.domain.account.service.impl;
+
+import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.account.dto.SysStudentDto;
+import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.SysStudentItemVo;
+import com.cgzd.common.account.vo.SysStudentVo;
+import com.cgzd.domain.account.dao.SysStudentMapper;
+import com.cgzd.domain.account.entity.SysStudent;
+import com.cgzd.domain.account.service.AccountService;
+import com.cgzd.domain.account.service.SysStudentService;
+import com.cgzd.domain.account.service.SysStudentTagService;
+import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.exception.CgzdBaseException;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.common.pojo.order.entity.OrderGoodsCourse;
+import com.cgzd.common.pojo.system.market.vo.CustomerInfoVO;
+import com.cgzd.common.pojo.system.market.vo.CustomerLinkmanVO;
+import com.cgzd.common.util.DateUtil;
+import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.common.util.bean.BeanUtils;
+import com.cgzd.feign.market.feign.MarketFeign;
+import com.cgzd.feign.order.feign.OrderFeign;
+import com.cgzd.order.common.vo.OrderGoodsCourseVo;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+
+import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * 学员管理实现类
+ *
+ * @author haoran wu
+ * @date 2021-11-17
+ */
+@Service
+@Slf4j
+public class SysStudentServiceImpl implements SysStudentService {
+
+    /**
+     * sql执行结果行数为0
+     */
+    private final int ROWS_ZERO = 0;
+
+    @Resource
+    private SysStudentMapper sysStudentMapper;
+
+    @Resource
+    private AccountService accountService;
+
+    @Resource
+    private SysStudentTagService sysStudentTagService;
+
+    @Resource
+    private MarketFeign marketFeign;
+
+    @Resource
+    private OrderFeign orderFeign;
+
+    @Override
+    public SysStudentVo createStudent(String userId) {
+        Long id = Long.valueOf(userId);
+        // 校验是否已经生产学员
+        SysStudent student = sysStudentMapper.selectByUserId(id);
+        if (student != null) {
+            return convertToVo(student);
+        }
+        // 校验用户是否存在
+        checkAndGetByUserId(id);
+        // 根据userId获取潜客信息
+        CustomerInfoVO customer = getCustomer(id);
+        // 封装
+        SysStudent sysStudent = convertToInsertObj(id, customer);
+        // 插入 --> 失败 抛出异常
+        if (sysStudentMapper.insert(sysStudent) <= ROWS_ZERO) {
+            throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_INSERT_ERROR);
+        }
+        // 返回新建学员信息
+        return convertToVo(sysStudent);
+    }
+
+    private CustomerInfoVO getCustomer(Long id) {
+        BaseResponse<CustomerInfoVO> result = marketFeign.infoByUserId(id);
+        log.info("get customer by user id, result = {}", result);
+        if (result != null && result.getData() != null) {
+            return result.getData();
+        }
+        log.warn("get customer by user id failed, userId = {}", id);
+        return null;
+    }
+
+    @Override
+    public void updateStudent(SysStudentDto dto) {
+        // 校验学员id
+        checkIdExists(dto.getId());
+        // 封装实体
+        SysStudent sysStudent = transferToUpdateObj(dto);
+        // 更新 ---> 失败，抛出异常
+        if (sysStudentMapper.updateById(sysStudent) <= ROWS_ZERO) {
+            log.info("update student error, entity = {}", JSONObject.toJSONString(sysStudent));
+            throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_UPDATE_ERROR);
+        }
+    }
+
+    @Override
+    public PageInfo<SysStudentItemVo> getStudentPageList(SysStudentSearchDto dto) {
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List<SysStudentItemVo> list = sysStudentMapper.getActiveStudentList(dto);
+        if (CollectionUtils.isEmpty(list)) {
+            return new PageInfo<>(Collections.emptyList());
+        }
+        // 获取课程信息
+        List<Long> userIds = list.stream().map(l -> Long.valueOf(l.getUserId())).collect(Collectors.toList());
+        Map<String, List<OrderGoodsCourseVo>> courseInfos = getCourseInfos(userIds);
+        // 参数赋值
+        list.forEach(vo -> {
+            vo.setAge(DateUtil.getAge(vo.getBirthday()));
+            // 设置课程数
+            List<OrderGoodsCourseVo> courses = courseInfos.get(String.valueOf(vo.getUserId()));
+            vo.setCourseCount(courses != null ? courses.size() : 0);
+            // TODO 设置课程顾问
+            vo.setCourseConsultant("无");
+            // TODO 设置学习时长
+            vo.setLearningTime(0);
+        });
+        return new PageInfo<>(list);
+    }
+
+    private Map<String, List<OrderGoodsCourseVo>> getCourseInfos(List<Long> userIds) {
+        BaseResponse<Map<String, List<OrderGoodsCourseVo>>> result = orderFeign.getOrderCourseByUserId(userIds);
+        log.info("get course list by user_id list, parameter = {}, result = {}", JSONObject.toJSONString(userIds)
+                , JSONObject.toJSONString(result));
+        if (result == null || result.getData() == null) {
+            log.warn("can not find course infos by user_id list, parameter = {}", JSONObject.toJSONString(userIds));
+            return new HashMap<>();
+        }
+        return result.getData();
+    }
+
+    @Override
+    public SysStudentVo getStudentById(Long id) {
+        // 查询学员信息
+        SysStudent sysStudent = sysStudentMapper.selectById(id);
+        if (sysStudent == null) {
+            return null;
+        }
+        // 获取用户信息
+        AppUserInfoVo userVo = checkAndGetByUserId(sysStudent.getUserId());
+        // 封装返回Vo
+        SysStudentVo vo = convertToVo(sysStudent);
+        vo.setAge(DateUtil.getAge(vo.getBirthday()));
+        // 设置用户信息
+        if (userVo != null) {
+            vo.setNickName(userVo.getNickName());
+            vo.setPhone(userVo.getPhoneNumber());
+            vo.setSex(Integer.valueOf(userVo.getSex()));
+        }
+        // TODO 设置课程顾问
+        vo.setCourseConsultant("无");
+        // 设置学员标签列表
+        vo.setTags(sysStudentTagService.getStudentTagList(id));
+        return vo;
+    }
+
+    @Override
+    public List<SysStudentItemVo> getStudentsByIdList(List<Long> idList) {
+        if (CollectionUtils.isEmpty(idList)) {
+            return Collections.emptyList();
+        }
+        // 查询学员列表
+        List<SysStudentItemVo> list = sysStudentMapper.getStudentsByIdList(idList);
+        if (CollectionUtils.isEmpty(list)) {
+            return Collections.emptyList();
+        }
+        // 如果查询结果数量比入参少，warn提示
+        if (list.size() != idList.size()) {
+            List<Long> resultIds = list.stream().map(l -> Long.valueOf(l.getId())).collect(Collectors.toList());
+            List<Long> missIds = idList.stream().filter(id -> !resultIds.contains(id)).collect(Collectors.toList());
+            log.warn("can not find all of student by id list, in idList = {}, miss idList = {}", idList, missIds);
+        }
+        list.forEach(vo -> {
+            vo.setAge(DateUtil.getAge(vo.getBirthday()));
+            // TODO 课程顾问
+            vo.setCourseConsultant("无");
+        });
+        return list;
+    }
+
+    @Override
+    public void checkIdExists(String id) {
+        if (StringUtils.isEmpty(id)) {
+            throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_UPDATE_MISS_ID);
+        }
+        if (sysStudentMapper.count(Long.valueOf(id)) <= 0) {
+            log.warn("find no student by id, id = {}", id);
+            throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_ID);
+        }
+    }
+
+    private AppUserInfoVo checkAndGetByUserId(Long id) {
+        BaseResponse<List<AppUserInfoVo>> userList = accountService.findAppUserInfoByUserIdList(Collections.singletonList(id));
+        if (userList == null || CollectionUtils.isEmpty(userList.getData())) {
+            log.warn("search app_user_info by userId failed，userId = {}", id);
+            throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_USER_ID);
+        }
+        return userList.getData().get(0);
+    }
+
+    private SysStudent convertToInsertObj(Long id, CustomerInfoVO customer) {
+        LocalDateTime now = LocalDateTime.now();
+        // 封装基础信息
+        SysStudent.SysStudentBuilder builder = SysStudent.builder().id(SnowflakeUtil.init(0)).userId(id)
+                .isActive(Boolean.TRUE)   // 是否学员
+                .status(studentStatus.Learning.code) // 在读学员
+                .firstOrderTime(now)  // 首单时间
+                .createUser(1L).createTime(now).updateUser(1L).updateTime(now).isDel(Boolean.FALSE);  // TODO 用户
+        // 封装潜客信息
+        if (customer != null) {
+            builder.customerId(Long.valueOf(customer.getId()))
+                    .fullName(getString(customer.getFullName()))
+                    .weChat(getString(customer.getWeChat()))
+                    .qq(getString(customer.getQq()))
+                    .cardId(getString(customer.getCardId()))
+                    .birthday(DateUtil.toLocalDate(customer.getBirthday()))
+                    .provinceCode(getString(customer.getProvince()))
+                    .cityCode(getString(customer.getCity()))
+                    .countyCode(getString(customer.getCounty()))
+                    .highestEducation(getInteger(customer.getHighestEducation()))
+                    .graduateSchool(getString(customer.getGraduateSchool()))
+                    .educationType(getInteger(customer.getEducationType()))
+                    .graduateTime(DateUtil.toLocalDate(customer.getGraduateTime()))
+                    .major(getString(customer.getMajor()))
+                    .channelId(StringUtils.isNotBlank(customer.getChannelId()) ? Long.parseLong(customer.getChannelId()) : 0)
+                    .phone1(getString(customer.getPhone()))
+                    .phone2(getString(customer.getPhone2()))
+                    .phone3(getString(customer.getPhone3()))
+                    .remark(customer.getRemark());
+            // 联系人信息
+            List<CustomerLinkmanVO> linkmanList = customer.getLinkmanList();
+            if (!CollectionUtils.isEmpty(linkmanList)) {
+                CustomerLinkmanVO linkman1 = linkmanList.get(0);
+                builder.emergencyContactName1(linkman1.getFullName())
+                        .emergencyContactRelation1(linkman1.getRelation())
+                        .emergencyContactPhone1(linkman1.getPhone());
+                if (linkmanList.size() > 1) {
+                    CustomerLinkmanVO linkman2 = linkmanList.get(1);
+                    builder.emergencyContactName2(linkman2.getFullName())
+                            .emergencyContactRelation2(linkman2.getRelation())
+                            .emergencyContactPhone2(linkman2.getPhone());
+                }
+            }
+        }
+        return builder.build();
+
+    }
+
+    private SysStudentVo convertToVo(SysStudent student) {
+        // 设置学员信息
+        SysStudentVo vo = new SysStudentVo();
+        BeanUtils.copyBeanProp(vo, student);
+        vo.setId(String.valueOf(student.getId()));
+        vo.setUserId(String.valueOf(student.getUserId()));
+        vo.setCustomerId(student.getCustomerId() == null ? StringUtils.EMPTY : String.valueOf(student.getCustomerId()));
+        vo.setCustomerId(student.getCreateUser() == null ? StringUtils.EMPTY : String.valueOf(student.getCreateUser()));
+        vo.setCustomerId(student.getUpdateUser() == null ? StringUtils.EMPTY : String.valueOf(student.getUpdateUser()));
+        return vo;
+    }
+
+    private SysStudent transferToUpdateObj(SysStudentDto dto) {
+        SysStudent sysStudent = new SysStudent();
+        BeanUtils.copyBeanProp(sysStudent, dto);
+        sysStudent.setId(Long.valueOf(dto.getId()));
+        sysStudent.setUpdateUser(1L); //TODO 用户
+        sysStudent.setUpdateTime(LocalDateTime.now());
+        return sysStudent;
+    }
+
+    private String getString(String s) {
+        return s == null ? StringUtils.EMPTY : s;
+    }
+
+    private Integer getInteger(Integer i) {
+        return i == null ? 0 : i;
+    }
+
+    private Long getLong(Long i) {
+        return i == null ? 0L : i;
+    }
+
+
+    enum studentStatus {
+        // 报名课程支付成功后，学员修改为在读学员。
+        Learning(1, "在读学员"),
+        // 退费、课程失效时触发检查学员如果没有任何在有效期内的课程，学员转为历史学员。
+        History(2, "历史学员"),
+        ;
+
+        private Integer code;
+
+        private String name;
+
+        studentStatus(Integer code, String name) {
+            this.code = code;
+            this.name = name;
+        }
+    }
+
+}

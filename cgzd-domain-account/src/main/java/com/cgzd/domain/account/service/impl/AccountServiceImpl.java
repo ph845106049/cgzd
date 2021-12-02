@@ -1,0 +1,367 @@
+package com.cgzd.domain.account.service.impl;
+
+import cn.hutool.core.util.ObjectUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.account.dto.AppUserInfoDto;
+import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
+import com.cgzd.common.account.vo.SysUserInfoVo;
+import com.cgzd.domain.account.dao.AppUserInfoDao;
+import com.cgzd.domain.account.dao.SysUserInfoDao;
+import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.domain.account.entity.SysUserInfo;
+import com.cgzd.domain.account.service.AccountService;
+import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.common.pojo.system.market.dto.CustomerUserRelationInsertDTO;
+import com.cgzd.common.util.BeanCopierUtil;
+import com.cgzd.common.util.CodeCons;
+import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.feign.market.feign.MarketFeign;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+
+
+/**
+ * @author user
+ * @Version v1.0
+ * @ClassName com.cgzd.account.service.impl.AccountServiceImpl
+ * @Date 2021/9/17 11:03
+ * @Description <请输入一句话描述该类功能>
+ * @Copyright <成功之道>
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor(onConstructor = @__(@Autowired))
+public class AccountServiceImpl implements AccountService {
+
+    private final SysUserInfoDao sysUserInfoDao;
+
+    private final AppUserInfoDao appUserInfoDao;
+
+    private final BeanCopierUtil convert;
+
+    private final MarketFeign marketFeign;
+
+    /**
+     * 查询用户信息
+     *
+     * @param sysUserInfoDTO
+     * @return
+     */
+    @Override
+    public SysUserInfoResultVo getSysUserInfo(SysUserInfoDto sysUserInfoDTO) {
+        log.info("查询用户信息 sysUserInfoDTO={} ", sysUserInfoDTO);
+        SysUserInfo userInfo = sysUserInfoDao.getUserInfo(sysUserInfoDTO);
+        log.info("查询用户信息结果 userInfo={}", userInfo);
+        if (userInfo == null) {
+            return new SysUserInfoResultVo();
+        }
+        SysUserInfoResultVo vo = new SysUserInfoResultVo();
+        BeanUtils.copyProperties(userInfo, vo);
+        return vo;
+    }
+
+    /**
+     * 添加中台用户
+     *
+     * @param sysUserInfo
+     * @return
+     */
+    @Override
+    public BaseResponse addUserInfo(SysUserInfo sysUserInfo) {
+        if (ObjectUtil.isEmpty(sysUserInfo)) {
+            return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), CodeConsEnum.PARAMS_CODE.getMsg());
+        }
+        //手机号验重
+        String mobile = sysUserInfo.getPhonenumber();
+        Integer count = sysUserInfoDao.getSysUserInfoByPhone(mobile);
+        if (ObjectUtil.isNotEmpty(count) && count > 0) {
+            return BaseResponse.error(CodeConsEnum.SYS_USER_MOBILE_EXIST.getCode(), CodeConsEnum.SYS_USER_MOBILE_EXIST.getMsg());
+        }
+        return BaseResponse.success(sysUserInfoDao.insertUserInfo(sysUserInfo));
+    }
+
+
+    /**
+     * 更新中台系统 登录账号
+     *
+     * @param mobile    新手机号
+     * @param oldMobile 旧手机号
+     * @return
+     */
+    public BaseResponse updateSysUserMobile(String mobile, String oldMobile) {
+        //参数不合格 直接返回
+        if (ObjectUtil.isEmpty(mobile) || ObjectUtil.isEmpty(oldMobile)) {
+            return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), CodeConsEnum.PARAMS_CODE.getMsg());
+        }
+        //手机号验重
+        Integer count = sysUserInfoDao.getSysUserInfoByPhone(mobile);
+        if (ObjectUtil.isNotEmpty(count) && count > 0) {
+            return BaseResponse.error(CodeConsEnum.SYS_USER_MOBILE_EXIST.getCode(), CodeConsEnum.SYS_USER_MOBILE_EXIST.getMsg());
+        }
+        int updateResult = sysUserInfoDao.updateSysUserMobile(mobile, oldMobile);
+        return BaseResponse.success(updateResult);
+    }
+
+    @Override
+    public AppUserInfoVo getAppUserInfo(AppUserInfoDto appUserInfoDTO) {
+        log.info("查询用户信息 appUserInfoDTO={} ", appUserInfoDTO);
+        AppUserInfo userInfo = appUserInfoDao.getUserInfo(appUserInfoDTO);
+        AppUserInfoVo appUserInfoVO = new AppUserInfoVo();
+        if (Objects.nonNull(userInfo)) {
+            appUserInfoVO = convert.entityConvertVO(userInfo, AppUserInfoVo.class, false);
+        }
+
+        return appUserInfoVO;
+    }
+
+    /**
+     * 添加app端用户
+     *
+     * @param dto
+     * @return
+     */
+    @Override
+    public int addAppUserInfo(AppUserInfoDto dto) {
+        log.info("增加用户信息 appUserInfo={}", JSONObject.toJSONString(dto));
+        AppUserInfo appUserInfo = new AppUserInfo();
+        BeanUtils.copyProperties(dto, appUserInfo);
+        return appUserInfoDao.insertUserInfo(appUserInfo);
+    }
+
+    /**
+     * 更新或者保存用户信息
+     *
+     * @param appUserInfoDTO
+     * @return
+     */
+    @Override
+    public BaseResponse saveOrUpdate(AppUserInfoDto appUserInfoDTO) {
+        AppUserInfo appUserInfo = null;
+        if ("0".equals(appUserInfoDTO.getUserType())) {
+            // 如果是通过手机号码登录的用户, 检查是否绑定过微信登录
+            AppUserInfo userInfo = appUserInfoDao.findByPhoneNumberAndWechat(appUserInfoDTO.getPhoneNumber());
+            if (Objects.nonNull(userInfo)) {
+                appUserInfo = userInfo;
+            } else {
+                // 检查是否存在该手机的用户(预制订单注册的用户信息)
+                AppUserInfo info = appUserInfoDao.findByUsername(appUserInfoDTO.getPhoneNumber());
+                if (Objects.nonNull(info)) {
+                    appUserInfo = info;
+                }
+            }
+
+        } else if ("1".equals(appUserInfoDTO.getUserType())) {
+            // 如果是微信登录的用户, 通过openId查询
+            appUserInfo = appUserInfoDao.findByOpenId(appUserInfoDTO.getOpenId());
+
+        }
+        log.info("account服务更新或者保存C端用户信息获取用户详情 Entity -> {}", appUserInfo);
+
+        if (Objects.nonNull(appUserInfo)) {
+            // 用户信息存在, 执行更新
+            appUserInfo.setUsername(appUserInfoDTO.getUsername());
+            appUserInfo.setUpdateUser(appUserInfoDTO.getUsername());
+            appUserInfo.setUpdateTime(new Date());
+            int result = appUserInfoDao.update(appUserInfo);
+            if (result > 0) {
+                return BaseResponse.success("更新用户信息成功!");
+            }
+
+            return BaseResponse.error(CodeCons.ERROR_CODE, "更新C端用户信息失败!");
+        }
+
+        // 用户信息不存在, 执行新增
+        AppUserInfo appUserInfo1 = convert.dtoConvertEntity(appUserInfoDTO, AppUserInfo.class, false);
+        log.info("更新或者保存C端用户信息 DTO -> Entity :{}", appUserInfo1);
+        long userId = SnowflakeUtil.init(0L);
+        appUserInfo1.setUserId(userId);
+        appUserInfo1.setCreateUser(appUserInfoDTO.getUsername());
+        appUserInfo1.setCreateTime(new Date());
+        int result = appUserInfoDao.insertUserInfo(appUserInfo1);
+        if (result > 0) {
+            // 同步潜客信息
+            this.synMarketRelation(userId, appUserInfoDTO.getPhoneNumber());
+            return BaseResponse.success("保存用户信息成功!");
+        }
+
+        return BaseResponse.error(CodeCons.ERROR_CODE, "保存C端用户信息失败!");
+    }
+
+    /**
+     * 根据openId获取是否已绑定手机号
+     *
+     * @param openId
+     * @return
+     */
+    @Override
+    public BaseResponse<Boolean> findPhoneNumBindStatus(String openId) {
+        // 默认未绑定
+        Boolean flag = false;
+        AppUserInfo appUserInfo = appUserInfoDao.findByOpenId(openId);
+        if (Objects.nonNull(appUserInfo) && StringUtils.isNotBlank(appUserInfo.getPhoneNumber())) {
+            flag = true;
+        }
+
+        return BaseResponse.success(flag);
+    }
+
+    /**
+     * 用户绑定手机号码
+     *
+     * @param dto
+     * @return
+     */
+    @Override
+    public BaseResponse<AppUserInfoVo> bindPhoneNum(AppUserInfoDto dto) {
+        // 先查询是否通过该手机号已经登录过, 存在直接修改; 不存在新增
+        AppUserInfo appUserInfo = appUserInfoDao.findByUsername(dto.getPhoneNumber());
+        if (Objects.nonNull(appUserInfo)) {
+            Long userId = appUserInfo.getUserId();
+            appUserInfo.setUserId(SnowflakeUtil.init(0L));
+            appUserInfo.setIsDel(true);
+            appUserInfo.setUpdateUser(dto.getOpenId());
+            appUserInfo.setUpdateTime(new Date());
+
+            int result = appUserInfoDao.updateAppUserInfo(appUserInfo);
+            if (result > 0) {
+                // 通过openId绑定手机号
+                AppUserInfo tmp = new AppUserInfo();
+                tmp.setUserId(userId);
+                tmp.setOpenId(dto.getOpenId());
+                tmp.setPhoneNumber(dto.getPhoneNumber());
+                tmp.setUpdateUser(dto.getOpenId());
+                tmp.setUpdateTime(new Date());
+                appUserInfoDao.updateAppUserPhoneNum(tmp);
+                AppUserInfoVo vo = new AppUserInfoVo();
+                BeanUtils.copyProperties(appUserInfo, vo);
+                return BaseResponse.success(vo);
+            }
+
+            return BaseResponse.error(CodeCons.ERROR_CODE, "用户绑定手机号码-手机号已登录的用户更新失败!");
+        }
+
+        // 该手机号没有登录过, 通过openId修改
+        appUserInfo = new AppUserInfo();
+        appUserInfo.setOpenId(dto.getOpenId());
+        appUserInfo.setPhoneNumber(dto.getPhoneNumber());
+        appUserInfo.setUpdateUser(dto.getOpenId());
+        appUserInfo.setUpdateTime(new Date());
+        log.info("登录完成后绑定手机号码实体对象: {}", appUserInfo);
+
+        int result = appUserInfoDao.updateAppUserPhoneNumByOpenId(appUserInfo);
+        if (result > 0) {
+            AppUserInfoVo vo = new AppUserInfoVo();
+            BeanUtils.copyProperties(appUserInfo, vo);
+            return BaseResponse.success(vo);
+        }
+
+        return BaseResponse.error(CodeCons.ERROR_CODE, "用户绑定手机号码-手机号已未登录的用户更新失败!");
+    }
+
+    /**
+     * 根据用户id集合获取用户信息
+     *
+     * @param userIds
+     * @return
+     */
+    @Override
+    public BaseResponse<List<AppUserInfoVo>> findAppUserInfoByUserIdList(List<Long> userIds) {
+        // 参数为空直接返回空集合
+        if (CollectionUtils.isEmpty(userIds)) {
+            return BaseResponse.success(new ArrayList<>());
+        }
+
+        List<AppUserInfo> appUserInfoList = appUserInfoDao.findAppUserInfoByUserIdList(userIds);
+        if (CollectionUtils.isEmpty(appUserInfoList)) {
+            return BaseResponse.success(new ArrayList<>());
+        }
+
+        // entity转成vo
+        List<AppUserInfoVo> userInfoVOList = convert.entityConvertVO(appUserInfoList, AppUserInfoVo.class, false);
+        return BaseResponse.success(userInfoVOList);
+    }
+
+    /**
+     * crm系统创建的用户信息同步
+     *
+     * @param dto
+     * @return
+     */
+    @Override
+    public BaseResponse<AppUserInfoVo> registerAppUserInfoByCRM(AppUserInfoDto dto) {
+
+        // 根据用户名获取用户信息, 若存在直接返回
+        AppUserInfo appUserInfo = appUserInfoDao.findByUsername(dto.getPhoneNumber());
+        if (Objects.nonNull(appUserInfo)) {
+            AppUserInfoVo appUserInfoVO = convert.entityConvertVO(appUserInfo, AppUserInfoVo.class, false);
+            return BaseResponse.success(appUserInfoVO);
+        }
+
+        // 否则注册用户信息后返回
+        AppUserInfo userInfo = convert.dtoConvertEntity(dto, AppUserInfo.class, false);
+        log.info("crm系统创建的用户信息同步 DTO -> Entity: {}", userInfo);
+        long userId = SnowflakeUtil.init(0L);
+        userInfo.setUserId(userId);
+        userInfo.setUsername(dto.getPhoneNumber());
+        userInfo.setUserType("0");
+        userInfo.setPassword(dto.getPhoneNumber());
+        userInfo.setCreateUser(dto.getPhoneNumber());
+        userInfo.setCreateTime(new Date());
+        int result = appUserInfoDao.insertUserInfo(userInfo);
+        if (result > 0) {
+            AppUserInfoVo appUserInfoVO = convert.entityConvertVO(userInfo, AppUserInfoVo.class, false);
+            this.synMarketRelation(userId, appUserInfoVO.getPhoneNumber());
+            log.info("crm系统创建的用户信息同步关联关系 {}, {}", userId, appUserInfoVO.getPhoneNumber());
+            return BaseResponse.success(appUserInfoVO);
+        }
+
+        return BaseResponse.error(CodeCons.ERROR_CODE, "crm系统创建的用户信息同步新增失败!");
+    }
+
+    /**
+     * C端用户新增成功后同步信息到潜客信息关联表中
+     *
+     * @param userId
+     * @param phoneNumber
+     * @return
+     */
+    public BaseResponse synMarketRelation(Long userId, String phoneNumber) {
+        // 同步潜客信息
+        CustomerUserRelationInsertDTO customerUserRelationInsertDTO = new CustomerUserRelationInsertDTO();
+        customerUserRelationInsertDTO.setUserId(userId);
+        customerUserRelationInsertDTO.setPhone(phoneNumber);
+        BaseResponse baseResponse = marketFeign.inset(customerUserRelationInsertDTO);
+        if (Objects.isNull(baseResponse) || baseResponse.getCode() != CodeCons.SUCCESS_CODE) {
+            return BaseResponse.error(CodeCons.ERROR_CODE, "account服务注册成功后同步潜客信息失败!");
+        }
+
+        return BaseResponse.success("同步潜客信息关联关系成功!");
+    }
+
+    /**
+     * @param userIds
+     * @description 批量查询
+     * @author wn
+     * @updateTime 2021/11/8
+     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<com.cgzd.domain.account.entity.SysUserInfo>
+     */
+    @Override
+    public BaseResponse<List<SysUserInfoVo>> getSysUserByIds(List<Long> userIds) {
+        return BaseResponse.success(sysUserInfoDao.getSysUserByIds(userIds));
+    }
+
+}

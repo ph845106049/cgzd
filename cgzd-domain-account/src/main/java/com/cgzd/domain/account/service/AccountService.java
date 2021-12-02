@@ -1,0 +1,108 @@
+package com.cgzd.domain.account.service;
+
+import com.cgzd.common.account.dto.AppUserInfoDto;
+import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
+import com.cgzd.common.account.vo.SysUserInfoVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.domain.account.entity.SysUserInfo;
+
+import java.util.List;
+
+/**
+ * @author user
+ * @Version v1.0
+ * @ClassName com.cgzd.account.service.AccountService
+ * @Date 2021/9/17 10:31
+ * @Description <请输入一句话描述该类功能>
+ * @Copyright <成功之道>
+ */
+public interface AccountService {
+
+    /**
+     * 查询用户信息
+     * @param sysUserInfoDTO
+     * @return
+     */
+	SysUserInfoResultVo getSysUserInfo(SysUserInfoDto sysUserInfoDTO);
+
+	/**
+	 * 查询用户信息
+	 * @param appUserInfoDTO
+	 * @return
+	 */
+	AppUserInfoVo getAppUserInfo(AppUserInfoDto appUserInfoDTO);
+
+    /**
+     * 添加sys用户信息
+     * @param sysUserInfo
+     * @return
+     */
+	BaseResponse addUserInfo(SysUserInfo sysUserInfo);
+
+	/**
+	 * 更新中台系统 登录账号
+	 * @param mobile  新手机号
+	 * @param oldMobile  旧手机号
+	 * @return
+	 */
+	BaseResponse updateSysUserMobile(String mobile,String oldMobile);
+
+	/**
+     * 添加app用户信息
+     * @param appUserInfo
+     * @return
+     */
+	int addAppUserInfo(AppUserInfoDto appUserInfo);
+
+	/**
+	 * 更新或者保存用户信息
+	 *
+	 * @param dto
+	 * @return
+	 */
+	BaseResponse<AppUserInfoVo> saveOrUpdate(AppUserInfoDto dto);
+
+	/**
+	 * 根据openId获取是否绑定手机号
+	 *
+	 * @param openId
+	 * @return
+	 */
+	BaseResponse<Boolean> findPhoneNumBindStatus(String openId);
+
+	/**
+	 * 用户绑定手机号码
+	 *
+	 * @param dto
+	 * @return
+	 */
+	BaseResponse<AppUserInfoVo> bindPhoneNum(AppUserInfoDto dto);
+
+	/**
+	 * 根据用户id集合获取用户信息
+	 *
+	 * @param userIds
+	 * @return
+	 */
+	BaseResponse<List<AppUserInfoVo>> findAppUserInfoByUserIdList(List<Long> userIds);
+
+	/**
+	 * crm系统创建的用户信息同步
+	 *
+	 * @param dto
+	 * @return
+	 */
+	BaseResponse<AppUserInfoVo> registerAppUserInfoByCRM(AppUserInfoDto dto);
+
+	/**
+	 * @description 批量查询用户
+	 * @author wn
+	 * @param userIds
+	 * @updateTime 2021/11/8
+	 * @return: com.cgzd.common.pojo.base.vo.BaseResponse<com.cgzd.domain.account.entity.SysUserInfo>
+	*/
+	BaseResponse<List<SysUserInfoVo>> getSysUserByIds(List<Long> userIds);
+}

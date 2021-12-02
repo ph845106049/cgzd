@@ -1,0 +1,106 @@
+package com.cgzd.domain.account.controller;
+
+import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.account.dto.SysStudentDto;
+import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.SysStudentItemVo;
+import com.cgzd.common.account.vo.SysStudentVo;
+import com.cgzd.domain.account.service.SysStudentService;
+import com.cgzd.common.exception.CgzdBaseException;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import java.util.List;
+import java.util.function.Supplier;
+
+/**
+ * 学员管理控制器
+ *
+ * @author haoran wu
+ * @date 2021-11-16
+ */
+@RestController
+@RequestMapping("/account/student")
+@Slf4j
+public class SysStudentController {
+
+    @Resource
+    private SysStudentService sysStudentService;
+
+
+    /**
+     * 支付报名课程成功后创建学员信息
+     *
+     * @param userId 用户id
+     * @return success or error
+     */
+    @PostMapping("/system/create/v1/userId/{userId}")
+    public BaseResponse<SysStudentVo> createStudent(@PathVariable String userId) {
+        log.info("create student, userId = {}", userId);
+        return result(() -> BaseResponse.success(sysStudentService.createStudent(userId)));
+    }
+
+    /**
+     * 更新学员信息
+     *
+     * @param dto 入参实体
+     * @return success or error
+     */
+    @PutMapping("/system/update/v1")
+    public <T> BaseResponse<T> updateStudent(@RequestBody SysStudentDto dto) {
+        log.info("update student, parameter = {}", JSONObject.toJSONString(dto));
+        return result(() -> {
+            sysStudentService.updateStudent(dto);
+            return BaseResponse.success();
+        });
+    }
+
+    /**
+     * 查询学员管理分页列表
+     *
+     * @param dto 查询条件
+     * @return 学员分页列表
+     */
+    @PostMapping("/system/getPageList/v1")
+    public BaseResponse<PageInfo<SysStudentItemVo>> getStudentPageList(@RequestBody SysStudentSearchDto dto) {
+        log.info("search student list by page, parameter = {}", JSONObject.toJSONString(dto));
+        return result(() -> BaseResponse.success(sysStudentService.getStudentPageList(dto)));
+    }
+
+    /**
+     * 根据学员id查询学员信息
+     *
+     * @param id 学员id
+     * @return 学员信息
+     */
+    @GetMapping("/system/get/v1/{id}")
+    public BaseResponse<SysStudentVo> getStudent(@PathVariable String id) {
+        log.info("get student info by student_id, id = {}", id);
+        return result(() -> BaseResponse.success(sysStudentService.getStudentById(Long.valueOf(id))));
+    }
+
+    /**
+     * 根据学员id列表查询学员列表
+     *
+     * @param idList 学员idList
+     * @return 学员列表
+     */
+    @PostMapping("/system/getList/v1")
+    public BaseResponse<List<SysStudentItemVo>> getStudentsByIdList(@RequestBody List<Long> idList) {
+        log.info("get student infos by student id list, idList = {}", idList);
+        return result(() -> BaseResponse.success(sysStudentService.getStudentsByIdList(idList)));
+    }
+
+
+    private <T> BaseResponse<T> result(Supplier<BaseResponse<T>> supplier) {
+        try {
+            return supplier.get();
+        } catch (CgzdBaseException e) {
+            return BaseResponse.error(e.getErrorCode(), e.getMessage());
+        }
+    }
+
+}

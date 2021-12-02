@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cgzd.domain.account.dao.AppUserInfoDao">
+
+   <resultMap type="com.cgzd.domain.account.entity.AppUserInfo" id="AppUserInfoResult">
+		<id     property="userId"       column="user_id"      />
+		<result property="deptId"       column="dept_id"      />
+		<result property="username"     column="user_name"    />
+		<result property="nickName"     column="nick_name"    />
+		<result property="userType"     column="user_type"    />
+		<result property="email"        column="email"        />
+		<result property="phoneNumber"  column="phone_number"  />
+		<result property="sex"          column="sex"          />
+		<result property="avatar"       column="avatar"       />
+		<result property="password"     column="password"     />
+		<result property="openId"     column="open_id"     />
+		<result property="unionId"     column="union_id"     />
+		<result property="province"     column="province"     />
+		<result property="city"     column="city"     />
+		<result property="status"       column="status"       />
+		<result property="isDel"      column="is_del"     />
+		<result property="loginIp"      column="login_ip"     />
+		<result property="loginDate"    column="login_date"   />
+		<result property="createUser"     column="create_user"    />
+		<result property="createTime"   column="create_time"  />
+		<result property="updateUser"     column="update_user"    />
+		<result property="updateTime"   column="update_time"  />
+		<result property="remark"       column="remark"       />
+	</resultMap>
+
+	<sql id="Base_Column_List">
+        user_id AS userId,
+		dept_id AS deptId,
+		user_name AS username,
+		nick_name AS nickName,
+		email AS email,
+		phone_number AS phoneNumber,
+		sex AS sex,
+		avatar AS avatar,
+		password AS password,
+		open_id AS openId,
+		union_id AS unionId,
+		province AS province,
+		city AS city,
+		status AS status,
+		is_del AS isDel,
+		remark AS remark,
+        login_ip AS loginIp,
+		login_date AS loginDate,
+		create_user AS createUser,
+		create_time AS createTime,
+		update_user AS updateUser,
+		update_time AS updateUser
+	</sql>
+
+	<select id="getUserInfo" resultType="com.cgzd.domain.account.entity.AppUserInfo" >
+		SELECT <include refid="Base_Column_List"/>
+		FROM
+		    app_user_info
+		WHERE is_del = 0
+			<if test="username!=null and username!=''">
+				and user_name = #{username}
+			</if>
+			<if test="userId!=null">
+				and user_id = #{userId}
+			</if>
+			<if test="phoneNumber != null">
+				and phone_number = #{phoneNumber}
+			</if>
+	</select>
+
+	<select id="findByUsername" resultType="com.cgzd.domain.account.entity.AppUserInfo">
+		SELECT <include refid="Base_Column_List"/>
+		FROM app_user_info
+		WHERE user_name = #{username}
+		AND is_del = 0
+	</select>
+
+	<select id="findByPhoneNumberAndWechat" resultType="com.cgzd.domain.account.entity.AppUserInfo">
+		SELECT <include refid="Base_Column_List"/>
+		FROM app_user_info
+		WHERE phone_number = #{phoneNumber}
+		AND user_type = 1 AND is_del = 0
+	</select>
+
+	<select id="findByOpenId" resultType="com.cgzd.domain.account.entity.AppUserInfo">
+		SELECT <include refid="Base_Column_List"/>
+		FROM app_user_info
+		WHERE open_id = #{openId}
+		AND is_del = 0
+	</select>
+
+	<insert id="insertUserInfo" parameterType="com.cgzd.domain.account.entity.AppUserInfo">
+		insert into app_user_info
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="userId != null">
+				user_id,
+			</if>
+			<if test="deptId != null">
+				dept_id,
+			</if>
+			<if test="username != null">
+				user_name,
+			</if>
+			<if test="nickName != null">
+				nick_name,
+			</if>
+			<if test="userType != null">
+				user_type,
+			</if>
+			<if test="email != null">
+				email,
+			</if>
+			<if test="phoneNumber != null">
+				phone_number,
+			</if>
+			<if test="sex != null">
+				sex,
+			</if>
+			<if test="avatar != null">
+				avatar,
+			</if>
+			<if test="password != null">
+				password,
+			</if>
+			<if test="openId != null">
+				open_id,
+			</if>
+			<if test="unionId != null">
+				union_id,
+			</if>
+			<if test="province != null">
+				province,
+			</if>
+			<if test="city != null">
+				city,
+			</if>
+			<if test="status != null">
+				status,
+			</if>
+			<if test="isDel != null">
+				is_del,
+			</if>
+			<if test="remark != null">
+				remark,
+			</if>
+			<if test="loginIp != null">
+				login_ip,
+			</if>
+			<if test="loginDate != null">
+				login_date,
+			</if>
+			<if test="createUser != null">
+				create_user,
+			</if>
+			<if test="createTime != null">
+				create_time,
+			</if>
+			<if test="updateUser != null">
+				update_user,
+			</if>
+			<if test="updateTime != null">
+				update_time,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="userId != null">
+				#{userId},
+			</if>
+			<if test="deptId != null">
+				#{deptId},
+			</if>
+			<if test="username != null">
+				#{username},
+			</if>
+			<if test="nickName != null">
+				#{nickName},
+			</if>
+			<if test="userType != null">
+				#{userType},
+			</if>
+			<if test="email != null">
+				#{email},
+			</if>
+			<if test="phoneNumber != null">
+				#{phoneNumber},
+			</if>
+			<if test="sex != null">
+				#{sex},
+			</if>
+			<if test="avatar != null">
+				#{avatar},
+			</if>
+			<if test="password != null">
+				#{password},
+			</if>
+			<if test="openId != null">
+				#{openId},
+			</if>
+			<if test="unionId != null">
+				#{unionId},
+			</if>
+			<if test="province != null">
+				#{province},
+			</if>
+			<if test="city != null">
+				#{city},
+			</if>
+			<if test="status != null">
+				#{status},
+			</if>
+			<if test="isDel != null">
+				#{isDel},
+			</if>
+			<if test="remark != null">
+				#{remark},
+			</if>
+			<if test="loginIp != null">
+				#{loginIp},
+			</if>
+			<if test="loginDate != null">
+				#{loginDate},
+			</if>
+			<if test="createUser != null">
+				#{createUser},
+			</if>
+			<if test="createTime != null">
+				#{createTime},
+			</if>
+			<if test="updateUser != null">
+				#{updateUser},
+			</if>
+			<if test="updateTime != null">
+				#{updateTime},
+			</if>
+		</trim>
+	</insert>
+
+    <delete id="deleteUserByIds" parameterType="Long">
+ 		update app_user_info set del_flag = '2' where user_id in
+ 		<foreach collection="array" item="userId" open="(" separator="," close=")">
+ 			#{userId}
+        </foreach>
+ 	</delete>
+
+	<update id="update" parameterType="com.cgzd.domain.account.entity.AppUserInfo">
+		UPDATE app_user_info
+		<set>
+<!--			<if test="userId != null">-->
+<!--				user_id = #{userId},-->
+<!--			</if>-->
+			<if test="deptId != null">
+				dept_id = #{deptId},
+			</if>
+			<if test="username != null">
+				user_name = #{username},
+			</if>
+			<if test="nickName != null">
+				nick_name = #{nickName},
+			</if>
+			<if test="userType != null">
+				user_type = #{userType},
+			</if>
+			<if test="email != null">
+				email = #{email},
+			</if>
+			<if test="phoneNumber != null">
+				phone_number = #{phoneNumber},
+			</if>
+			<if test="sex != null">
+				sex = #{sex},
+			</if>
+			<if test="avatar != null">
+				avatar = #{avatar},
+			</if>
+			<if test="password != null">
+				password = #{password},
+			</if>
+			<if test="openId != null">
+				open_id = #{openId},
+			</if>
+			<if test="unionId != null">
+				union_id = #{unionId},
+			</if>
+			<if test="province != null">
+				province = #{province},
+			</if>
+			<if test="city != null">
+				city = #{city},
+			</if>
+			<if test="status != null">
+				status = #{status},
+			</if>
+			<if test="status != null">
+				status = #{status},
+			</if>
+			<if test="isDel != null">
+				is_del = #{isDel},
+			</if>
+			<if test="remark != null">
+				remark = #{remark},
+			</if>
+			<if test="loginIp != null">
+				login_ip = #{loginIp},
+			</if>
+			<if test="loginDate != null">
+				login_date = #{loginDate},
+			</if>
+			<if test="createUser != null">
+				create_user = #{createUser},
+			</if>
+			<if test="createTime != null">
+				create_time = #{createTime},
+			</if>
+			<if test="updateUser != null">
+				update_user = #{updateUser},
+			</if>
+			<if test="updateTime != null">
+				update_time = #{updateTime},
+			</if>
+		</set>
+		WHERE user_id = #{userId}
+	</update>
+
+	<update id="updateAppUserInfo" parameterType="com.cgzd.domain.account.entity.AppUserInfo">
+		UPDATE app_user_info
+		<set>
+			<if test="userId != null">
+				user_id = #{userId},
+			</if>
+			<if test="deptId != null">
+				dept_id = #{deptId},
+			</if>
+			<if test="username != null">
+				user_name = #{username},
+			</if>
+			<if test="nickName != null">
+				nick_name = #{nickName},
+			</if>
+			<if test="userType != null">
+				user_type = #{userType},
+			</if>
+			<if test="email != null">
+				email = #{email},
+			</if>
+			<if test="phoneNumber != null">
+				phone_number = #{phoneNumber},
+			</if>
+			<if test="sex != null">
+				sex = #{sex},
+			</if>
+			<if test="avatar != null">
+				avatar = #{avatar},
+			</if>
+			<if test="password != null">
+				password = #{password},
+			</if>
+			<if test="openId != null">
+				open_id = #{openId},
+			</if>
+			<if test="unionId != null">
+				union_id = #{unionId},
+			</if>
+			<if test="province != null">
+				province = #{province},
+			</if>
+			<if test="city != null">
+				city = #{city},
+			</if>
+			<if test="status != null">
+				status = #{status},
+			</if>
+			<if test="status != null">
+				status = #{status},
+			</if>
+			<if test="isDel != null">
+				is_del = #{isDel},
+			</if>
+			<if test="remark != null">
+				remark = #{remark},
+			</if>
+			<if test="loginIp != null">
+				login_ip = #{loginIp},
+			</if>
+			<if test="loginDate != null">
+				login_date = #{loginDate},
+			</if>
+			<if test="createUser != null">
+				create_user = #{createUser},
+			</if>
+			<if test="createTime != null">
+				create_time = #{createTime},
+			</if>
+			<if test="updateUser != null">
+				update_user = #{updateUser},
+			</if>
+			<if test="updateTime != null">
+				update_time = #{updateTime},
+			</if>
+		</set>
+		WHERE user_name = #{username}
+	</update>
+
+	<update id="updateAppUserPhoneNum" parameterType="com.cgzd.domain.account.entity.AppUserInfo">
+		UPDATE app_user_info SET user_id = #{userId}, phone_number = #{phoneNumber}, update_user = #{updateUser}, update_time = #{updateTime} WHERE open_id = #{openId} AND is_del = 0
+	</update>
+
+	<update id="updateAppUserPhoneNumByOpenId" parameterType="com.cgzd.domain.account.entity.AppUserInfo">
+		UPDATE app_user_info SET phone_number = #{phoneNumber}, update_user = #{updateUser}, update_time = #{updateTime} WHERE open_id = #{openId} AND is_del = 0
+	</update>
+
+	<select id="findAppUserInfoByUserIdList" resultType="com.cgzd.domain.account.entity.AppUserInfo">
+		SELECT
+			<include refid="Base_Column_List"/>
+		FROM
+		     app_user_info
+		<where>
+			AND user_id IN
+			<foreach item="userId" collection="userIds" separator="," open="(" close=")" index="">
+				#{userId}
+			</foreach>
+			AND is_del = 0
+		</where>
+	</select>
+
+</mapper>

@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.cgzd.domain.account.dao.SysStudentMapper">
+
+    <resultMap id="baseResultMap" type="com.cgzd.domain.account.entity.SysStudent">
+
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="customer_id" property="customerId" jdbcType="BIGINT"/>
+        <result column="full_name" property="fullName" jdbcType="VARCHAR"/>
+        <result column="we_chat" property="weChat" jdbcType="VARCHAR"/>
+        <result column="qq" property="qq" jdbcType="VARCHAR"/>
+        <result column="card_id" property="cardId" jdbcType="VARCHAR"/>
+        <result column="birthday" property="birthday" jdbcType="DATE"/>
+        <result column="province_code" property="provinceCode" jdbcType="TINYINT"/>
+        <result column="province_name" property="provinceName" jdbcType="VARCHAR"/>
+        <result column="city_code" property="cityCode" jdbcType="TINYINT"/>
+        <result column="city_name" property="cityName" jdbcType="VARCHAR"/>
+        <result column="county_code" property="countyCode" jdbcType="TINYINT"/>
+        <result column="county_name" property="countyName" jdbcType="VARCHAR"/>
+        <result column="highest_education" property="highestEducation" jdbcType="TINYINT"/>
+        <result column="graduate_school" property="graduateSchool" jdbcType="VARCHAR"/>
+        <result column="education_type" property="educationType" jdbcType="TINYINT"/>
+        <result column="graduate_time" property="graduateTime" jdbcType="DATE"/>
+        <result column="major" property="major" jdbcType="VARCHAR"/>
+        <result column="channel_id" property="channelId" jdbcType="BIGINT"/>
+        <result column="phone1" property="phone1" jdbcType="VARCHAR"/>
+        <result column="phone2" property="phone2" jdbcType="VARCHAR"/>
+        <result column="phone3" property="phone3" jdbcType="VARCHAR"/>
+        <result column="emergency_contact_name1" property="emergencyContactName1" jdbcType="VARCHAR"/>
+        <result column="emergency_contact_relation1" property="emergencyContactRelation1" jdbcType="TINYINT"/>
+        <result column="emergency_contact_phone1" property="emergencyContactPhone1" jdbcType="VARCHAR"/>
+        <result column="emergency_contact_name2" property="emergencyContactName2" jdbcType="VARCHAR"/>
+        <result column="emergency_contact_relation2" property="emergencyContactRelation2" jdbcType="TINYINT"/>
+        <result column="emergency_contact_phone2" property="emergencyContactPhone2" jdbcType="VARCHAR"/>
+        <result column="score" property="score" jdbcType="INTEGER"/>
+        <result column="balance" property="balance" jdbcType="DECIMAL"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="is_active" property="isActive" jdbcType="BIT"/>
+        <result column="status" property="status" jdbcType="TINYINT"/>
+        <result column="create_user" property="createUser" jdbcType="BIGINT"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_user" property="updateUser" jdbcType="BIGINT"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="column_list">
+        id, user_id, customer_id, full_name, we_chat, qq, card_id, birthday, province_code,
+    province_name, city_code, city_name, county_code, county_name, highest_education,
+    graduate_school, education_type, graduate_time, major, channel_id, phone1, phone2,
+    phone3, emergency_contact_name1, emergency_contact_relation1, emergency_contact_phone1,
+    emergency_contact_name2, emergency_contact_relation2, emergency_contact_phone2, score,
+    balance, remark, is_active, `status`, create_user, create_time, update_user, update_time
+    </sql>
+
+    <select id="selectById" resultMap="baseResultMap" parameterType="java.lang.Long">
+        select
+        <include refid="column_list"/>
+        from sys_student
+        where id = #{id,jdbcType=BIGINT} and is_del = 0
+    </select>
+
+    <select id="getActiveStudentList" resultType="com.cgzd.common.account.vo.SysStudentItemVo">
+        select
+        ss.id,
+        ss.full_name,
+        aui.user_id,
+        aui.nick_name,
+        aui.phone_number as phone,
+        aui.sex,
+        ss.birthday,
+        ss.create_time,
+        ss.first_order_time,
+        aui.login_date
+        from sys_student ss
+        left join app_user_info aui on aui.user_id = ss.user_id
+        <if test="studentTagIds != null and studentTagIds.size() > 0">
+            left join
+            (select student_id, count(1) tag_count from sys_student_tag where is_del = 0 and tag_id in
+            <foreach collection="studentTagIds" item="id" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+            group by student_id) tag
+            on ss.id = tag.student_id
+        </if>
+        where ss.is_del = 0 and aui.is_del = 0 and ss.is_active = 1
+        <if test="studentTagIds != null and studentTagIds.size() > 0">
+            and tag.tag_count > 0
+        </if>
+        <if test="nameOrPhone != null and nameOrPhone != ''">
+            and (ss.full_name like concat('%', #{nameOrPhone}, '%') or aui.phone_number concat('%', #{nameOrPhone},
+            '%'))
+        </if>
+        <if test="firstOrderStartTime != null">
+            and ss.first_order_time &gt;= #{firstOrderStartTime}
+        </if>
+        <if test="firstOrderEndTime != null">
+            and ss.first_order_time &lt;= #{firstOrderEndTime}
+        </if>
+
+    </select>
+
+    <select id="selectByUserId" resultType="com.cgzd.domain.account.entity.SysStudent">
+        select
+        <include refid="column_list"/>
+        from sys_student where is_del = 0 and user_id = #{userId}
+    </select>
+
+    <select id="count" resultType="java.lang.Integer">
+        select count(1)
+        from sys_student
+        where is_del = 0
+          and id = #{id}
+    </select>
+
+    <select id="getStudentsByIdList" resultType="com.cgzd.common.account.vo.SysStudentItemVo">
+        select
+        ss.id,
+        ss.full_name,
+        aui.user_id,
+        aui.nick_name,
+        aui.phone_number as phone,
+        aui.sex,
+        ss.birthday,
+        ss.create_time,
+        ss.first_order_time,
+        aui.login_date
+        from sys_student ss
+        left join app_user_info aui on aui.user_id = ss.user_id
+        where ss.is_del = 0 and aui.is_del = 0 and ss.is_active = 1 and ss.id in
+        <foreach collection="list" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+    <insert id="insert" parameterType="com.cgzd.domain.account.entity.SysStudent">
+        insert into sys_student (id, user_id, customer_id, full_name, we_chat, qq, card_id,
+                                 birthday, province_code, province_name,
+                                 city_code, city_name, county_code,
+                                 county_name, highest_education, graduate_school,
+                                 education_type, graduate_time, major,
+                                 channel_id, phone1, phone2,
+                                 phone3, emergency_contact_name1, emergency_contact_relation1,
+                                 emergency_contact_phone1, emergency_contact_name2,
+                                 emergency_contact_relation2, emergency_contact_phone2, score, balance,
+                                 remark, is_active, `status`, is_del, first_order_time, create_user,
+                                 create_time, update_user, update_time)
+        values (#{id,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT}, #{customerId,jdbcType=BIGINT},
+                #{fullName,jdbcType=VARCHAR},
+                #{weChat,jdbcType=VARCHAR}, #{qq,jdbcType=VARCHAR}, #{cardId,jdbcType=VARCHAR},
+                #{birthday,jdbcType=DATE}, #{provinceCode,jdbcType=TINYINT}, #{provinceName,jdbcType=VARCHAR},
+                #{cityCode,jdbcType=TINYINT}, #{cityName,jdbcType=VARCHAR}, #{countyCode,jdbcType=TINYINT},
+                #{countyName,jdbcType=VARCHAR}, #{highestEducation,jdbcType=TINYINT},
+                #{graduateSchool,jdbcType=VARCHAR},
+                #{educationType,jdbcType=TINYINT}, #{graduateTime,jdbcType=DATE}, #{major,jdbcType=VARCHAR},
+                #{channelId,jdbcType=BIGINT}, #{phone1,jdbcType=VARCHAR}, #{phone2,jdbcType=VARCHAR},
+                #{phone3,jdbcType=VARCHAR}, #{emergencyContactName1,jdbcType=VARCHAR},
+                #{emergencyContactRelation1,jdbcType=TINYINT},
+                #{emergencyContactPhone1,jdbcType=VARCHAR}, #{emergencyContactName2,jdbcType=VARCHAR},
+                #{emergencyContactRelation2,jdbcType=TINYINT}, #{emergencyContactPhone2,jdbcType=VARCHAR},
+                #{score,jdbcType=INTEGER}, #{balance,jdbcType=DECIMAL},
+                #{remark,jdbcType=VARCHAR}, #{isActive,jdbcType=BIT}, #{status,jdbcType=TINYINT}, #{isDel,jdbcType=BIT},
+                #{firstOrderTime,jdbcType=TIMESTAMP}, #{createUser,jdbcType=BIGINT},
+                #{createTime,jdbcType=TIMESTAMP}, #{updateUser,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP})
+    </insert>
+
+    <insert id="insertSelective" parameterType="com.cgzd.domain.account.entity.SysStudent">
+        insert into sys_student
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="customerId != null">
+                customer_id,
+            </if>
+            <if test="fullName != null">
+                full_name,
+            </if>
+            <if test="weChat != null">
+                we_chat,
+            </if>
+            <if test="qq != null">
+                qq,
+            </if>
+            <if test="cardId != null">
+                card_id,
+            </if>
+            <if test="birthday != null">
+                birthday,
+            </if>
+            <if test="provinceCode != null">
+                province_code,
+            </if>
+            <if test="provinceName != null">
+                province_name,
+            </if>
+            <if test="cityCode != null">
+                city_code,
+            </if>
+            <if test="cityName != null">
+                city_name,
+            </if>
+            <if test="countyCode != null">
+                county_code,
+            </if>
+            <if test="countyName != null">
+                county_name,
+            </if>
+            <if test="highestEducation != null">
+                highest_education,
+            </if>
+            <if test="graduateSchool != null">
+                graduate_school,
+            </if>
+            <if test="educationType != null">
+                education_type,
+            </if>
+            <if test="graduateTime != null">
+                graduate_time,
+            </if>
+            <if test="major != null">
+                major,
+            </if>
+            <if test="channelId != null">
+                channel_id,
+            </if>
+            <if test="phone1 != null">
+                phone1,
+            </if>
+            <if test="phone2 != null">
+                phone2,
+            </if>
+            <if test="phone3 != null">
+                phone3,
+            </if>
+            <if test="emergencyContactName1 != null">
+                emergency_contact_name1,
+            </if>
+            <if test="emergencyContactRelation1 != null">
+                emergency_contact_relation1,
+            </if>
+            <if test="emergencyContactPhone1 != null">
+                emergency_contact_phone1,
+            </if>
+            <if test="emergencyContactName2 != null">
+                emergency_contact_name2,
+            </if>
+            <if test="emergencyContactRelation2 != null">
+                emergency_contact_relation2,
+            </if>
+            <if test="emergencyContactPhone2 != null">
+                emergency_contact_phone2,
+            </if>
+            <if test="score != null">
+                score,
+            </if>
+            <if test="balance != null">
+                balanca,
+            </if>
+            <if test="remark != null">
+                remark,
+            </if>
+            <if test="isActive != null">
+                is_active,
+            </if>
+            <if test="status != null">
+                `status`,
+            </if>
+            <if test="isDel != null">
+                is_del,
+            </if>
+            <if test="createUser != null">
+                create_user,
+            </if>
+            <if test="createTime != null">
+                create_time,
+            </if>
+            <if test="updateUser != null">
+                update_user,
+            </if>
+            <if test="updateTime != null">
+                update_time,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">
+                #{userId,jdbcType=BIGINT},
+            </if>
+            <if test="customerId != null">
+                #{customerId,jdbcType=BIGINT},
+            </if>
+            <if test="fullName != null">
+                #{fullName,jdbcType=VARCHAR},
+            </if>
+            <if test="weChat != null">
+                #{weChat,jdbcType=VARCHAR},
+            </if>
+            <if test="qq != null">
+                #{qq,jdbcType=VARCHAR},
+            </if>
+            <if test="cardId != null">
+                #{cardId,jdbcType=VARCHAR},
+            </if>
+            <if test="birthday != null">
+                #{birthday,jdbcType=DATE},
+            </if>
+            <if test="provinceCode != null">
+                #{provinceCode,jdbcType=TINYINT},
+            </if>
+            <if test="provinceName != null">
+                #{provinceName,jdbcType=VARCHAR},
+            </if>
+            <if test="cityCode != null">
+                #{cityCode,jdbcType=TINYINT},
+            </if>
+            <if test="cityName != null">
+                #{cityName,jdbcType=VARCHAR},
+            </if>
+            <if test="countyCode != null">
+                #{countyCode,jdbcType=TINYINT},
+            </if>
+            <if test="countyName != null">
+                #{countyName,jdbcType=VARCHAR},
+            </if>
+            <if test="highestEducation != null">
+                #{highestEducation,jdbcType=TINYINT},
+            </if>
+            <if test="graduateSchool != null">
+                #{graduateSchool,jdbcType=VARCHAR},
+            </if>
+            <if test="educationType != null">
+                #{educationType,jdbcType=TINYINT},
+            </if>
+            <if test="graduateTime != null">
+                #{graduateTime,jdbcType=DATE},
+            </if>
+            <if test="major != null">
+                #{major,jdbcType=VARCHAR},
+            </if>
+            <if test="channelId != null">
+                #{channelId,jdbcType=BIGINT},
+            </if>
+            <if test="phone1 != null">
+                #{phone1,jdbcType=VARCHAR},
+            </if>
+            <if test="phone2 != null">
+                #{phone2,jdbcType=VARCHAR},
+            </if>
+            <if test="phone3 != null">
+                #{phone3,jdbcType=VARCHAR},
+            </if>
+            <if test="emergencyContactName1 != null">
+                #{emergencyContactName1,jdbcType=VARCHAR},
+            </if>
+            <if test="emergencyContactRelation1 != null">
+                #{emergencyContactRelation1,jdbcType=TINYINT},
+            </if>
+            <if test="emergencyContactPhone1 != null">
+                #{emergencyContactPhone1,jdbcType=VARCHAR},
+            </if>
+            <if test="emergencyContactName2 != null">
+                #{emergencyContactName2,jdbcType=VARCHAR},
+            </if>
+            <if test="emergencyContactRelation2 != null">
+                #{emergencyContactRelation2,jdbcType=TINYINT},
+            </if>
+            <if test="emergencyContactPhone2 != null">
+                #{emergencyContactPhone2,jdbcType=VARCHAR},
+            </if>
+            <if test="score != null">
+                #{score,jdbcType=INTEGER},
+            </if>
+            <if test="balance != null">
+                #{balance,jdbcType=DECIMAL},
+            </if>
+            <if test="remark != null">
+                #{remark,jdbcType=VARCHAR},
+            </if>
+            <if test="isActive != null">
+                #{isActive,jdbcType=BIT},
+            </if>
+            <if test="status != null">
+                #{status,jdbcType=TINYINT},
+            </if>
+            <if test="isDel != null">
+                #{isDel,jdbcType=BIT},
+            </if>
+            <if test="createUser != null">
+                #{createUser,jdbcType=BIGINT},
+            </if>
+            <if test="createTime != null">
+                #{createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updateUser != null">
+                #{updateUser,jdbcType=BIGINT},
+            </if>
+            <if test="updateTime != null">
+                #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateById"
+            parameterType="com.cgzd.domain.account.entity.SysStudent">
+        update sys_student
+        <set>
+            <if test="userId != null">
+                user_id = #{userId,jdbcType=BIGINT},
+            </if>
+            <if test="customerId != null">
+                customer_id = #{customerId,jdbcType=BIGINT},
+            </if>
+            <if test="fullName != null">
+                full_name = #{fullName,jdbcType=VARCHAR},
+            </if>
+            <if test="weChat != null">
+                we_chat = #{weChat,jdbcType=VARCHAR},
+            </if>
+            <if test="qq != null">
+                qq = #{qq,jdbcType=VARCHAR},
+            </if>
+            <if test="cardId != null">
+                card_id = #{cardId,jdbcType=VARCHAR},
+            </if>
+            <if test="birthday != null">
+                birthday = #{birthday,jdbcType=DATE},
+            </if>
+            <if test="provinceCode != null">
+                province_code = #{provinceCode,jdbcType=TINYINT},
+            </if>
+            <if test="provinceName != null">
+                province_name = #{provinceName,jdbcType=VARCHAR},
+            </if>
+            <if test="cityCode != null">
+                city_code = #{cityCode,jdbcType=TINYINT},
+            </if>
+            <if test="cityName != null">
+                city_name = #{cityName,jdbcType=VARCHAR},
+            </if>
+            <if test="countyCode != null">
+                county_code = #{countyCode,jdbcType=TINYINT},
+            </if>
+            <if test="countyName != null">
+                county_name = #{countyName,jdbcType=VARCHAR},
+            </if>
+            <if test="highestEducation != null">
+                highest_education = #{highestEducation,jdbcType=TINYINT},
+            </if>
+            <if test="graduateSchool != null">
+                graduate_school = #{graduateSchool,jdbcType=VARCHAR},
+            </if>
+            <if test="educationType != null">
+                education_type = #{educationType,jdbcType=TINYINT},
+            </if>
+            <if test="graduateTime != null">
+                graduate_time = #{graduateTime,jdbcType=DATE},
+            </if>
+            <if test="major != null">
+                major = #{major,jdbcType=VARCHAR},
+            </if>
+            <if test="channelId != null">
+                channel_id = #{channelId,jdbcType=BIGINT},
+            </if>
+            <if test="phone1 != null">
+                phone1 = #{phone1,jdbcType=VARCHAR},
+            </if>
+            <if test="phone2 != null">
+                phone2 = #{phone2,jdbcType=VARCHAR},
+            </if>
+            <if test="phone3 != null">
+                phone3 = #{phone3,jdbcType=VARCHAR},
+            </if>
+            <if test="emergencyContactName1 != null">
+                emergency_contact_name1 = #{emergencyContactName1,jdbcType=VARCHAR},
+            </if>
+            <if test="emergencyContactRelation1 != null">
+                emergency_contact_relation1 = #{emergencyContactRelation1,jdbcType=TINYINT},
+            </if>
+            <if test="emergencyContactPhone1 != null">
+                emergency_contact_phone1 = #{emergencyContactPhone1,jdbcType=VARCHAR},
+            </if>
+            <if test="emergencyContactName2 != null">
+                emergency_contact_name2 = #{emergencyContactName2,jdbcType=VARCHAR},
+            </if>
+            <if test="emergencyContactRelation2 != null">
+                emergency_contact_relation2 = #{emergencyContactRelation2,jdbcType=TINYINT},
+            </if>
+            <if test="emergencyContactPhone2 != null">
+                emergency_contact_phone2 = #{emergencyContactPhone2,jdbcType=VARCHAR},
+            </if>
+            <if test="score != null">
+                score = #{score,jdbcType=INTEGER},
+            </if>
+            <if test="balance != null">
+                balance = #{balance,jdbcType=DECIMAL},
+            </if>
+            <if test="remark != null">
+                remark = #{remark,jdbcType=VARCHAR},
+            </if>
+            <if test="isActive != null">
+                is_active = #{isActive,jdbcType=BIT},
+            </if>
+            <if test="status != null">
+                `status` = #{status,jdbcType=TINYINT},
+            </if>
+            <if test="isDel != null">
+                is_del = #{isDel,jdbcType=BIT},
+            </if>
+            <if test="createUser != null">
+                create_user = #{createUser,jdbcType=BIGINT},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updateUser != null">
+                update_user = #{updateUser,jdbcType=BIGINT},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+        </set>
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+
+    <update id="updateByPrimaryKey" parameterType="com.cgzd.domain.account.entity.SysStudent">
+
+        update sys_student
+        set user_id                     = #{userId,jdbcType=BIGINT},
+            customer_id                 = #{customerId,jdbcType=BIGINT},
+            full_name                   = #{fullName,jdbcType=VARCHAR},
+            we_chat                     = #{weChat,jdbcType=VARCHAR},
+            qq                          = #{qq,jdbcType=VARCHAR},
+            card_id                     = #{cardId,jdbcType=VARCHAR},
+            birthday                    = #{birthday,jdbcType=DATE},
+            province_code               = #{provinceCode,jdbcType=TINYINT},
+            province_name               = #{provinceName,jdbcType=VARCHAR},
+            city_code                   = #{cityCode,jdbcType=TINYINT},
+            city_name                   = #{cityName,jdbcType=VARCHAR},
+            county_code                 = #{countyCode,jdbcType=TINYINT},
+            county_name                 = #{countyName,jdbcType=VARCHAR},
+            highest_education           = #{highestEducation,jdbcType=TINYINT},
+            graduate_school             = #{graduateSchool,jdbcType=VARCHAR},
+            education_type              = #{educationType,jdbcType=TINYINT},
+            graduate_time               = #{graduateTime,jdbcType=DATE},
+            major                       = #{major,jdbcType=VARCHAR},
+            channel_id                  = #{channelId,jdbcType=BIGINT},
+            phone1                      = #{phone1,jdbcType=VARCHAR},
+            phone2                      = #{phone2,jdbcType=VARCHAR},
+            phone3                      = #{phone3,jdbcType=VARCHAR},
+            emergency_contact_name1     = #{emergencyContactName1,jdbcType=VARCHAR},
+            emergency_contact_relation1 = #{emergencyContactRelation1,jdbcType=TINYINT},
+            emergency_contact_phone1    = #{emergencyContactPhone1,jdbcType=VARCHAR},
+            emergency_contact_name2     = #{emergencyContactName2,jdbcType=VARCHAR},
+            emergency_contact_relation2 = #{emergencyContactRelation2,jdbcType=TINYINT},
+            emergency_contact_phone2    = #{emergencyContactPhone2,jdbcType=VARCHAR},
+            score                       = #{score,jdbcType=INTEGER},
+            balance                     = #{balance,jdbcType=DECIMAL},
+            remark                      = #{remark,jdbcType=VARCHAR},
+            is_active                   = #{isActive,jdbcType=BIT},
+            `status`                    = #{status,jdbcType=TINYINT},
+            is_del                      = #{isDel,jdbcType=BIT},
+            create_user                 = #{createUser,jdbcType=BIGINT},
+            create_time                 = #{createTime,jdbcType=TIMESTAMP},
+            update_user                 = #{updateUser,jdbcType=BIGINT},
+            update_time                 = #{updateTime,jdbcType=TIMESTAMP}
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+
+</mapper>

@@ -1,0 +1,55 @@
+package com.cgzd.domain.account.dao;
+
+import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.SysStudentItemVo;
+import com.cgzd.domain.account.entity.SysStudent;
+import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
+
+@Mapper
+public interface SysStudentMapper {
+
+    int insert(SysStudent record);
+
+    int insertSelective(SysStudent record);
+
+    SysStudent selectById(Long id);
+
+    /**
+     * 根据学员id更新学员信息
+     * @param record 更新实体
+     * @return 成功行数
+     */
+    int updateById(SysStudent record);
+
+    int updateByPrimaryKey(SysStudent record);
+
+    /**
+     * 根据用户id查询学员信息
+     * @param userId 用户id
+     * @return 学员信息
+     */
+    SysStudent selectByUserId(Long userId);
+
+    /**
+     * 根据学员id统计学员数量
+     * @param id 学员id
+     * @return 学员数量
+     */
+    int count(Long id);
+
+    /**
+     * 查询买课学员列表
+     * @param dto 查询参数
+     * @return 学员列表
+     */
+    List<SysStudentItemVo> getActiveStudentList(SysStudentSearchDto dto);
+
+    /**
+     * 根据学员id列表查询学员列表
+     * @param idList 学员id列表
+     * @return 学员列表
+     */
+    List<SysStudentItemVo> getStudentsByIdList(List<Long> idList);
+}
