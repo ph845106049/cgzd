@@ -80,7 +80,7 @@
 		LEFT JOIN sys_user_role r ON r.user_id = u.user_id
 		LEFT JOIN sys_role_menu rm ON rm.role_id = r.role_id
 		LEFT JOIN sys_menu m ON m.menu_id = rm.menu_id
-		WHERE u.user_name = #{userName}
+		WHERE u.phonenumber = #{userName}
 	</select>
 
 	<insert id="insertUserInfo" parameterType="com.cgzd.domain.account.entity.SysUserInfo" useGeneratedKeys="true" keyProperty="userId">
