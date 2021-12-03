@@ -1,0 +1,116 @@
+package com.cgzd.domain.account.service.impl;
+
+import com.cgzd.common.account.dto.UserAddressDto;
+import com.cgzd.common.base.header.BaseHeader;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.common.util.log.LogPrint;
+import com.cgzd.domain.account.dao.AppUserAddressMapper;
+import com.cgzd.domain.account.entity.UserAddress;
+import com.cgzd.domain.account.service.AppUserAddressService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
+
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 用户地址表
+ *
+ * @author zxz
+ * @date 2021-11-15 16:14:35
+ */
+@Service
+public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAddressService {
+
+	@Autowired
+	private AppUserAddressMapper appUserAddressMapper;
+
+	private static final Integer ZERO = 0;
+
+	@Override
+	@LogPrint
+	public BaseResponse<Boolean> add(UserAddress userAddress) {
+		String userId = getHeaderUserId();
+		userAddress.setAppUserId(userId);
+		userAddress.setCreateUser(userId);
+		String id = String.valueOf(SnowflakeUtil.init(ZERO));
+		userAddress.setId(id);
+		userAddress.setCreateTime(new Date());
+		List<UserAddress> list = appUserAddressMapper.list(userAddress);
+		if (CollectionUtils.isEmpty(list)){
+			userAddress.setIsDefault(true);
+			userAddress.setIsDel(false);
+		}
+		return BaseResponse.success(appUserAddressMapper.add(userAddress) > ZERO);
+	}
+
+	@Override
+	@LogPrint
+	public BaseResponse<UserAddress> findById(String id) {
+		return BaseResponse.success(appUserAddressMapper.findById(id));
+	}
+
+	@Override
+	@LogPrint
+	public BaseResponse<Boolean> update(UserAddressDto userAddressDTO) {
+		String userId = getHeaderUserId();
+    	userAddressDTO.setUpdateUser(userId);
+		userAddressDTO.setUpdateTime(new Date());
+		Boolean isDefault = userAddressDTO.getIsDefault();
+		//设置默认选中时将其他默认地址修改为非默认
+		if(isDefault != null && isDefault) {
+			UserAddressDto dto = new UserAddressDto();
+			dto.setIsDefault(false);
+			dto.setAppUserId(userId);
+			appUserAddressMapper.update(dto);
+		}
+		return BaseResponse.success(appUserAddressMapper.update(userAddressDTO) > ZERO);
+	}
+
+	@Override
+	@LogPrint
+	public BaseResponse<List<UserAddress>> list() {
+		String userId = getHeaderUserId();
+        UserAddress userAddress = new UserAddress();
+        userAddress.setAppUserId(userId);
+		return BaseResponse.success(appUserAddressMapper.list(userAddress));
+	}
+
+	@Override
+	@LogPrint
+	public BaseResponse<Boolean> delete(String id) {
+		String userId = getHeaderUserId();
+		UserAddress userAddress = appUserAddressMapper.findById(id);
+		if (!ObjectUtils.isEmpty(userAddress)){
+			//如果删除默认地址，则将列表第一个设为默认；
+			if(userAddress.getIsDefault()) {
+                UserAddress addr = new UserAddress();
+                addr.setAppUserId(userId);
+                addr.setIsDefault(false);
+				List<UserAddress> list = appUserAddressMapper.list(addr);
+				if (!CollectionUtils.isEmpty(list)) {
+					UserAddress address = list.get(ZERO);
+					UserAddressDto dto = new UserAddressDto();
+					dto.setIsDefault(true);
+					dto.setId(address.getId());
+					appUserAddressMapper.update(dto);
+				}
+			}
+			UserAddressDto dto = new UserAddressDto();
+			dto.setIsDel(true);
+			dto.setId(id);
+			return BaseResponse.success(appUserAddressMapper.update(dto) > ZERO);
+		}
+		return BaseResponse.success(false);
+	}
+
+    @Override
+    public BaseResponse<UserAddress> getDefaultAddr() {
+		String userId = getHeaderUserId();
+        return BaseResponse.success(appUserAddressMapper.getDefaultAddr(userId));
+    }
+
+}
