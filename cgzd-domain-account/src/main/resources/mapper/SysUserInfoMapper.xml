@@ -42,12 +42,12 @@
 		<result property="updateBy"     column="update_by"    />
 		<result property="updateTime"   column="update_time"  />
 		<result property="remark"       column="remark"       />
-		<collection  property="permissions"  ofType="String" javaType="java.util.List">
-			<result column="perms"   property="permissions"/>
-		</collection>
-		<collection  property="roles"  ofType="String" javaType="java.util.List">
-			<result column="role_id"   property="roles"/>
-		</collection>
+<!--		<collection  property="permissions"  ofType="String" javaType="java.util.List">-->
+<!--			<result column="perms"   property="permissions"/>-->
+<!--		</collection>-->
+<!--		<collection  property="roles"  ofType="String" javaType="java.util.List">-->
+<!--			<result column="role_id"   property="roles"/>-->
+<!--		</collection>-->
 	</resultMap>
 
 	<sql id="selectUserInfoVo">
