@@ -132,6 +132,14 @@
             #{id}
         </foreach>
     </select>
+    <select id="getPhoneById" resultType="java.lang.String">
+        select aui.phone_number
+        from sys_student ss
+                 left join app_user_info aui on ss.user_id = aui.user_id
+        where ss.is_del = 0
+          and aui.is_del = 0
+          and ss.id = #{id}
+    </select>
 
     <insert id="insert" parameterType="com.cgzd.domain.account.entity.SysStudent">
         insert into sys_student (id, user_id, customer_id, full_name, we_chat, qq, card_id,

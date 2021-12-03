@@ -53,4 +53,12 @@ public interface SysStudentService {
      * @return 学员列表
      */
     List<SysStudentItemVo> getStudentsByIdList(List<Long> idList);
+
+    /**
+     * 根据学员id查询学员手机号
+     *
+     * @param id 学员id
+     * @return 学员手机号
+     */
+    String getStudentPhone(Long id);
 }

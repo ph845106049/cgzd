@@ -32,10 +32,7 @@ import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -133,6 +130,8 @@ public class SysStudentServiceImpl implements SysStudentService {
             vo.setCourseConsultant("无");
             // TODO 设置学习时长
             vo.setLearningTime(0);
+            // 手机号脱敏
+            vo.setPhone(hidePhone(vo.getPhone()));
         });
         return new PageInfo<>(list);
     }
@@ -163,9 +162,15 @@ public class SysStudentServiceImpl implements SysStudentService {
         // 设置用户信息
         if (userVo != null) {
             vo.setNickName(userVo.getNickName());
+            // 手机号脱敏
             vo.setPhone(userVo.getPhoneNumber());
+            vo.setHidePhone(hidePhone(userVo.getPhoneNumber()));
             vo.setSex(Integer.valueOf(userVo.getSex()));
         }
+        // 手机号脱敏
+//        Optional.ofNullable(vo.getPhone1()).ifPresent(p -> vo.setPhone1(hidePhone(p)));
+//        Optional.ofNullable(vo.getPhone2()).ifPresent(p -> vo.setPhone2(hidePhone(p)));
+//        Optional.ofNullable(vo.getPhone2()).ifPresent(p -> vo.setPhone3(hidePhone(p)));
         // TODO 设置课程顾问
         vo.setCourseConsultant("无");
         // 设置学员标签列表
@@ -195,6 +200,15 @@ public class SysStudentServiceImpl implements SysStudentService {
             vo.setCourseConsultant("无");
         });
         return list;
+    }
+
+    @Override
+    public String getStudentPhone(Long id) {
+        String phone = sysStudentMapper.getPhoneById(id);
+        if (StringUtils.isEmpty(phone)) {
+            throw new CgzdBaseException(1, "未查询到学员手机号");
+        }
+        return phone;
     }
 
     @Override
@@ -298,6 +312,15 @@ public class SysStudentServiceImpl implements SysStudentService {
         return i == null ? 0L : i;
     }
 
+    /**
+     * 脱敏手机号
+     *
+     * @param phone
+     * @return
+     */
+    public String hidePhone(String phone) {
+        return phone.replaceAll("(\\d{3})\\d*(\\d{4})", "$1****$2");
+    }
 
     enum studentStatus {
         // 报名课程支付成功后，学员修改为在读学员。

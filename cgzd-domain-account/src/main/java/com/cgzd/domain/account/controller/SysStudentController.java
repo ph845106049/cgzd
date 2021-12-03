@@ -5,6 +5,7 @@ import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
+import com.cgzd.common.util.CodeCons;
 import com.cgzd.domain.account.service.SysStudentService;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -80,6 +81,18 @@ public class SysStudentController {
     public BaseResponse<SysStudentVo> getStudent(@PathVariable String id) {
         log.info("get student info by student_id, id = {}", id);
         return result(() -> BaseResponse.success(sysStudentService.getStudentById(Long.valueOf(id))));
+    }
+
+    /**
+     * 根据学员id查询手机号
+     *
+     * @param id 学员id
+     * @return 手机号
+     */
+    @GetMapping("/system/getPhone/v1/{id}")
+    public BaseResponse<String> getStudentPhone(@PathVariable Long id) {
+        log.info("get student info by student_id, id = {}", id);
+        return result(() -> new BaseResponse<>(CodeCons.SUCCESS_CODE, "SUCCESS", "成功",sysStudentService.getStudentPhone(id)));
     }
 
     /**
