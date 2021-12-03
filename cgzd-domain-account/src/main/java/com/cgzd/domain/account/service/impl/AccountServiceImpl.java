@@ -140,7 +140,34 @@ public class AccountServiceImpl implements AccountService {
         log.info("增加用户信息 appUserInfo={}", JSONObject.toJSONString(dto));
         AppUserInfo appUserInfo = new AppUserInfo();
         BeanUtils.copyProperties(dto, appUserInfo);
+        // 设置默认值
+        setDefaultValue(appUserInfo);
         return appUserInfoDao.insertUserInfo(appUserInfo);
+    }
+
+    private void setDefaultValue(AppUserInfo appUserInfo) {
+        // 默认昵称
+        if (StringUtils.isEmpty(appUserInfo.getNickName())) {
+            appUserInfo.setNickName("学员-" + appUserInfo.getUsername().substring(appUserInfo.getUsername().length() - 4));
+        }
+        // 默认性别
+        if (appUserInfo.getSex() == null) {
+            appUserInfo.setSex("3"); // 设置性别未知
+        }
+        // 设置默认头像地址
+        if (StringUtils.isEmpty(appUserInfo.getAvatar())) {
+            appUserInfo.setAvatar(getAvatar(appUserInfo.getSex()));
+        }
+    }
+
+    private String getAvatar(String sex) {
+        // TODO 默认头像地址
+        switch (sex) {
+            case "1": return "";
+            case "2": return "";
+            case "3": return "";
+            default: return "";
+        }
     }
 
     /**
@@ -192,6 +219,8 @@ public class AccountServiceImpl implements AccountService {
         appUserInfo1.setUserId(userId);
         appUserInfo1.setCreateUser(appUserInfoDTO.getUsername());
         appUserInfo1.setCreateTime(new Date());
+        // 设置默认值
+        setDefaultValue(appUserInfo1);
         int result = appUserInfoDao.insertUserInfo(appUserInfo1);
         if (result > 0) {
             // 同步潜客信息
@@ -322,6 +351,7 @@ public class AccountServiceImpl implements AccountService {
         userInfo.setPassword(dto.getPhoneNumber());
         userInfo.setCreateUser(dto.getPhoneNumber());
         userInfo.setCreateTime(new Date());
+        setDefaultValue(userInfo);
         int result = appUserInfoDao.insertUserInfo(userInfo);
         if (result > 0) {
             AppUserInfoVo appUserInfoVO = convert.entityConvertVO(userInfo, AppUserInfoVo.class, false);

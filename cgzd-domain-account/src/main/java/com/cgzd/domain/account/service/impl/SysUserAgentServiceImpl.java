@@ -1,0 +1,196 @@
+package com.cgzd.domain.account.service.impl;
+
+import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.account.dto.SysUserAgentChangePasswordDto;
+import com.cgzd.common.account.dto.SysUserAgentDto;
+import com.cgzd.common.account.vo.SysUserAgentVo;
+import com.cgzd.common.constant.redis.RedisConstant;
+import com.cgzd.common.exception.CgzdBaseException;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.common.pojo.message.dto.sms.SmsCodeDTO;
+import com.cgzd.common.util.CodeCons;
+import com.cgzd.common.util.RedisService;
+import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.domain.account.dao.SysUserAgentMapper;
+import com.cgzd.domain.account.entity.SysUserAgent;
+import com.cgzd.domain.account.service.SysUserAgentService;
+import com.cgzd.feign.message.feign.MessageFeign;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * <p>
+ * 代理商用户 服务实现类
+ * </p>
+ *
+ * @author haoran.wu
+ * @since 2021-12-03
+ */
+@Service
+@Slf4j
+public class SysUserAgentServiceImpl implements SysUserAgentService {
+
+    /**
+     * 修改密码时的redis验证码key
+     */
+    public static final String REDIS_CHANGE_PASSWORD_CODE = "cgzd:agent:changePassword:code:";
+    /**
+     * sql执行结果行数为0
+     */
+    private final int ROWS_ZERO = 0;
+
+    @Resource
+    private SysUserAgentMapper sysUserAgentMapper;
+
+    @Resource
+    private MessageFeign messageFeign;
+
+    @Resource
+    private RedisService redisUtil;
+
+    @Override
+    public SysUserAgentVo getSysUserAgentById(Long id) {
+        SysUserAgent sysUserAgent = sysUserAgentMapper.selectById(id);
+        return sysUserAgent == null ? null : convertToVo(sysUserAgent);
+    }
+
+    @Override
+    public void createSysUserAgent(SysUserAgentDto dto) {
+        // 封装实体
+        SysUserAgent sysUserAgent = transferToInsertObj(dto);
+        // 插入
+        if (sysUserAgentMapper.insert(sysUserAgent) <= ROWS_ZERO) {
+            throw new CgzdBaseException("CodeConsEnum.XXX");
+        }
+    }
+
+    @Override
+    public void updateSysUserAgent(SysUserAgentDto dto) {
+        // 校验是否存在
+        checkIfExists(dto.getUserId());
+        // 封装实体
+        SysUserAgent sysUserAgent = transferToUpdateObj(dto);
+        // 更新 ---> 失败，抛出异常
+        if (sysUserAgentMapper.updateById(sysUserAgent) <= ROWS_ZERO) {
+            throw new CgzdBaseException("CodeConsEnum.XXX");
+        }
+    }
+
+    @Override
+    public void deleteSysUserAgentById(Long id) {
+        // 校验是否存在
+        checkIfExists(id);
+        // 封装实体 TODO 用户
+        SysUserAgent sysUserAgent = SysUserAgent.builder().userId(id).isDel(Boolean.TRUE).updateUser(1L)
+                .updateTime(LocalDateTime.now()).build();
+        // 逻辑删除班型  ---> 失败抛出异常
+        if (sysUserAgentMapper.updateById(sysUserAgent) <= ROWS_ZERO) {
+            throw new CgzdBaseException("CodeConsEnum.XXX");
+        }
+    }
+
+    @Override
+    public SysUserAgentVo getByAccount(String account) {
+        SysUserAgent sysUserAgent = sysUserAgentMapper.selectByAccount(account);
+        return sysUserAgent == null ? null : convertToVo(sysUserAgent);
+    }
+
+    @Override
+    public void sendValidCode(String phone) {
+        // 简单校验手机号格式
+        if (!phone.matches("^[1]\\d{10}$")) {
+            throw new CgzdBaseException(CodeConsEnum.PHONE_NUM_FORMAT_ERROR);
+        }
+        // 生成验证码
+        String code = generateCode(6);
+        // 调用消息平台发送验证码
+        SmsCodeDTO smsCodeDTO = new SmsCodeDTO();
+        smsCodeDTO.setPhone(phone);
+        smsCodeDTO.setCode(code);
+        BaseResponse response = messageFeign.code(smsCodeDTO);
+        if (Objects.nonNull(response) && response.getCode() == CodeCons.SUCCESS_CODE) {
+            // 验证码写入redis
+            String key = String.format("%s%s", REDIS_CHANGE_PASSWORD_CODE, phone);
+            redisUtil.setCacheObject(key, code, RedisConstant.LOGIN_CODE_KEY_EXPIRED_TIME, TimeUnit.SECONDS);
+        }
+        throw new CgzdBaseException(CodeConsEnum.SEND_CODE_ERROR);
+    }
+
+    @Override
+    public void changePassword(SysUserAgentChangePasswordDto dto) {
+        // 获取缓存中的验证码并校验和客户端传递的是否一致
+        String verificationCode = redisUtil.getSpliceKeyCache(REDIS_CHANGE_PASSWORD_CODE, dto.getPhone());
+        if (StringUtils.isEmpty(verificationCode) || !verificationCode.equals(dto.getCheckCode())) {
+            throw new CgzdBaseException(CodeConsEnum.CHECK_CODE_ERROR);
+        }
+        if (!dto.getPassword().equals(dto.getPassword2())) {
+            throw new CgzdBaseException(1, "两次输入的密码不一致");
+        }
+        // TODO 加密
+        SysUserAgent sysUserAgent = SysUserAgent.builder().account(dto.getPhone()).password(dto.getPassword())
+                .userId(1L).updateTime(LocalDateTime.now()).build();
+        // 更新 ---> 失败，抛出异常
+        if (sysUserAgentMapper.updateById(sysUserAgent) <= ROWS_ZERO) {
+            throw new CgzdBaseException(1, "更新代理商用户密码失败");
+        }
+    }
+
+    /**
+     * 根据指定位数生成验证码
+     *
+     * @param j
+     * @return
+     */
+    public String generateCode(int j) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < j; i++) {
+            sb.append((int) (Math.random() * 9));
+        }
+
+        return sb.toString();
+    }
+
+    private SysUserAgentVo convertToVo(SysUserAgent sysUserAgent) {
+        SysUserAgentVo vo = new SysUserAgentVo();
+        BeanUtils.copyProperties(sysUserAgent, vo);
+        return vo;
+    }
+
+    private void checkIfExists(Long id) {
+        if (sysUserAgentMapper.count(id) <= ROWS_ZERO) {
+            log.warn("find no sys_user_agent by id, id = {}", id);
+            throw new CgzdBaseException("CodeConsEnum.XXX");
+        }
+    }
+
+    private SysUserAgent transferToInsertObj(SysUserAgentDto dto) {
+        SysUserAgent sysUserAgent = new SysUserAgent();
+        BeanUtils.copyProperties(dto, sysUserAgent);
+        LocalDateTime now = LocalDateTime.now();
+        sysUserAgent.setUserId(SnowflakeUtil.init(0));
+        sysUserAgent.setStatus(Boolean.TRUE);
+        sysUserAgent.setIsDel(Boolean.FALSE);
+        sysUserAgent.setCreateUser(1L);// TODO 用户
+        sysUserAgent.setCreateTime(now);
+        sysUserAgent.setUpdateUser(1L);// TODO 用户
+        sysUserAgent.setUpdateTime(now);
+        return sysUserAgent;
+    }
+
+    private SysUserAgent transferToUpdateObj(SysUserAgentDto dto) {
+        SysUserAgent sysUserAgent = new SysUserAgent();
+        BeanUtils.copyProperties(dto, sysUserAgent);
+        LocalDateTime now = LocalDateTime.now();
+        sysUserAgent.setUpdateUser(1L);// TODO 用户
+        sysUserAgent.setUpdateTime(now);
+        return sysUserAgent;
+    }
+
+}
