@@ -80,7 +80,7 @@
 		LEFT JOIN sys_user_role r ON r.user_id = u.user_id
 		LEFT JOIN sys_role_menu rm ON rm.role_id = r.role_id
 		LEFT JOIN sys_menu m ON m.menu_id = rm.menu_id
-		WHERE u.phonenumber = #{userName}
+		WHERE u.user_name = #{userName}
 	</select>
 
 	<insert id="insertUserInfo" parameterType="com.cgzd.domain.account.entity.SysUserInfo" useGeneratedKeys="true" keyProperty="userId">
@@ -160,8 +160,20 @@
     <select id="getSysUserInfoByPhone" resultType="Integer">
         select count(*) from sys_user where phonenumber = #{phoneNumber}
     </select>
+	<select id="selectUserNameByPhone" resultType="java.lang.String">
+		SELECT
+		u.user_name
+	FROM
+		sys_user u
+		LEFT JOIN sys_user_role r ON r.user_id = u.user_id
+		LEFT JOIN sys_role_menu rm ON rm.role_id = r.role_id
+		LEFT JOIN sys_menu m ON m.menu_id = rm.menu_id
+	WHERE
+		u.phonenumber = #{phone}
 
-    <update id="updateSysUserMobile">
+	</select>
+
+	<update id="updateSysUserMobile">
         update sys_user set phonenumber=#{mobile},user_name=#{mobile} where phonenumber=#{oldMobile}
     </update>
 

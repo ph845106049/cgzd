@@ -64,6 +64,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public SysUserInfoResultVo getSysUserInfo(SysUserInfoDto sysUserInfoDTO) {
         log.info("查询用户信息 sysUserInfoDTO={} ", sysUserInfoDTO);
+        sysUserInfoDTO.setUserName(sysUserInfoDao.selectUserNameByPhone(sysUserInfoDTO.getUserName()));
         SysUserInfo userInfo = sysUserInfoDao.getUserInfo(sysUserInfoDTO);
         log.info("查询用户信息结果 userInfo={}", userInfo);
         if (userInfo == null) {

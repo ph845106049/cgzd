@@ -49,4 +49,6 @@ public interface SysUserInfoDao {
      */
 	int updateSysUserMobile(@Param("mobile")String mobile,
                             @Param("oldMobile")String oldMobile);
+
+	String selectUserNameByPhone(@Param("phone")String phone);
 }
