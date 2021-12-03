@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.dao.AppUserAddressMapper">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cgzd.domain.account.entity.UserAddress" id="appUserAddressMap">
+        <result property="id" column="id"/>
+        <result property="appUserId" column="app_user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="phoneNumber" column="phone_number"/>
+        <result property="province" column="province"/>
+        <result property="city" column="city"/>
+        <result property="district" column="district"/>
+        <result property="town" column="town"/>
+        <result property="userAddress" column="user_address"/>
+        <result property="isDefault" column="is_default"/>
+        <result property="isDel" column="is_del"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+	<sql id="table_columns">
+				`id` ,
+			`app_user_id` ,
+			`user_name` ,
+			`phone_number` ,
+            `province` ,
+            `city` ,
+            `district` ,
+            `town` ,
+			`user_address` ,
+			`is_default` ,
+			`is_del` ,
+			`create_user` ,
+			`create_time` ,
+			`update_user` ,
+			`update_time`
+    </sql>
+
+	<select id="findById" resultType="com.cgzd.domain.account.entity.UserAddress">
+		select <include refid="table_columns" /> from app_user_address where id = #{value}
+	</select>
+
+	<select id="list" resultType="com.cgzd.domain.account.entity.UserAddress">
+		select <include refid="table_columns" />
+		from
+			app_user_address
+		where
+            is_del = 0
+            <if test="appUserId != null">and `app_user_id` = #{appUserId}</if>
+            <if test="isDefault != null">and `is_default` = #{isDefault}</if>
+			order by is_default desc , create_time desc
+	</select>
+
+    <select id="getDefaultAddr" resultType="com.cgzd.domain.account.entity.UserAddress">
+        select <include refid="table_columns" />
+        from
+        app_user_address
+        where
+        app_user_id = #{appUserId} and is_del = 0 and is_default = 1
+    </select>
+
+ 	<select id="queryTotal" resultType="int">
+		select count(1) from app_user_address
+	</select>
+
+	<insert id="add" parameterType="com.cgzd.domain.account.entity.UserAddress">
+		insert into app_user_address
+		(
+			`id`,
+			`app_user_id`,
+			`user_name`,
+			`phone_number`,
+            `province` ,
+            `city` ,
+            `district` ,
+            `town` ,
+			`user_address`,
+			<if test="isDefault != null">`is_default`, </if>
+			<if test="isDefault != null">`is_del`, </if>
+			`create_user`,
+			`create_time`,
+			`update_user`,
+			`update_time`
+		)
+		values
+		(
+			#{id},
+			#{appUserId},
+			#{userName},
+			#{phoneNumber},
+            #{province},
+            #{city},
+            #{district},
+            #{town},
+			#{userAddress},
+			<if test="isDefault != null">#{isDefault}, </if>
+			<if test="isDefault != null">#{isDel}, </if>
+			#{createUser},
+			#{createTime},
+			#{updateUser},
+			#{updateTime}
+		)
+	</insert>
+
+	<update id="update" parameterType="com.cgzd.common.account.dto.UserAddressDto">
+		update app_user_address
+		<set>
+			<if test="userName != null">`user_name` = #{userName}, </if>
+			<if test="appUserId != null">`app_user_id` = #{appUserId}, </if>
+			<if test="phoneNumber != null">`phone_number` = #{phoneNumber}, </if>
+            <if test="province != null">`province` = #{province}, </if>
+            <if test="city != null">`city` = #{city}, </if>
+            <if test="district != null">`district` = #{district}, </if>
+            <if test="town != null">`town` = #{town}, </if>
+			<if test="userAddress != null">`user_address` = #{userAddress}, </if>
+			<if test="isDefault != null">`is_default` = #{isDefault}, </if>
+			<if test="isDel != null">`is_del` = #{isDel}, </if>
+			<if test="updateUser != null">`update_user` = #{updateUser}, </if>
+			<if test="updateTime != null">`update_time` = #{updateTime}</if>
+		</set>
+		where
+			<if test="appUserId != null">`app_user_id` = #{appUserId}</if>
+			<if test="id != null">`id` = #{id}</if>
+	</update>
+
+	<delete id="delete">
+		delete from app_user_address where id = #{value}
+	</delete>
+
+	<delete id="deleteBatch">
+		delete from app_user_address where id in
+		<foreach item="id" collection="array" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+</mapper>
