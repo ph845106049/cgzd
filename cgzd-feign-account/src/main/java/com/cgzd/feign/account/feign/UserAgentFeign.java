@@ -32,4 +32,13 @@ public interface UserAgentFeign {
     @PostMapping("/create/v1")
     <T> BaseResponse<T> createSysUserAgent(@RequestBody SysUserAgentDto dto);
 
+    /**
+     * 根据id查询代理商用户
+     *
+     * @param id id
+     * @return success or error
+     */
+    @GetMapping("/get/v1/{id}")
+    BaseResponse<SysUserAgentVo> getSysUserAgentById(@PathVariable("id") Long id);
+
 }

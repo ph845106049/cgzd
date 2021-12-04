@@ -35,6 +35,11 @@ public class UserAgentFeignFallback implements FallbackFactory<UserAgentFeign> {
             public <T> BaseResponse<T> createSysUserAgent(SysUserAgentDto dto) {
                 return null;
             }
+
+            @Override
+            public BaseResponse<SysUserAgentVo> getSysUserAgentById(Long id) {
+                return null;
+            }
         };
     }
 }
