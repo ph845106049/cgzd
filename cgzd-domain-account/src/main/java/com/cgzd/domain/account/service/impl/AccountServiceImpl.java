@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserInfoResultVo;
 import com.cgzd.common.account.vo.SysUserInfoVo;
 import com.cgzd.domain.account.dao.AppUserInfoDao;
@@ -28,10 +29,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 
 /**
@@ -393,6 +391,12 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public BaseResponse<List<SysUserInfoVo>> getSysUserByIds(List<Long> userIds) {
         return BaseResponse.success(sysUserInfoDao.getSysUserByIds(userIds));
+    }
+
+    @Override
+    public BaseResponse<List<SysUserDictVo>> getSysUserDicts() {
+        List<SysUserDictVo> dicts = sysUserInfoDao.selectAllSysUserDicts();
+        return BaseResponse.success(dicts == null ? Collections.emptyList() : dicts);
     }
 
 }

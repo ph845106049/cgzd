@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserInfoResultVo;
 import com.cgzd.common.account.vo.SysUserInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -105,4 +106,10 @@ public interface AccountService {
 	 * @return: com.cgzd.common.pojo.base.vo.BaseResponse<com.cgzd.domain.account.entity.SysUserInfo>
 	*/
 	BaseResponse<List<SysUserInfoVo>> getSysUserByIds(List<Long> userIds);
+
+	/**
+     * 获取所有用户字典
+     * @return 所有用户
+     */
+    BaseResponse<List<SysUserDictVo>> getSysUserDicts();
 }

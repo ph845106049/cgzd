@@ -11,6 +11,7 @@ import com.cgzd.common.pojo.message.dto.sms.SmsCodeDTO;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.RedisService;
 import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.common.util.ruoyi.RuoYiSecurityUtils;
 import com.cgzd.domain.account.dao.SysUserAgentMapper;
 import com.cgzd.domain.account.entity.SysUserAgent;
 import com.cgzd.domain.account.service.SysUserAgentService;
@@ -119,6 +120,8 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
             // 验证码写入redis
             String key = String.format("%s%s", REDIS_CHANGE_PASSWORD_CODE, phone);
             redisUtil.setCacheObject(key, code, RedisConstant.LOGIN_CODE_KEY_EXPIRED_TIME, TimeUnit.SECONDS);
+            log.info("change password, phone = {}, valid code {}", phone, code);
+            return;
         }
         throw new CgzdBaseException(CodeConsEnum.SEND_CODE_ERROR);
     }
@@ -131,11 +134,16 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
             throw new CgzdBaseException(CodeConsEnum.CHECK_CODE_ERROR);
         }
         if (!dto.getPassword().equals(dto.getPassword2())) {
-            throw new CgzdBaseException(1, "两次输入的密码不一致");
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "两次输入的密码不一致");
         }
-        // TODO 加密
-        SysUserAgent sysUserAgent = SysUserAgent.builder().account(dto.getPhone()).password(dto.getPassword())
-                .userId(1L).updateTime(LocalDateTime.now()).build();
+        SysUserAgent agent = sysUserAgentMapper.selectByAccount(dto.getPhone());
+        if (agent == null) {
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "手机号码不是系统中的账户，请检查");
+        }
+        // 加密
+        String encrypt = RuoYiSecurityUtils.encryptPassword(dto.getPassword());
+        SysUserAgent sysUserAgent = SysUserAgent.builder().userId(agent.getUserId()).password(encrypt)
+                .updateUser(1L).updateTime(LocalDateTime.now()).build();
         // 更新 ---> 失败，抛出异常
         if (sysUserAgentMapper.updateById(sysUserAgent) <= ROWS_ZERO) {
             throw new CgzdBaseException(1, "更新代理商用户密码失败");

@@ -3,6 +3,7 @@ package com.cgzd.domain.account.dao;
 import java.util.List;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserInfoVo;
 import com.cgzd.domain.account.entity.SysUserInfo;
 import org.apache.ibatis.annotations.Mapper;
@@ -51,4 +52,11 @@ public interface SysUserInfoDao {
                             @Param("oldMobile")String oldMobile);
 
 	String selectUserNameByPhone(@Param("phone")String phone);
+
+	/**
+     * 获取所有用户字典
+     * @return 所有用户
+     */
+	List<SysUserDictVo> selectAllSysUserDicts();
+
 }

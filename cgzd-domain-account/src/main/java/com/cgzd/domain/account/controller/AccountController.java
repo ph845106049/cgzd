@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserInfoResultVo;
 import com.cgzd.common.account.vo.SysUserInfoVo;
 import com.cgzd.domain.account.service.AccountService;
@@ -111,6 +112,15 @@ public class AccountController {
     @PostMapping("/get/sysUsers/v1")
     BaseResponse<List<SysUserInfoVo>> getSysUserByIds(@RequestBody List<Long> userIds){
         return accountService.getSysUserByIds(userIds);
+    }
+
+    /**
+     * 获取所有中台用户字典（下拉展示）
+     * @return 所有用户
+     */
+    @GetMapping("/get/sysUserDict/v1")
+    BaseResponse<List<SysUserDictVo>> getSysUserDicts(){
+        return accountService.getSysUserDicts();
     }
 
 }
