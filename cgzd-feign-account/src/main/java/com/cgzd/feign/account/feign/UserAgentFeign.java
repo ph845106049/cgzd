@@ -21,7 +21,7 @@ public interface UserAgentFeign {
      * @return success or error
      */
     @GetMapping("/getByAccount/v1")
-    BaseResponse<SysUserAgentVo> getByAccount(@RequestParam String account);
+    BaseResponse<SysUserAgentVo> getByAccount(@RequestParam("account") String account);
 
     /**
     * 创建代理商用户
