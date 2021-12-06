@@ -3,8 +3,10 @@ package com.cgzd.domain.account.dao;
 import java.util.List;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.vo.AppUserBaseVo;
 import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserInfoVo;
+import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysUserInfo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -20,11 +22,7 @@ public interface SysUserInfoDao {
 
 	SysUserInfo getUserInfo(@RequestParam("sysUserInfoDTO") SysUserInfoDto sysUserInfoDTO);
 
-	int delUser(@RequestParam("id") String id);
-
-	int updateSelectiveUser(UserInfoDTO userInfoDTO);
-
-	List<UserInfoDO> getUserInfoList();
+	AppUserInfo getAppUserById(Long userId);
 
 	/**
 	 * @param userIds

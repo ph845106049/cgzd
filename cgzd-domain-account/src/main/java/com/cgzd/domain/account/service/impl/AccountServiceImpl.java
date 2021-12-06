@@ -4,10 +4,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
-import com.cgzd.common.account.vo.AppUserInfoVo;
-import com.cgzd.common.account.vo.SysUserDictVo;
-import com.cgzd.common.account.vo.SysUserInfoResultVo;
-import com.cgzd.common.account.vo.SysUserInfoVo;
+import com.cgzd.common.account.vo.*;
 import com.cgzd.domain.account.dao.AppUserInfoDao;
 import com.cgzd.domain.account.dao.SysUserInfoDao;
 import com.cgzd.domain.account.entity.AppUserInfo;
@@ -30,6 +27,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 /**
@@ -391,6 +390,17 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public BaseResponse<List<SysUserInfoVo>> getSysUserByIds(List<Long> userIds) {
         return BaseResponse.success(sysUserInfoDao.getSysUserByIds(userIds));
+    }
+
+    @Override
+    public BaseResponse<AppUserBaseVo> getAppUserInfoByUserId(Long userId) {
+        List<AppUserInfo> users = appUserInfoDao.findAppUserInfoByUserIdList(Collections.singletonList(userId));
+        if (CollectionUtils.isEmpty(users)) {
+            return BaseResponse.error(CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_USER_ID.getCode(), CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_USER_ID.getMsg());
+        }
+        AppUserBaseVo baseVo = new AppUserBaseVo();
+        BeanUtils.copyProperties(users.get(0), baseVo);
+        return BaseResponse.success(baseVo);
     }
 
     @Override

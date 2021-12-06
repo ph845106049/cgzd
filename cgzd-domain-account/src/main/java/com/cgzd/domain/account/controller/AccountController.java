@@ -3,15 +3,13 @@ package com.cgzd.domain.account.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
-import com.cgzd.common.account.vo.AppUserInfoVo;
-import com.cgzd.common.account.vo.SysUserDictVo;
-import com.cgzd.common.account.vo.SysUserInfoResultVo;
-import com.cgzd.common.account.vo.SysUserInfoVo;
+import com.cgzd.common.account.vo.*;
 import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -98,6 +96,16 @@ public class AccountController {
     }
 
     /**
+	 * 根据id查询用户信息
+	 * @param userId 用户id
+	 * @return 用户信息
+	 */
+    @GetMapping("/get/appUserInfo/v1")
+    BaseResponse<AppUserBaseVo> getAppUserInfoByUserId(@RequestHeader(value = "userId") Long userId){
+        return accountService.getAppUserInfoByUserId(userId);
+    }
+
+    /**
      * crm系统创建的用户信息同步
      *
      * @param dto
@@ -122,5 +130,7 @@ public class AccountController {
     BaseResponse<List<SysUserDictVo>> getSysUserDicts(){
         return accountService.getSysUserDicts();
     }
+
+
 
 }
