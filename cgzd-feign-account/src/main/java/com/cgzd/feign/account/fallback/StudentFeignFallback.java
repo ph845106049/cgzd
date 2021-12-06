@@ -41,6 +41,11 @@ public class StudentFeignFallback implements FallbackFactory<StudentFeign> {
             public BaseResponse<SysStudentVo> createStudent(String userId) {
                 return null;
             }
+
+            @Override
+            public BaseResponse<com.cgzd.common.account.vo.SysStudentVo> getStudent(Long userId) {
+                return null;
+            }
         };
     }
 }
