@@ -41,7 +41,16 @@ public interface SysStudentService {
     SysStudentVo getStudentById(Long id);
 
     /**
+     * 根据用户id查询学员信息
+     *
+     * @param userId 用户id
+     * @return 学员信息
+     */
+    SysStudentVo getStudentByUserId(Long userId);
+
+    /**
      * 校验学员是否存在
+     *
      * @param id 学员id
      */
     void checkIdExists(String id);

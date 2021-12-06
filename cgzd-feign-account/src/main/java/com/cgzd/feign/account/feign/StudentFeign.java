@@ -5,9 +5,7 @@ import com.cgzd.common.pojo.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.StudentFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -34,6 +32,15 @@ public interface StudentFeign {
      * @return success or error
      */
     @PostMapping("/system/create/v1/userId/{userId}")
-    public BaseResponse<SysStudentVo> createStudent(@PathVariable("userId") String userId);
+    BaseResponse<SysStudentVo> createStudent(@PathVariable("userId") String userId);
+
+    /**
+     * 根据用户id查询学员信息
+     *
+     * @param userId 用户id
+     * @return 学员信息
+     */
+    @GetMapping("/system/getByUserId/v1")
+    BaseResponse<com.cgzd.common.account.vo.SysStudentVo> getStudent(@RequestParam("userId") Long userId);
 
 }

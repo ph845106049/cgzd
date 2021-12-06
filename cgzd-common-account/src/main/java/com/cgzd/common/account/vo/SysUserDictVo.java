@@ -1,5 +1,6 @@
 package com.cgzd.common.account.vo;
 
+import com.cgzd.common.serializer.LongToString;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -20,6 +21,7 @@ public class SysUserDictVo {
     /**
      * 用户id
      */
+    @LongToString
     private Long userId;
 
     /**

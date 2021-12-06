@@ -4,10 +4,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
-import com.cgzd.common.account.vo.AppUserInfoVo;
-import com.cgzd.common.account.vo.SysUserDictVo;
-import com.cgzd.common.account.vo.SysUserInfoResultVo;
-import com.cgzd.common.account.vo.SysUserInfoVo;
+import com.cgzd.common.account.vo.*;
 import com.cgzd.domain.account.dao.AppUserInfoDao;
 import com.cgzd.domain.account.dao.SysUserInfoDao;
 import com.cgzd.domain.account.entity.AppUserInfo;
@@ -25,11 +22,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 /**
@@ -52,6 +52,24 @@ public class AccountServiceImpl implements AccountService {
     private final BeanCopierUtil convert;
 
     private final MarketFeign marketFeign;
+
+    /**
+     * 默认用户头像 - 男
+     */
+    @Value("${avatar.default.manAvatar}")
+    private String manAvatar;
+
+    /**
+     * 默认用户头像 - 女
+     */
+    @Value("${avatar.default.womanAvatar}")
+    private String womanAvatar;
+
+    /**
+     * 默认用户头像 - 未知
+     */
+    @Value("${avatar.default.unKnowAvatar}")
+    private String unKnowAvatar;
 
     /**
      * 查询用户信息
@@ -159,12 +177,12 @@ public class AccountServiceImpl implements AccountService {
     }
 
     private String getAvatar(String sex) {
-        // TODO 默认头像地址
+        // 默认头像地址
         switch (sex) {
-            case "1": return "";
-            case "2": return "";
-            case "3": return "";
-            default: return "";
+            case "1": return manAvatar;
+            case "2": return womanAvatar;
+            case "3": return unKnowAvatar;
+            default: return unKnowAvatar;
         }
     }
 
@@ -391,6 +409,17 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public BaseResponse<List<SysUserInfoVo>> getSysUserByIds(List<Long> userIds) {
         return BaseResponse.success(sysUserInfoDao.getSysUserByIds(userIds));
+    }
+
+    @Override
+    public BaseResponse<AppUserBaseVo> getAppUserInfoByUserId(Long userId) {
+        List<AppUserInfo> users = appUserInfoDao.findAppUserInfoByUserIdList(Collections.singletonList(userId));
+        if (CollectionUtils.isEmpty(users)) {
+            return BaseResponse.error(CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_USER_ID.getCode(), CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_USER_ID.getMsg());
+        }
+        AppUserBaseVo baseVo = new AppUserBaseVo();
+        BeanUtils.copyProperties(users.get(0), baseVo);
+        return BaseResponse.success(baseVo);
     }
 
     @Override

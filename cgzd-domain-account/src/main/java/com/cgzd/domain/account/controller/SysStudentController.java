@@ -84,6 +84,18 @@ public class SysStudentController {
     }
 
     /**
+     * 根据用户id查询学员信息
+     *
+     * @param userId 用户id
+     * @return 学员信息
+     */
+    @GetMapping("/system/getByUserId/v1")
+        public BaseResponse<SysStudentVo> getStudent(@RequestParam Long userId) {
+        log.info("get student info by user_id, id = {}", userId);
+        return result(() -> BaseResponse.success(sysStudentService.getStudentByUserId(userId)));
+    }
+
+    /**
      * 根据学员id查询手机号
      *
      * @param id 学员id

@@ -179,6 +179,14 @@ public class SysStudentServiceImpl implements SysStudentService {
     }
 
     @Override
+    public SysStudentVo getStudentByUserId(Long userId) {
+        // 查询学员信息
+        SysStudent sysStudent = sysStudentMapper.selectByUserId(userId);
+        // 封装返回Vo
+        return sysStudent == null ? null : convertToVo(sysStudent);
+    }
+
+    @Override
     public List<SysStudentItemVo> getStudentsByIdList(List<Long> idList) {
         if (CollectionUtils.isEmpty(idList)) {
             return Collections.emptyList();
