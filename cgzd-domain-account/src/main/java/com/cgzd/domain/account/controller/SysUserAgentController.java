@@ -75,8 +75,8 @@ public class SysUserAgentController {
      * @param phone 手机号
      * @return success or error
      */
-    @PostMapping("/sendValidCode/v1")
-    public <T> BaseResponse<T> sendValidCode(@RequestBody String phone) {
+    @GetMapping("/sendValidCode/v1")
+    public <T> BaseResponse<T> sendValidCode(@RequestParam String phone) {
         return result(() -> {
             sysUserAgentService.sendValidCode(phone);
             return BaseResponse.success();
