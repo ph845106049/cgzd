@@ -53,9 +53,9 @@ public class SysStudentItemVo {
     private Integer age;
 
     /**
-     * 课程数
+     * 项目数
      */
-    private Integer courseCount;
+    private Integer projectCount;
 
     /**
      * 累计学习时长（分钟）
