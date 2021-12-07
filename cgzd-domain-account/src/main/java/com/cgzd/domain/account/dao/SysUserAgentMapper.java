@@ -23,6 +23,13 @@ public interface SysUserAgentMapper {
     int insert(SysUserAgent record);
 
     /**
+     * 动态插入代理商用户
+     * @param record 实体
+     * @return 成功行数
+     */
+    int insertSelective(SysUserAgent record);
+
+    /**
      * 根据id更新代理商用户
      *
      * @param record 更新实体

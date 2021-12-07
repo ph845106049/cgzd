@@ -87,6 +87,121 @@
         )
     </insert>
 
+    <insert id="insertSelective">
+        INSERT INTO sys_user_agent (
+            <if test="userId != null">
+                `user_id`,
+            </if>
+            <if test="account != null">
+                `account`,
+            </if>
+            <if test="userName != null">
+                `user_name`,
+            </if>
+            <if test="nickName != null">
+                `nick_name`,
+            </if>
+            <if test="email != null">
+                `email`,
+            </if>
+            <if test="phone != null">
+                `phone`,
+            </if>
+            <if test="sex != null">
+                `sex`,
+            </if>
+            <if test="avatar != null">
+                `avatar`,
+            </if>
+            <if test="password != null">
+                `password`,
+            </if>
+            <if test="remark != null">
+                `remark`,
+            </if>
+            <if test="status != null">
+                `status`,
+            </if>
+            <if test="loginIp != null">
+                `login_ip`,
+            </if>
+            <if test="loginDate != null">
+                `login_date`,
+            </if>
+            <if test="isDel != null">
+                `is_del`,
+            </if>
+            <if test="createUser != null">
+                `create_user`,
+            </if>
+            <if test="createTime != null">
+                `create_time`,
+            </if>
+            <if test="updateUser != null">
+                `update_user`,
+            </if>
+            <if test="updateTime != null">
+                `update_time`
+            </if>
+        )
+        VALUES (
+            <if test="userId != null">
+                #{userId},
+            </if>
+            <if test="account != null">
+                #{account},
+            </if>
+            <if test="userName != null">
+                #{userName},
+            </if>
+            <if test="nickName != null">
+                #{nickName},
+            </if>
+            <if test="email != null">
+                #{email},
+            </if>
+            <if test="phone != null">
+                #{phone},
+            </if>
+            <if test="sex != null">
+                #{sex},
+            </if>
+            <if test="avatar != null">
+                #{avatar},
+            </if>
+            <if test="password != null">
+                #{password},
+            </if>
+            <if test="remark != null">
+                #{remark},
+            </if>
+            <if test="status != null">
+                #{status},
+            </if>
+            <if test="loginIp != null">
+                #{loginIp},
+            </if>
+            <if test="loginDate != null">
+                #{loginDate},
+            </if>
+            <if test="isDel != null">
+                #{isDel},
+            </if>
+            <if test="createUser != null">
+                #{createUser},
+            </if>
+            <if test="createTime != null">
+                #{createTime},
+            </if>
+            <if test="updateUser != null">
+                #{updateUser},
+            </if>
+            <if test="updateTime != null">
+                #{updateTime}
+            </if>
+        )
+    </insert>
+
     <update id="updateById" parameterType="com.cgzd.domain.account.entity.SysUserAgent">
         update sys_user_agent
         <set>

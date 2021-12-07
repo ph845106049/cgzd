@@ -25,6 +25,8 @@ import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * <p>
@@ -41,7 +43,12 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
     /**
      * 修改密码时的redis验证码key
      */
-    public static final String REDIS_CHANGE_PASSWORD_CODE = "cgzd:agent:changePassword:code:";
+    private static final String REDIS_CHANGE_PASSWORD_CODE = "cgzd:agent:changePassword:code:";
+
+    /**
+     * 密码校验正则（必须含有数字和字母）
+     */
+    private static final Pattern p = Pattern.compile("^(?![0-9]+$)(?![a-zA-Z]+$)$");
     /**
      * sql执行结果行数为0
      */
@@ -64,10 +71,15 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
 
     @Override
     public void createSysUserAgent(SysUserAgentDto dto) {
+        // 如果已有用户，忽略此请求
+        SysUserAgent agent = sysUserAgentMapper.selectByAccount(dto.getAccount());
+        if (agent != null) {
+            return;
+        }
         // 封装实体
         SysUserAgent sysUserAgent = transferToInsertObj(dto);
         // 插入
-        if (sysUserAgentMapper.insert(sysUserAgent) <= ROWS_ZERO) {
+        if (sysUserAgentMapper.insertSelective(sysUserAgent) <= ROWS_ZERO) {
             throw new CgzdBaseException("CodeConsEnum.XXX");
         }
     }
@@ -128,13 +140,16 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
 
     @Override
     public void changePassword(SysUserAgentChangePasswordDto dto) {
+        if (!checkPassword(dto.getPassword()) || !checkPassword(dto.getPassword2())) {
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "密码必须同时包含数字和字母");
+        }
+        if (!dto.getPassword().equals(dto.getPassword2())) {
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "两次输入的密码不一致");
+        }
         // 获取缓存中的验证码并校验和客户端传递的是否一致
         String verificationCode = redisUtil.getSpliceKeyCache(REDIS_CHANGE_PASSWORD_CODE, dto.getPhone());
         if (StringUtils.isEmpty(verificationCode) || !verificationCode.equals(dto.getCheckCode())) {
             throw new CgzdBaseException(CodeConsEnum.CHECK_CODE_ERROR);
-        }
-        if (!dto.getPassword().equals(dto.getPassword2())) {
-            throw new CgzdBaseException(CodeCons.ERROR_CODE, "两次输入的密码不一致");
         }
         SysUserAgent agent = sysUserAgentMapper.selectByAccount(dto.getPhone());
         if (agent == null) {
@@ -148,6 +163,17 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         if (sysUserAgentMapper.updateById(sysUserAgent) <= ROWS_ZERO) {
             throw new CgzdBaseException(1, "更新代理商用户密码失败");
         }
+    }
+
+    private static boolean checkPassword(String password) {
+        Matcher matcher = p.matcher(password);
+        return matcher.matches();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(checkPassword("aaaaaaa"));
+        System.out.println(checkPassword("111"));
+        System.out.println(checkPassword("1111111aa"));
     }
 
     /**
