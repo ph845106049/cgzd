@@ -166,14 +166,9 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
     }
 
     private static boolean checkPassword(String password) {
-        Matcher matcher = p.matcher(password);
-        return matcher.matches();
-    }
-
-    public static void main(String[] args) {
-        System.out.println(checkPassword("aaaaaaa"));
-        System.out.println(checkPassword("111"));
-        System.out.println(checkPassword("1111111aa"));
+        return true;
+//        Matcher matcher = p.matcher(password);
+//        return matcher.matches();
     }
 
     /**
