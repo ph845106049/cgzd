@@ -96,7 +96,7 @@
         <if test="firstOrderEndTime != null">
             and ss.first_order_time &lt;= #{firstOrderEndTime}
         </if>
-
+        order by ss.first_order_time desc
     </select>
 
     <select id="selectByUserId" resultType="com.cgzd.domain.account.entity.SysStudent">
