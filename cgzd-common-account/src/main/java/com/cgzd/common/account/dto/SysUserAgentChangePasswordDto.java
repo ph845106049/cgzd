@@ -38,8 +38,8 @@ public class SysUserAgentChangePasswordDto {
     /**
     * 新密码
     */
-    @NotBlank(message = "新密码不能为空")
     @Length(min = 6, max = 16, message = "密码长度必须为6~16位")
+    @NotBlank(message = "新密码不能为空")
     private String password;
 
     /**

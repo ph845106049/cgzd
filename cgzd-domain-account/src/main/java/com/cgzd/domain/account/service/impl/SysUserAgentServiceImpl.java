@@ -48,7 +48,7 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
     /**
      * 密码校验正则（必须含有数字和字母）
      */
-    private static final Pattern p = Pattern.compile("^(?![0-9]+$)(?![a-zA-Z]+$)$");
+    private static final Pattern p = Pattern.compile("^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]+$");
     /**
      * sql执行结果行数为0
      */
@@ -140,9 +140,8 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
 
     @Override
     public void changePassword(SysUserAgentChangePasswordDto dto) {
-        if (!checkPassword(dto.getPassword()) || !checkPassword(dto.getPassword2())) {
-            throw new CgzdBaseException(CodeCons.ERROR_CODE, "密码必须同时包含数字和字母");
-        }
+        checkPassword(dto.getPassword());
+        checkPassword(dto.getPassword2());
         if (!dto.getPassword().equals(dto.getPassword2())) {
             throw new CgzdBaseException(CodeCons.ERROR_CODE, "两次输入的密码不一致");
         }
@@ -165,10 +164,14 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         }
     }
 
-    private static boolean checkPassword(String password) {
-        return true;
-//        Matcher matcher = p.matcher(password);
-//        return matcher.matches();
+    private void checkPassword(String password) {
+        if (password.length() < 6 || password.length() > 16) {
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "密码长度必须为6~16位");
+        }
+        Matcher matcher = p.matcher(password);
+        if (!matcher.matches()) {
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "密码必须同时包含数字和字母");
+        }
     }
 
     /**
