@@ -1,5 +1,6 @@
 package com.cgzd.feign.account.fallback;
 
+import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.pojo.account.dto.AppUserInfoDTO;
 import com.cgzd.common.pojo.account.dto.SysUserInfoDTO;
 import com.cgzd.common.pojo.account.entity.AppUserInfo;
@@ -89,6 +90,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
 
             @Override
             public BaseResponse<List<SysUserInfo>> getSysUserByUserIds(List<Long> userIds) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<List<SysUserDictVo>> getUsernames(List<Long> userIds) {
                 return null;
             }
         };

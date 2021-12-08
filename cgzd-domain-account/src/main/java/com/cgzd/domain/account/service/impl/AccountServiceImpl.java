@@ -428,4 +428,16 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.success(dicts == null ? Collections.emptyList() : dicts);
     }
 
+    @Override
+    public BaseResponse<List<SysUserDictVo>> getUsernames(List<Long> userIds) {
+        if (CollectionUtils.isEmpty(userIds)) {
+            return BaseResponse.success(Collections.emptyList());
+        }
+        List<SysUserDictVo> result = sysUserInfoDao.selectUserNameByUserIds(userIds);
+        if (CollectionUtils.isEmpty(result)) {
+            return BaseResponse.success(Collections.emptyList());
+        }
+        return BaseResponse.success(result);
+    }
+
 }

@@ -9,7 +9,6 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
-import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -131,6 +130,14 @@ public class AccountController {
         return accountService.getSysUserDicts();
     }
 
-
+     /**
+	 * 批量查询用户名称
+	 * @param userIds 用户id列表
+	 * @return 用户名称列表
+	 */
+    @GetMapping("/get/getUsernames/v1")
+    BaseResponse<List<SysUserDictVo>> getUsernames(@RequestParam("userIds") List<Long> userIds) {
+        return accountService.getUsernames(userIds);
+    }
 
 }
