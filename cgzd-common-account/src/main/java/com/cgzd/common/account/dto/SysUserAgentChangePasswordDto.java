@@ -2,6 +2,7 @@ package com.cgzd.common.account.dto;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.hibernate.validator.constraints.Length;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
@@ -38,12 +39,14 @@ public class SysUserAgentChangePasswordDto {
     * 新密码
     */
     @NotBlank(message = "新密码不能为空")
+    @Length(min = 6, max = 16, message = "密码长度必须为6~16位")
     private String password;
 
     /**
     * 再次输入的新密码
     */
     @NotBlank(message = "确认密码不能为空")
+    @Length(min = 6, max = 16, message = "密码长度必须为6~16位")
     private String password2;
 
 }

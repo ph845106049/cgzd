@@ -14,7 +14,6 @@ import com.cgzd.domain.account.service.SysStudentTagService;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.pojo.order.entity.OrderGoodsCourse;
 import com.cgzd.common.pojo.system.market.vo.CustomerInfoVO;
 import com.cgzd.common.pojo.system.market.vo.CustomerLinkmanVO;
 import com.cgzd.common.util.DateUtil;
@@ -22,7 +21,8 @@ import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.bean.BeanUtils;
 import com.cgzd.feign.market.feign.MarketFeign;
 import com.cgzd.feign.order.feign.OrderFeign;
-import com.cgzd.order.common.vo.OrderProjectCourseVo;
+import com.cgzd.learning.feign.UserProjectFeign;
+import com.cgzd.learning.feign.UserResourceRecordFeign;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -64,6 +64,12 @@ public class SysStudentServiceImpl implements SysStudentService {
 
     @Resource
     private OrderFeign orderFeign;
+
+    @Resource
+    private UserProjectFeign userProjectFeign;
+
+    @Resource
+    private UserResourceRecordFeign userResourceRecordFeign;
 
     @Override
     public SysStudentVo createStudent(String userId) {
@@ -117,31 +123,45 @@ public class SysStudentServiceImpl implements SysStudentService {
         if (CollectionUtils.isEmpty(list)) {
             return new PageInfo<>(Collections.emptyList());
         }
-        // 获取课程信息
         List<Long> userIds = list.stream().map(l -> Long.valueOf(l.getUserId())).collect(Collectors.toList());
-        Map<String, List<OrderProjectCourseVo>> courseInfos = getCourseInfos(userIds);
+        // 获取学员项目数
+        Map<Long, Integer> projectCounts = getProjectCounts(userIds);
+        // 获取学员已学习时长
+        Map<Long, Integer> durations = getDurations(userIds);
         // 参数赋值
         list.forEach(vo -> {
             vo.setAge(DateUtil.getAge(vo.getBirthday()));
-            // 设置课程数
-            List<OrderProjectCourseVo> courses = courseInfos.get(String.valueOf(vo.getUserId()));
-            vo.setCourseCount(courses != null ? courses.size() : 0);
+            // 设置项目数
+            Integer count = projectCounts.get(Long.valueOf(vo.getUserId()));
+            vo.setProjectCount(count == null ? 0 : count);
             // TODO 设置课程顾问
             vo.setCourseConsultant("无");
-            // TODO 设置学习时长
-            vo.setLearningTime(0);
+            // 设置学习时长RF
+            Integer duration = durations.get(Long.valueOf(vo.getUserId()));
+            vo.setLearningTime(duration == null ? 0 : duration);
             // 手机号脱敏
             vo.setPhone(hidePhone(vo.getPhone()));
         });
         return new PageInfo<>(list);
     }
 
-    private Map<String, List<OrderProjectCourseVo>> getCourseInfos(List<Long> userIds) {
-        BaseResponse<Map<String, List<OrderProjectCourseVo>>> result = orderFeign.getOrderCourseByUserId(userIds);
-        log.info("get course list by user_id list, parameter = {}, result = {}", JSONObject.toJSONString(userIds)
+    private Map<Long, Integer> getProjectCounts(List<Long> userIds) {
+        BaseResponse<Map<Long, Integer>> result = userProjectFeign.countByUserIds(userIds);
+        log.info("get project count by user_id list, parameter = {}, result = {}", JSONObject.toJSONString(userIds)
                 , JSONObject.toJSONString(result));
         if (result == null || result.getData() == null) {
-            log.warn("can not find course infos by user_id list, parameter = {}", JSONObject.toJSONString(userIds));
+            log.warn("can not find project count by user_id list, parameter = {}", JSONObject.toJSONString(userIds));
+            return new HashMap<>();
+        }
+        return result.getData();
+    }
+
+    private Map<Long, Integer> getDurations(List<Long> userIds) {
+        BaseResponse<Map<Long, Integer>> result = userResourceRecordFeign.durationByUserId(userIds);
+        log.info("get durations by user_id list, parameter = {}, result = {}", JSONObject.toJSONString(userIds)
+                , JSONObject.toJSONString(result));
+        if (result == null || result.getData() == null) {
+            log.warn("can not find durations by user_id list, parameter = {}", JSONObject.toJSONString(userIds));
             return new HashMap<>();
         }
         return result.getData();
