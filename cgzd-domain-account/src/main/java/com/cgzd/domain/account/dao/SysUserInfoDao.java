@@ -22,8 +22,6 @@ public interface SysUserInfoDao {
 
 	SysUserInfo getUserInfo(@RequestParam("sysUserInfoDTO") SysUserInfoDto sysUserInfoDTO);
 
-	AppUserInfo getAppUserById(Long userId);
-
 	/**
 	 * @param userIds
 	 * @description 批量查询
@@ -57,4 +55,10 @@ public interface SysUserInfoDao {
      */
 	List<SysUserDictVo> selectAllSysUserDicts();
 
+	/**
+	 * 批量查询用户名称
+	 * @param userIds 用户id列表
+	 * @return 用户名称列表
+	 */
+	List<SysUserDictVo> selectUserNameByUserIds(@Param("userIds") List<Long> userIds);
 }
