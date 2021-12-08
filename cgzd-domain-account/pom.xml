@@ -221,7 +221,7 @@
         </dependency>
 
         <dependency>
-            <groupId>com.cgzd</groupId>
+            <groupId>com.cgzd.market</groupId>
             <artifactId>cgzd-feign-market</artifactId>
             <version>${cgzd.version}</version>
         </dependency>

@@ -40,7 +40,7 @@ public class SysStudentController {
      */
     @PostMapping("/system/create/v1/userId/{userId}")
     public BaseResponse<SysStudentVo> createStudent(@PathVariable String userId) {
-        log.info("create student, userId = {}", userId);
+        log.info("创建学员, userId = {}", userId);
         return result(() -> BaseResponse.success(sysStudentService.createStudent(userId)));
     }
 

@@ -6,6 +6,8 @@ import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
+import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
+import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.domain.account.dao.SysStudentMapper;
 import com.cgzd.domain.account.entity.SysStudent;
 import com.cgzd.domain.account.service.AccountService;
@@ -14,8 +16,6 @@ import com.cgzd.domain.account.service.SysStudentTagService;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.pojo.system.market.vo.CustomerInfoVO;
-import com.cgzd.common.pojo.system.market.vo.CustomerLinkmanVO;
 import com.cgzd.common.util.DateUtil;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.bean.BeanUtils;
@@ -95,7 +95,7 @@ public class SysStudentServiceImpl implements SysStudentService {
 
     private CustomerInfoVO getCustomer(Long id) {
         BaseResponse<CustomerInfoVO> result = marketFeign.infoByUserId(id);
-        log.info("get customer by user id, result = {}", result);
+        log.info("获取潜客信息, result = {}", result);
         if (result != null && result.getData() != null) {
             return result.getData();
         }
