@@ -117,7 +117,7 @@
 	</insert>
 
 	<!--批量查询-->
-    <select id="getSysUserByIds" resultType="com.cgzd.common.account.vo.SysUserInfoVo">
+    <select id="getSysUserByIds" resultType="com.cgzd.common.account.vo.SysUserItemVo">
 		select <include refid="selectUserInfoVo" /> from sys_user
 		<where>
 			del_flag = 0

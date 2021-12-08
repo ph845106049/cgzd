@@ -117,7 +117,7 @@ public class AccountController {
     }
 
     @PostMapping("/get/sysUsers/v1")
-    BaseResponse<List<SysUserInfoVo>> getSysUserByIds(@RequestBody List<Long> userIds){
+    BaseResponse<List<SysUserItemVo>> getSysUserByUserIds(@RequestBody List<Long> userIds){
         return accountService.getSysUserByIds(userIds);
     }
 

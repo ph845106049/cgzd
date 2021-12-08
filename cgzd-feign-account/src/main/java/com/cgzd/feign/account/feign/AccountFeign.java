@@ -1,6 +1,7 @@
 package com.cgzd.feign.account.feign;
 
 import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.common.pojo.account.dto.AppUserInfoDTO;
 import com.cgzd.common.pojo.account.dto.SysUserInfoDTO;
 import com.cgzd.common.pojo.account.entity.AppUserInfo;
@@ -101,7 +102,7 @@ public interface AccountFeign {
      * @return: com.cgzd.common.pojo.base.vo.BaseResponse
     */
     @PostMapping("/get/sysUsers/v1")
-    BaseResponse<List<SysUserInfo>> getSysUserByUserIds(@RequestBody List<Long> userIds);
+    BaseResponse<List<SysUserItemVo>> getSysUserByUserIds(@RequestBody List<Long> userIds);
 
 
     /**

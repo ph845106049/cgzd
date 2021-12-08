@@ -1,19 +1,14 @@
 package com.cgzd.domain.account.dao;
 
-import java.util.List;
-
 import com.cgzd.common.account.dto.SysUserInfoDto;
-import com.cgzd.common.account.vo.AppUserBaseVo;
 import com.cgzd.common.account.vo.SysUserDictVo;
-import com.cgzd.common.account.vo.SysUserInfoVo;
-import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.domain.account.entity.SysUserInfo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.cgzd.common.pojo.user.entity.UserInfoDO;
-import com.cgzd.common.pojo.user.dto.UserInfoDTO;
+import java.util.List;
 
 @Mapper
 public interface SysUserInfoDao {
@@ -29,7 +24,7 @@ public interface SysUserInfoDao {
 	 * @updateTime 2021/11/8
 	 * @return: com.cgzd.common.pojo.base.vo.BaseResponse<com.cgzd.domain.account.entity.SysUserInfo>
 	 */
-	List<SysUserInfoVo> getSysUserByIds(@Param("userIds") List<Long> userIds);
+	List<SysUserItemVo> getSysUserByIds(@Param("userIds") List<Long> userIds);
 
 	/**
 	 * 根据手机号查询用户数量

@@ -102,7 +102,7 @@ public interface AccountService {
 	 * @updateTime 2021/11/8
 	 * @return: com.cgzd.common.pojo.base.vo.BaseResponse<com.cgzd.domain.account.entity.SysUserInfo>
 	*/
-	BaseResponse<List<SysUserInfoVo>> getSysUserByIds(List<Long> userIds);
+	BaseResponse<List<SysUserItemVo>> getSysUserByIds(List<Long> userIds);
 
 	/**
 	 * 根据id查询用户信息

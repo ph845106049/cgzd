@@ -407,8 +407,9 @@ public class AccountServiceImpl implements AccountService {
      * @return: com.cgzd.common.pojo.base.vo.BaseResponse<com.cgzd.domain.account.entity.SysUserInfo>
      */
     @Override
-    public BaseResponse<List<SysUserInfoVo>> getSysUserByIds(List<Long> userIds) {
-        return BaseResponse.success(sysUserInfoDao.getSysUserByIds(userIds));
+    public BaseResponse<List<SysUserItemVo>> getSysUserByIds(List<Long> userIds) {
+        List<SysUserItemVo> vos = sysUserInfoDao.getSysUserByIds(userIds);
+        return BaseResponse.success(vos);
     }
 
     @Override
