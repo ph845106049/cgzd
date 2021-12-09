@@ -34,6 +34,7 @@
         <result column="emergency_contact_relation2" property="emergencyContactRelation2" jdbcType="TINYINT"/>
         <result column="emergency_contact_phone2" property="emergencyContactPhone2" jdbcType="VARCHAR"/>
         <result column="score" property="score" jdbcType="INTEGER"/>
+        <result column="counselor_id" property="counselorId" jdbcType="BIGINT"/>
         <result column="balance" property="balance" jdbcType="DECIMAL"/>
         <result column="remark" property="remark" jdbcType="VARCHAR"/>
         <result column="is_active" property="isActive" jdbcType="BIT"/>
@@ -50,7 +51,7 @@
     graduate_school, education_type, graduate_time, major, channel_id, phone1, phone2,
     phone3, emergency_contact_name1, emergency_contact_relation1, emergency_contact_phone1,
     emergency_contact_name2, emergency_contact_relation2, emergency_contact_phone2, score,
-    balance, remark, is_active, `status`, create_user, create_time, update_user, update_time
+    balance, counselor_id, remark, is_active, `status`, create_user, create_time, update_user, update_time
     </sql>
 
     <select id="selectById" resultMap="baseResultMap" parameterType="java.lang.Long">
@@ -71,6 +72,7 @@
         ss.birthday,
         ss.create_time,
         ss.first_order_time,
+        ss.counselor_id,
         aui.login_date
         from sys_student ss
         left join app_user_info aui on aui.user_id = ss.user_id
@@ -88,7 +90,8 @@
             and tag.tag_count > 0
         </if>
         <if test="nameOrPhone != null and nameOrPhone != ''">
-            and (ss.full_name like concat('%', #{nameOrPhone}, '%') or aui.phone_number like concat('%', #{nameOrPhone}, '%'))
+            and (ss.full_name like concat('%', #{nameOrPhone}, '%') or aui.phone_number like concat('%', #{nameOrPhone},
+            '%'))
         </if>
         <if test="firstOrderStartTime != null">
             and ss.first_order_time &gt;= #{firstOrderStartTime}
@@ -123,6 +126,7 @@
         ss.birthday,
         ss.create_time,
         ss.first_order_time,
+        ss.counselor_id,
         aui.login_date
         from sys_student ss
         left join app_user_info aui on aui.user_id = ss.user_id
@@ -149,7 +153,7 @@
                                  channel_id, phone1, phone2,
                                  phone3, emergency_contact_name1, emergency_contact_relation1,
                                  emergency_contact_phone1, emergency_contact_name2,
-                                 emergency_contact_relation2, emergency_contact_phone2, score, balance,
+                                 emergency_contact_relation2, emergency_contact_phone2, score, balance, counselor_id,
                                  remark, is_active, `status`, is_del, first_order_time, create_user,
                                  create_time, update_user, update_time)
         values (#{id,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT}, #{customerId,jdbcType=BIGINT},
@@ -165,7 +169,7 @@
                 #{emergencyContactRelation1,jdbcType=TINYINT},
                 #{emergencyContactPhone1,jdbcType=VARCHAR}, #{emergencyContactName2,jdbcType=VARCHAR},
                 #{emergencyContactRelation2,jdbcType=TINYINT}, #{emergencyContactPhone2,jdbcType=VARCHAR},
-                #{score,jdbcType=INTEGER}, #{balance,jdbcType=DECIMAL},
+                #{score,jdbcType=INTEGER}, #{balance,jdbcType=DECIMAL}, #{counselorId,jdbcType=BIGINT},
                 #{remark,jdbcType=VARCHAR}, #{isActive,jdbcType=BIT}, #{status,jdbcType=TINYINT}, #{isDel,jdbcType=BIT},
                 #{firstOrderTime,jdbcType=TIMESTAMP}, #{createUser,jdbcType=BIGINT},
                 #{createTime,jdbcType=TIMESTAMP}, #{updateUser,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP})
@@ -263,6 +267,9 @@
             </if>
             <if test="balance != null">
                 balanca,
+            </if>
+            <if test="counselorId != null">
+                counselorId,
             </if>
             <if test="remark != null">
                 remark,
@@ -379,6 +386,9 @@
             </if>
             <if test="balance != null">
                 #{balance,jdbcType=DECIMAL},
+            </if>
+            <if test="counselorId != null">
+                #{counselorId,jdbcType=BIGINT},
             </if>
             <if test="remark != null">
                 #{remark,jdbcType=VARCHAR},
@@ -501,6 +511,9 @@
             <if test="balance != null">
                 balance = #{balance,jdbcType=DECIMAL},
             </if>
+            <if test="counselorId != null">
+                counselor_id = #{counselorId,jdbcType=BIGINT},
+            </if>
             <if test="remark != null">
                 remark = #{remark,jdbcType=VARCHAR},
             </if>
@@ -562,6 +575,7 @@
             emergency_contact_phone2    = #{emergencyContactPhone2,jdbcType=VARCHAR},
             score                       = #{score,jdbcType=INTEGER},
             balance                     = #{balance,jdbcType=DECIMAL},
+            counselor_id                = #{counselorId,jdbcType=BIGINT},
             remark                      = #{remark,jdbcType=VARCHAR},
             is_active                   = #{isActive,jdbcType=BIT},
             `status`                    = #{status,jdbcType=TINYINT},

@@ -1,5 +1,6 @@
 package com.cgzd.common.account.vo;
 
+import com.cgzd.common.serializer.LongToString;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -63,7 +64,13 @@ public class SysStudentItemVo {
     private Integer learningTime;
 
     /**
-     * 课程顾问
+     * 课程顾问id
+     */
+    @LongToString
+    private Long counselorId;
+
+    /**
+     * 课程顾问名称
      */
     private String courseConsultant;
 

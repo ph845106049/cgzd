@@ -172,6 +172,11 @@ public class SysStudent implements Serializable {
     private BigDecimal balance;
 
     /**
+     * 课程顾问id
+     */
+    private Long counselorId;
+
+    /**
      * 是否学员 1：是 0 否（普通用户）
      */
     private Boolean isActive;
