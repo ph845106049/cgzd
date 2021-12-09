@@ -6,8 +6,10 @@ import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
+import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
+import com.cgzd.common.util.CodeCons;
 import com.cgzd.domain.account.dao.SysStudentMapper;
 import com.cgzd.domain.account.entity.SysStudent;
 import com.cgzd.domain.account.service.AccountService;
@@ -20,7 +22,6 @@ import com.cgzd.common.util.DateUtil;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.bean.BeanUtils;
 import com.cgzd.feign.market.feign.MarketFeign;
-import com.cgzd.feign.order.feign.OrderFeign;
 import com.cgzd.learning.feign.UserProjectFeign;
 import com.cgzd.learning.feign.UserResourceRecordFeign;
 import com.github.pagehelper.PageHelper;
@@ -63,13 +64,10 @@ public class SysStudentServiceImpl implements SysStudentService {
     private MarketFeign marketFeign;
 
     @Resource
-    private OrderFeign orderFeign;
-
-    @Resource
     private UserProjectFeign userProjectFeign;
 
     @Resource
-    private UserResourceRecordFeign userResourceRecordFeign;
+    private UserResourceRecordFeign userResourceRecordFeign;;
 
     @Override
     public SysStudentVo createStudent(String userId) {
@@ -134,8 +132,8 @@ public class SysStudentServiceImpl implements SysStudentService {
             // 设置项目数
             Integer count = projectCounts.get(Long.valueOf(vo.getUserId()));
             vo.setProjectCount(count == null ? 0 : count);
-            // TODO 设置课程顾问
-            vo.setCourseConsultant("无");
+            // 设置课程顾问
+            vo.setCourseConsultant(getUsername(vo.getCounselorId()));
             // 设置学习时长RF
             Integer duration = durations.get(Long.valueOf(vo.getUserId()));
             vo.setLearningTime(duration == null ? 0 : duration);
@@ -191,8 +189,8 @@ public class SysStudentServiceImpl implements SysStudentService {
 //        Optional.ofNullable(vo.getPhone1()).ifPresent(p -> vo.setPhone1(hidePhone(p)));
 //        Optional.ofNullable(vo.getPhone2()).ifPresent(p -> vo.setPhone2(hidePhone(p)));
 //        Optional.ofNullable(vo.getPhone2()).ifPresent(p -> vo.setPhone3(hidePhone(p)));
-        // TODO 设置课程顾问
-        vo.setCourseConsultant("无");
+        // 设置课程顾问
+        vo.setCourseConsultant(getUsername(sysStudent.getCounselorId()));
         // 设置学员标签列表
         vo.setTags(sysStudentTagService.getStudentTagList(id));
         return vo;
@@ -224,8 +222,8 @@ public class SysStudentServiceImpl implements SysStudentService {
         }
         list.forEach(vo -> {
             vo.setAge(DateUtil.getAge(vo.getBirthday()));
-            // TODO 课程顾问
-            vo.setCourseConsultant("无");
+            // 课程顾问
+            vo.setCourseConsultant(getUsername(vo.getCounselorId()));
         });
         return list;
     }
@@ -248,6 +246,25 @@ public class SysStudentServiceImpl implements SysStudentService {
             log.warn("find no student by id, id = {}", id);
             throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_ID);
         }
+    }
+
+    private String getUsername(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        List<SysUserDictVo> usernames = getUsernames(Collections.singletonList(userId));
+        if (CollectionUtils.isEmpty(usernames)) {
+            return null;
+        }
+        return usernames.stream().filter(s -> userId.equals(s.getUserId())).map(SysUserDictVo::getUserName).findAny().orElse(null);
+    }
+
+    private List<SysUserDictVo> getUsernames(List<Long> userIds) {
+        BaseResponse<List<SysUserDictVo>> result = accountService.getUsernames(userIds);
+        if (result != null && result.getCode() == CodeCons.SUCCESS_CODE && !CollectionUtils.isEmpty(result.getData())) {
+            return result.getData();
+        }
+        throw new CgzdBaseException(CodeCons.ERROR_CODE, "查询顾问姓名失败");
     }
 
     private AppUserInfoVo checkAndGetByUserId(Long id) {
@@ -287,6 +304,7 @@ public class SysStudentServiceImpl implements SysStudentService {
                     .phone1(getString(customer.getPhone()))
                     .phone2(getString(customer.getPhone2()))
                     .phone3(getString(customer.getPhone3()))
+                    .counselorId(StringUtils.isNotBlank(customer.getCounselorId()) ? Long.parseLong(customer.getCounselorId()) : 0)
                     .remark(customer.getRemark());
             // 联系人信息
             List<CustomerLinkmanVO> linkmanList = customer.getLinkmanList();
@@ -316,6 +334,7 @@ public class SysStudentServiceImpl implements SysStudentService {
         vo.setCustomerId(student.getCustomerId() == null ? StringUtils.EMPTY : String.valueOf(student.getCustomerId()));
         vo.setCustomerId(student.getCreateUser() == null ? StringUtils.EMPTY : String.valueOf(student.getCreateUser()));
         vo.setCustomerId(student.getUpdateUser() == null ? StringUtils.EMPTY : String.valueOf(student.getUpdateUser()));
+        vo.setCourseConsultant(getUsername(vo.getCounselorId()));
         return vo;
     }
 
