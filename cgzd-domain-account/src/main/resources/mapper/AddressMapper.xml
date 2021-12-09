@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.dao.AddressMapper">
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cgzd.domain.account.entity.UserAddress" id="appUserAddressMap">
+        <result property="id" column="id"/>
+        <result property="appUserId" column="app_user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="phoneNumber" column="phone_number"/>
+        <result property="province" column="province"/>
+        <result property="city" column="city"/>
+        <result property="district" column="district"/>
+        <result property="town" column="town"/>
+        <result property="userAddress" column="user_address"/>
+        <result property="isDefault" column="is_default"/>
+        <result property="isDel" column="is_del"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+
+    <select id="getAddressList" resultType="com.cgzd.common.account.vo.AddressVO">
+        SELECT
+            id AS id,
+            is_default AS isDefault,
+            province AS province,
+            city AS city,
+            district AS district,
+            town AS town,
+            user_address AS userAddress,
+            user_name AS userName,
+            phone_number AS phoneNumber
+        FROM
+            app_user_address
+        WHERE
+            app_user_id = #{userId}
+            AND is_del = 0
+        ORDER BY
+            is_default DESC,
+            create_time DESC
+    </select>
+
+
+</mapper>
