@@ -3,6 +3,7 @@ package com.cgzd.domain.account.consumer;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.cgzd.common.util.ruoyi.RuoYiSecurityUtils;
 import com.cgzd.domain.account.entity.SysUserInfo;
 import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -57,12 +58,11 @@ public class AccoutMqAddConsumer implements RocketMQListener<String> {
         sysUserInfo.setSex(String.valueOf(jsonObject.getInt("sex")+1));
         sysUserInfo.setAvatar(jsonObject.getStr("headUrl"));
         //初始化密码
-        sysUserInfo.setPassword("123456");sysUserInfo.setCreateBy("admin");
+        sysUserInfo.setPassword(RuoYiSecurityUtils.encryptPassword("123456"));
+        sysUserInfo.setCreateBy("admin");
 
         sysUserInfo.setCreateTime(new Date());
         sysUserInfo.setRemark("添加班主任自动注册账号");
         return sysUserInfo;
     }
-
-
 }
