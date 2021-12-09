@@ -1,6 +1,6 @@
 spring:
   profiles:
-    active: dev
+    active: test
 
   application:
     name: cgzd-account
@@ -9,12 +9,12 @@ spring:
     nacos:
       # 注册中心
       discovery:
-        namespace: ${NAMESPACE:c4acc6f0-59fc-4205-a060-0cbe20601c82}
+        namespace: ${NAMESPACE:3342728f-8c07-495e-bb04-827944485ba1}
         server-addr: ${server-addr:192.168.16.10:8848}
 
       # 配置中心
       config:
         server-addr: ${server-addr:192.168.16.10:8848}
         file-extension: yml
-        namespace: ${NAMESPACE:c4acc6f0-59fc-4205-a060-0cbe20601c82}
-        group: ${GROUP:DEV_GROUP}
+        namespace: ${NAMESPACE:3342728f-8c07-495e-bb04-827944485ba1}
+        group: ${GROUP:TEST_GROUP}
