@@ -260,8 +260,15 @@ public class SysStudentServiceImpl implements SysStudentService {
     }
 
     private List<SysUserDictVo> getUsernames(List<Long> userIds) {
+        if (CollectionUtils.isEmpty(userIds)) {
+            return Collections.emptyList();
+        }
         BaseResponse<List<SysUserDictVo>> result = accountService.getUsernames(userIds);
-        if (result != null && result.getCode() == CodeCons.SUCCESS_CODE && !CollectionUtils.isEmpty(result.getData())) {
+        log.info("查询用户姓名：parameter = {}, result = {}", userIds, JSONObject.toJSONString(result));
+        if (result != null && result.getCode() == CodeCons.SUCCESS_CODE) {
+            if (CollectionUtils.isEmpty(result.getData())) {
+                return Collections.emptyList();
+            }
             return result.getData();
         }
         throw new CgzdBaseException(CodeCons.ERROR_CODE, "查询顾问姓名失败");
