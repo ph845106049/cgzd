@@ -36,4 +36,15 @@ public class SysAddressController {
     public BaseResponse<List<AddressVO>> getAddressList(@RequestParam("id")String userId) {
         return BaseResponse.success(addressService.getAddressList(userId));
     }
+
+    /**
+     * @description: 根据学员ID获取学员所有地址
+     * @author suoyb
+     * @date 2021/11/19 14:09
+     * @version 1.0
+     */
+    @GetMapping("/getPhoneNumber/v1")
+    public BaseResponse<String> getPhoneNumber(@RequestParam("id")String id) {
+        return BaseResponse.success(addressService.getPhoneNumber(id));
+    }
 }

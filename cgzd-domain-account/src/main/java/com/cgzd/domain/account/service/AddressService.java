@@ -16,4 +16,6 @@ public interface AddressService {
      * @version 1.0
      */
     List<AddressVO> getAddressList(String userId);
+
+    String getPhoneNumber(String id);
 }
