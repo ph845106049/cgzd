@@ -3,7 +3,10 @@ package com.cgzd.domain.account.service.impl;
 import com.cgzd.common.account.vo.AddressVO;
 import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.dao.AddressMapper;
+import com.cgzd.domain.account.dao.AppUserAddressMapper;
+import com.cgzd.domain.account.entity.UserAddress;
 import com.cgzd.domain.account.service.AddressService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -24,6 +27,8 @@ public class AddressServiceImpl implements AddressService {
 
     @Resource
     private AddressMapper addressMapper;
+    @Autowired
+    private AppUserAddressMapper appUserAddressMapper;
 
     @Override
     @LogPrint
@@ -34,7 +39,17 @@ public class AddressServiceImpl implements AddressService {
         }
         return addressList.stream().map( e ->{
             e.setHidePhoneNumber(e.getPhoneNumber().replaceAll("(\\d{3})\\d*(\\d{4})", "$1****$2"));
+            e.setPhoneNumber("");
             return e;
         }).collect(Collectors.toList());
+    }
+
+    @Override
+    public String getPhoneNumber(String id) {
+        UserAddress userAddress = appUserAddressMapper.findById(id);
+        if(null != userAddress){
+            return userAddress.getPhoneNumber();
+        }
+        return "";
     }
 }
