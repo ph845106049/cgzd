@@ -1,7 +1,7 @@
 package com.cgzd.feign.account.fallback;
 
-import com.cgzd.common.pojo.account.vo.SysStudentItemVo;
-import com.cgzd.common.pojo.account.vo.SysStudentVo;
+import com.cgzd.common.account.vo.SysStudentItemVo;
+import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.feign.StudentFeign;
 import feign.hystrix.FallbackFactory;
@@ -43,7 +43,7 @@ public class StudentFeignFallback implements FallbackFactory<StudentFeign> {
             }
 
             @Override
-            public BaseResponse<com.cgzd.common.account.vo.SysStudentVo> getStudent(Long userId) {
+            public BaseResponse<SysStudentVo> getStudent(Long userId) {
                 return null;
             }
         };

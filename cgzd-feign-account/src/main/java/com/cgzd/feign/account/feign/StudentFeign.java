@@ -1,7 +1,7 @@
 package com.cgzd.feign.account.feign;
 
-import com.cgzd.common.pojo.account.vo.SysStudentItemVo;
-import com.cgzd.common.pojo.account.vo.SysStudentVo;
+import com.cgzd.common.account.vo.SysStudentItemVo;
+import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.StudentFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;

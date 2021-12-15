@@ -2,16 +2,11 @@ package com.cgzd.feign.account.fallback;
 
 import com.cgzd.common.account.dto.SysUserAgentDto;
 import com.cgzd.common.account.vo.SysUserAgentVo;
-import com.cgzd.common.pojo.account.vo.SysStudentItemVo;
-import com.cgzd.common.pojo.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.feign.account.feign.StudentFeign;
 import com.cgzd.feign.account.feign.UserAgentFeign;
 import feign.hystrix.FallbackFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 /**
  * @author haoran.wu
