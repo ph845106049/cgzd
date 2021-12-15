@@ -30,7 +30,8 @@ public class AppUserInfoDto implements Serializable {
     // 使用微信登录的令牌token
     private String wechatAccessToken;
 
-
+    // 使用Apple登录的令牌token
+    private String appleAccessToken;
 
     // 用户id
     private Long userId;
