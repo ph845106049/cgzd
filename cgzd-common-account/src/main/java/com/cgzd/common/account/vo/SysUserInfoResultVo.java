@@ -126,5 +126,31 @@ public class SysUserInfoResultVo {
      * 备注
      */
     private String remark;
+    /**
+     * 用户唯一标识
+     */
+    private String token;
+    /**
+     * 登录时间
+     */
+    private Long loginTime;
 
+    /**
+     * 过期时间
+     */
+    private Long expireTime;
+
+    /**
+     * 登录IP地址
+     */
+    private String ipaddr;
+    /**
+     * 权限列表
+     */
+    private List<String> permissions;
+
+    /**
+     * 角色列表
+     */
+    private List<String> roles;
 }
