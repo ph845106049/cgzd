@@ -210,7 +210,7 @@ public class AccountServiceImpl implements AccountService {
                 }
             }
 
-        } else if ("1".equals(appUserInfoDTO.getUserType())) {
+        } else if ("1".equals(appUserInfoDTO.getUserType()) || "4".equals(appUserInfoDTO.getUserType())) {
             // 如果是微信登录的用户, 通过openId查询
             appUserInfo = appUserInfoDao.findByOpenId(appUserInfoDTO.getOpenId());
 
