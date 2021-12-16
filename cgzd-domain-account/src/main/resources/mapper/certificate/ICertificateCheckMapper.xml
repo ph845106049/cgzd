@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://www.mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.dao.certificate.ICertificateCheckMapper">
+
+    <!-- result -->
+    <resultMap id="resultMap" type="com.cgzd.domain.account.entity.certificate.CertificateCheckDO">
+
+        <result property="id" column="id"/>
+        <result property="appUserId" column="app_user_id"/>
+        <result property="fullName" column="full_name"/>
+        <result property="cardId" column="card_id"/>
+        <result property="front" column="front"/>
+        <result property="back" column="back"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="isDel" column="is_del"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+
+    </resultMap>
+
+    <!-- 所有查询字段 -->
+    <sql id="selectionColumn">
+        id, app_user_id, full_name, card_id, front, back, status, remark,
+        is_del, create_user, create_time, update_user, update_time
+    </sql>
+
+    <!-- 分页所有查询字段 -->
+    <sql id="selectionPageColumn">
+        cc.id AS id , cc.app_user_id AS appUserID, cc.full_name AS fullName, cc.card_id AS cardId, cc.front AS front, cc.back AS back, cc.status AS status,
+        cc.create_user AS createUser, cc.create_time AS createTime
+    </sql>
+
+    <!-- OrderBy -->
+    <sql id="orderBy">
+        ORDER BY cc.create_time DESC
+    </sql>
+
+    <!-- where -->
+    <sql id="where">
+        <where>
+            cc.is_del = 0
+            <if test="queryDTO.phone != null and queryDTO.phone != ''">
+                AND LOCATE(#{queryDTO.phone}, user.phone_number) &gt; 0
+            </if>
+            <if test="queryDTO.fullName != null and queryDTO.fullName != ''">
+                AND LOCATE(#{queryDTO.fullName}, cc.full_name) &gt; 0
+            </if>
+            <if test="queryDTO.status != null">
+                AND cc.status = #{queryDTO.status}
+            </if>
+        </where>
+    </sql>
+
+    <!-- insert -->
+    <insert id="insert" parameterType="com.cgzd.domain.account.entity.certificate.CertificateCheckDO"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO sys_certificate_check (
+        id,
+        app_user_id,
+        full_name,
+        card_id,
+        front,
+        back,
+        status,
+        remark,
+        is_del,
+        create_user,
+        create_time,
+        update_user,
+        update_time
+
+        )VALUES(
+
+        #{id},
+        #{appUserId},
+        #{fullName},
+        #{cardId},
+        #{front},
+        #{back},
+        1,
+        #{remark},
+        0,
+        #{createUser},
+        NOW(),
+        #{updateUser},
+        NOW()
+        )
+    </insert>
+
+    <!-- update -->
+    <update id="update" parameterType="com.cgzd.domain.account.entity.certificate.CertificateCheckDO">
+        UPDATE sys_certificate_check
+        <set>
+            <if test="fullName != null and fullName != ''">
+                full_name = #{fullName},
+            </if>
+            <if test="cardId != null and cardId != ''">
+                card_id = #{cardId},
+            </if>
+            <if test="front != null">
+                front = #{front},
+            </if>
+            <if test="back != null">
+                back = #{back},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+            update_user = #{updateUser},
+            update_time = now()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- selectById -->
+    <select id="selectById" resultMap="resultMap">
+        SELECT
+        <include refid="selectionColumn"/>
+        FROM sys_certificate_check
+        WHERE
+        is_del = 0
+        AND
+        id = #{id}
+    </select>
+
+    <!-- selectByUserId -->
+    <select id="selectByUserId" resultMap="resultMap">
+        SELECT
+        <include refid="selectionColumn"/>
+        FROM sys_certificate_check
+        WHERE
+        is_del = 0
+        AND
+        app_user_id = #{userId}
+    </select>
+
+    <!-- selectPageList -->
+    <select id="selectPageList" resultType="com.cgzd.domain.account.entity.certificate.CertificateCheckDO">
+        SELECT
+        <include refid="selectionPageColumn"/>
+        FROM sys_certificate_check AS cc
+        LEFT JOIN app_user_info user ON cc.app_user_id = user.user_id
+        <include refid="where"/>
+        <include refid="orderBy"/>
+    </select>
+
+</mapper>
