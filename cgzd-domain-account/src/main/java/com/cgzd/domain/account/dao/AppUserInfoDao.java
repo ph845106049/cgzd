@@ -78,4 +78,11 @@ public interface AppUserInfoDao {
 	 */
 	List<AppUserInfo> findAppUserInfoByUserIdList(@Param("userIds") List<Long> userIds);
 
+	/**
+	 * 根据手机号查询用户信息
+	 * @param phone 手机号
+	 * @return 用户信息
+	 */
+	AppUserInfo findByPhone(@Param("phone") String phone);
+
 }

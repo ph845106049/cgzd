@@ -236,13 +236,6 @@
 		</trim>
 	</insert>
 
-    <delete id="deleteUserByIds" parameterType="Long">
- 		update app_user_info set del_flag = '2' where user_id in
- 		<foreach collection="array" item="userId" open="(" separator="," close=")">
- 			#{userId}
-        </foreach>
- 	</delete>
-
 	<update id="update" parameterType="com.cgzd.domain.account.entity.AppUserInfo">
 		UPDATE app_user_info
 		<set>
@@ -421,6 +414,10 @@
 			</foreach>
 			AND is_del = 0
 		</where>
+	</select>
+	<select id="findByPhone" resultType="com.cgzd.domain.account.entity.AppUserInfo">
+		select <include refid="Base_Column_List"/>
+		from app_user_info where is_del = 0 and phone_number = #{phone}
 	</select>
 
 </mapper>
