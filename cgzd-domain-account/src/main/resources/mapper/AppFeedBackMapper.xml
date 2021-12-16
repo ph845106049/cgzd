@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.dao.AppFeedBackMapper">
+
+    <sql id="feedbackColumn">
+        id, user_id, user_name, user_phone, feedback_phone, feedback_type, feedback_msg,
+        picture_url, processing_result,processing_msg,create_time, update_time, create_user, update_user
+    </sql>
+
+    <!--新增意见反馈-->
+    <insert id="save">
+        insert into app_feedback
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                id,
+            </if>
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="userName != null and userName != ''">
+                user_name,
+            </if>
+            <if test="userPhone != null and userPhone != ''">
+                user_phone,
+            </if>
+            <if test="feedbackPhone != null and feedbackPhone != ''">
+                feedback_phone,
+            </if>
+            <if test="feedbackType != null">
+                feedback_type,
+            </if>
+            <if test="feedbackMsg != null and feedbackMsg != ''">
+                feedback_msg,
+            </if>
+            <if test="pictureUrl != null and pictureUrl != ''">
+                picture_url,
+            </if>
+            <if test="createTime != null">
+                create_time,
+            </if>
+            <if test="updateTime != null">
+                update_time,
+            </if>
+            <if test="createUser != null and createUser != ''">
+                create_user,
+            </if>
+            <if test="updateUser != null and createUser != ''">
+                update_user,
+            </if>
+            <if test="processingResult != null and processingResult != ''">
+                processing_result,
+            </if>
+            is_del
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <if test="userId != null">
+                #{userId},
+            </if>
+            <if test="userName != null and userName != ''">
+                #{userName},
+            </if>
+            <if test="userPhone != null and userPhone != ''">
+                #{userPhone},
+            </if>
+            <if test="feedbackPhone != null and feedbackPhone != ''">
+                #{feedbackPhone},
+            </if>
+            <if test="feedbackType != null">
+                #{feedbackType},
+            </if>
+            <if test="feedbackMsg != null and feedbackMsg != ''">
+                #{feedbackMsg},
+            </if>
+            <if test="pictureUrl != null and pictureUrl != ''">
+                #{pictureUrl},
+            </if>
+            <if test="createTime != null">
+                #{createTime},
+            </if>
+            <if test="updateTime != null">
+                #{updateTime},
+            </if>
+            <if test="createUser != null and createUser != ''">
+                #{createUser},
+            </if>
+            <if test="updateUser != null and createUser != ''">
+                #{updateUser},
+            </if>
+            <if test="processingResult != null and processingResult != ''">
+                #{processingResult},
+            </if>
+            0
+        </trim>
+    </insert>
+</mapper>

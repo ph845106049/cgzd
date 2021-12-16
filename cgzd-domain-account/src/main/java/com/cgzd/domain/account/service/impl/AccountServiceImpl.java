@@ -195,7 +195,7 @@ public class AccountServiceImpl implements AccountService {
      * @return
      */
     @Override
-    public BaseResponse saveOrUpdate(AppUserInfoDto appUserInfoDTO) {
+    public BaseResponse<AppUserInfoVo> saveOrUpdate(AppUserInfoDto appUserInfoDTO) {
         AppUserInfo appUserInfo = null;
         if ("0".equals(appUserInfoDTO.getUserType())) {
             // 如果是通过手机号码登录的用户, 检查是否绑定过微信登录
@@ -224,7 +224,7 @@ public class AccountServiceImpl implements AccountService {
             appUserInfo.setUpdateTime(new Date());
             int result = appUserInfoDao.update(appUserInfo);
             if (result > 0) {
-                return BaseResponse.success("更新用户信息成功!");
+                return BaseResponse.success();
             }
 
             return BaseResponse.error(CodeCons.ERROR_CODE, "更新C端用户信息失败!");
@@ -243,7 +243,7 @@ public class AccountServiceImpl implements AccountService {
         if (result > 0) {
             // 同步潜客信息
             this.synMarketRelation(userId, appUserInfoDTO.getPhoneNumber());
-            return BaseResponse.success("保存用户信息成功!");
+            return BaseResponse.success();
         }
 
         return BaseResponse.error(CodeCons.ERROR_CODE, "保存C端用户信息失败!");

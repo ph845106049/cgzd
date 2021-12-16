@@ -1,17 +1,13 @@
 package com.cgzd.feign.account.fallback;
 
+import com.cgzd.common.account.dto.AppUserInfoDto;
+import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
 import com.cgzd.common.account.vo.SysUserItemVo;
-import com.cgzd.common.pojo.account.dto.AppUserInfoDTO;
-import com.cgzd.common.pojo.account.dto.SysUserInfoDTO;
-import com.cgzd.common.pojo.account.entity.AppUserInfo;
-import com.cgzd.common.pojo.account.entity.SysUserInfo;
-import com.cgzd.common.pojo.account.vo.AppUserInfoVO;
-import com.cgzd.common.pojo.account.vo.SysUserInfoVO;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.pojo.user.dto.UserInfoDTO;
 import com.cgzd.feign.account.feign.AccountFeign;
-import com.github.pagehelper.PageInfo;
 import feign.hystrix.FallbackFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -37,37 +33,24 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
         return new AccountFeign() {
 
             @Override
-            public int updateUserInfo(UserInfoDTO userInfoDTO) {
-                return 0;
-            }
-
-            @Override
-            public BaseResponse<PageInfo> getUserList(int pageNo, int pageSize) {
-                return null;
-            }
-
-			@Override
-			public BaseResponse<SysUserInfoVO> getSysUserInfo(SysUserInfoDTO sysUserInfoDTO) {
-				// TODO Auto-generated method stub
-				return null;
-			}
-
-			@Override
-			public BaseResponse addAppUserInfo(AppUserInfo appUserInfo) {
-				// TODO Auto-generated method stub
-				return null;
-			}
-
-            @Override
-            public BaseResponse saveOrUpdate(AppUserInfoDTO appUserInfoDTO) {
+            public BaseResponse<SysUserInfoResultVo> getSysUserInfo(SysUserInfoDto sysUserInfoDto) {
                 return null;
             }
 
             @Override
-			public BaseResponse<AppUserInfoVO> getAppUserInfo(AppUserInfoDTO appUserInfoDTO) {
-				// TODO Auto-generated method stub
-				return null;
-			}
+            public BaseResponse<AppUserInfoVo> getAppUserInfo(AppUserInfoDto dto) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<Integer> addAppUserInfo(AppUserInfoDto appUserInfo) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<AppUserInfoVo> saveOrUpdate(AppUserInfoDto dto) {
+                return null;
+            }
 
             @Override
             public BaseResponse<Boolean> findPhoneNumBindStatus(String openId) {
@@ -75,17 +58,17 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             }
 
             @Override
-            public BaseResponse bindPhoneNum(AppUserInfoDTO dto) {
+            public BaseResponse<AppUserInfoVo> bindPhoneNum(AppUserInfoDto dto) {
                 return null;
             }
 
             @Override
-            public BaseResponse<List<AppUserInfoVO>> findAppUserInfoByUserIdList(List<Long> userIds) {
+            public BaseResponse<List<AppUserInfoVo>> findAppUserInfoByUserIdList(List<Long> userIds) {
                 return null;
             }
 
             @Override
-            public BaseResponse<AppUserInfoVO> registerAppUserInfoByCRM(AppUserInfoDTO dto) {
+            public BaseResponse<AppUserInfoVo> registerAppUserInfoByCRM(AppUserInfoDto dto) {
                 return null;
             }
 

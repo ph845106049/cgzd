@@ -21,7 +21,6 @@ public class SysUserInfoDto implements Serializable {
 	private static final long serialVersionUID = 8447232546380445739L;
 
     // 用户账号
-	@NotBlank(message = "请输入用户名")
     private String userName;
 
     // 密码

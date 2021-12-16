@@ -42,7 +42,7 @@ public class AccountController {
     }
 
     @PostMapping("/add/appUser/v1")
-    public BaseResponse addAppUserInfo(@RequestBody AppUserInfoDto appUserInfo){
+    public BaseResponse<Integer> addAppUserInfo(@RequestBody AppUserInfoDto appUserInfo){
         return BaseResponse.success(accountService.addAppUserInfo(appUserInfo));
     }
 
