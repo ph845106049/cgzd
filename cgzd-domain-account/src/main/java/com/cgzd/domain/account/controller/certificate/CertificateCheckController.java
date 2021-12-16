@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.controller.certificate;
 
+import com.cgzd.common.account.dto.certificate.CertificateCheckCheckDTO;
 import com.cgzd.common.account.dto.certificate.CertificateCheckInsertDTO;
 import com.cgzd.common.account.dto.certificate.CertificateCheckQueryDTO;
 import com.cgzd.common.account.vo.certificate.CertificateCheckInfoVO;
@@ -36,6 +37,18 @@ public class CertificateCheckController {
     public BaseResponse insert(@RequestBody @Validated CertificateCheckInsertDTO dto) {
         log.info("CertificateCheckController insert - dto : {}", dto);
         return certificateCheckService.insert(dto);
+    }
+
+    /**
+     * 审核
+     *
+     * @param dto
+     * @return
+     */
+    @PutMapping(value = "check/v1")
+    public BaseResponse check(@RequestBody @Validated CertificateCheckCheckDTO dto) {
+        log.info("CertificateCheckController check - dto : {}", dto);
+        return certificateCheckService.check(dto);
     }
 
     /**

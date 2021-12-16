@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.service.certificate.impl;
 
 import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.account.dto.certificate.CertificateCheckCheckDTO;
 import com.cgzd.common.account.dto.certificate.CertificateCheckInsertDTO;
 import com.cgzd.common.account.dto.certificate.CertificateCheckQueryDTO;
 import com.cgzd.common.account.vo.certificate.CertificateCheckInfoVO;
@@ -67,8 +68,35 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
             certificateCheckDO.setAppUserId(Long.valueOf(headerUserId));
             certificateCheckDO.setCreateUser(Long.valueOf(headerUserId));
             certificateCheckDO.setUpdateUser(Long.valueOf(headerUserId));
+            //新增插入
             certificateCheckMapper.insert(certificateCheckDO);
         }
+        return BaseResponse.success();
+    }
+
+    @Override
+    public BaseResponse check(CertificateCheckCheckDTO dto) {
+        //当前登录人ID
+        String headerUserId = getHeaderUserId();
+        if (StringUtils.isBlank(headerUserId)) {
+            throw new CgzdBaseException(CodeConsEnum.USER_ID_NOT_EXIST);
+        }
+        //根据ID查询
+        CertificateCheckDO oldDO = certificateCheckMapper.selectById(dto.getId());
+        if (Objects.isNull(oldDO)) {
+            return BaseResponse.error(9999, "ID不存在 失败！");
+        }
+        if (!oldDO.getStatus().equals(1)) {
+            return BaseResponse.error(9999, "状态已审核 失败！");
+        }
+        //DTO - DO
+        CertificateCheckDO updateDO = new CertificateCheckDO();
+        updateDO.setId(dto.getId());
+        updateDO.setStatus(dto.getStatus());
+        updateDO.setRemark(dto.getRemark());
+        updateDO.setUpdateUser(Long.valueOf(headerUserId));
+        //更新修改
+        certificateCheckMapper.update(updateDO);
         return BaseResponse.success();
     }
 
