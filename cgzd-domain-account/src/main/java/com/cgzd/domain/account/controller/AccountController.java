@@ -140,4 +140,14 @@ public class AccountController {
         return accountService.getUsernames(userIds);
     }
 
+    /**
+	 * 根据手机号查询用户信息
+	 * @param phone 手机号
+	 * @return 用户信息
+	 */
+    @GetMapping("/getByPhone/v1")
+    BaseResponse<AppUserInfoVo> getByPhone(@RequestParam("phone") String phone) {
+        return accountService.getByPhone(phone);
+    }
+
 }
