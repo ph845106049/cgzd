@@ -443,4 +443,15 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.success(result);
     }
 
+    @Override
+    public BaseResponse<AppUserInfoVo> getByPhone(String phone) {
+        AppUserInfo info = appUserInfoDao.findByPhone(phone);
+        if (info != null) {
+            AppUserInfoVo vo = new AppUserInfoVo();
+            BeanUtils.copyProperties(info, vo);
+            return BaseResponse.success(vo);
+        }
+        return BaseResponse.success(null);
+    }
+
 }

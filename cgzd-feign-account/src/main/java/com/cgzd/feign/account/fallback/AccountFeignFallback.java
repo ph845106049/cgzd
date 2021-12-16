@@ -81,6 +81,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             public BaseResponse<List<SysUserDictVo>> getUsernames(List<Long> userIds) {
                 return null;
             }
+
+            @Override
+            public BaseResponse<AppUserInfoVo> getByPhone(String phone) {
+                return null;
+            }
         };
     }
 }
