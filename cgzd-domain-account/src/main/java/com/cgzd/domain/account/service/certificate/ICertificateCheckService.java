@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.service.certificate;
 
+import com.cgzd.common.account.dto.certificate.CertificateCheckCheckDTO;
 import com.cgzd.common.account.dto.certificate.CertificateCheckInsertDTO;
 import com.cgzd.common.account.dto.certificate.CertificateCheckQueryDTO;
 import com.cgzd.common.account.vo.certificate.CertificateCheckInfoVO;
@@ -23,12 +24,28 @@ public interface ICertificateCheckService {
     BaseResponse insert(CertificateCheckInsertDTO dto);
 
     /**
+     * 审核
+     *
+     * @param dto
+     * @return
+     */
+    BaseResponse check(CertificateCheckCheckDTO dto);
+
+    /**
      * 根据ID查询
      *
      * @param id
      * @return
      */
     BaseResponse<CertificateCheckInfoVO> selectById(Long id);
+
+    /**
+     * 根据用户ID查询
+     *
+     * @param userId
+     * @return
+     */
+    BaseResponse<CertificateCheckInfoVO> selectByUserId(Long userId);
 
     /**
      * 分页列表查询
