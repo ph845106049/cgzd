@@ -1,10 +1,13 @@
 package com.cgzd.domain.account.controller.certificate;
 
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.certificate.CertificateCheckCheckDTO;
 import com.cgzd.common.account.dto.certificate.CertificateCheckInsertDTO;
 import com.cgzd.common.account.dto.certificate.CertificateCheckQueryDTO;
 import com.cgzd.common.account.vo.certificate.CertificateCheckInfoVO;
 import com.cgzd.common.account.vo.certificate.CertificateCheckVO;
+import com.cgzd.common.base.header.BaseHeader;
+import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.certificate.ICertificateCheckService;
 import com.github.pagehelper.PageInfo;
@@ -12,6 +15,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Objects;
 
 /**
  * @author : fht
@@ -21,7 +26,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @RequestMapping("/certificate/check")
-public class CertificateCheckController {
+public class CertificateCheckController extends BaseHeader {
 
     @Autowired
     private ICertificateCheckService certificateCheckService;
@@ -61,6 +66,21 @@ public class CertificateCheckController {
     public BaseResponse<CertificateCheckInfoVO> info(@PathVariable(value = "id") Long id) {
         log.info("CertificateCheckController info - id : {}", id);
         return certificateCheckService.selectById(id);
+    }
+
+    /**
+     * 用户结业证书审核信息查询 - 当前登录人
+     *
+     * @return
+     */
+    @GetMapping(value = "findByUser/v1")
+    public BaseResponse<CertificateCheckInfoVO> findByUser() {
+        Long userId = Long.valueOf(getHeaderUserId());
+        if (Objects.isNull(userId)) {
+            throw new CgzdBaseException(CodeConsEnum.USER_ID_NOT_EXIST);
+        }
+        log.info("CertificateCheckController findByUser - userId : {}", userId);
+        return certificateCheckService.selectByUserId(userId);
     }
 
     /**

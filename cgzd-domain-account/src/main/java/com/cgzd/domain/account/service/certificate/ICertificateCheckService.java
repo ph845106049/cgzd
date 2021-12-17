@@ -40,6 +40,14 @@ public interface ICertificateCheckService {
     BaseResponse<CertificateCheckInfoVO> selectById(Long id);
 
     /**
+     * 根据用户ID查询
+     *
+     * @param userId
+     * @return
+     */
+    BaseResponse<CertificateCheckInfoVO> selectByUserId(Long userId);
+
+    /**
      * 分页列表查询
      *
      * @param queryDTO
