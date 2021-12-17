@@ -23,13 +23,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 
 /**
@@ -165,8 +163,12 @@ public class AccountServiceImpl implements AccountService {
 
     private void setDefaultValue(AppUserInfo appUserInfo) {
         // 默认昵称
+        String name = "学员-" + appUserInfo.getUsername().substring(appUserInfo.getUsername().length() - 4);
         if (StringUtils.isEmpty(appUserInfo.getNickName())) {
-            appUserInfo.setNickName("学员-" + appUserInfo.getUsername().substring(appUserInfo.getUsername().length() - 4));
+            appUserInfo.setNickName(name);
+        }
+        if (StringUtils.isEmpty(appUserInfo.getFullName())) {
+            appUserInfo.setFullName(name);
         }
         // 默认性别
         if (appUserInfo.getSex() == null) {
@@ -181,10 +183,14 @@ public class AccountServiceImpl implements AccountService {
     private String getAvatar(String sex) {
         // 默认头像地址
         switch (sex) {
-            case "1": return manAvatar;
-            case "2": return womanAvatar;
-            case "3": return unKnowAvatar;
-            default: return unKnowAvatar;
+            case "1":
+                return manAvatar;
+            case "2":
+                return womanAvatar;
+            case "3":
+                return unKnowAvatar;
+            default:
+                return unKnowAvatar;
         }
     }
 
@@ -204,7 +210,7 @@ public class AccountServiceImpl implements AccountService {
                 appUserInfo = userInfo;
             } else {
                 // 检查是否存在该手机的用户(预制订单注册的用户信息)
-                AppUserInfo info = appUserInfoDao.findByUsername(appUserInfoDTO.getPhoneNumber());
+                AppUserInfo info = appUserInfoDao.findByPhone(appUserInfoDTO.getPhoneNumber());
                 if (Objects.nonNull(info)) {
                     appUserInfo = info;
                 }
@@ -222,6 +228,8 @@ public class AccountServiceImpl implements AccountService {
             appUserInfo.setUsername(appUserInfoDTO.getUsername());
             appUserInfo.setUpdateUser(appUserInfoDTO.getUsername());
             appUserInfo.setUpdateTime(new Date());
+            // 设置默认值
+            setDefaultValue(appUserInfo);
             int result = appUserInfoDao.update(appUserInfo);
             if (result > 0) {
                 return BaseResponse.success();
@@ -444,7 +452,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public BaseResponse<AppUserInfoVo> getByPhone(String phone) {
+    public BaseResponse<AppUserInfoVo> getAppUserByPhone(String phone) {
         AppUserInfo info = appUserInfoDao.findByPhone(phone);
         if (info != null) {
             AppUserInfoVo vo = new AppUserInfoVo();
@@ -452,6 +460,29 @@ public class AccountServiceImpl implements AccountService {
             return BaseResponse.success(vo);
         }
         return BaseResponse.success(null);
+    }
+
+    @Override
+    public BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(String phoneOrName) {
+        List<AppUserInfo> infos = appUserInfoDao.findByPhoneOrName(phoneOrName);
+        if (CollectionUtils.isEmpty(infos)) {
+            return BaseResponse.success(Collections.emptyList());
+        }
+        List<AppUserInfoVo> vos = infos.stream().map(o -> {
+            AppUserInfoVo vo = new AppUserInfoVo();
+            BeanUtils.copyProperties(o, vo);
+            return vo;
+        }).collect(Collectors.toList());
+        return BaseResponse.success(vos);
+    }
+
+    @Override
+    public BaseResponse<List<AppUserDictVo>> getAppUsers(String name) {
+        List<AppUserDictVo> result = appUserInfoDao.findByFullName(name);
+        if (CollectionUtils.isEmpty(result)) {
+            return BaseResponse.success(Collections.emptyList());
+        }
+        return BaseResponse.success(result);
     }
 
 }
