@@ -99,5 +99,5 @@ public interface AppUserInfoDao {
 	 * @param phoneOrName 手机号或姓名
 	 * @return 用户信息
 	 */
-	List<AppUserInfo> findByPhoneOrName(String phoneOrName);
+	List<AppUserInfo> findByPhoneOrName(@Param("phoneOrName") String phoneOrName);
 }
