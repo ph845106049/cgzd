@@ -83,7 +83,12 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             }
 
             @Override
-            public BaseResponse<AppUserInfoVo> getByPhone(String phone) {
+            public BaseResponse<AppUserInfoVo> getAppUserByPhone(String phone) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(String phoneOrName) {
                 return null;
             }
         };

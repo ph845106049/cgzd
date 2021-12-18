@@ -104,5 +104,13 @@ public interface AccountFeign {
 	 * @return 用户信息
 	 */
     @GetMapping("/getByPhone/v1")
-    BaseResponse<AppUserInfoVo> getByPhone(@RequestParam("phone") String phone);
+    BaseResponse<AppUserInfoVo> getAppUserByPhone(@RequestParam("phone") String phone);
+
+     /**
+	 * 根据手机号或姓名精确查询用户信息
+	 * @param phoneOrName 手机号或姓名
+	 * @return 用户信息
+	 */
+    @GetMapping("/getByPhoneOrName/v1")
+    BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(@RequestParam("phoneOrName") String phoneOrName);
 }

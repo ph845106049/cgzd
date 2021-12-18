@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.dao;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
+import com.cgzd.common.account.vo.AppUserDictVo;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -19,6 +20,14 @@ public interface AppUserInfoDao {
 	 * @return
 	 */
 	AppUserInfo findByUsername(@Param("username") String username);
+
+	/**
+	 * 根据name模糊查询app用户（姓名或者昵称）
+	 *
+	 * @param name
+	 * @return
+	 */
+	List<AppUserDictVo> findByFullName(@Param("name") String name);
 
 	/**
 	 * 检查是否绑定过微信登录
@@ -85,4 +94,10 @@ public interface AppUserInfoDao {
 	 */
 	AppUserInfo findByPhone(@Param("phone") String phone);
 
+	 /**
+	 * 根据手机号或姓名精确查询用户信息
+	 * @param phoneOrName 手机号或姓名
+	 * @return 用户信息
+	 */
+	List<AppUserInfo> findByPhoneOrName(String phoneOrName);
 }
