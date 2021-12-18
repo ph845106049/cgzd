@@ -79,7 +79,7 @@ public class AccountServiceImpl implements AccountService {
     public SysUserInfoResultVo getSysUserInfo(SysUserInfoDto sysUserInfoDTO) {
         log.info("查询用户信息 sysUserInfoDTO={} ", sysUserInfoDTO);
         if (StringUtils.isNotBlank(sysUserInfoDTO.getPhoneNum())) {
-            sysUserInfoDTO.setUserName(sysUserInfoDao.selectUserNameByPhone(sysUserInfoDTO.getUserName()));
+            sysUserInfoDTO.setUserName(sysUserInfoDao.selectUserNameByPhone(sysUserInfoDTO.getPhoneNum()));
         }
         SysUserInfo userInfo = sysUserInfoDao.getUserInfo(sysUserInfoDTO);
         log.info("查询用户信息结果 userInfo={}", userInfo);
