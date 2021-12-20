@@ -1,6 +1,7 @@
 package com.cgzd.common.account.vo;
 
 import com.cgzd.common.serializer.LongToString;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -61,9 +62,9 @@ public class SysUserAgentVo {
     private String avatar;
 
     /**
-    * 密码
+    * 是否已修改密码
     */
-    private String password;
+    private Boolean ifChangePassword;
 
     /**
     * 备注
@@ -83,31 +84,31 @@ public class SysUserAgentVo {
     /**
     * 最后登录时间
     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime loginDate;
-
-    /**
-    * 删除标志（0代表存在 1代表删除）
-    */
-    private Boolean isDel;
 
     /**
     * 创建人-ID
     */
+    @LongToString
     private Long createUser;
 
     /**
     * 创建时间
     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime createTime;
 
     /**
     * 修改人-ID
     */
+    @LongToString
     private Long updateUser;
 
     /**
     * 修改时间
     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime updateTime;
 
 }

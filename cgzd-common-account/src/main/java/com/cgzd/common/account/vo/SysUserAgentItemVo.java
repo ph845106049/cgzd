@@ -64,6 +64,11 @@ public class SysUserAgentItemVo {
     private String password;
 
     /**
+    * 是否已修改密码
+    */
+    private Boolean ifChangePassword;
+
+    /**
     * 备注
     */
     private String remark;

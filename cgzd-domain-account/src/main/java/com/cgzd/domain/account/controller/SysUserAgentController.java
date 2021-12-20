@@ -43,6 +43,17 @@ public class SysUserAgentController {
     }
 
     /**
+     * 获取当前登录人信息
+     *
+     * @return SysUserAgentVo
+     */
+    @GetMapping("/getCurrentUserInfo/v1")
+    public BaseResponse<SysUserAgentVo> getCurrentUserInfo() {
+        log.info("get sys current agent user info");
+        return result(() -> BaseResponse.success(sysUserAgentService.getCurrentUserInfo()));
+    }
+
+    /**
      * 根据账号查询代理商用户信息
      *
      * @param account account
