@@ -34,7 +34,6 @@ public class AppFeedbackDto {
      * 用户手机号
      */
     @NotBlank(message = "用户手机号不能为空")
-    @Pattern(regexp = "^(13[0-9]|14[579]|15[0-3,5-9]|16[6]|17[0135678]|18[0-9]|19[89])\\d{8}$", message = "手机号格式不正确")
     private String userPhone;
 
     /**
