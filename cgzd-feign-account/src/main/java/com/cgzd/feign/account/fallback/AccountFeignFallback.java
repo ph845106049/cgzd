@@ -89,10 +89,6 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
                 return null;
             }
 
-            @Override
-            public BaseResponse<AddressVO> detail(String id) {
-                return null;
-            }
         };
     }
 }

@@ -111,11 +111,4 @@ public interface AccountFeign {
     @GetMapping("/getByPhoneOrName/v1")
     BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(@RequestParam("phoneOrName") String phoneOrName);
 
-    /**
-     * 根据手机号或姓名精确查询用户信息
-     * @param id 手机号或姓名
-     * @return 用户信息
-     */
-    @GetMapping("/app/address/detail/v1")
-    BaseResponse<AddressVO> detail(@RequestParam("id")String id);
 }
