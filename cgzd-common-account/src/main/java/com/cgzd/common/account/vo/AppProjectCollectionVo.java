@@ -1,0 +1,48 @@
+package com.cgzd.common.account.vo;
+
+import com.cgzd.common.serializer.LongToString;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+/**
+ * @Classname AppProjectCollectionVo
+ * @Author hongyu.guo
+ * @Description
+ * @Date 2021/12/18 14:44
+ */
+@Data
+public class AppProjectCollectionVo {
+
+    @LongToString
+    private Long Id;
+
+    /**
+     * 收藏状态（1：收藏；2：取消收藏）
+     */
+    private Integer status;
+
+
+    /**
+     * 项目名称
+     */
+    private String projectName;
+
+    /**
+     * 项目图片
+     */
+    private String projectImage;
+
+    /**
+     * 学习人数（已售基数）
+     */
+    private Long soldBase;
+
+    /**
+     * 创建时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
+    private LocalDateTime createTime;
+
+}

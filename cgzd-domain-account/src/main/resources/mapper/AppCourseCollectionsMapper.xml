@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.dao.AppCourseCollectionsMapper">
+
+    <resultMap id="BaseResultMap" type="com.cgzd.domain.account.entity.AppCourseCollection">
+        <id column="id" jdbcType="INTEGER" property="id" />
+        <result column="user_id" jdbcType="BIGINT" property="userId" />
+        <result column="course_id" jdbcType="INTEGER" property="courseId" />
+        <result column="question_id" jdbcType="BIGINT" property="questionId" />
+        <result column="status" jdbcType="TINYINT" property="status" />
+        <result column="create_user" jdbcType="INTEGER" property="createUser" />
+        <result column="update_user" jdbcType="BIGINT" property="updateUser" />
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, course_id, question_id, `status`, create_user, update_user, create_time,update_time
+    </sql>
+
+    <insert id="insert">
+        insert into app_course_collection
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                id,
+            </if>
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="courseId != null">
+                course_id,
+            </if>
+            <if test="questionId != null">
+                question_id,
+            </if>
+            <if test="status != null">
+                `status`,
+            </if>
+            <if test="createUser != null">
+                create_user,
+            </if>
+            <if test="updateUser != null">
+                update_user,
+            </if>
+            <if test="createTime != null">
+                create_time,
+            </if>
+            <if test="updateTime != null">
+                update_time,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <if test="userId != null">
+                #{userId},
+            </if>
+            <if test="courseId != null">
+                #{courseId},
+            </if>
+            <if test="questionId != null">
+                #{questionId},
+            </if>
+            <if test="status != null">
+                #{status},
+            </if>
+            <if test="createUser != null">
+                #{createUser},
+            </if>
+            <if test="updateUser != null">
+                #{updateUser},
+            </if>
+            <if test="createTime != null">
+                #{createTime},
+            </if>
+            <if test="updateTime != null">
+                #{updateTime},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="update">
+        update app_course_collection
+        <set>
+            <if test="status != null">
+                `status` = #{status},
+            </if>
+            <if test="updateUser != null">
+                update_user = #{updateUser},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </set>
+        where user_id = #{userId}
+        and course_id = #{courseId} and question_id = #{questionId}
+    </update>
+
+    <!--查询当前课次下是否有该题-->
+    <select id="selectOne" resultType="com.cgzd.domain.account.entity.AppCourseCollection">
+        select <include refid="Base_Column_List"/> from app_course_collection where user_id = #{userId}
+        and course_id = #{courseId} and question_id = #{questionId} limit 1
+    </select>
+
+    <!--根据用户Id查询用户收藏的练习题-->
+    <select id="selectList" resultMap="BaseResultMap">
+        select
+        (select sc.name from sys_course_catalog sc where sc.id = ac.course_id and sc.type = 4 limit 1) AS 'courseName',
+        (select sq.title_name from sys_question_bank sq where sq.id = ac.question_id limit 1) AS 'questionName',
+        <include refid="Base_Column_List"/>
+        from app_course_collection ac
+        where
+            ac.user_id = #{userId}
+            and ac.status in
+            <foreach item="item" collection="statusList" separator="," open="(" close=")" index="">
+                #{item}
+            </foreach>
+
+    </select>
+
+    <!--查询当前课次挂载的题是否删除-->
+    <select id="selectCourseLessonById" resultType="int">
+        select count(1) from sys_course_lesson_question where course_catalog_id = #{courseId} and question_id = #{questionId} and is_del = 1
+    </select>
+
+    <!--通过Id查询详情-->
+    <select id="selectOneById" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from app_course_collection where id = #{id}
+    </select>
+</mapper>
