@@ -62,7 +62,7 @@ public class AppProjectCollectionController {
     }
 
     /**
-     * @Description 获取项目详情
+     * @Description 获取项目详情(这里只是判读，详情需要前端调用其他服务)
      * @param: collectionDto
      * @return: com.cgzd.common.pojo.base.vo.BaseResponse<com.cgzd.common.account.vo.AppProjectCollectionVo>
      * @Author: hongyu.guo

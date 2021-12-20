@@ -33,7 +33,6 @@ public class AppFeedbackDto {
     /**
      * 用户手机号
      */
-    @NotBlank(message = "用户手机号不能为空")
     private String userPhone;
 
     /**

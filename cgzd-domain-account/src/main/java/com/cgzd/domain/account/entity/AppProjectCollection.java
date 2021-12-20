@@ -33,15 +33,6 @@ public class AppProjectCollection {
      */
     private Long userId;
 
-    /**
-     * 课次名称
-     */
-    private String courseName;
-
-    /**
-     * 题目名称
-     */
-    private String questionName;
 
     /**
      * 收藏状态（1：收藏；2：取消收藏）
@@ -57,6 +48,11 @@ public class AppProjectCollection {
      * 项目图片
      */
     private String projectImage;
+
+    /**
+     * 学习人数（已售基数）
+     */
+    private Long soldBase;
 
 
     private Long createUser;

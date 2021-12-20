@@ -102,6 +102,7 @@
         select
         (select st.name from sys_teaching_project st where st.id = ap.project_id  limit 1) AS 'projectName',
         (select st.images from sys_teaching_project st where st.id = ap.project_id limit 1) AS 'projectImage',
+        (select st.sold_base from sys_teaching_project st where st.id = ap.project_id limit 1) AS 'soldBase',
         <include refid="Base_Column_List"/>
         from app_project_collection ap
         where
