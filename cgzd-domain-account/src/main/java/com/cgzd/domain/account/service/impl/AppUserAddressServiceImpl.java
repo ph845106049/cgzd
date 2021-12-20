@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.service.impl;
 
 import com.cgzd.common.account.dto.UserAddressDto;
+import com.cgzd.common.account.vo.AddressVO;
 import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.SnowflakeUtil;
@@ -8,6 +9,7 @@ import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.dao.AppUserAddressMapper;
 import com.cgzd.domain.account.entity.UserAddress;
 import com.cgzd.domain.account.service.AppUserAddressService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -49,8 +51,11 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
 
 	@Override
 	@LogPrint
-	public BaseResponse<UserAddress> findById(String id) {
-		return BaseResponse.success(appUserAddressMapper.findById(id));
+	public BaseResponse<AddressVO> findById(String id) {
+        AddressVO vo = new AddressVO();
+        UserAddress userAddress = appUserAddressMapper.findById(id);
+        BeanUtils.copyProperties(userAddress, vo);
+        return BaseResponse.success(vo);
 	}
 
 	@Override

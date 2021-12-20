@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.controller;
 
 import com.cgzd.common.account.dto.UserAddressDto;
+import com.cgzd.common.account.vo.AddressVO;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.UserAddress;
 import com.cgzd.domain.account.service.AppUserAddressService;
@@ -56,7 +57,7 @@ public class AppUserAddressController {
      * @return
      */
     @GetMapping("/detail/v1")
-    public BaseResponse<UserAddress> detail(@RequestParam("id")String id) {
+    public BaseResponse<AddressVO> detail(@RequestParam("id")String id) {
     	return appUserAddressService.findById(id);
     }
 

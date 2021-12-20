@@ -2,10 +2,7 @@ package com.cgzd.feign.account.feign;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
-import com.cgzd.common.account.vo.AppUserInfoVo;
-import com.cgzd.common.account.vo.SysUserDictVo;
-import com.cgzd.common.account.vo.SysUserInfoResultVo;
-import com.cgzd.common.account.vo.SysUserItemVo;
+import com.cgzd.common.account.vo.*;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.AccountFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -113,4 +110,12 @@ public interface AccountFeign {
 	 */
     @GetMapping("/getByPhoneOrName/v1")
     BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(@RequestParam("phoneOrName") String phoneOrName);
+
+    /**
+     * 根据手机号或姓名精确查询用户信息
+     * @param id 手机号或姓名
+     * @return 用户信息
+     */
+    @GetMapping("/app/address/detail/v1")
+    BaseResponse<AddressVO> detail(@RequestParam("id")String id);
 }

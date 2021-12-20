@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.service;
 
 import com.cgzd.common.account.dto.UserAddressDto;
+import com.cgzd.common.account.vo.AddressVO;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.UserAddress;
 
@@ -16,7 +17,7 @@ public interface AppUserAddressService {
 
 	BaseResponse<Boolean> add(UserAddress userAddress);
 
-	BaseResponse<UserAddress> findById(String id);
+	BaseResponse<AddressVO> findById(String id);
 
 	BaseResponse<Boolean> update(UserAddressDto userAddressDTO);
 
