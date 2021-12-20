@@ -40,6 +40,14 @@ public interface ICertificateCheckService {
     BaseResponse<CertificateCheckInfoVO> selectById(Long id);
 
     /**
+     * 手机号查询
+     *
+     * @param id
+     * @return
+     */
+    BaseResponse<String> phone(Long id);
+
+    /**
      * 根据用户ID查询
      *
      * @param userId
