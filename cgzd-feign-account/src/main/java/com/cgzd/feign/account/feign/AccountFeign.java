@@ -21,7 +21,7 @@ import java.util.List;
  * @Description <请输入一句话描述该类功能>
  * @Copyright <成功之道>
  */
-@FeignClient(value = "cgzd-account", fallbackFactory = AccountFeignFallback.class, path = "/account")
+@FeignClient(value = "cgzd-account", fallbackFactory = AccountFeignFallback.class, path = "/account", contextId = "account")
 public interface AccountFeign {
 
     @PostMapping("/get/sysUser/v1")
