@@ -3,6 +3,7 @@ package com.cgzd.domain.account.controller;
 import com.cgzd.common.account.dto.AppCourseCollectionDto;
 import com.cgzd.common.account.vo.AppCollectionStatusVo;
 import com.cgzd.common.account.vo.AppCourseCollectionVo;
+import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.AppCourseCollectionsService;
 import com.cgzd.knowledge.vo.SysQuestionBankVo;
@@ -85,7 +86,11 @@ public class AppCourseCollectionsController {
 
 
     public <T> BaseResponse<T> result(Supplier<BaseResponse<T>> supplier){
-        return supplier.get();
+        try {
+            return supplier.get();
+        } catch (CgzdBaseException e) {
+            return BaseResponse.error(e.getErrorCode(), e.getMessage());
+        }
     }
 
 }

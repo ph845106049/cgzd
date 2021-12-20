@@ -1,15 +1,12 @@
 package com.cgzd.domain.account.controller;
 
-import com.cgzd.common.account.dto.AppCourseCollectionDto;
 import com.cgzd.common.account.dto.AppProjectCollectionDto;
 import com.cgzd.common.account.vo.AppCollectionStatusVo;
-import com.cgzd.common.account.vo.AppCourseCollectionVo;
 import com.cgzd.common.account.vo.AppProjectCollectionVo;
+import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.AppProjectCollectionService;
-import com.cgzd.knowledge.vo.SysQuestionBankVo;
 import com.github.pagehelper.PageInfo;
-import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -18,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.ArrayList;
 import java.util.function.Supplier;
 
 /**
@@ -90,7 +86,11 @@ public class AppProjectCollectionController {
 
 
     public <T> BaseResponse<T> result(Supplier<BaseResponse<T>> supplier){
-        return supplier.get();
+        try {
+            return supplier.get();
+        } catch (CgzdBaseException e) {
+            return BaseResponse.error(e.getErrorCode(), e.getMessage());
+        }
     }
 
 

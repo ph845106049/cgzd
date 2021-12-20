@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.controller;
 
 import com.cgzd.common.account.dto.AppFeedbackDto;
+import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.AppFeedBackService;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +43,10 @@ public class AppFeedbackController {
     }
 
     public <T> BaseResponse<T> result(Supplier<BaseResponse<T>> supplier){
-        return supplier.get();
+        try {
+            return supplier.get();
+        } catch (CgzdBaseException e) {
+            return BaseResponse.error(e.getErrorCode(), e.getMessage());
+        }
     }
 }
