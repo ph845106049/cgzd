@@ -157,8 +157,12 @@ public class AppCourseCollectionsServiceImpl implements AppCourseCollectionsServ
         if (Objects.isNull(collectionDto.getCourseId()) || Objects.isNull(collectionDto.getQuestionId())) {
             throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "字段缺失");
         }
+        Integer status = AppCollectionStatusEnum.ALREADY_COLLECTED.getCode();
         AppCourseCollection collection = AppCourseCollection.builder().userId(RequestInfoUtil.getUserId()).questionId(collectionDto.getQuestionId()).courseId(collectionDto.getCourseId()).build();
         AppCourseCollection courseCollection = collectionsMapper.selectOne(collection);
-        return Objects.isNull(courseCollection) ? null : AppCollectionStatusVo.builder().status(courseCollection.getStatus()).build();
+        if(Objects.isNull(courseCollection)){
+            status = AppCollectionStatusEnum.CANCEL_COLLECTED.getCode();
+        }
+        return AppCollectionStatusVo.builder().status(status).build();
     }
 }
