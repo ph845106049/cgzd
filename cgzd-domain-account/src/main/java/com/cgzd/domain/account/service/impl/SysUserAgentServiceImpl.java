@@ -4,6 +4,7 @@ import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.SysUserAgentChangePasswordDto;
 import com.cgzd.common.account.dto.SysUserAgentDto;
 import com.cgzd.common.account.vo.SysUserAgentVo;
+import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.constant.redis.RedisConstant;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -160,8 +161,18 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
                 .updateUser(1L).updateTime(LocalDateTime.now()).build();
         // 更新 ---> 失败，抛出异常
         if (sysUserAgentMapper.updateById(sysUserAgent) <= ROWS_ZERO) {
-            throw new CgzdBaseException(1, "更新代理商用户密码失败");
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "更新代理商用户密码失败");
         }
+    }
+
+    @Override
+    public SysUserAgentVo getCurrentUserInfo() {
+        Long userId = RequestInfoUtil.getUserId();
+        if (userId == null) {
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "当前用户未登录, 请重新登陆");
+        }
+        SysUserAgent sysUserAgent = sysUserAgentMapper.selectById(userId);
+        return sysUserAgent == null ? null : convertToVo(sysUserAgent);
     }
 
     private void checkPassword(String password) {

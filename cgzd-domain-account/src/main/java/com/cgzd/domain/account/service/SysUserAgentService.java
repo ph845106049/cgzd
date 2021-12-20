@@ -59,4 +59,11 @@ public interface SysUserAgentService {
      * @param dto dto
      */
     void changePassword(SysUserAgentChangePasswordDto dto);
+
+     /**
+     * 获取当前登录人信息
+     *
+     * @return SysUserAgentVo
+     */
+    SysUserAgentVo getCurrentUserInfo();
 }

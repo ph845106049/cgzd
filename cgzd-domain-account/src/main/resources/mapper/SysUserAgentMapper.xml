@@ -4,28 +4,29 @@
 
     <!-- 通用查询映射结果 -->
     <resultMap id="baseResultMap" type="com.cgzd.domain.account.entity.SysUserAgent">
-        <id column="user_id" property="userId" />
-        <result column="account" property="account" />
-        <result column="user_name" property="userName" />
-        <result column="nick_name" property="nickName" />
-        <result column="email" property="email" />
-        <result column="phone" property="phone" />
-        <result column="sex" property="sex" />
-        <result column="avatar" property="avatar" />
-        <result column="password" property="password" />
-        <result column="remark" property="remark" />
-        <result column="status" property="status" />
-        <result column="login_ip" property="loginIp" />
-        <result column="login_date" property="loginDate" />
-        <result column="create_user" property="createUser" />
-        <result column="create_time" property="createTime" />
-        <result column="update_user" property="updateUser" />
-        <result column="update_time" property="updateTime" />
+        <id column="user_id" property="userId"/>
+        <result column="account" property="account"/>
+        <result column="user_name" property="userName"/>
+        <result column="nick_name" property="nickName"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="sex" property="sex"/>
+        <result column="avatar" property="avatar"/>
+        <result column="password" property="password"/>
+        <result column="if_change_password" property="ifChangePassword"/>
+        <result column="remark" property="remark"/>
+        <result column="status" property="status"/>
+        <result column="login_ip" property="loginIp"/>
+        <result column="login_date" property="loginDate"/>
+        <result column="create_user" property="createUser"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="update_time" property="updateTime"/>
     </resultMap>
 
     <!-- 通用查询结果列 -->
     <sql id="base_column_list">
-    `user_id`,
+        `user_id`,
     `account`,
     `user_name`,
     `nick_name`,
@@ -34,6 +35,7 @@
     `sex`,
     `avatar`,
     `password`,
+    `if_change_password`,
     `remark`,
     `status`,
     `login_ip`,
@@ -45,160 +47,164 @@
     </sql>
 
     <insert id="insert" parameterType="com.cgzd.domain.account.entity.SysUserAgent">
-        INSERT INTO sys_user_agent (
-            `user_id`,
-            `account`,
-            `user_name`,
-            `nick_name`,
-            `email`,
-            `phone`,
-            `sex`,
-            `avatar`,
-            `password`,
-            `remark`,
-            `status`,
-            `login_ip`,
-            `login_date`,
-            `is_del`,
-            `create_user`,
-            `create_time`,
-            `update_user`,
-            `update_time`
-        )
-        VALUES (
-            #{userId},
-            #{account},
-            #{userName},
-            #{nickName},
-            #{email},
-            #{phone},
-            #{sex},
-            #{avatar},
-            #{password},
-            #{remark},
-            #{status},
-            #{loginIp},
-            #{loginDate},
-            #{isDel},
-            #{createUser},
-            #{createTime},
-            #{updateUser},
-            #{updateTime}
-        )
+        INSERT INTO sys_user_agent (`user_id`,
+                                    `account`,
+                                    `user_name`,
+                                    `nick_name`,
+                                    `email`,
+                                    `phone`,
+                                    `sex`,
+                                    `avatar`,
+                                    `password`,
+                                    `if_change_password`,
+                                    `remark`,
+                                    `status`,
+                                    `login_ip`,
+                                    `login_date`,
+                                    `is_del`,
+                                    `create_user`,
+                                    `create_time`,
+                                    `update_user`,
+                                    `update_time`)
+        VALUES (#{userId},
+                #{account},
+                #{userName},
+                #{nickName},
+                #{email},
+                #{phone},
+                #{sex},
+                #{avatar},
+                #{password},
+                #{ifChangePassword},
+                #{remark},
+                #{status},
+                #{loginIp},
+                #{loginDate},
+                #{isDel},
+                #{createUser},
+                #{createTime},
+                #{updateUser},
+                #{updateTime})
     </insert>
 
     <insert id="insertSelective">
         INSERT INTO sys_user_agent (
-            <if test="userId != null">
-                `user_id`,
-            </if>
-            <if test="account != null">
-                `account`,
-            </if>
-            <if test="userName != null">
-                `user_name`,
-            </if>
-            <if test="nickName != null">
-                `nick_name`,
-            </if>
-            <if test="email != null">
-                `email`,
-            </if>
-            <if test="phone != null">
-                `phone`,
-            </if>
-            <if test="sex != null">
-                `sex`,
-            </if>
-            <if test="avatar != null">
-                `avatar`,
-            </if>
-            <if test="password != null">
-                `password`,
-            </if>
-            <if test="remark != null">
-                `remark`,
-            </if>
-            <if test="status != null">
-                `status`,
-            </if>
-            <if test="loginIp != null">
-                `login_ip`,
-            </if>
-            <if test="loginDate != null">
-                `login_date`,
-            </if>
-            <if test="isDel != null">
-                `is_del`,
-            </if>
-            <if test="createUser != null">
-                `create_user`,
-            </if>
-            <if test="createTime != null">
-                `create_time`,
-            </if>
-            <if test="updateUser != null">
-                `update_user`,
-            </if>
-            <if test="updateTime != null">
-                `update_time`
-            </if>
+        <if test="userId != null">
+            `user_id`,
+        </if>
+        <if test="account != null">
+            `account`,
+        </if>
+        <if test="userName != null">
+            `user_name`,
+        </if>
+        <if test="nickName != null">
+            `nick_name`,
+        </if>
+        <if test="email != null">
+            `email`,
+        </if>
+        <if test="phone != null">
+            `phone`,
+        </if>
+        <if test="sex != null">
+            `sex`,
+        </if>
+        <if test="avatar != null">
+            `avatar`,
+        </if>
+        <if test="password != null">
+            `password`,
+        </if>
+        <if test="ifChangePassword != null">
+            `if_change_password`,
+        </if>
+        <if test="remark != null">
+            `remark`,
+        </if>
+        <if test="status != null">
+            `status`,
+        </if>
+        <if test="loginIp != null">
+            `login_ip`,
+        </if>
+        <if test="loginDate != null">
+            `login_date`,
+        </if>
+        <if test="isDel != null">
+            `is_del`,
+        </if>
+        <if test="createUser != null">
+            `create_user`,
+        </if>
+        <if test="createTime != null">
+            `create_time`,
+        </if>
+        <if test="updateUser != null">
+            `update_user`,
+        </if>
+        <if test="updateTime != null">
+            `update_time`
+        </if>
         )
         VALUES (
-            <if test="userId != null">
-                #{userId},
-            </if>
-            <if test="account != null">
-                #{account},
-            </if>
-            <if test="userName != null">
-                #{userName},
-            </if>
-            <if test="nickName != null">
-                #{nickName},
-            </if>
-            <if test="email != null">
-                #{email},
-            </if>
-            <if test="phone != null">
-                #{phone},
-            </if>
-            <if test="sex != null">
-                #{sex},
-            </if>
-            <if test="avatar != null">
-                #{avatar},
-            </if>
-            <if test="password != null">
-                #{password},
-            </if>
-            <if test="remark != null">
-                #{remark},
-            </if>
-            <if test="status != null">
-                #{status},
-            </if>
-            <if test="loginIp != null">
-                #{loginIp},
-            </if>
-            <if test="loginDate != null">
-                #{loginDate},
-            </if>
-            <if test="isDel != null">
-                #{isDel},
-            </if>
-            <if test="createUser != null">
-                #{createUser},
-            </if>
-            <if test="createTime != null">
-                #{createTime},
-            </if>
-            <if test="updateUser != null">
-                #{updateUser},
-            </if>
-            <if test="updateTime != null">
-                #{updateTime}
-            </if>
+        <if test="userId != null">
+            #{userId},
+        </if>
+        <if test="account != null">
+            #{account},
+        </if>
+        <if test="userName != null">
+            #{userName},
+        </if>
+        <if test="nickName != null">
+            #{nickName},
+        </if>
+        <if test="email != null">
+            #{email},
+        </if>
+        <if test="phone != null">
+            #{phone},
+        </if>
+        <if test="sex != null">
+            #{sex},
+        </if>
+        <if test="avatar != null">
+            #{avatar},
+        </if>
+        <if test="password != null">
+            #{password},
+        </if>
+        <if test="ifChangePassword != null">
+            #{ifChangePassword},
+        </if>
+        <if test="remark != null">
+            #{remark},
+        </if>
+        <if test="status != null">
+            #{status},
+        </if>
+        <if test="loginIp != null">
+            #{loginIp},
+        </if>
+        <if test="loginDate != null">
+            #{loginDate},
+        </if>
+        <if test="isDel != null">
+            #{isDel},
+        </if>
+        <if test="createUser != null">
+            #{createUser},
+        </if>
+        <if test="createTime != null">
+            #{createTime},
+        </if>
+        <if test="updateUser != null">
+            #{updateUser},
+        </if>
+        <if test="updateTime != null">
+            #{updateTime}
+        </if>
         )
     </insert>
 
@@ -232,6 +238,9 @@
             <if test="password != null">
                 `password` = #{password},
             </if>
+            <if test="ifChangePassword != null">
+                `if_change_password` = #{ifChangePassword},
+            </if>
             <if test="remark != null">
                 `remark` = #{remark},
             </if>
@@ -263,8 +272,11 @@
         where user_id = #{userId}
     </update>
 
-     <select id="count" resultType="java.lang.Integer">
-        select count(user_id) from sys_user_agent where user_id = #{id} and is_del = 0
+    <select id="count" resultType="java.lang.Integer">
+        select count(user_id)
+        from sys_user_agent
+        where user_id = #{id}
+          and is_del = 0
     </select>
 
     <select id="selectById" parameterType="java.lang.Long" resultMap="baseResultMap">
