@@ -146,8 +146,28 @@ public class AccountController {
 	 * @return 用户信息
 	 */
     @GetMapping("/getByPhone/v1")
-    BaseResponse<AppUserInfoVo> getByPhone(@RequestParam("phone") String phone) {
-        return accountService.getByPhone(phone);
+    BaseResponse<AppUserInfoVo> getAppUserByPhone(@RequestParam("phone") String phone) {
+        return accountService.getAppUserByPhone(phone);
+    }
+
+    /**
+	 * 根据手机号或姓名精确查询用户信息
+	 * @param phoneOrName 手机号或姓名
+	 * @return 用户信息
+	 */
+    @GetMapping("/getByPhoneOrName/v1")
+    BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(@RequestParam("phoneOrName") String phoneOrName) {
+        return accountService.getAppUserByPhoneOrName(phoneOrName);
+    }
+
+    /**
+	 * 查询app用户字典
+	 * @param name 用户id列表
+	 * @return app用户列表
+	 */
+    @GetMapping("/get/getAppUsers/v1")
+    BaseResponse<List<AppUserDictVo>> getAppUsers(@RequestParam(value = "name", required = false) String name) {
+        return accountService.getAppUsers(name);
     }
 
 }

@@ -129,5 +129,19 @@ public interface AccountService {
 	 * @param phone 手机号
 	 * @return 用户信息
 	 */
-	BaseResponse<AppUserInfoVo> getByPhone(String phone);
+	BaseResponse<AppUserInfoVo> getAppUserByPhone(String phone);
+
+	/**
+	 * 查询app用户字典
+	 * @param name 用户id列表
+	 * @return app用户列表
+	 */
+    BaseResponse<List<AppUserDictVo>> getAppUsers(String name);
+
+     /**
+	 * 根据手机号或姓名精确查询用户信息
+	 * @param phoneOrName 手机号或姓名
+	 * @return 用户信息
+	 */
+	BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(String phoneOrName);
 }

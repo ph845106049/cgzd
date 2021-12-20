@@ -34,6 +34,9 @@ public class AppUserInfo implements Serializable {
     // 用户账号
     private String username;
 
+    // 用户姓名
+    private String fullName;
+
     // 用户昵称
     private String nickName;
 

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.dao.AppProjectCollectionMapper">
+
+    <resultMap id="BaseResultMap" type="com.cgzd.domain.account.entity.AppProjectCollection">
+        <id column="id" jdbcType="INTEGER" property="id" />
+        <result column="user_id" jdbcType="BIGINT" property="userId" />
+        <result column="project_id" jdbcType="BIGINT" property="projectId" />
+        <result column="status" jdbcType="TINYINT" property="status" />
+        <result column="create_user" jdbcType="BIGINT" property="createUser" />
+        <result column="update_user" jdbcType="BIGINT" property="updateUser" />
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, project_id, `status`, create_user, update_user, create_time,update_time
+    </sql>
+
+    <insert id="insert">
+        insert into app_project_collection
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                id,
+            </if>
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="projectId != null">
+                project_id,
+            </if>
+            <if test="status != null">
+                `status`,
+            </if>
+            <if test="createUser != null">
+                create_user,
+            </if>
+            <if test="updateUser != null">
+                update_user,
+            </if>
+            <if test="createTime != null">
+                create_time,
+            </if>
+            <if test="updateTime != null">
+                update_time,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <if test="userId != null">
+                #{userId},
+            </if>
+            <if test="projectId != null">
+                #{projectId},
+            </if>
+            <if test="status != null">
+                #{status},
+            </if>
+            <if test="createUser != null">
+                #{createUser},
+            </if>
+            <if test="updateUser != null">
+                #{updateUser},
+            </if>
+            <if test="createTime != null">
+                #{createTime},
+            </if>
+            <if test="updateTime != null">
+                #{updateTime},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="update">
+        update app_project_collection
+        <set>
+            <if test="status != null">
+                `status` = #{status},
+            </if>
+            <if test="updateUser != null">
+                update_user = #{updateUser},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </set>
+        where user_id = #{userId}
+        and project_id = #{projectId}
+    </update>
+
+    <!--查询是否有该项目-->
+    <select id="selectOne" resultType="com.cgzd.domain.account.entity.AppProjectCollection">
+        select <include refid="Base_Column_List"/> from app_project_collection where user_id = #{userId}
+        and project_id = #{projectId}  limit 1
+    </select>
+
+    <!--根据用户Id查询用户收藏的项目-->
+    <select id="selectList" resultMap="BaseResultMap">
+        select
+        (select st.name from sys_teaching_project st where st.id = ap.project_id  limit 1) AS 'projectName',
+        (select st.images from sys_teaching_project st where st.id = ap.project_id limit 1) AS 'projectImage',
+        <include refid="Base_Column_List"/>
+        from app_project_collection ap
+        where
+            ap.user_id = #{userId}
+            and ap.status in
+            <foreach item="item" collection="statusList" separator="," open="(" close=")" index="">
+                #{item}
+            </foreach>
+
+    </select>
+
+    <!--查询当前项目是否已下架-->
+    <select id="selectTeachingProjectById" resultType="int">
+        select count(1) from sys_teaching_project where id = #{projectId} and status = 2
+    </select>
+
+    <!--查询当前项目是否已删除-->
+    <select id="selectOneByQuestionId" resultType="int">
+        select count(1) from sys_teaching_project where is_del = 1 and id = #{projectId}
+    </select>
+</mapper>
