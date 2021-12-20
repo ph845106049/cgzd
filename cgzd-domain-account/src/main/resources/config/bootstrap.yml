@@ -1,10 +1,6 @@
 spring:
-  profiles:
-    active: dev
-
   application:
     name: cgzd-account
-
   cloud:
     nacos:
       # 注册中心
