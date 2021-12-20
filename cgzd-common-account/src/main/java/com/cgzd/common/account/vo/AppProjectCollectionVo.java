@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * @Classname AppProjectCollectionVo
@@ -17,6 +18,12 @@ public class AppProjectCollectionVo {
 
     @LongToString
     private Long Id;
+
+    /**
+     * 项目Id
+     */
+    @LongToString
+    private Long projectId;
 
     /**
      * 收藏状态（1：收藏；2：取消收藏）
@@ -33,6 +40,11 @@ public class AppProjectCollectionVo {
      * 项目图片
      */
     private String projectImage;
+
+    /**
+     * 项目描述
+     */
+    private String describe;
 
     /**
      * 学习人数（已售基数）

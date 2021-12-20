@@ -1,7 +1,7 @@
 package com.cgzd.domain.account.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.Enum.CodeConsEnum;
-import com.cgzd.common.account.dto.AppCourseCollectionDto;
 import com.cgzd.common.account.dto.AppProjectCollectionDto;
 import com.cgzd.common.account.enums.AppCollectionStatusEnum;
 import com.cgzd.common.account.vo.AppCollectionStatusVo;
@@ -9,6 +9,7 @@ import com.cgzd.common.account.vo.AppProjectCollectionVo;
 import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.domain.account.convert.AppProjectCollectionConvert;
 import com.cgzd.domain.account.dao.AppProjectCollectionMapper;
 import com.cgzd.domain.account.entity.AppProjectCollection;
 import com.cgzd.domain.account.service.AppProjectCollectionService;
@@ -19,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -37,6 +39,8 @@ import java.util.Objects;
 public class AppProjectCollectionServiceImpl implements AppProjectCollectionService {
 
     private final AppProjectCollectionMapper collectionMapper;
+
+    private final AppProjectCollectionConvert projectCollectionConvert;
 
     /**
      * 已收藏
@@ -66,7 +70,7 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
                 //新增
                 collectionMapper.insert(collection);
             }
-        }else{
+        } else {
             //取消收藏
             AppProjectCollection collection = AppProjectCollection.builder().projectId(collectionDto.getProjectId())
                     .userId(RequestInfoUtil.getUserId()).status(collectionDto.getStatus()).updateUser(RequestInfoUtil.getUserId()).updateTime(LocalDateTime.now()).build();
@@ -93,8 +97,15 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
         }
         collectionDto.setStatusList(statusList).setUserId(RequestInfoUtil.getUserId());
         //根据用户Id查询用户收藏的练习题
-        PageInfo<AppProjectCollectionVo> collectionVoPageInfo = PageHelper.startPage(collectionDto.getPageNum(), collectionDto.getPageSize()).doSelectPageInfo(() -> collectionMapper.selectList(collectionDto));
-        return collectionVoPageInfo;
+        PageInfo<AppProjectCollection> collectionVoPageInfo = PageHelper.startPage(collectionDto.getPageNum(), collectionDto.getPageSize()).doSelectPageInfo(() -> collectionMapper.selectList(collectionDto));
+        PageInfo<AppProjectCollectionVo> convert = projectCollectionConvert.convert(collectionVoPageInfo);
+        convert.getList().stream().forEach(s -> {
+            if (!StringUtils.isEmpty(s.getProjectImage())) {
+                JSONObject jsonObject = JSONObject.parseObject(s.getProjectImage());
+                s.setProjectImage(jsonObject.getString("header"));
+            }
+        });
+        return convert;
     }
 
     /**
@@ -111,12 +122,12 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
         }
         //查询当前项目是否已删除
         int count = collectionMapper.selectOneByQuestionId(collectionDto);
-        if(count > 0){
+        if (count > 0) {
             throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "该项目已删除");
         }
         //查询当前项目是否已下架
         int count1 = collectionMapper.selectTeachingProjectById(collectionDto);
-        if(count1 > 0){
+        if (count1 > 0) {
             throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "该项目已下架");
         }
     }

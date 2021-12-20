@@ -9,6 +9,7 @@ import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.domain.account.convert.AppCourseCollectionsConvert;
 import com.cgzd.domain.account.dao.AppCourseCollectionsMapper;
 import com.cgzd.domain.account.entity.AppCourseCollection;
 import com.cgzd.domain.account.service.AppCourseCollectionsService;
@@ -30,7 +31,7 @@ import java.util.Objects;
 /**
  * @Classname AppCollectionsServiceImpl
  * @Author hongyu.guo
- * @Description 收藏相关接口
+ * @Description 练习题收藏相关接口
  * @Date 2021/12/17 17:42
  */
 @Service
@@ -41,6 +42,8 @@ public class AppCourseCollectionsServiceImpl implements AppCourseCollectionsServ
     private final AppCourseCollectionsMapper collectionsMapper;
 
     private final KnowledgeFeign knowledgeFeign;
+
+    private final AppCourseCollectionsConvert collectionsConvert;
 
     /**
      * 已收藏
@@ -99,8 +102,8 @@ public class AppCourseCollectionsServiceImpl implements AppCourseCollectionsServ
         }
         collectionDto.setStatusList(statusList).setUserId(RequestInfoUtil.getUserId());
         //根据用户Id查询用户收藏的练习题
-        PageInfo<AppCourseCollectionVo> collectionVoPageInfo = PageHelper.startPage(collectionDto.getPageNum(), collectionDto.getPageSize()).doSelectPageInfo(() -> collectionsMapper.selectList(collectionDto));
-        return collectionVoPageInfo;
+        PageInfo<AppCourseCollection> collectionVoPageInfo = PageHelper.startPage(collectionDto.getPageNum(), collectionDto.getPageSize()).doSelectPageInfo(() -> collectionsMapper.selectList(collectionDto));
+        return collectionsConvert.convert(collectionVoPageInfo);
     }
 
     /**

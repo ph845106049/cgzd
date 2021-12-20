@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * @Classname AppCourseCollection
@@ -54,6 +55,10 @@ public class AppProjectCollection {
      */
     private Long soldBase;
 
+    /**
+     * 项目描述
+     */
+    private String describe;
 
     private Long createUser;
 
