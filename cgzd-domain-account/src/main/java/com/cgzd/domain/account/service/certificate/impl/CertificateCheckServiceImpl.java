@@ -115,6 +115,19 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
     }
 
     @Override
+    public BaseResponse<String> phone(Long id) {
+        StringBuffer sb = new StringBuffer();
+        //根据ID查询
+        CertificateCheckDO oldDO = certificateCheckMapper.selectById(id);
+        if (Objects.nonNull(oldDO)) {
+            //手机号
+            CertificateCheckInfoVO infoVO = convertInfoVO(oldDO);
+            sb.append(infoVO.getPhone());
+        }
+        return BaseResponse.success(sb.toString());
+    }
+
+    @Override
     public BaseResponse<CertificateCheckInfoVO> selectByUserId(Long userId) {
         //InfoVO
         CertificateCheckInfoVO infoVO = null;

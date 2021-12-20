@@ -69,6 +69,18 @@ public class CertificateCheckController extends BaseHeader {
     }
 
     /**
+     * 手机号查询
+     *
+     * @param id
+     * @return
+     */
+    @GetMapping(value = "phone/v1/{id}")
+    public BaseResponse<String> phone(@PathVariable(value = "id") Long id) {
+        log.info("CertificateCheckController phone - id : {}", id);
+        return certificateCheckService.phone(id);
+    }
+
+    /**
      * 用户结业证书审核信息查询 - 当前登录人
      *
      * @return
