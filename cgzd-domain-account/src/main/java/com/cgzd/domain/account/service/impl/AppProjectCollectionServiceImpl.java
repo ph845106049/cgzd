@@ -141,14 +141,16 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
      */
     @Override
     public AppCollectionStatusVo getProjectStatus(AppProjectCollectionDto collectionDto) {
-        Integer status = AppCollectionStatusEnum.ALREADY_COLLECTED.getCode();
+        Integer status = 0;
         if (Objects.isNull(collectionDto.getProjectId())) {
             throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "字段缺失");
         }
         AppProjectCollection collection = AppProjectCollection.builder().userId(RequestInfoUtil.getUserId()).projectId(collectionDto.getProjectId()).build();
         AppProjectCollection projectCollection = collectionMapper.selectOne(collection);
-        if(Objects.isNull(projectCollection)){
+        if(Objects.isNull(projectCollection) ){
             status = AppCollectionStatusEnum.CANCEL_COLLECTED.getCode();
+        }else{
+            status = projectCollection.getStatus();
         }
         return AppCollectionStatusVo.builder().status(status).build();
     }
