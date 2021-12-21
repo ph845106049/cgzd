@@ -50,6 +50,11 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
      */
     private static final Long ID_INIT_TEMP = 0L;
 
+    /**
+     * 操作行数 - 0
+     */
+    private static final Integer ROWS_ZERO = 0;
+
 
     @Override
     @Transactional(rollbackFor = {Exception.class})
@@ -61,18 +66,24 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         }
         //DTO - DO
         CertificateCheckDO certificateCheckDO = convertDTO(dto);
+        //ID
+        certificateCheckDO.setId(SnowflakeUtil.init(ID_INIT_TEMP));
+        certificateCheckDO.setAppUserId(Long.valueOf(headerUserId));
+        certificateCheckDO.setCreateUser(Long.valueOf(headerUserId));
+        certificateCheckDO.setUpdateUser(Long.valueOf(headerUserId));
         //根据用户ID查询
         CertificateCheckDO oldDO = certificateCheckMapper.selectByUserId(certificateCheckDO.getAppUserId());
-        if (Objects.isNull(oldDO)) {
-            //ID
-            certificateCheckDO.setId(SnowflakeUtil.init(ID_INIT_TEMP));
-            certificateCheckDO.setAppUserId(Long.valueOf(headerUserId));
-            certificateCheckDO.setCreateUser(Long.valueOf(headerUserId));
-            certificateCheckDO.setUpdateUser(Long.valueOf(headerUserId));
-            //新增插入
-            certificateCheckMapper.insert(certificateCheckDO);
+        //验重
+        if (Objects.nonNull(oldDO)) {
+            return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_EXIST.getCode(), CodeConsEnum.CERTIFICATE_CHECK_EXIST.getMsg());
         }
-        return BaseResponse.success();
+        //新增插入
+        Integer insert = certificateCheckMapper.insert(certificateCheckDO);
+        if (insert > ROWS_ZERO) {
+            log.info("CertificateCheckServiceImpl insert - DO : {}", certificateCheckDO);
+            return BaseResponse.success();
+        }
+        return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(), CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getMsg());
     }
 
     @Override
@@ -84,11 +95,9 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         }
         //根据ID查询
         CertificateCheckDO oldDO = certificateCheckMapper.selectById(dto.getId());
+        //ID - 不存在
         if (Objects.isNull(oldDO)) {
-            return BaseResponse.error(9999, "ID不存在 失败！");
-        }
-        if (!oldDO.getStatus().equals(1)) {
-            return BaseResponse.error(9999, "状态已审核 失败！");
+            return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_NOT_EXIST.getCode(), CodeConsEnum.CERTIFICATE_CHECK_NOT_EXIST.getMsg());
         }
         //DTO - DO
         CertificateCheckDO updateDO = new CertificateCheckDO();
@@ -97,8 +106,12 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         updateDO.setRemark(dto.getRemark());
         updateDO.setUpdateUser(Long.valueOf(headerUserId));
         //更新修改
-        certificateCheckMapper.update(updateDO);
-        return BaseResponse.success();
+        Integer update = certificateCheckMapper.update(updateDO);
+        if (update > ROWS_ZERO) {
+            log.info("CertificateCheckServiceImpl check - DO : {}", updateDO);
+            return BaseResponse.success();
+        }
+        return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(), CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getMsg());
     }
 
     @Override
@@ -155,7 +168,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
                 }
         );
         //处理手机号
-        if(!CollectionUtils.isEmpty(vos)){
+        if (!CollectionUtils.isEmpty(vos)) {
             processPhone(vos);
         }
         pageInfo.setList(vos);
