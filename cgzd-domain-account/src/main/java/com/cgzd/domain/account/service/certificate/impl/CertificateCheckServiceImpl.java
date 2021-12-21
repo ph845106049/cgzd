@@ -83,7 +83,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
             log.info("CertificateCheckServiceImpl insert - DO : {}", certificateCheckDO);
             return BaseResponse.success();
         }
-        return BaseResponse.error(CodeConsEnum.COURSE_OPERATION_FAIL.getCode(), CodeConsEnum.COURSE_OPERATION_FAIL.getMsg());
+        return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(), CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getMsg());
     }
 
     @Override
@@ -95,11 +95,9 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         }
         //根据ID查询
         CertificateCheckDO oldDO = certificateCheckMapper.selectById(dto.getId());
+        //ID - 不存在
         if (Objects.isNull(oldDO)) {
-            return BaseResponse.error(9999, "ID不存在 失败！");
-        }
-        if (!oldDO.getStatus().equals(1)) {
-            return BaseResponse.error(9999, "状态已审核 失败！");
+            return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_NOT_EXIST.getCode(), CodeConsEnum.CERTIFICATE_CHECK_NOT_EXIST.getMsg());
         }
         //DTO - DO
         CertificateCheckDO updateDO = new CertificateCheckDO();
@@ -108,8 +106,12 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         updateDO.setRemark(dto.getRemark());
         updateDO.setUpdateUser(Long.valueOf(headerUserId));
         //更新修改
-        certificateCheckMapper.update(updateDO);
-        return BaseResponse.success();
+        Integer update = certificateCheckMapper.update(updateDO);
+        if (update > ROWS_ZERO) {
+            log.info("CertificateCheckServiceImpl check - DO : {}", updateDO);
+            return BaseResponse.success();
+        }
+        return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(), CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getMsg());
     }
 
     @Override
