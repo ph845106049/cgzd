@@ -157,8 +157,13 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         }
         // 加密
         String encrypt = RuoYiSecurityUtils.encryptPassword(dto.getPassword());
-        SysUserAgent sysUserAgent = SysUserAgent.builder().userId(agent.getUserId()).password(encrypt)
-                .updateUser(1L).updateTime(LocalDateTime.now()).build();
+        SysUserAgent.SysUserAgentBuilder builder = SysUserAgent.builder().userId(agent.getUserId()).password(encrypt)
+                .updateUser(1L).updateTime(LocalDateTime.now());
+        // 改为已修改密码
+        if (Objects.equals(agent.getIfChangePassword(), Boolean.FALSE)) {
+            builder.ifChangePassword(Boolean.TRUE);
+        }
+        SysUserAgent sysUserAgent = builder.build();
         // 更新 ---> 失败，抛出异常
         if (sysUserAgentMapper.updateById(sysUserAgent) <= ROWS_ZERO) {
             throw new CgzdBaseException(CodeCons.ERROR_CODE, "更新代理商用户密码失败");
