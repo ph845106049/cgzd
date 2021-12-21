@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://www.mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.dao.integral.IIntegralRecordDao">
+
+    <!-- result -->
+    <resultMap id="resultMap" type="com.cgzd.common.system.school.pojo.integral.entity.IntegralRecordDO">
+
+        <result property="id" column="id"/>
+        <result property="appUserId" column="app_user_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="event" column="event"/>
+        <result property="amount" column="amount"/>
+        <result property="balance" column="balance"/>
+
+        <result property="isDel" column="is_del"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+
+    </resultMap>
+
+    <!-- 所有查询字段 -->
+    <sql id="selectionColumn">
+        id, app_user_id, student_id, event, amount, balance,
+        is_del, create_user, create_time, update_user, update_time
+    </sql>
+
+    <!-- OrderBy -->
+    <sql id="orderBy">
+        ORDER BY create_time DESC
+    </sql>
+
+    <!-- where -->
+    <sql id="where">
+        <where>
+            is_del = 0
+            <if test="queryDTO.studentId != null">
+                AND student_id = #{queryDTO.studentId}
+            </if>
+            <if test="queryDTO.createTimeBegin != null">
+                AND create_time &gt;= #{queryDTO.createTimeBegin}
+            </if>
+            <if test="queryDTO.createTimeEnd != null">
+                AND create_time &lt;= #{queryDTO.createTimeEnd}
+            </if>
+        </where>
+    </sql>
+
+    <!-- insert -->
+    <insert id="insert" parameterType="com.cgzd.common.system.school.pojo.integral.entity.IntegralRecordDO"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO sys_integral_record (
+        id,
+        app_user_id,
+        student_id,
+        event,
+        amount,
+        balance,
+        is_del,
+        create_user,
+        create_time,
+        update_user,
+        update_time
+
+        )VALUES(
+
+        #{id},
+        #{appUserId},
+        #{studentId},
+        #{event},
+        #{amount},
+        #{balance},
+        0,
+        1,
+        NOW(),
+        1,
+        NOW()
+        )
+    </insert>
+
+    <!-- selectList -->
+    <select id="selectList" resultMap="resultMap">
+        SELECT
+        <include refid="selectionColumn"/>
+        FROM sys_integral_record
+        <include refid="where"/>
+        <include refid="orderBy"/>
+    </select>
+
+</mapper>
