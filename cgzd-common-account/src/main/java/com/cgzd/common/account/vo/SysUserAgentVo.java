@@ -62,6 +62,11 @@ public class SysUserAgentVo {
     private String avatar;
 
     /**
+    * 密码
+    */
+    private String password;
+
+    /**
     * 是否已修改密码
     */
     private Boolean ifChangePassword;
