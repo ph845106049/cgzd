@@ -10,6 +10,8 @@ import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.common.util.CodeCons;
+import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysStudentMapper;
 import com.cgzd.domain.account.entity.SysStudent;
 import com.cgzd.domain.account.service.AccountService;
@@ -29,6 +31,7 @@ import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
@@ -54,6 +57,8 @@ public class SysStudentServiceImpl implements SysStudentService {
     @Resource
     private SysStudentMapper sysStudentMapper;
 
+    private AppUserInfoMapper appUserInfoMapper;
+
     @Resource
     private AccountService accountService;
 
@@ -70,6 +75,7 @@ public class SysStudentServiceImpl implements SysStudentService {
     private UserResourceRecordFeign userResourceRecordFeign;;
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public SysStudentVo createStudent(String userId) {
         Long id = Long.valueOf(userId);
         // 校验是否已经生产学员
@@ -86,6 +92,14 @@ public class SysStudentServiceImpl implements SysStudentService {
         // 插入 --> 失败 抛出异常
         if (sysStudentMapper.insert(sysStudent) <= ROWS_ZERO) {
             throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_INSERT_ERROR);
+        }
+        if (!StringUtils.isEmpty(sysStudent.getFullName())) {
+            AppUserInfo userInfo = new AppUserInfo();
+            userInfo.setFullName(sysStudent.getFullName());
+            userInfo.setUserId(id);
+            if (appUserInfoMapper.update(userInfo)  <= ROWS_ZERO) {
+                throw new CgzdBaseException(CodeCons.ERROR_CODE, "更新app用户信息失败");
+            }
         }
         // 返回新建学员信息
         return convertToVo(sysStudent);
