@@ -127,12 +127,12 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
         //查询当前项目是否已删除
         int count = collectionMapper.selectOneByQuestionId(collectionDto);
         if (count > 0) {
-            throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "该项目已删除");
+            throw new CgzdBaseException(CodeConsEnum.ERROR_CODE.getCode(), "该项目已删除");
         }
         //查询当前项目是否已下架
         int count1 = collectionMapper.selectTeachingProjectById(collectionDto);
         if (count1 > 0) {
-            throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "该项目已下架");
+            throw new CgzdBaseException(CodeConsEnum.ERROR_CODE.getCode(), "该项目已下架");
         }
     }
 

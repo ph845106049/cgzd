@@ -126,7 +126,7 @@ public class AppCourseCollectionsServiceImpl implements AppCourseCollectionsServ
         //查询当前课次挂载的题是否删除，删除则进行提示
         int count = collectionsMapper.selectCourseLessonById(courseCollection);
         if (count > 0) {
-            throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "该练习题已删除");
+            throw new CgzdBaseException(CodeConsEnum.ERROR_CODE.getCode(), "该练习题已删除");
         }
         BaseResponse<List<SysQuestionBankVo>> response = knowledgeFeign.selectListByTitleId(Arrays.asList(courseCollection.getQuestionId()));
         return response.getData().get(0);
