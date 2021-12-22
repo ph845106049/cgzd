@@ -68,7 +68,7 @@ public class AppUserAddressController {
      * @return
      */
     @GetMapping("/list/v1")
-    public BaseResponse<List<UserAddress>> list(@RequestParam("sysAppUserId")String sysAppUserId) {
+    public BaseResponse<List<UserAddress>> list(String sysAppUserId) {
     	return appUserAddressService.list(sysAppUserId);
     }
 
