@@ -21,7 +21,7 @@ public interface AppUserAddressService {
 
 	BaseResponse<Boolean> update(UserAddressDto userAddressDTO);
 
-	BaseResponse<List<UserAddress>> list();
+	BaseResponse<List<UserAddress>> list(String sysAppUserId);
 
 	BaseResponse<Boolean> delete(String id);
 

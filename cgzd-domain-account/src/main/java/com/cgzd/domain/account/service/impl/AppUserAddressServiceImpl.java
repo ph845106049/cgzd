@@ -9,6 +9,7 @@ import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.mapper.AppUserAddressMapper;
 import com.cgzd.domain.account.entity.UserAddress;
 import com.cgzd.domain.account.service.AppUserAddressService;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -35,8 +36,12 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
 	@Override
 	@LogPrint
 	public BaseResponse<Boolean> add(UserAddress userAddress) {
-		String userId = getHeaderUserId();
-		userAddress.setAppUserId(userId);
+        String sysAppUserId = userAddress.getSysAppUserId();
+        String userId = getHeaderUserId();
+        userAddress.setAppUserId(userId);
+        if(StringUtils.isNotBlank(sysAppUserId)){
+            userAddress.setAppUserId(sysAppUserId);
+        }
 		userAddress.setCreateUser(userId);
 		String id = String.valueOf(SnowflakeUtil.init(ZERO));
 		userAddress.setId(id);
@@ -77,10 +82,13 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
 
 	@Override
 	@LogPrint
-	public BaseResponse<List<UserAddress>> list() {
+	public BaseResponse<List<UserAddress>> list(String sysAppUserId) {
 		String userId = getHeaderUserId();
         UserAddress userAddress = new UserAddress();
         userAddress.setAppUserId(userId);
+        if(StringUtils.isNotBlank(sysAppUserId)){
+            userAddress.setAppUserId(sysAppUserId);
+        }
 		return BaseResponse.success(appUserAddressMapper.list(userAddress));
 	}
 

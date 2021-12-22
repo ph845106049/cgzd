@@ -27,6 +27,8 @@ public class UserAddress implements Serializable {
 	private String id;
 	//app用户id
 	private String appUserId;
+    //邮寄教材调用时传此用户id
+    private String sysAppUserId;
 	//联系人
 	@NotBlank(message = "联系人不能为空")
 	private String userName;
