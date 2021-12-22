@@ -6,6 +6,7 @@ import com.cgzd.common.account.dto.AppProjectCollectionDto;
 import com.cgzd.common.account.enums.AppCollectionStatusEnum;
 import com.cgzd.common.account.vo.AppCollectionStatusVo;
 import com.cgzd.common.account.vo.AppProjectCollectionVo;
+import com.cgzd.common.account.vo.CollectionCommonVo;
 import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.SnowflakeUtil;
@@ -13,8 +14,6 @@ import com.cgzd.domain.account.convert.AppProjectCollectionConvert;
 import com.cgzd.domain.account.mapper.AppProjectCollectionMapper;
 import com.cgzd.domain.account.entity.AppProjectCollection;
 import com.cgzd.domain.account.service.AppProjectCollectionService;
-import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -86,7 +85,7 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
      * @Date: 2021/12/18 14:53
      */
     @Override
-    public PageInfo<AppProjectCollectionVo> selectPageList(AppProjectCollectionDto collectionDto) {
+    public CollectionCommonVo selectPageList(AppProjectCollectionDto collectionDto) {
         if (Objects.isNull(collectionDto.getFlag())) {
             throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "参数缺失");
         }
@@ -95,17 +94,22 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
         if (collectionDto.getFlag() == FLAG) {
             statusList = Arrays.asList(AppCollectionStatusEnum.ALREADY_COLLECTED.getCode());
         }
-        collectionDto.setStatusList(statusList).setUserId(RequestInfoUtil.getUserId());
+        int pageNum = (collectionDto.getPageNum() - 1) * collectionDto.getPageSize();
+        //这里需要减去取消收藏的个数，不然为造成分页数据的丢失
+        collectionDto.setStatusList(statusList).setUserId(RequestInfoUtil.getUserId()).setPageNum(pageNum - (Objects.isNull(collectionDto.getCancelCount()) ? 0 : collectionDto.getCancelCount()));
         //根据用户Id查询用户收藏的练习题
-        PageInfo<AppProjectCollection> collectionVoPageInfo = PageHelper.startPage(collectionDto.getPageNum(), collectionDto.getPageSize()).doSelectPageInfo(() -> collectionMapper.selectList(collectionDto));
-        PageInfo<AppProjectCollectionVo> convert = projectCollectionConvert.convert(collectionVoPageInfo);
-        convert.getList().stream().forEach(s -> {
+        List<AppProjectCollection> appProjectCollections = collectionMapper.selectList(collectionDto);
+        //求已收藏的总记录数
+        int totalCount = collectionMapper.selectListCount(collectionDto);
+        //转Vo
+        List<AppProjectCollectionVo> list = projectCollectionConvert.convert(appProjectCollections);
+        list.stream().forEach(s -> {
             if (!StringUtils.isEmpty(s.getProjectImage())) {
                 JSONObject jsonObject = JSONObject.parseObject(s.getProjectImage());
                 s.setProjectImage(jsonObject.getString("header"));
             }
         });
-        return convert;
+        return CollectionCommonVo.builder().list(list).totalCount(totalCount).build();
     }
 
     /**
@@ -147,9 +151,9 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
         }
         AppProjectCollection collection = AppProjectCollection.builder().userId(RequestInfoUtil.getUserId()).projectId(collectionDto.getProjectId()).build();
         AppProjectCollection projectCollection = collectionMapper.selectOne(collection);
-        if(Objects.isNull(projectCollection) ){
+        if (Objects.isNull(projectCollection)) {
             status = AppCollectionStatusEnum.CANCEL_COLLECTED.getCode();
-        }else{
+        } else {
             status = projectCollection.getStatus();
         }
         return AppCollectionStatusVo.builder().status(status).build();

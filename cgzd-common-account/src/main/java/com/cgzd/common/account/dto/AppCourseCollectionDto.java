@@ -61,4 +61,9 @@ public class AppCourseCollectionDto {
      */
     private List<Integer> statusList;
 
+    /**
+     * 取消收藏总个数
+     */
+    private Integer cancelCount;
+
 }

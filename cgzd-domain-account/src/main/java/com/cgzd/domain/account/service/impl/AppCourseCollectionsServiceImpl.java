@@ -5,6 +5,7 @@ import com.cgzd.common.account.dto.AppCourseCollectionDto;
 import com.cgzd.common.account.enums.AppCollectionStatusEnum;
 import com.cgzd.common.account.vo.AppCollectionStatusVo;
 import com.cgzd.common.account.vo.AppCourseCollectionVo;
+import com.cgzd.common.account.vo.CollectionCommonVo;
 import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -91,7 +92,7 @@ public class AppCourseCollectionsServiceImpl implements AppCourseCollectionsServ
      * @Date: 2021/12/18 10:01
      */
     @Override
-    public PageInfo<AppCourseCollectionVo> selectPageList(AppCourseCollectionDto collectionDto) {
+    public CollectionCommonVo selectPageList(AppCourseCollectionDto collectionDto) {
         if (Objects.isNull(collectionDto.getFlag())) {
             throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "flag标识不能为空");
         }
@@ -100,10 +101,15 @@ public class AppCourseCollectionsServiceImpl implements AppCourseCollectionsServ
         if (collectionDto.getFlag() == FLAG) {
             statusList = Arrays.asList(AppCollectionStatusEnum.ALREADY_COLLECTED.getCode());
         }
-        collectionDto.setStatusList(statusList).setUserId(RequestInfoUtil.getUserId());
+        int pageNum = (collectionDto.getPageNum() - 1) * collectionDto.getPageSize();
+        collectionDto.setStatusList(statusList).setUserId(RequestInfoUtil.getUserId()).setPageNum(pageNum - (Objects.isNull(collectionDto.getCancelCount()) ? 0 : collectionDto.getCancelCount()));
         //根据用户Id查询用户收藏的练习题
-        PageInfo<AppCourseCollection> collectionVoPageInfo = PageHelper.startPage(collectionDto.getPageNum(), collectionDto.getPageSize()).doSelectPageInfo(() -> collectionsMapper.selectList(collectionDto));
-        return collectionsConvert.convert(collectionVoPageInfo);
+        List<AppCourseCollection> list = collectionsMapper.selectList(collectionDto);
+        //求已收藏总记录数
+        int totalCount = collectionsMapper.selectListTotal(collectionDto);
+        //entity转Vo
+        List<AppCourseCollectionVo> convert = collectionsConvert.convert(list);
+        return CollectionCommonVo.builder().list(convert).totalCount(totalCount).build();
     }
 
     /**

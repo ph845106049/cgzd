@@ -53,4 +53,11 @@ public interface AppCourseCollectionsMapper {
      * @return
      */
     AppCourseCollection selectOneById(AppCourseCollectionDto collectionDto);
+
+    /**
+     * 求已收藏总记录数
+     * @param collectionDto
+     * @return
+     */
+    int selectListTotal(AppCourseCollectionDto collectionDto);
 }

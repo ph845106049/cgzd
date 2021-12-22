@@ -112,7 +112,7 @@
             <foreach item="item" collection="statusList" separator="," open="(" close=")" index="">
                 #{item}
             </foreach>
-
+        limit #{pageNum},#{pageSize}
     </select>
 
     <!--查询当前项目是否已下架-->
@@ -123,5 +123,10 @@
     <!--查询当前项目是否已删除-->
     <select id="selectOneByQuestionId" resultType="int">
         select count(1) from sys_teaching_project where is_del = 1 and id = #{projectId}
+    </select>
+
+    <!--求总记录数-->
+    <select id="selectListCount" resultType="int">
+        select count(1) from app_project_collection where status = 1 and user_id = #{userId}
     </select>
 </mapper>

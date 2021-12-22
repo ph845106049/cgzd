@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service;
 import com.cgzd.common.account.dto.AppCourseCollectionDto;
 import com.cgzd.common.account.vo.AppCollectionStatusVo;
 import com.cgzd.common.account.vo.AppCourseCollectionVo;
+import com.cgzd.common.account.vo.CollectionCommonVo;
 import com.cgzd.knowledge.vo.SysQuestionBankVo;
 import com.github.pagehelper.PageInfo;
 
@@ -30,7 +31,7 @@ public interface AppCourseCollectionsService {
      * @Author: hongyu.guo
      * @Date: 2021/12/18 10:01
      */
-    PageInfo<AppCourseCollectionVo> selectPageList(AppCourseCollectionDto collectionDto);
+    CollectionCommonVo selectPageList(AppCourseCollectionDto collectionDto);
 
     /**
      * @Description 收藏题详情

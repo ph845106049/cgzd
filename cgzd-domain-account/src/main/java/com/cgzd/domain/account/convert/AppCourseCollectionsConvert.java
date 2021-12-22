@@ -2,8 +2,9 @@ package com.cgzd.domain.account.convert;
 
 import com.cgzd.common.account.vo.AppCourseCollectionVo;
 import com.cgzd.domain.account.entity.AppCourseCollection;
-import com.github.pagehelper.PageInfo;
 import org.mapstruct.Mapper;
+
+import java.util.List;
 
 /**
  * @Classname AppCourseCollectionsConvert
@@ -13,5 +14,5 @@ import org.mapstruct.Mapper;
  */
 @Mapper(componentModel = "spring")
 public interface AppCourseCollectionsConvert {
-    PageInfo<AppCourseCollectionVo> convert(PageInfo<AppCourseCollection> collectionVoPageInfo);
+    List<AppCourseCollectionVo> convert(List<AppCourseCollection> collectionVoPageInfo);
 }

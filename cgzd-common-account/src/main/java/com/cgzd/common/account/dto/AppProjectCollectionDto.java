@@ -1,5 +1,6 @@
 package com.cgzd.common.account.dto;
 
+import com.cgzd.common.account.vo.AppProjectCollectionVo;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -34,6 +35,11 @@ public class AppProjectCollectionDto {
      */
     @NotNull(message = "项目Id不能为空")
     private Long projectId;
+
+    /**
+     * 取消收藏个数
+     */
+    private Integer cancelCount;
 
     /**
      * 用户Id

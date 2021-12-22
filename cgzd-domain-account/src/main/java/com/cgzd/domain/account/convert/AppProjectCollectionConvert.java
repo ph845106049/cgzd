@@ -5,6 +5,8 @@ import com.cgzd.domain.account.entity.AppProjectCollection;
 import com.github.pagehelper.PageInfo;
 import org.mapstruct.Mapper;
 
+import java.util.List;
+
 /**
  * @Classname AppProjectCollectionConvert
  * @Author hongyu.guo
@@ -14,5 +16,5 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface AppProjectCollectionConvert {
 
-    PageInfo<AppProjectCollectionVo> convert(PageInfo<AppProjectCollection> collectionVoPageInfo);
+    List<AppProjectCollectionVo> convert(List<AppProjectCollection> collectionVoPageInfo);
 }

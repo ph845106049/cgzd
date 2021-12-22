@@ -2,9 +2,13 @@ package com.cgzd.common.account.vo;
 
 import com.cgzd.common.serializer.LongToString;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -14,10 +18,13 @@ import java.util.Map;
  * @Date 2021/12/18 14:44
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class AppProjectCollectionVo {
 
     @LongToString
-    private Long Id;
+    private Long id;
 
     /**
      * 项目Id
@@ -56,5 +63,6 @@ public class AppProjectCollectionVo {
      */
     @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private LocalDateTime createTime;
+
 
 }

@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 public class AppCourseCollectionVo {
 
     @LongToString
-    private Long Id;
+    private Long id;
 
     /**
      * 收藏状态（1：收藏；2：取消收藏）

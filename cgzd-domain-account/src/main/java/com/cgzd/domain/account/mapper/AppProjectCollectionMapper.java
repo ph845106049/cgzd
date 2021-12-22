@@ -54,4 +54,11 @@ public interface AppProjectCollectionMapper {
      * @return
      */
     int selectTeachingProjectById(AppProjectCollectionDto collectionDto);
+
+    /**
+     * 求已收藏的总记录数
+     * @param collectionDto
+     * @return
+     */
+    int selectListCount(AppProjectCollectionDto collectionDto);
 }

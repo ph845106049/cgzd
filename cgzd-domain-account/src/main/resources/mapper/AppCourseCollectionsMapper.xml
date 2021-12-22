@@ -117,7 +117,7 @@
             <foreach item="item" collection="statusList" separator="," open="(" close=")" index="">
                 #{item}
             </foreach>
-
+        limit #{pageNum},#{pageSize}
     </select>
 
     <!--查询当前课次挂载的题是否删除-->
@@ -130,5 +130,10 @@
         select
         <include refid="Base_Column_List"/>
         from app_course_collection where id = #{id}
+    </select>
+
+    <!--求已收藏总记录数-->
+    <select id="selectListTotal" resultType="int">
+        select count(1) from app_course_collection where status = 1 and user_id = #{userId}
     </select>
 </mapper>

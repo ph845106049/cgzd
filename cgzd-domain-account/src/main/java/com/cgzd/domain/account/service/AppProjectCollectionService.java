@@ -5,7 +5,10 @@ import com.cgzd.common.account.dto.AppProjectCollectionDto;
 import com.cgzd.common.account.vo.AppCollectionStatusVo;
 import com.cgzd.common.account.vo.AppCourseCollectionVo;
 import com.cgzd.common.account.vo.AppProjectCollectionVo;
+import com.cgzd.common.account.vo.CollectionCommonVo;
 import com.github.pagehelper.PageInfo;
+
+import java.util.List;
 
 /**
  * @Classname AppProjectCollectionService
@@ -31,7 +34,7 @@ public interface AppProjectCollectionService {
      * @Author: hongyu.guo
      * @Date: 2021/12/18 14:52
      */
-    PageInfo<AppProjectCollectionVo> selectPageList(AppProjectCollectionDto collectionDto);
+    CollectionCommonVo selectPageList(AppProjectCollectionDto collectionDto);
 
     /**
      * @Description 获取项目详情

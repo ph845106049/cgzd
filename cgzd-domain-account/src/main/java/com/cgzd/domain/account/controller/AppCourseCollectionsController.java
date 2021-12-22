@@ -3,6 +3,7 @@ package com.cgzd.domain.account.controller;
 import com.cgzd.common.account.dto.AppCourseCollectionDto;
 import com.cgzd.common.account.vo.AppCollectionStatusVo;
 import com.cgzd.common.account.vo.AppCourseCollectionVo;
+import com.cgzd.common.account.vo.CollectionCommonVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.AppCourseCollectionsService;
@@ -55,7 +56,7 @@ public class AppCourseCollectionsController {
      * @Date: 2021/12/18 10:00
      */
     @PostMapping("/selectPageList")
-    public BaseResponse<PageInfo<AppCourseCollectionVo>> selectPageList(@RequestBody AppCourseCollectionDto collectionDto){
+    public BaseResponse<CollectionCommonVo> selectPageList(@RequestBody AppCourseCollectionDto collectionDto){
         return result(() -> BaseResponse.success(collectionsService.selectPageList(collectionDto)));
     }
 

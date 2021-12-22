@@ -3,6 +3,7 @@ package com.cgzd.domain.account.controller;
 import com.cgzd.common.account.dto.AppProjectCollectionDto;
 import com.cgzd.common.account.vo.AppCollectionStatusVo;
 import com.cgzd.common.account.vo.AppProjectCollectionVo;
+import com.cgzd.common.account.vo.CollectionCommonVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.AppProjectCollectionService;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -53,7 +55,7 @@ public class AppProjectCollectionController {
      * @Date: 2021/12/18 14:51
      */
     @PostMapping("/selectPageList")
-    public BaseResponse<PageInfo<AppProjectCollectionVo>> selectPageList(@RequestBody AppProjectCollectionDto collectionDto){
+    public BaseResponse<CollectionCommonVo> selectPageList(@RequestBody AppProjectCollectionDto collectionDto){
         return result(() -> BaseResponse.success(collectionService.selectPageList(collectionDto)));
     }
 
