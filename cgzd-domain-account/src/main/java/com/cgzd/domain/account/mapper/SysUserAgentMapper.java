@@ -1,7 +1,11 @@
-package com.cgzd.domain.account.dao;
+package com.cgzd.domain.account.mapper;
 
+import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.domain.account.entity.SysUserAgent;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * <p>
@@ -60,4 +64,11 @@ public interface SysUserAgentMapper {
      * @return 代理商用户信息
      */
     SysUserAgent selectByAccount(String account);
+
+    /**
+     * 根据姓名获取代理商用户字典
+     * @param name name可以不传
+     * @return 所有用户
+     */
+	List<SysUserDictVo> selectAllAgentUserDicts(@Param("name") String name);
 }

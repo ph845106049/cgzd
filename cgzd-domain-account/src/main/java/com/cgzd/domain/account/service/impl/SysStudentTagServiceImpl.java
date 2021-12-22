@@ -4,7 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.SysStudentTagBatchDto;
 import com.cgzd.common.account.dto.SysStudentTagDto;
 import com.cgzd.common.account.vo.SysStudentTagItemVo;
-import com.cgzd.domain.account.dao.SysStudentTagMapper;
+import com.cgzd.domain.account.mapper.SysStudentTagMapper;
 import com.cgzd.domain.account.entity.SysStudentTag;
 import com.cgzd.domain.account.service.SysStudentService;
 import com.cgzd.domain.account.service.SysStudentTagService;

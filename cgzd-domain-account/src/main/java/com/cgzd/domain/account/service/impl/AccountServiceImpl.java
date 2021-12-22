@@ -6,8 +6,8 @@ import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
-import com.cgzd.domain.account.dao.AppUserInfoDao;
-import com.cgzd.domain.account.dao.SysUserInfoDao;
+import com.cgzd.domain.account.mapper.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.SysUserInfoDao;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysUserInfo;
 import com.cgzd.domain.account.service.AccountService;
@@ -16,6 +16,7 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.BeanCopierUtil;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.feign.market.feign.MarketFeign;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,11 +46,13 @@ public class AccountServiceImpl implements AccountService {
 
     private final SysUserInfoDao sysUserInfoDao;
 
-    private final AppUserInfoDao appUserInfoDao;
+    private final AppUserInfoMapper appUserInfoMapper;
 
     private final BeanCopierUtil convert;
 
     private final MarketFeign marketFeign;
+
+    private final SysUserAgentService sysUserAgentService;
 
     /**
      * 默认用户头像 - 男
@@ -136,7 +139,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AppUserInfoVo getAppUserInfo(AppUserInfoDto appUserInfoDTO) {
         log.info("查询用户信息 appUserInfoDTO={} ", appUserInfoDTO);
-        AppUserInfo userInfo = appUserInfoDao.getUserInfo(appUserInfoDTO);
+        AppUserInfo userInfo = appUserInfoMapper.getUserInfo(appUserInfoDTO);
         AppUserInfoVo appUserInfoVO = new AppUserInfoVo();
         if (Objects.nonNull(userInfo)) {
             appUserInfoVO = convert.entityConvertVO(userInfo, AppUserInfoVo.class, false);
@@ -158,7 +161,7 @@ public class AccountServiceImpl implements AccountService {
         BeanUtils.copyProperties(dto, appUserInfo);
         // 设置默认值
         setDefaultValue(appUserInfo);
-        return appUserInfoDao.insertUserInfo(appUserInfo);
+        return appUserInfoMapper.insertUserInfo(appUserInfo);
     }
 
     private void setDefaultValue(AppUserInfo appUserInfo) {
@@ -205,12 +208,12 @@ public class AccountServiceImpl implements AccountService {
         AppUserInfo appUserInfo = null;
         if ("0".equals(appUserInfoDTO.getUserType())) {
             // 如果是通过手机号码登录的用户, 检查是否绑定过微信登录
-            AppUserInfo userInfo = appUserInfoDao.findByPhoneNumberAndWechat(appUserInfoDTO.getPhoneNumber());
+            AppUserInfo userInfo = appUserInfoMapper.findByPhoneNumberAndWechat(appUserInfoDTO.getPhoneNumber());
             if (Objects.nonNull(userInfo)) {
                 appUserInfo = userInfo;
             } else {
                 // 检查是否存在该手机的用户(预制订单注册的用户信息)
-                AppUserInfo info = appUserInfoDao.findByPhone(appUserInfoDTO.getPhoneNumber());
+                AppUserInfo info = appUserInfoMapper.findByPhone(appUserInfoDTO.getPhoneNumber());
                 if (Objects.nonNull(info)) {
                     appUserInfo = info;
                 }
@@ -218,7 +221,7 @@ public class AccountServiceImpl implements AccountService {
 
         } else if ("1".equals(appUserInfoDTO.getUserType()) || "4".equals(appUserInfoDTO.getUserType())) {
             // 如果是微信登录的用户, 通过openId查询
-            appUserInfo = appUserInfoDao.findByOpenId(appUserInfoDTO.getOpenId());
+            appUserInfo = appUserInfoMapper.findByOpenId(appUserInfoDTO.getOpenId());
 
         }
         log.info("account服务更新或者保存C端用户信息获取用户详情 Entity -> {}", appUserInfo);
@@ -230,7 +233,7 @@ public class AccountServiceImpl implements AccountService {
             appUserInfo.setUpdateTime(new Date());
             // 设置默认值
             setDefaultValue(appUserInfo);
-            int result = appUserInfoDao.update(appUserInfo);
+            int result = appUserInfoMapper.update(appUserInfo);
             if (result > 0) {
                 return BaseResponse.success();
             }
@@ -247,7 +250,7 @@ public class AccountServiceImpl implements AccountService {
         appUserInfo1.setCreateTime(new Date());
         // 设置默认值
         setDefaultValue(appUserInfo1);
-        int result = appUserInfoDao.insertUserInfo(appUserInfo1);
+        int result = appUserInfoMapper.insertUserInfo(appUserInfo1);
         if (result > 0) {
             // 同步潜客信息
             this.synMarketRelation(userId, appUserInfoDTO.getPhoneNumber());
@@ -267,7 +270,7 @@ public class AccountServiceImpl implements AccountService {
     public BaseResponse<Boolean> findPhoneNumBindStatus(String openId) {
         // 默认未绑定
         Boolean flag = false;
-        AppUserInfo appUserInfo = appUserInfoDao.findByOpenId(openId);
+        AppUserInfo appUserInfo = appUserInfoMapper.findByOpenId(openId);
         if (Objects.nonNull(appUserInfo) && StringUtils.isNotBlank(appUserInfo.getPhoneNumber())) {
             flag = true;
         }
@@ -284,7 +287,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public BaseResponse<AppUserInfoVo> bindPhoneNum(AppUserInfoDto dto) {
         // 先查询是否通过该手机号已经登录过, 存在直接修改; 不存在新增
-        AppUserInfo appUserInfo = appUserInfoDao.findByUsername(dto.getPhoneNumber());
+        AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
         if (Objects.nonNull(appUserInfo)) {
             Long userId = appUserInfo.getUserId();
             appUserInfo.setUserId(SnowflakeUtil.init(0L));
@@ -292,7 +295,7 @@ public class AccountServiceImpl implements AccountService {
             appUserInfo.setUpdateUser(dto.getOpenId());
             appUserInfo.setUpdateTime(new Date());
 
-            int result = appUserInfoDao.updateAppUserInfo(appUserInfo);
+            int result = appUserInfoMapper.updateAppUserInfo(appUserInfo);
             if (result > 0) {
                 // 通过openId绑定手机号
                 AppUserInfo tmp = new AppUserInfo();
@@ -301,7 +304,7 @@ public class AccountServiceImpl implements AccountService {
                 tmp.setPhoneNumber(dto.getPhoneNumber());
                 tmp.setUpdateUser(dto.getOpenId());
                 tmp.setUpdateTime(new Date());
-                appUserInfoDao.updateAppUserPhoneNum(tmp);
+                appUserInfoMapper.updateAppUserPhoneNum(tmp);
                 AppUserInfoVo vo = new AppUserInfoVo();
                 BeanUtils.copyProperties(appUserInfo, vo);
                 return BaseResponse.success(vo);
@@ -318,7 +321,7 @@ public class AccountServiceImpl implements AccountService {
         appUserInfo.setUpdateTime(new Date());
         log.info("登录完成后绑定手机号码实体对象: {}", appUserInfo);
 
-        int result = appUserInfoDao.updateAppUserPhoneNumByOpenId(appUserInfo);
+        int result = appUserInfoMapper.updateAppUserPhoneNumByOpenId(appUserInfo);
         if (result > 0) {
             AppUserInfoVo vo = new AppUserInfoVo();
             BeanUtils.copyProperties(appUserInfo, vo);
@@ -341,7 +344,7 @@ public class AccountServiceImpl implements AccountService {
             return BaseResponse.success(new ArrayList<>());
         }
 
-        List<AppUserInfo> appUserInfoList = appUserInfoDao.findAppUserInfoByUserIdList(userIds);
+        List<AppUserInfo> appUserInfoList = appUserInfoMapper.findAppUserInfoByUserIdList(userIds);
         if (CollectionUtils.isEmpty(appUserInfoList)) {
             return BaseResponse.success(new ArrayList<>());
         }
@@ -361,7 +364,7 @@ public class AccountServiceImpl implements AccountService {
     public BaseResponse<AppUserInfoVo> registerAppUserInfoByCRM(AppUserInfoDto dto) {
 
         // 根据用户名获取用户信息, 若存在直接返回
-        AppUserInfo appUserInfo = appUserInfoDao.findByUsername(dto.getPhoneNumber());
+        AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
         if (Objects.nonNull(appUserInfo)) {
             AppUserInfoVo appUserInfoVO = convert.entityConvertVO(appUserInfo, AppUserInfoVo.class, false);
             return BaseResponse.success(appUserInfoVO);
@@ -378,7 +381,7 @@ public class AccountServiceImpl implements AccountService {
         userInfo.setCreateUser(dto.getPhoneNumber());
         userInfo.setCreateTime(new Date());
         setDefaultValue(userInfo);
-        int result = appUserInfoDao.insertUserInfo(userInfo);
+        int result = appUserInfoMapper.insertUserInfo(userInfo);
         if (result > 0) {
             AppUserInfoVo appUserInfoVO = convert.entityConvertVO(userInfo, AppUserInfoVo.class, false);
             this.synMarketRelation(userId, appUserInfoVO.getPhoneNumber());
@@ -424,7 +427,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public BaseResponse<AppUserBaseVo> getAppUserInfoByUserId(Long userId) {
-        List<AppUserInfo> users = appUserInfoDao.findAppUserInfoByUserIdList(Collections.singletonList(userId));
+        List<AppUserInfo> users = appUserInfoMapper.findAppUserInfoByUserIdList(Collections.singletonList(userId));
         if (CollectionUtils.isEmpty(users)) {
             return BaseResponse.error(CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_USER_ID.getCode(), CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_USER_ID.getMsg());
         }
@@ -434,10 +437,26 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public BaseResponse<List<SysUserDictVo>> getSysUserDicts() {
-        List<SysUserDictVo> dicts = sysUserInfoDao.selectAllSysUserDicts();
+    public BaseResponse<List<SysUserDictVo>> getSysUserDicts(String name) {
+        List<SysUserDictVo> dicts = sysUserInfoDao.selectAllSysUserDicts(name);
         return BaseResponse.success(dicts == null ? Collections.emptyList() : dicts);
     }
+
+
+    @Override
+    public BaseResponse<List<SysUserDictVo>> getSysAndAgentUserDicts(String name) {
+        List<SysUserDictVo> sysUsers = sysUserInfoDao.selectAllSysUserDicts(name);
+        List<SysUserDictVo> agentUsers = sysUserAgentService.getAgentUserDicts(name);
+        List<SysUserDictVo> result = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(sysUsers)) {
+            result.addAll(sysUsers);
+        }
+        if (!CollectionUtils.isEmpty(agentUsers)) {
+            result.addAll(agentUsers);
+        }
+        return BaseResponse.success(result);
+    }
+
 
     @Override
     public BaseResponse<List<SysUserDictVo>> getUsernames(List<Long> userIds) {
@@ -453,7 +472,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public BaseResponse<AppUserInfoVo> getAppUserByPhone(String phone) {
-        AppUserInfo info = appUserInfoDao.findByPhone(phone);
+        AppUserInfo info = appUserInfoMapper.findByPhone(phone);
         if (info != null) {
             AppUserInfoVo vo = new AppUserInfoVo();
             BeanUtils.copyProperties(info, vo);
@@ -464,7 +483,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(String phoneOrName) {
-        List<AppUserInfo> infos = appUserInfoDao.findByPhoneOrName(phoneOrName);
+        List<AppUserInfo> infos = appUserInfoMapper.findByPhoneOrName(phoneOrName);
         if (CollectionUtils.isEmpty(infos)) {
             return BaseResponse.success(Collections.emptyList());
         }
@@ -478,7 +497,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public BaseResponse<List<AppUserDictVo>> getAppUsers(String name) {
-        List<AppUserDictVo> result = appUserInfoDao.findByFullName(name);
+        List<AppUserDictVo> result = appUserInfoMapper.findByFullName(name);
         if (CollectionUtils.isEmpty(result)) {
             return BaseResponse.success(Collections.emptyList());
         }

@@ -5,7 +5,7 @@ import com.cgzd.common.account.enums.ProcessingEnum;
 import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.convert.AppFeedBackConvert;
-import com.cgzd.domain.account.dao.AppFeedBackMapper;
+import com.cgzd.domain.account.mapper.AppFeedBackMapper;
 import com.cgzd.domain.account.entity.AppFeedback;
 import com.cgzd.domain.account.service.AppFeedBackService;
 import lombok.RequiredArgsConstructor;

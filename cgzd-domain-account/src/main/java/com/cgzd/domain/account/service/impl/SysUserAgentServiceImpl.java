@@ -4,6 +4,7 @@ import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.SysUserAgentChangePasswordDto;
 import com.cgzd.common.account.dto.SysUserAgentDto;
 import com.cgzd.common.account.vo.SysUserAgentVo;
+import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.constant.redis.RedisConstant;
 import com.cgzd.common.exception.CgzdBaseException;
@@ -13,7 +14,7 @@ import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.RedisService;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.ruoyi.RuoYiSecurityUtils;
-import com.cgzd.domain.account.dao.SysUserAgentMapper;
+import com.cgzd.domain.account.mapper.SysUserAgentMapper;
 import com.cgzd.domain.account.entity.SysUserAgent;
 import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.feign.message.feign.MessageFeign;
@@ -21,9 +22,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -178,6 +182,12 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         }
         SysUserAgent sysUserAgent = sysUserAgentMapper.selectById(userId);
         return sysUserAgent == null ? null : convertToVo(sysUserAgent);
+    }
+
+    @Override
+    public List<SysUserDictVo> getAgentUserDicts(String name) {
+        List<SysUserDictVo> result = sysUserAgentMapper.selectAllAgentUserDicts(name);
+        return CollectionUtils.isEmpty(result) ? Collections.emptyList() : result;
     }
 
     private void checkPassword(String password) {

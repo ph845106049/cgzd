@@ -1,0 +1,89 @@
+package com.cgzd.domain.account.controller;
+
+import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
+import com.cgzd.common.account.vo.SysUserItemVo;
+import com.cgzd.common.exception.CgzdBaseException;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.service.AccountService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+/**
+ * <p>
+ * 中台用户控制端
+ * </p>
+ *
+ * @author haoran.wu
+ * @since 2021-12-03
+ */
+@RestController
+@Slf4j
+@RequestMapping("/account")
+public class SysUserController {
+
+    @Autowired
+    private AccountService accountService;
+
+
+    @PostMapping("/get/sysUser/v1")
+    public SysUserInfoResultVo getSysUserInfo(@RequestBody SysUserInfoDto dto){
+        return accountService.getSysUserInfo(dto);
+    }
+
+    @PostMapping("/get/sysUsers/v1")
+    BaseResponse<List<SysUserItemVo>> getSysUserByUserIds(@RequestBody List<Long> userIds){
+        return accountService.getSysUserByIds(userIds);
+    }
+
+    /**
+     * 获取所有中台用户字典（下拉展示）
+     * @return 所有用户
+     */
+    @GetMapping("/get/sysUserDict/v1")
+    BaseResponse<List<SysUserDictVo>> getSysUserDicts(){
+        return accountService.getSysUserDicts(null);
+    }
+
+    /**
+     * 获取所有中台用户字典（下拉展示）
+     * @return 所有用户
+     */
+    @GetMapping("/get/sysUserDictByName/v1")
+    BaseResponse<List<SysUserDictVo>> getSysUserDicts(@RequestParam(value = "name", required = false) String name){
+        return accountService.getSysUserDicts(name);
+    }
+
+    /**
+     * 获取中台用户和代理商用户字典（下拉展示）
+     * @return 所有用户
+     */
+    @GetMapping("/get/sysAndAgentDictByName/v1")
+    BaseResponse<List<SysUserDictVo>> getSysAndAgentUserDicts(@RequestParam(value = "name", required = false) String name){
+        return accountService.getSysAndAgentUserDicts(name);
+    }
+
+     /**
+	 * 批量查询用户名称
+	 * @param userIds 用户id列表
+	 * @return 用户名称列表
+	 */
+    @GetMapping("/get/getUsernames/v1")
+    BaseResponse<List<SysUserDictVo>> getUsernames(@RequestParam("userIds") List<Long> userIds) {
+        return accountService.getUsernames(userIds);
+    }
+
+    private <T> BaseResponse<T> result(Supplier<BaseResponse<T>> supplier) {
+        try {
+            return supplier.get();
+        } catch (CgzdBaseException e) {
+            return BaseResponse.error(e.getErrorCode(), e.getMessage());
+        }
+    }
+
+}

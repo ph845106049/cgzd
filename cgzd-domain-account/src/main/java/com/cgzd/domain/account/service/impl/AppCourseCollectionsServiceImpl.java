@@ -10,7 +10,7 @@ import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.convert.AppCourseCollectionsConvert;
-import com.cgzd.domain.account.dao.AppCourseCollectionsMapper;
+import com.cgzd.domain.account.mapper.AppCourseCollectionsMapper;
 import com.cgzd.domain.account.entity.AppCourseCollection;
 import com.cgzd.domain.account.service.AppCourseCollectionsService;
 import com.cgzd.knowledge.KnowledgeFeign;

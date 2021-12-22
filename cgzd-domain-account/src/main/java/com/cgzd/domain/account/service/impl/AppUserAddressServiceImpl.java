@@ -6,7 +6,7 @@ import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.log.LogPrint;
-import com.cgzd.domain.account.dao.AppUserAddressMapper;
+import com.cgzd.domain.account.mapper.AppUserAddressMapper;
 import com.cgzd.domain.account.entity.UserAddress;
 import com.cgzd.domain.account.service.AppUserAddressService;
 import org.springframework.beans.BeanUtils;

@@ -10,7 +10,7 @@ import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.convert.AppProjectCollectionConvert;
-import com.cgzd.domain.account.dao.AppProjectCollectionMapper;
+import com.cgzd.domain.account.mapper.AppProjectCollectionMapper;
 import com.cgzd.domain.account.entity.AppProjectCollection;
 import com.cgzd.domain.account.service.AppProjectCollectionService;
 import com.github.pagehelper.PageHelper;
