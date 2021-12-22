@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
-<mapper namespace="com.cgzd.domain.account.dao.SysUserAgentMapper">
+<mapper namespace="com.cgzd.domain.account.mapper.SysUserAgentMapper">
 
     <!-- 通用查询映射结果 -->
     <resultMap id="baseResultMap" type="com.cgzd.domain.account.entity.SysUserAgent">
@@ -290,6 +290,13 @@
         <include refid="base_column_list"/>
         from sys_user_agent
         where account = #{account} and is_del = 0
+    </select>
+
+    <select id="selectAllAgentUserDicts" resultType="com.cgzd.common.account.vo.SysUserDictVo">
+        select user_id, user_name from sys_user_agent where is_del = 0
+        <if test="name != null and name != ''">
+            and user_name like concat('%', #{name}, '%')
+        </if>
     </select>
 
 </mapper>

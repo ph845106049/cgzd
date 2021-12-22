@@ -10,7 +10,7 @@ import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.common.util.CodeCons;
-import com.cgzd.domain.account.dao.SysStudentMapper;
+import com.cgzd.domain.account.mapper.SysStudentMapper;
 import com.cgzd.domain.account.entity.SysStudent;
 import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.domain.account.service.SysStudentService;

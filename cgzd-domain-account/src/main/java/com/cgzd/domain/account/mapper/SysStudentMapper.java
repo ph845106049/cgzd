@@ -1,4 +1,4 @@
-package com.cgzd.domain.account.dao;
+package com.cgzd.domain.account.mapper;
 
 import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.SysStudentItemVo;

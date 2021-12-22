@@ -1,4 +1,4 @@
-package com.cgzd.domain.account.dao;
+package com.cgzd.domain.account.mapper;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.vo.AppUserDictVo;
@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 @Mapper
-public interface AppUserInfoDao {
+public interface AppUserInfoMapper {
 
 	AppUserInfo getUserInfo(AppUserInfoDto appUserInfoDTO);
 

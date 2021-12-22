@@ -4,7 +4,7 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.system.school.pojo.integral.dto.IntegralListQueryDTO;
 import com.cgzd.common.system.school.pojo.integral.entity.IntegralRecordDO;
 import com.cgzd.common.system.school.pojo.integral.vo.IntegralRecordVO;
-import com.cgzd.domain.account.dao.integral.IIntegralRecordDao;
+import com.cgzd.domain.account.mapper.integral.IIntegralRecordMapper;
 import com.cgzd.domain.account.service.integral.IIntegralRecordService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ import java.util.List;
 public class IntegralRecordServiceImpl implements IIntegralRecordService {
 
     @Autowired
-    private IIntegralRecordDao integralRecordDao;
+    private IIntegralRecordMapper integralRecordMapper;
 
 
     @Override
@@ -31,7 +31,7 @@ public class IntegralRecordServiceImpl implements IIntegralRecordService {
         //result
         List<IntegralRecordVO> result = new ArrayList<>();
         //列表查询 - 根据 学员ID、创建时间
-        List<IntegralRecordDO> list = integralRecordDao.selectList(queryDTO);
+        List<IntegralRecordDO> list = integralRecordMapper.selectList(queryDTO);
         list.forEach(integralRecordDO -> {
             //DO - VO
             IntegralRecordVO vo = integralRecordDO.getVO();

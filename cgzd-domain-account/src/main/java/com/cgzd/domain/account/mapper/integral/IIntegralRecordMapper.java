@@ -1,4 +1,4 @@
-package com.cgzd.domain.account.dao.integral;
+package com.cgzd.domain.account.mapper.integral;
 
 import com.cgzd.common.system.school.pojo.integral.dto.IntegralListQueryDTO;
 import com.cgzd.common.system.school.pojo.integral.entity.IntegralRecordDO;
@@ -13,7 +13,7 @@ import java.util.List;
  * @description : 积分记录 - Dao
  */
 @Mapper
-public interface IIntegralRecordDao {
+public interface IIntegralRecordMapper {
 
     /**
      * 新增插入

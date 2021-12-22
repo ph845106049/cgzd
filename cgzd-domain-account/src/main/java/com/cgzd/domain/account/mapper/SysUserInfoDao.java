@@ -1,4 +1,4 @@
-package com.cgzd.domain.account.dao;
+package com.cgzd.domain.account.mapper;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.SysUserDictVo;
@@ -45,10 +45,11 @@ public interface SysUserInfoDao {
 	String selectUserNameByPhone(@Param("phone")String phone);
 
 	/**
-     * 获取所有用户字典
+     * 获取用户字典
+	 * @param name name可以不传
      * @return 所有用户
      */
-	List<SysUserDictVo> selectAllSysUserDicts();
+	List<SysUserDictVo> selectAllSysUserDicts(@Param("name") String name);
 
 	/**
 	 * 批量查询用户名称

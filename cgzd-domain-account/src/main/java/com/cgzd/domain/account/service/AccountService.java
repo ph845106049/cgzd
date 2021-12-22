@@ -115,7 +115,7 @@ public interface AccountService {
      * 获取所有用户字典
      * @return 所有用户
      */
-    BaseResponse<List<SysUserDictVo>> getSysUserDicts();
+    BaseResponse<List<SysUserDictVo>> getSysUserDicts(String name);
 
     /**
 	 * 批量查询用户名称
@@ -144,4 +144,10 @@ public interface AccountService {
 	 * @return 用户信息
 	 */
 	BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(String phoneOrName);
+
+	/**
+     * 获取所有中台用户和代理商用户字典（下拉展示）
+     * @return 所有用户
+     */
+    BaseResponse<List<SysUserDictVo>> getSysAndAgentUserDicts(String name);
 }

@@ -11,8 +11,8 @@ import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.SensitiveInfoUtil;
 import com.cgzd.common.util.SnowflakeUtil;
-import com.cgzd.domain.account.dao.AppUserInfoDao;
-import com.cgzd.domain.account.dao.certificate.ICertificateCheckMapper;
+import com.cgzd.domain.account.mapper.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.certificate.ICertificateCheckMapper;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.certificate.CertificateCheckDO;
 import com.cgzd.domain.account.service.certificate.ICertificateCheckService;
@@ -43,7 +43,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
     private ICertificateCheckMapper certificateCheckMapper;
 
     @Autowired
-    private AppUserInfoDao appUserInfoDao;
+    private AppUserInfoMapper appUserInfoMapper;
 
     /**
      * 临时ID初始值
@@ -222,7 +222,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         List<Long> userIds = new ArrayList<>();
         userIds.add(Long.valueOf(certificateCheckDO.getAppUserId()));
         //根据用户ID集查询用户列表
-        List<AppUserInfo> userList = appUserInfoDao.findAppUserInfoByUserIdList(userIds);
+        List<AppUserInfo> userList = appUserInfoMapper.findAppUserInfoByUserIdList(userIds);
         //遍历设置创建人名称 - 过滤对应用户
         AppUserInfo appUserInfo = userList.stream().filter(temp -> temp.getUserId().equals(certificateCheckDO.getAppUserId())).findFirst().orElse(null);
         if (Objects.nonNull(appUserInfo)) {
@@ -244,7 +244,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
                 userIds.add(Long.valueOf(vo.getAppUserId()))
         );
         //根据用户ID集查询用户列表
-        List<AppUserInfo> userList = appUserInfoDao.findAppUserInfoByUserIdList(userIds);
+        List<AppUserInfo> userList = appUserInfoMapper.findAppUserInfoByUserIdList(userIds);
         //遍历设置创建人名称
         list.forEach(vo -> {
             //过滤对应用户

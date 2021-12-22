@@ -1,4 +1,4 @@
-package com.cgzd.domain.account.dao;
+package com.cgzd.domain.account.mapper;
 
 import com.cgzd.domain.account.entity.AppFeedback;
 import org.apache.ibatis.annotations.Mapper;

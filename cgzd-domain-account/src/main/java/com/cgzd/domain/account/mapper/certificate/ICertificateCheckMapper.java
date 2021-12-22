@@ -1,4 +1,4 @@
-package com.cgzd.domain.account.dao.certificate;
+package com.cgzd.domain.account.mapper.certificate;
 
 import com.cgzd.common.account.dto.certificate.CertificateCheckQueryDTO;
 import com.cgzd.domain.account.entity.certificate.CertificateCheckDO;

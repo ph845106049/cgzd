@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.cgzd.domain.account.dao.SysUserInfoDao">
+<mapper namespace="com.cgzd.domain.account.mapper.SysUserInfoDao">
 
    <resultMap type="com.cgzd.domain.account.entity.SysUserInfo" id="SysUserInfoResult">
 		<id     property="userId"       column="user_id"      />
@@ -145,6 +145,9 @@
 
 	<select id="selectAllSysUserDicts" resultType="com.cgzd.common.account.vo.SysUserDictVo">
 		select user_id, user_name from sys_user where del_flag = 0
+		<if test="name != null and name != ''">
+		  	and user_name like concat('%', #{name}, '%')
+		</if>
 	</select>
 
 	<select id="selectUserNameByUserIds" resultType="com.cgzd.common.account.vo.SysUserDictVo">
