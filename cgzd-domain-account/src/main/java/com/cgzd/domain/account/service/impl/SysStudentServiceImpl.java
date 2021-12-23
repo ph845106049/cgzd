@@ -142,7 +142,7 @@ public class SysStudentServiceImpl implements SysStudentService {
         Map<Long, Integer> durations = getDurations(userIds);
         // 参数赋值
         list.forEach(vo -> {
-            vo.setAge(DateUtil.getAge(vo.getBirthday()));
+            Optional.ofNullable(vo.getBirthday()).ifPresent(b -> vo.setAge(DateUtil.getAge(b)));
             // 设置项目数
             Integer count = projectCounts.get(Long.valueOf(vo.getUserId()));
             vo.setProjectCount(count == null ? 0 : count);
