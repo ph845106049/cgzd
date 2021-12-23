@@ -47,9 +47,9 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
 		userAddress.setId(id);
 		userAddress.setCreateTime(new Date());
 		List<UserAddress> list = appUserAddressMapper.list(userAddress);
-		if (CollectionUtils.isEmpty(list)){
-			userAddress.setIsDefault(true);
-			userAddress.setIsDel(false);
+        userAddress.setIsDel(false);
+        if (CollectionUtils.isEmpty(list)){
+            userAddress.setIsDefault(true);
 		}
 		return BaseResponse.success(appUserAddressMapper.add(userAddress) > ZERO);
 	}
