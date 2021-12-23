@@ -16,8 +16,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 用户地址表
@@ -89,7 +91,11 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
         if(StringUtils.isNotBlank(sysAppUserId)){
             userAddress.setAppUserId(sysAppUserId);
         }
-		return BaseResponse.success(appUserAddressMapper.list(userAddress));
+        List<UserAddress> list = appUserAddressMapper.list(userAddress);
+        Optional.ofNullable(list).orElse(new ArrayList<>()).forEach(a -> {
+            a.setPhoneNumber(a.getPhoneNumber().replaceAll("(\\d{3})\\d*(\\d{4})", "$1****$2"));
+        });
+        return BaseResponse.success(list);
 	}
 
 	@Override
