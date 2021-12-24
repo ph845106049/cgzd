@@ -57,6 +57,7 @@ public class SysStudentServiceImpl implements SysStudentService {
     @Resource
     private SysStudentMapper sysStudentMapper;
 
+    @Resource
     private AppUserInfoMapper appUserInfoMapper;
 
     @Resource
