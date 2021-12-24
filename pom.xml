@@ -159,7 +159,7 @@
             <dependency>
                 <groupId>com.cgzd</groupId>
                 <artifactId>cgzd-feign-dictionary</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
+                <version>${cgzd.version}</version>
             </dependency>
 
         </dependencies>
