@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service;
 
 import com.cgzd.common.account.dto.SysUserAgentChangePasswordDto;
 import com.cgzd.common.account.dto.SysUserAgentDto;
+import com.cgzd.common.account.vo.SysUserAgentItemVo;
 import com.cgzd.common.account.vo.SysUserAgentVo;
 import com.cgzd.common.account.vo.SysUserDictVo;
 
@@ -71,4 +72,11 @@ public interface SysUserAgentService {
     SysUserAgentVo getCurrentUserInfo();
 
     List<SysUserDictVo> getAgentUserDicts(String name);
+
+    /**
+     * 根据id列表查询代理商用户
+     *
+     * @param agentUserIds agentUserIds
+     */
+    List<SysUserDictVo> getUserNames(List<Long> agentUserIds);
 }
