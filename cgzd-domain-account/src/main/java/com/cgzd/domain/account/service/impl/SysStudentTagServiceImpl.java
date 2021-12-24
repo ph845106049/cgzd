@@ -4,16 +4,17 @@ import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.SysStudentTagBatchDto;
 import com.cgzd.common.account.dto.SysStudentTagDto;
 import com.cgzd.common.account.vo.SysStudentTagItemVo;
+import com.cgzd.common.base.RequestInfoUtil;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.dictionary.vo.tag.TagListVO;
 import com.cgzd.domain.account.mapper.SysStudentTagMapper;
 import com.cgzd.domain.account.entity.SysStudentTag;
 import com.cgzd.domain.account.service.SysStudentService;
 import com.cgzd.domain.account.service.SysStudentTagService;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.exception.CgzdBaseException;
-import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.system.school.pojo.tag.vo.TagListVO;
 import com.cgzd.common.util.SnowflakeUtil;
-import com.cgzd.feign.school.feign.SchoolFeign;
+import com.cgzd.feign.tag.feign.TagFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -41,7 +42,7 @@ public class SysStudentTagServiceImpl implements SysStudentTagService {
     private SysStudentService sysStudentService;
 
     @Resource
-    private SchoolFeign schoolFeign;
+    private TagFeign tagFeign;
 
     @Override
     public void create(SysStudentTagDto dto) {
@@ -134,9 +135,9 @@ public class SysStudentTagServiceImpl implements SysStudentTagService {
         return SysStudentTag.builder().id(SnowflakeUtil.init(0))
                 .studentId(dto.getStudentId())
                 .tagId(dto.getTagId())
-                .createUser(1L) // TODO 用户
+                .createUser(RequestInfoUtil.getUserIdOrDefault())
                 .createTime(now)
-                .updateUser(1L) // TODO 用户
+                .updateUser(RequestInfoUtil.getUserIdOrDefault())
                 .updateTime(now)
                 .isDel(Boolean.FALSE)
                 .build();
@@ -154,7 +155,7 @@ public class SysStudentTagServiceImpl implements SysStudentTagService {
         // 获取标签id列表
         List<Long> tagIds = tags.stream().map(SysStudentTag::getTagId).collect(Collectors.toList());
         // 根据标签id查询标签信息
-        BaseResponse<List<TagListVO>> result = schoolFeign.tagInfos(tagIds);
+        BaseResponse<List<TagListVO>> result = tagFeign.tagInfos(tagIds);
         if (result == null || CollectionUtils.isEmpty(result.getData())) {
             log.warn("can not find tag info by tag_id list, tagIds = {}", JSONObject.toJSONString(tags));
             throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_SEARCH_TAG_INFO_ERROR);

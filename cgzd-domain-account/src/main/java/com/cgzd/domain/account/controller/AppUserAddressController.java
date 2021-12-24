@@ -62,6 +62,20 @@ public class AppUserAddressController {
     }
 
     /**
+     * @description 获取用户收货手机号
+     * @author zxz
+     * @param id
+     * @updateTime 2021/11/15
+     * @return
+     */
+    @GetMapping("/getPhoneNum/v1")
+    public BaseResponse<String> getPhoneNum(@RequestParam("id")String id) {
+        BaseResponse<AddressVO> response = appUserAddressService.findById(id);
+        AddressVO data = response.getData();
+        return BaseResponse.success(data.getPhoneNumber());
+    }
+
+    /**
      * @description 用户地址列表
      * @author zxz
      * @updateTime 2021/11/15
