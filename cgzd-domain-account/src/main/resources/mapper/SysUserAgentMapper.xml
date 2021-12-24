@@ -298,5 +298,11 @@
             and user_name like concat('%', #{name}, '%')
         </if>
     </select>
+    <select id="selectUserNameByUserIds" resultType="com.cgzd.common.account.vo.SysUserDictVo">
+        select user_id, user_name from sys_user_agent where is_del = 0 and user_id in
+		<foreach collection="userIds" item="userId" open="(" close=")" separator=",">
+			#{userId}
+		</foreach>
+    </select>
 
 </mapper>

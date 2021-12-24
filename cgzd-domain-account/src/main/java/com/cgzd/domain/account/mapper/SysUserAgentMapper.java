@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.mapper;
 
+import com.cgzd.common.account.vo.SysUserAgentItemVo;
 import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.domain.account.entity.SysUserAgent;
 import org.apache.ibatis.annotations.Mapper;
@@ -71,4 +72,10 @@ public interface SysUserAgentMapper {
      * @return 所有用户
      */
 	List<SysUserDictVo> selectAllAgentUserDicts(@Param("name") String name);
+
+    /**
+     * 根据代理商用户id列表查询名称列表
+     * @param userIds 代理商用户id列表
+     */
+    List<SysUserDictVo> selectUserNameByUserIds(@Param("userIds") List<Long> userIds);
 }
