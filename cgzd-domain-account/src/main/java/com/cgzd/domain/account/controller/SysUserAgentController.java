@@ -3,7 +3,9 @@ package com.cgzd.domain.account.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.SysUserAgentChangePasswordDto;
 import com.cgzd.common.account.dto.SysUserAgentDto;
+import com.cgzd.common.account.vo.SysUserAgentItemVo;
 import com.cgzd.common.account.vo.SysUserAgentVo;
+import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.SysUserAgentService;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -122,6 +125,15 @@ public class SysUserAgentController {
             sysUserAgentService.updateSysUserAgent(dto);
             return BaseResponse.success();
         });
+    }
+
+
+    /**
+     * 根据id列表查询代理商用户
+     */
+    @GetMapping("/getUserNames/v1")
+    public BaseResponse<List<SysUserDictVo>> getUserNames(@RequestParam("agentUserIds") List<Long> agentUserIds) {
+        return result(() -> BaseResponse.success(sysUserAgentService.getUserNames(agentUserIds)));
     }
 
     /**

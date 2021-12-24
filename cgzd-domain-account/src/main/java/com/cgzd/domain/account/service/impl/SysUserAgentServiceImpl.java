@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service.impl;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.SysUserAgentChangePasswordDto;
 import com.cgzd.common.account.dto.SysUserAgentDto;
+import com.cgzd.common.account.vo.SysUserAgentItemVo;
 import com.cgzd.common.account.vo.SysUserAgentVo;
 import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.base.RequestInfoUtil;
@@ -188,6 +189,18 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
     public List<SysUserDictVo> getAgentUserDicts(String name) {
         List<SysUserDictVo> result = sysUserAgentMapper.selectAllAgentUserDicts(name);
         return CollectionUtils.isEmpty(result) ? Collections.emptyList() : result;
+    }
+
+    @Override
+    public List<SysUserDictVo> getUserNames(List<Long> agentUserIds) {
+        if (CollectionUtils.isEmpty(agentUserIds)) {
+            return Collections.emptyList();
+        }
+        List<SysUserDictVo> result = sysUserAgentMapper.selectUserNameByUserIds(agentUserIds);
+        if (CollectionUtils.isEmpty(result)) {
+            return Collections.emptyList();
+        }
+        return result;
     }
 
     private void checkPassword(String password) {

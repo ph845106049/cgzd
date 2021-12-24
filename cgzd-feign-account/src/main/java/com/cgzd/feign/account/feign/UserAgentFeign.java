@@ -2,10 +2,13 @@ package com.cgzd.feign.account.feign;
 
 import com.cgzd.common.account.dto.SysUserAgentDto;
 import com.cgzd.common.account.vo.SysUserAgentVo;
+import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.UserAgentFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * @author haoran.wu
@@ -40,5 +43,11 @@ public interface UserAgentFeign {
      */
     @GetMapping("/get/v1/{id}")
     BaseResponse<SysUserAgentVo> getSysUserAgentById(@PathVariable("id") Long id);
+
+    /**
+     * 根据id列表查询代理商用户
+     */
+    @GetMapping("/getUserNames/v1")
+    BaseResponse<List<SysUserDictVo>> getUserNames(@RequestParam("agentUserIds") List<Long> agentUserIds);
 
 }
