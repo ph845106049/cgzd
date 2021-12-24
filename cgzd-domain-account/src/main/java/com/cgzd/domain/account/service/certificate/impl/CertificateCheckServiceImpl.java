@@ -11,10 +11,10 @@ import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.SensitiveInfoUtil;
 import com.cgzd.common.util.SnowflakeUtil;
-import com.cgzd.domain.account.mapper.AppUserInfoMapper;
-import com.cgzd.domain.account.mapper.certificate.ICertificateCheckMapper;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.certificate.CertificateCheckDO;
+import com.cgzd.domain.account.mapper.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.certificate.ICertificateCheckMapper;
 import com.cgzd.domain.account.service.certificate.ICertificateCheckService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
@@ -73,15 +73,23 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         certificateCheckDO.setUpdateUser(Long.valueOf(headerUserId));
         //根据用户ID查询
         CertificateCheckDO oldDO = certificateCheckMapper.selectByUserId(certificateCheckDO.getAppUserId());
-        //验重
-        if (Objects.nonNull(oldDO)) {
-            return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_EXIST.getCode(), CodeConsEnum.CERTIFICATE_CHECK_EXIST.getMsg());
-        }
-        //新增插入
-        Integer insert = certificateCheckMapper.insert(certificateCheckDO);
-        if (insert > ROWS_ZERO) {
-            log.info("CertificateCheckServiceImpl insert - DO : {}", certificateCheckDO);
-            return BaseResponse.success();
+        if (Objects.isNull(oldDO)) {
+            //新增插入
+            Integer insert = certificateCheckMapper.insert(certificateCheckDO);
+            if (insert > ROWS_ZERO) {
+                log.info("CertificateCheckServiceImpl insert - DO : {}", certificateCheckDO);
+                return BaseResponse.success();
+            }
+        } else {
+            //更新修改 - 修改审核信息并且改为待审核
+            certificateCheckDO.setId(oldDO.getId());
+            certificateCheckDO.setStatus(1);
+            //更新修改
+            Integer update = certificateCheckMapper.update(certificateCheckDO);
+            if (update > ROWS_ZERO) {
+                log.info("CertificateCheckServiceImpl update - DO : {}", certificateCheckDO);
+                return BaseResponse.success();
+            }
         }
         return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(), CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getMsg());
     }
