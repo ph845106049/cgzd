@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.mapper;
 
+import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.domain.account.entity.SysStudent;
@@ -60,4 +61,11 @@ public interface SysStudentMapper {
      * @return 学员手机号
      */
     String getPhoneById(Long id);
+
+    /**
+     * 更新学员的真实名称和证件号码
+     * @param sysStudentNameCardDto
+     * @return
+     */
+    public int updateStudentNameOrCard(SysStudentNameCardDto sysStudentNameCardDto);
 }

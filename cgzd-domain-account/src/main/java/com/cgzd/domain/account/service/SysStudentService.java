@@ -1,9 +1,11 @@
 package com.cgzd.domain.account.service;
 
 import com.cgzd.common.account.dto.SysStudentDto;
+import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.github.pagehelper.PageInfo;
 
 import java.util.List;
@@ -70,4 +72,11 @@ public interface SysStudentService {
      * @return 学员手机号
      */
     String getStudentPhone(Long id);
+
+    /**
+     *  修改学员真是名称和证件号码
+     * @param dto
+     * @return
+     */
+    public BaseResponse updateStudentNameAndCard(SysStudentNameCardDto dto);
 }
