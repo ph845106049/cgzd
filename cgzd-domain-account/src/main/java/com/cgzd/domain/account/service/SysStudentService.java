@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service;
 import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -80,4 +81,13 @@ public interface SysStudentService {
      * @return
      */
     public BaseResponse updateStudentNameAndCard(SysStudentNameCardDto dto);
+
+
+    /**
+     * 发送通知-筛选学员列表
+     * @param phoneOrName 手机号或者姓名
+     * @param readFlag   1：已读学员  0：历史学员
+     * @return
+     */
+    public BaseResponse<List<MessageStudentVo>> getStudentList(String phoneOrName, Integer readFlag);
 }

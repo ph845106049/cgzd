@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.util.CodeCons;
@@ -143,4 +144,15 @@ public class SysStudentController {
         return sysStudentService.updateStudentNameAndCard(dto);
     }
 
+    /**
+     * 发送通知-筛选学员列表
+     * @param phoneOrName 手机号或者姓名
+     * @param readFlag   1：已读学员  0：历史学员
+     * @return
+     */
+    @GetMapping("/student/list/v1")
+    public BaseResponse<List<MessageStudentVo>> getStudentList(@RequestParam(value = "phoneOrName",required = false)String phoneOrName,
+                                                               @RequestParam(value = "readFlag",required = false) Integer readFlag){
+        return sysStudentService.getStudentList(phoneOrName,readFlag);
+    }
 }

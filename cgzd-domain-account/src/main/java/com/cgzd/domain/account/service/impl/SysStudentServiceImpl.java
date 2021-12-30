@@ -5,10 +5,7 @@ import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.enums.CardTypeEnum;
-import com.cgzd.common.account.vo.AppUserInfoVo;
-import com.cgzd.common.account.vo.SysStudentItemVo;
-import com.cgzd.common.account.vo.SysStudentVo;
-import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.common.util.CodeCons;
@@ -323,7 +320,7 @@ public class SysStudentServiceImpl implements SysStudentService {
                     .fullName(getString(customer.getFullName()))
                     .weChat(getString(customer.getWeChat()))
                     .qq(getString(customer.getQq()))
-                    .cardType(CardTypeEnum.CARD_TYPE_ID.getCode())
+                    .cardType(customer.getCardType())
                     .cardId(getString(customer.getCardId()))
                     .birthday(DateUtil.toLocalDate(customer.getBirthday()))
                     .provinceCode(getString(customer.getProvince()))
@@ -438,6 +435,17 @@ public class SysStudentServiceImpl implements SysStudentService {
                 .build();
         appUserInfoMapper.update(appUserInfo);
         return BaseResponse.success();
+    }
+
+    /**
+     * 发送通知-筛选学员列表
+     * @param phoneOrName 手机号或者姓名
+     * @param readFlag   1：已读学员  0：历史学员
+     * @return
+     */
+    public BaseResponse<List<MessageStudentVo>> getStudentList(String phoneOrName, Integer readFlag){
+        List<MessageStudentVo> list =sysStudentMapper.getStudentList(phoneOrName,readFlag);
+        return BaseResponse.success(list);
     }
 
 }
