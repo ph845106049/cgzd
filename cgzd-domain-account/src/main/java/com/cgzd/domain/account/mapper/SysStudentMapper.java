@@ -2,9 +2,11 @@ package com.cgzd.domain.account.mapper;
 
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.domain.account.entity.SysStudent;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -68,4 +70,14 @@ public interface SysStudentMapper {
      * @return
      */
     public int updateStudentNameOrCard(SysStudentNameCardDto sysStudentNameCardDto);
+
+    /**
+     *
+     * @param phoneOrName
+     * @param readFlag
+     * @return
+     */
+    public List<MessageStudentVo> getStudentList(@Param("phoneOrName")String phoneOrName,
+                                                 @Param("readFlag")Integer readFlag);
+
 }
