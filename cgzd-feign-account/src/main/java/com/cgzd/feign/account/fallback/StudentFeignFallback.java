@@ -8,6 +8,7 @@ import feign.hystrix.FallbackFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -38,7 +39,7 @@ public class StudentFeignFallback implements FallbackFactory<StudentFeign> {
             }
 
             @Override
-            public BaseResponse<SysStudentVo> createStudent(String userId) {
+            public BaseResponse<SysStudentVo> createStudent(String userId,Date studyEndTime) {
                 return null;
             }
 

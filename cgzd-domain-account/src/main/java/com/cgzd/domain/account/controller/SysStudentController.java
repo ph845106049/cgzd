@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -38,12 +39,14 @@ public class SysStudentController {
      * 支付报名课程成功后创建学员信息
      *
      * @param userId 用户id
+     * @param studyEndTime 学习截止日期
      * @return success or error
      */
-    @PostMapping("/system/create/v1/userId/{userId}")
-    public BaseResponse<SysStudentVo> createStudent(@PathVariable String userId) {
-        log.info("创建学员, userId = {}", userId);
-        return result(() -> BaseResponse.success(sysStudentService.createStudent(userId)));
+    @PostMapping("/system/create/student/v1")
+    public BaseResponse<SysStudentVo> createStudent(@RequestParam("userId") String userId,
+                                                    @RequestParam("studyEndTime")Date studyEndTime) {
+        log.info("创建学员, userId = {},{}", userId,studyEndTime);
+        return result(() -> BaseResponse.success(sysStudentService.createStudent(userId,studyEndTime)));
     }
 
     /**

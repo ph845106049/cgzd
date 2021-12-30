@@ -7,6 +7,7 @@ import com.cgzd.feign.account.fallback.StudentFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -29,10 +30,12 @@ public interface StudentFeign {
      * 支付报名课程成功后创建学员信息
      *
      * @param userId 用户id
+     * @param studyEndTime 学习截止日期
      * @return success or error
      */
-    @PostMapping("/system/create/v1/userId/{userId}")
-    BaseResponse<SysStudentVo> createStudent(@PathVariable("userId") String userId);
+    @PostMapping("/system/create/student/v1")
+    BaseResponse<SysStudentVo> createStudent(@RequestParam("userId") String userId,
+                                             @RequestParam("studyEndTime")Date studyEndTime);
 
     /**
      * 根据用户id查询学员信息
