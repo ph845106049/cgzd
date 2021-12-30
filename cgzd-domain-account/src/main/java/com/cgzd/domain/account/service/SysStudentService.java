@@ -8,6 +8,7 @@ import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.github.pagehelper.PageInfo;
 
+import java.util.Date;
 import java.util.List;
 
 public interface SysStudentService {
@@ -17,7 +18,7 @@ public interface SysStudentService {
      *
      * @param userId 用户id
      */
-    SysStudentVo createStudent(String userId);
+    SysStudentVo createStudent(String userId,Date studyEndTime);
 
     /**
      * 更新学员信息

@@ -80,19 +80,27 @@ public class SysStudentServiceImpl implements SysStudentService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public SysStudentVo createStudent(String userId) {
+    public SysStudentVo createStudent(String userId,Date studyEndTime) {
         Long id = Long.valueOf(userId);
         // 校验是否已经生产学员
         SysStudent student = sysStudentMapper.selectByUserId(id);
         if (student != null) {
+            //如果学员已存在 则需要更新学员的学习有效期
+            if(null == student.getStudyEndTime() || cn.hutool.core.date.DateUtil.compare(studyEndTime,student.getStudyEndTime())>0){
+                SysStudent sysStudent = SysStudent.builder().id(student.getId()).updateTime(LocalDateTime.now())
+                            .studyEndTime(studyEndTime).build();
+                sysStudentMapper.updateById(sysStudent);
+            }
             return convertToVo(student);
         }
+
         // 校验用户是否存在
         checkAndGetByUserId(id);
         // 根据userId获取潜客信息
         CustomerInfoVO customer = getCustomer(id);
         // 封装
         SysStudent sysStudent = convertToInsertObj(id, customer);
+        student.setStudyEndTime(studyEndTime);
         // 插入 --> 失败 抛出异常
         if (sysStudentMapper.insert(sysStudent) <= ROWS_ZERO) {
             throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_INSERT_ERROR);

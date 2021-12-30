@@ -44,6 +44,7 @@
         <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
         <result column="update_user" property="updateUser" jdbcType="BIGINT"/>
         <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="study_end_time" property="studyEndTime" jdbcType="TIMESTAMP"/>
     </resultMap>
 
     <sql id="column_list">
@@ -52,7 +53,7 @@
     graduate_school, education_type, graduate_time, major, channel_id, phone1, phone2,
     phone3, emergency_contact_name1, emergency_contact_relation1, emergency_contact_phone1,
     emergency_contact_name2, emergency_contact_relation2, emergency_contact_phone2, score,
-    balance, counselor_id, remark, is_active, `status`, create_user, create_time, update_user, update_time
+    balance, counselor_id, remark, is_active, `status`, create_user, create_time, update_user, update_time,study_end_time
     </sql>
 
     <select id="selectById" resultMap="baseResultMap" parameterType="java.lang.Long">
@@ -156,7 +157,7 @@
                                  emergency_contact_phone1, emergency_contact_name2,
                                  emergency_contact_relation2, emergency_contact_phone2, score, balance, counselor_id,
                                  remark, is_active, `status`, is_del, first_order_time, create_user,
-                                 create_time, update_user, update_time)
+                                 create_time, update_user, update_time,study_end_time)
         values (#{id,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT}, #{customerId,jdbcType=BIGINT},
                 #{fullName,jdbcType=VARCHAR},
                 #{weChat,jdbcType=VARCHAR}, #{qq,jdbcType=VARCHAR},#{cardType}, #{cardId,jdbcType=VARCHAR},
@@ -173,7 +174,7 @@
                 #{score,jdbcType=INTEGER}, #{balance,jdbcType=DECIMAL}, #{counselorId,jdbcType=BIGINT},
                 #{remark,jdbcType=VARCHAR}, #{isActive,jdbcType=BIT}, #{status,jdbcType=TINYINT}, #{isDel,jdbcType=BIT},
                 #{firstOrderTime,jdbcType=TIMESTAMP}, #{createUser,jdbcType=BIGINT},
-                #{createTime,jdbcType=TIMESTAMP}, #{updateUser,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP})
+                #{createTime,jdbcType=TIMESTAMP}, #{updateUser,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP},#{study_end_time,jdbcType=TIMESTAMP})
     </insert>
 
     <insert id="insertSelective" parameterType="com.cgzd.domain.account.entity.SysStudent">
@@ -296,6 +297,9 @@
             <if test="updateTime != null">
                 update_time,
             </if>
+            <if test="studyEndTime != null">
+                study_end_time,
+            </if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="userId != null">
@@ -414,6 +418,9 @@
             </if>
             <if test="updateTime != null">
                 #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="studyEndTime != null">
+                #{studyEndTime,jdbcType=TIMESTAMP},
             </if>
         </trim>
     </insert>
@@ -538,6 +545,9 @@
             </if>
             <if test="updateTime != null">
                 update_time = #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="studyEndTime != null">
+                study_end_time = #{studyEndTime,jdbcType=TIMESTAMP},
             </if>
         </set>
         where id = #{id,jdbcType=BIGINT}

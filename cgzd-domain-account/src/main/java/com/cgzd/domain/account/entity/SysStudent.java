@@ -9,6 +9,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 @Data
 @Builder
@@ -227,5 +228,9 @@ public class SysStudent implements Serializable {
     private Integer cardType ;
 
 
+    /**
+     * 学习截止时间
+     */
+    private Date studyEndTime;
 
 }
