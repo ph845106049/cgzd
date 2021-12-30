@@ -184,9 +184,14 @@
             <artifactId>cgzd-feign-knowledge</artifactId>
         </dependency>
 
-         <dependency>
+        <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-feign-dictionary</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.cgzd</groupId>
+            <artifactId>cgzd-feign-teaching</artifactId>
         </dependency>
     </dependencies>
 

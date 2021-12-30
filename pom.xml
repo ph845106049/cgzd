@@ -156,9 +156,16 @@
                 <artifactId>cgzd-feign-knowledge</artifactId>
                 <version>${cgzd.version}</version>
             </dependency>
+
             <dependency>
                 <groupId>com.cgzd</groupId>
                 <artifactId>cgzd-feign-dictionary</artifactId>
+                <version>${cgzd.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.cgzd</groupId>
+                <artifactId>cgzd-feign-teaching</artifactId>
                 <version>${cgzd.version}</version>
             </dependency>
 
