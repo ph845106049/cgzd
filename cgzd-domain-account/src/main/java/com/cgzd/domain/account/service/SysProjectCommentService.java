@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.service;
 
 import com.cgzd.common.account.dto.AppProjectCommentDto;
+import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.UserAddress;
@@ -22,4 +23,6 @@ public interface SysProjectCommentService {
 	BaseResponse<Boolean> delete(String id);
 
 	BaseResponse<List<AppProjectCommentVo>> list(String projectId);
+
+	BaseResponse<List<AppProjectCommentTagVo>> tagList();
 }

@@ -1,10 +1,12 @@
 package com.cgzd.domain.account.service.impl;
 
 import com.cgzd.common.account.dto.AppProjectCommentDto;
+import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.ruoyi.StringUtils;
 import com.cgzd.domain.account.mapper.SysProjectCommentMapper;
+import com.cgzd.domain.account.mapper.SysProjectCommentTagMapper;
 import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.log.LogPrint;
@@ -13,19 +15,22 @@ import com.cgzd.domain.account.service.SysProjectCommentService;
 import com.cgzd.teaching.feign.TeachingProjectFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.EnumUtils;
 import org.apache.poi.util.ArrayUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
+
+import java.util.*;
+
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.teaching.pojo.vo.project.ProjectDetail;
 import org.springframework.transaction.annotation.Transactional;
 import com.cgzd.common.account.enums.SysProjectComment.AuditFlagEnum;
-
+import com.cgzd.common.account.enums.SysProjectComment.CommentTagEnum;
 import javax.annotation.Resource;
+
+import static org.hibernate.validator.internal.util.ReflectionHelper.typeOf;
 
 /**
  * app项目评价service impl
@@ -39,6 +44,9 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 	@Resource
 	private SysProjectCommentMapper SysProjectCommentMapper;
+
+	@Resource
+	private SysProjectCommentTagMapper SysProjectCommentTagMapper;
 
 	private static final Integer ZERO = 0;
 
@@ -79,26 +87,25 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		projectCommentEntity.setCommentContent(projectCommentDto.getCommentContent());
 		projectCommentEntity.setCreateTime(new Date());
 		projectCommentEntity.setCreateUser(userId);
-		Integer insertId = SysProjectCommentMapper.add(projectCommentEntity);
+		Integer insertRowCount = SysProjectCommentMapper.add(projectCommentEntity);
 
-		if( insertId <= 0)
+		if( insertRowCount <= 0)
 		{
 			throw new CgzdBaseException("保存提交评论失败");
 		}
 
-//        userAddress.setAppUserId(userId);
-//        if(StringUtils.isNotBlank(sysAppUserId)){
-//            userAddress.setAppUserId(sysAppUserId);
-//        }
-//		userAddress.setCreateUser(userId);
-//		String id = String.valueOf(SnowflakeUtil.init(ZERO));
-//		userAddress.setId(id);
-//		userAddress.setCreateTime(new Date());
-//		List<UserAddress> list = appUserAddressMapper.list(userAddress);
-//        userAddress.setIsDel(false);
-//        if (CollectionUtils.isEmpty(list)){
-//            userAddress.setIsDefault(true);
-//		}
+		// 保存评价标签
+		List<SysProjectCommentTagEntity> tagList = new ArrayList<>();
+		projectCommentDto.getCommentTag().forEach(tagId -> {
+			SysProjectCommentTagEntity tagEntity = new SysProjectCommentTagEntity();
+			tagEntity.setProjectCommentId(id);
+			tagEntity.setCommentTagId(tagId);
+			tagEntity.setId(String.valueOf(SnowflakeUtil.init(ZERO)));
+			tagList.add(tagEntity);
+		});
+
+		SysProjectCommentTagMapper.insertBatch(tagList);
+
 		return BaseResponse.success(true);
 	}
 
@@ -155,6 +162,23 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		return BaseResponse.success(false);
 	}
 
+	@Override
+	@LogPrint
+	public BaseResponse<List<AppProjectCommentTagVo>> tagList()
+	{
+		List<AppProjectCommentTagVo> tagList = new ArrayList<AppProjectCommentTagVo>();
+
+		for (CommentTagEnum tag : CommentTagEnum.values())
+		{
+			AppProjectCommentTagVo tagVo = new AppProjectCommentTagVo();
+			tagVo.setId(String.valueOf(tag.getId()));
+			tagVo.setName(String.valueOf(tag.getName()));
+			tagList.add(tagVo);
+		}
+
+		return BaseResponse.success(tagList);
+	}
+
 	/**
 	 * 校验用户是否允许评论
 	 * @param userId
@@ -201,9 +225,10 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	 */
 	protected AppProjectCommentDto checkAndAppProjectCommentDto (AppProjectCommentDto projectCommentDto) throws Exception{
 
+		String commentContent = Optional.ofNullable(projectCommentDto.getCommentContent()).orElse("");
+		List<String> tagList = Optional.ofNullable(projectCommentDto.getCommentTag()).orElse(new ArrayList<String>());
 
-		if(StringUtils.isEmpty(projectCommentDto.getCommentContent())
-				&& projectCommentDto.getCommentTag().size() <=  0L)
+		if(commentContent.isEmpty()  && tagList.size() <=0L )
 		{
 			throw new CgzdBaseException("评价内容和评价标签不能同时为空");
 		}
@@ -215,9 +240,18 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			throw new CgzdBaseException("该项目ID不存在");
 		}
 
+//		tagList.forEach(tagId -> {
+//			if (! EnumUtils.isValidEnum(CommentTagEnum.class, tagId))
+//			{
+//				throw new CgzdBaseException("标签ID不存在");
+//			}
+//		});
+
 		ProjectDetail projectDetail = response.getData().get(0);
 
 		projectCommentDto.setProjectName(projectDetail.getName());
+		projectCommentDto.setCommentContent(commentContent);
+		projectCommentDto.setCommentTag(tagList);
 
 		return projectCommentDto;
 	}

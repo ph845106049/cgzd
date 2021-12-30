@@ -16,4 +16,6 @@ import java.util.List;
 public interface SysProjectCommentTagMapper {
 
 	int add(SysProjectCommentTagEntity projectCommentTag);
+
+	void insertBatch(List<SysProjectCommentTagEntity> tagList);
 }

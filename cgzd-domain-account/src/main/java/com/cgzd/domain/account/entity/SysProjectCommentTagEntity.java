@@ -16,17 +16,17 @@ public class SysProjectCommentTagEntity implements Serializable {
     /**
      * ID
      */
-    private Long id;
+    private String id;
 
     /**
      * 评价id
      */
-    private Long projectCommentId;
+    private String projectCommentId;
 
     /**
      * 标签id
      */
-    private Long tagId;
+    private String commentTagId;
 
 
     private static final long serialVersionUID = 1L;
