@@ -323,7 +323,7 @@ public class SysStudentServiceImpl implements SysStudentService {
                     .fullName(getString(customer.getFullName()))
                     .weChat(getString(customer.getWeChat()))
                     .qq(getString(customer.getQq()))
-                    .cardType(CardTypeEnum.CARD_TYPE_ID.getCode())
+                    .cardType(customer.getCardType())
                     .cardId(getString(customer.getCardId()))
                     .birthday(DateUtil.toLocalDate(customer.getBirthday()))
                     .provinceCode(getString(customer.getProvince()))
