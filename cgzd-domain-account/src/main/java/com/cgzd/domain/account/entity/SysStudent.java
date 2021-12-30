@@ -221,5 +221,11 @@ public class SysStudent implements Serializable {
      */
     private LocalDateTime updateTime;
 
+    /**
+     * 证件类型：0：身份证 1：其他
+     */
+    private Integer cardType ;
+
+
 
 }

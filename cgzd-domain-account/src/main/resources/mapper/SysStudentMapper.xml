@@ -10,6 +10,7 @@
         <result column="full_name" property="fullName" jdbcType="VARCHAR"/>
         <result column="we_chat" property="weChat" jdbcType="VARCHAR"/>
         <result column="qq" property="qq" jdbcType="VARCHAR"/>
+        <result column="card_type" property="cardType" jdbcType="TINYINT"/>
         <result column="card_id" property="cardId" jdbcType="VARCHAR"/>
         <result column="birthday" property="birthday" jdbcType="DATE"/>
         <result column="province_code" property="provinceCode" jdbcType="TINYINT"/>
@@ -46,7 +47,7 @@
     </resultMap>
 
     <sql id="column_list">
-        id, user_id, customer_id, full_name, we_chat, qq, card_id, birthday, province_code,
+        id, user_id, customer_id, full_name, we_chat, qq,card_type, card_id, birthday, province_code,
     province_name, city_code, city_name, county_code, county_name, highest_education,
     graduate_school, education_type, graduate_time, major, channel_id, phone1, phone2,
     phone3, emergency_contact_name1, emergency_contact_relation1, emergency_contact_phone1,
@@ -145,7 +146,7 @@
     </select>
 
     <insert id="insert" parameterType="com.cgzd.domain.account.entity.SysStudent">
-        insert into sys_student (id, user_id, customer_id, full_name, we_chat, qq, card_id,
+        insert into sys_student (id, user_id, customer_id, full_name, we_chat, qq,card_type, card_id,
                                  birthday, province_code, province_name,
                                  city_code, city_name, county_code,
                                  county_name, highest_education, graduate_school,
@@ -158,7 +159,7 @@
                                  create_time, update_user, update_time)
         values (#{id,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT}, #{customerId,jdbcType=BIGINT},
                 #{fullName,jdbcType=VARCHAR},
-                #{weChat,jdbcType=VARCHAR}, #{qq,jdbcType=VARCHAR}, #{cardId,jdbcType=VARCHAR},
+                #{weChat,jdbcType=VARCHAR}, #{qq,jdbcType=VARCHAR},#{cardType}, #{cardId,jdbcType=VARCHAR},
                 #{birthday,jdbcType=DATE}, #{provinceCode,jdbcType=TINYINT}, #{provinceName,jdbcType=VARCHAR},
                 #{cityCode,jdbcType=TINYINT}, #{cityName,jdbcType=VARCHAR}, #{countyCode,jdbcType=TINYINT},
                 #{countyName,jdbcType=VARCHAR}, #{highestEducation,jdbcType=TINYINT},
@@ -587,4 +588,7 @@
         where id = #{id,jdbcType=BIGINT}
     </update>
 
+    <update id="updateStudentNameOrCard" parameterType="com.cgzd.common.account.dto.SysStudentNameCardDto">
+        update sys_student set card_type=#{cardType},card_id=#{cardId},full_name=#{fullName} where user_id=#{userId}
+    </update>
 </mapper>

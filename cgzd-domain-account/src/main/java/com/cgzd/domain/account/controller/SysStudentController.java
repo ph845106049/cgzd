@@ -2,6 +2,7 @@ package com.cgzd.domain.account.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.SysStudentDto;
+import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
@@ -11,6 +12,7 @@ import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -126,6 +128,16 @@ public class SysStudentController {
         } catch (CgzdBaseException e) {
             return BaseResponse.error(e.getErrorCode(), e.getMessage());
         }
+    }
+
+    /**
+     *  修改学员真是名称和证件号码
+     * @param dto
+     * @return
+     */
+    @PostMapping("/update/student/name/card/v1")
+    public  BaseResponse updateStudentNameAndCard(@RequestBody @Validated SysStudentNameCardDto dto) {
+        return sysStudentService.updateStudentNameAndCard(dto);
     }
 
 }
