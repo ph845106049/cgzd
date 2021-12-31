@@ -26,7 +26,7 @@ public class SysStudentNameCardDto implements Serializable {
     private String fullName;
 
     /**
-     * 证件类型 0：身份证 1：其他
+     * 证件类型：0：身份证 1：其他 2:护照
      */
     @NotBlank(message = "证件类型不能为空")
     private Integer cardType;
