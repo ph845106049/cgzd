@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.mapper.SysProjectCommentMapper">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cgzd.domain.account.entity.SysProjectCommentEntity" id="SysProjectCommentMap">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="projectId" column="project_id"/>
+        <result property="projectName" column="project_name"/>
+        <result property="commentContent" column="comment_content"/>
+        <result property="CommentRiskWord" column="comment_risk_word"/>
+		<result property="audit_flag" column="audit_flag"/>
+        <result property="auditUser" column="audit_user"/>
+        <result property="auditTime" column="audit_time"/>
+        <result property="isDel" column="is_del"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+	<sql id="table_columns">
+			`id` ,
+			`user_id` ,
+			`project_id` ,
+			`project_name` ,
+            `comment_content` ,
+            `comment_risk_word`,
+            `audit_flag` ,
+            `audit_user` ,
+            `audit_time` ,
+			`is_del` ,
+			`create_user` ,
+			`create_time` ,
+			`update_user` ,
+			`update_time` ,
+    </sql>
+
+	<select id="findById" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		select <include refid="table_columns" /> FROM sys_project_comment WHERE id = #{value}
+	</select>
+
+	<select id="list" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		select <include refid="table_columns" />
+		from
+		sys_project_comment
+		where
+            is_del = 0
+			<if test="auditFlag != null">and `audit_flag` = #{auditFlag}</if>
+            <if test="projectId != null">and `project_id` = #{projectId}</if>
+			ORDER BY audit_flag ASC , create_time DESC
+	</select>
+
+ 	<select id="queryTotal" resultType="int">
+		select count(1) from sys_project_comment
+	</select>
+
+	<insert id="add" parameterType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		INSERT INTO sys_project_comment
+		(
+			`id`,
+			`user_id`,
+			`project_id`,
+			`project_name`,
+            `comment_content`,
+            `comment_risk_word`,
+			`audit_flag`,
+			`create_user`,
+			`create_time`
+		)
+		values
+		(
+			#{id},
+			#{userId},
+			#{projectId},
+			#{projectName},
+			#{commentContent},
+            #{commentRiskWord},
+            #{auditFlag},
+			#{createUser},
+			#{createTime}
+		)
+	</insert>
+
+	<delete id="delete">
+		UPDATE sys_project_comment SET is_del=1  WHERE id = #{value}
+	</delete>
+
+	<delete id="deleteBatch">
+		UPDATE sys_project_comment SET is_del=1 WHERE id IN
+		<foreach item="id" collection="array" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+</mapper>
