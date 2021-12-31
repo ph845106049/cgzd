@@ -18,4 +18,6 @@ public interface SysProjectCommentTagMapper {
 	int add(SysProjectCommentTagEntity projectCommentTag);
 
 	void insertBatch(List<SysProjectCommentTagEntity> tagList);
+
+	List<SysProjectCommentTagEntity> list(List<String> projectCommentIds);
 }

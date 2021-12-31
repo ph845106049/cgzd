@@ -3,10 +3,11 @@ package com.cgzd.domain.account.service;
 import com.cgzd.common.account.dto.AppProjectCommentDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
+import com.cgzd.common.account.vo.SysProjectCommentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.entity.UserAddress;
-
+import com.github.pagehelper.PageInfo;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 项目评价service
@@ -22,7 +23,9 @@ public interface SysProjectCommentService {
 
 	BaseResponse<Boolean> delete(String id);
 
-	BaseResponse<List<AppProjectCommentVo>> list(String projectId);
+	BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId, Integer pageNum,Integer pageSize) throws Exception;
+
+	BaseResponse<PageInfo<SysProjectCommentVo>> list(String projectId, String auditFlag,Integer pageNum,Integer pageSize) throws Exception;
 
 	BaseResponse<List<AppProjectCommentTagVo>> tagList();
 }

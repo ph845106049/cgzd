@@ -21,10 +21,10 @@ public class AppProjectCommentVo {
     private static final long serialVersionUID = 1L;
 
     // 项目评价id
-    private Long id;
+    private String id;
 
     // 项目id
-    private Long projectId;
+    private String projectId;
 
     // 项目名称
     private String projectName;

@@ -19,4 +19,6 @@ public interface SysProjectCommentMapper {
 	SysProjectCommentEntity findById(String id);
 
 	List<SysProjectCommentEntity> list(String projectId);
+
+	List<SysProjectCommentEntity> list(String projectId,String auditFlag);
 }

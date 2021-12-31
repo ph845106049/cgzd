@@ -28,12 +28,21 @@
 		</foreach>
 
 	</insert>
-
+	<select id="list" resultType="com.cgzd.domain.account.entity.SysProjectCommentTagEntity">
+		select <include refid="table_columns" />
+		from
+		sys_project_comment_tag
+		where
+		project_comment_id IN
+		<foreach item="id" collection="array" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</select>
 	<delete id="deleteByProjectCommentId">
 		DELETE FROM sys_project_comment_tag WHERE project_comment_id = #{value}
 	</delete>
 	<delete id="deleteBatch">
-		DELETE FROMsys_project_comment_tag WHERE id IN
+		DELETE FROM sys_project_comment_tag WHERE id IN
 		<foreach item="id" collection="array" open="(" separator="," close=")">
 			#{id}
 		</foreach>

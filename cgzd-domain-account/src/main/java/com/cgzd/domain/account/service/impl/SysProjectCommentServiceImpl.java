@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service.impl;
 import com.cgzd.common.account.dto.AppProjectCommentDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
+import com.cgzd.common.account.vo.SysProjectCommentVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.ruoyi.StringUtils;
 import com.cgzd.domain.account.mapper.SysProjectCommentMapper;
@@ -13,6 +14,7 @@ import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.entity.SysProjectCommentEntity;
 import com.cgzd.domain.account.service.SysProjectCommentService;
 import com.cgzd.teaching.feign.TeachingProjectFeign;
+import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.EnumUtils;
@@ -29,9 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.cgzd.common.account.enums.SysProjectComment.AuditFlagEnum;
 import com.cgzd.common.account.enums.SysProjectComment.CommentTagEnum;
 import javax.annotation.Resource;
-
-import static org.hibernate.validator.internal.util.ReflectionHelper.typeOf;
-
+import com.cgzd.domain.account.convert.AppProjectCommentConvert;
+import com.cgzd.domain.account.convert.SysProjectCommentConvert;
 /**
  * app项目评价service impl
  *
@@ -48,22 +49,30 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@Resource
 	private SysProjectCommentTagMapper SysProjectCommentTagMapper;
 
-	private static final Integer ZERO = 0;
+	@Resource
+	private AppProjectCommentConvert appProjectCommentConvert;
+
+	@Resource
+	private SysProjectCommentConvert sysProjectCommentConvert;
 
 	@Resource
 	private TeachingProjectFeign teachingProjectFeign;
+
+	private static final Integer ZERO = 0;
 
 	@Override
 	@LogPrint
 	@Transactional(rollbackFor = Exception.class)
 	public BaseResponse<Boolean> add(AppProjectCommentDto appProjectCommentDto) throws Exception{
 
-        String userId = getHeaderUserId();
+        String userId = Optional.ofNullable(getHeaderUserId()).orElse("");
 
-		log.info("添加项目评价参数:{}",appProjectCommentDto.toString());
+		if(userId.isEmpty())
+		{
+			throw new CgzdBaseException("请先登录");
+		}
 
 		AppProjectCommentDto projectCommentDto = checkAndAppProjectCommentDto(appProjectCommentDto);
-		log.info("添加项目评价参数:{}",projectCommentDto.toString());
 		SysProjectCommentEntity projectCommentEntity = new SysProjectCommentEntity();
 
 		projectCommentEntity.setUserId(userId);
@@ -118,16 +127,59 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		return BaseResponse.success(checkUserIsAllowedToComment(userId,projectId));
 	}
 
+	/**
+	 * app 端获取评价列表接口
+	 * @param projectId
+	 * @return BaseResponse<List<AppProjectCommentVo>>
+	 */
 	@Override
 	@LogPrint
-	public BaseResponse<List<AppProjectCommentVo>> list(String projectId) {
-		String userId = getHeaderUserId();
+	public BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId,Integer pageNum ,Integer pageSize) throws Exception{
+
+		if (Optional.ofNullable(projectId).isPresent()) {
+			BaseResponse<List<ProjectDetail>> response = getProjectById(projectId);
+
+			if(response.getData().size() <= 0L)
+			{
+				throw new CgzdBaseException("项目ID不存在");
+			}
+		}else{
+			throw new CgzdBaseException("项目ID不能为空");
+		}
 
         List<SysProjectCommentEntity> list = SysProjectCommentMapper.list(projectId);
-        Optional.ofNullable(list).orElse(new ArrayList<>()).forEach(a -> {
+		List<AppProjectCommentVo> listVo = appProjectCommentConvert.convert(list);
 
-        });
-        return BaseResponse.success();
+		// 获取tag 标签
+		List<String> projectCommentIds = new ArrayList<>();
+
+		listVo.forEach(item -> {
+			projectCommentIds.add(String.valueOf(item.getId()));
+		});
+
+		List<SysProjectCommentTagEntity> tagList = SysProjectCommentTagMapper.list(projectCommentIds);
+
+		tagList.forEach(item -> {
+
+		});
+
+        return BaseResponse.success(new PageInfo<>(listVo));
+	}
+
+	@Override
+	@LogPrint
+	public BaseResponse<PageInfo<SysProjectCommentVo>> list(
+			String projectId,
+			String auditFlag,
+			Integer pageNum,
+			Integer pageSize)throws Exception {
+
+		List<SysProjectCommentEntity> list = SysProjectCommentMapper.list(projectId);
+		List<SysProjectCommentVo> listVo = sysProjectCommentConvert.convert(list);
+
+
+
+		return BaseResponse.success(new PageInfo<>(listVo));
 	}
 
 	@Override
@@ -138,11 +190,15 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		return BaseResponse.success(false);
 	}
 
+	/**
+	 * 评价标签列表
+	 * @return
+	 */
 	@Override
 	@LogPrint
 	public BaseResponse<List<AppProjectCommentTagVo>> tagList()
 	{
-		List<AppProjectCommentTagVo> tagList = new ArrayList<AppProjectCommentTagVo>();
+		List<AppProjectCommentTagVo> tagList = new ArrayList<>();
 
 		for (CommentTagEnum tag : CommentTagEnum.values())
 		{
@@ -169,10 +225,14 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		return randomNum > 100.0;
 	}
 
-
+	/**
+	 * 获取feign 调取课程接口
+	 * @param projectId
+	 * @return
+	 */
 	protected BaseResponse<List<ProjectDetail>> getProjectById(String projectId)
 	{
-		List<Long> queryIds = new ArrayList<Long>();
+		List<Long> queryIds = new ArrayList<>();
 		queryIds.add(Long.valueOf(projectId));
 		log.info("feign 接口参数:{}",queryIds.toString());
 		BaseResponse<List<ProjectDetail>> response = teachingProjectFeign.getProjects(queryIds);
@@ -188,7 +248,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	{
 		//todo 调用feign 接口 获取数据，目前先略过 @刘钟君
 
-		List<String> list = new ArrayList<String>();
+		List<String> list = new ArrayList<>();
 
 		return list;
 

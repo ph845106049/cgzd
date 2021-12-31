@@ -3,16 +3,19 @@ package com.cgzd.domain.account.controller;
 import com.cgzd.common.account.dto.AppProjectCommentDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
+import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.SysProjectCommentService;
+import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import com.cgzd.common.account.enums.SysProjectComment.CommentTagEnum;
-
+import com.cgzd.common.account.dto.projectcomment.AppCommentQueryParamDto;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author zzj
@@ -37,7 +40,6 @@ public class AppProjectCommentController {
      */
     @PostMapping("/add/v1")
     public BaseResponse<Boolean> add(@RequestBody @Validated AppProjectCommentDto projectCommentDto) {
-
         try{
             return projectCommentService.add(projectCommentDto);
         }catch(Exception exception)
@@ -78,9 +80,17 @@ public class AppProjectCommentController {
      * @updateTime 2021/12/30
      * @return
      */
-    @GetMapping("/list/v1")
-    public BaseResponse<List<AppProjectCommentVo>> list(@RequestParam("project_id") String projectId) {
-    	return projectCommentService.list(projectId);
+    @RequestMapping(path = "/list/v1/{pid}",method = RequestMethod.GET)
+    public BaseResponse<PageInfo<AppProjectCommentVo>> list(
+            @PathVariable("pid") String pid ,
+            @RequestParam(name="page_num",required = false) Integer pageNum,
+            @RequestParam(name="page_size",required = false) Integer pageSize) {
+        try{
+            return projectCommentService.list(pid,pageNum,pageSize);
+        }catch(Exception error){
+            throw new CgzdBaseException(error.getMessage());
+        }
+
     }
 
     /**
