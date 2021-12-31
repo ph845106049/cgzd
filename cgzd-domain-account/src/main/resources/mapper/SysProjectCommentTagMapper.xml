@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.mapper.SysProjectCommentTagMapper">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cgzd.domain.account.entity.SysProjectCommentTagEntity" id="SysProjectCommentTagMap">
+        <result property="id" column="id"/>
+        <result property="projectCommentId" column="project_comment_id"/>
+        <result property="commentTagId" column="comment_tag_id"/>
+    </resultMap>
+
+	<sql id="table_columns">
+			`id` ,
+			`project_comment_id` ,
+			`comment_tag_id` ,
+    </sql>
+
+	<select id="getByProjectCommentId" resultType="com.cgzd.domain.account.entity.SysProjectCommentTagEntity">
+		select <include refid="table_columns" /> FROM sys_project_comment_tag WHERE project_comment_id = #{value}
+	</select>
+
+	<insert id="insertBatch">
+		insert into sys_project_comment_tag (`id`, `project_comment_id`, `comment_tag_id`)
+		values
+		<foreach collection="list" item="item" separator=",">
+			(#{item.id,jdbcType=BIGINT},#{item.projectCommentId,jdbcType=BIGINT}, #{item.commentTagId,jdbcType=BIGINT})
+		</foreach>
+
+	</insert>
+
+	<delete id="deleteByProjectCommentId">
+		DELETE FROM sys_project_comment_tag WHERE project_comment_id = #{value}
+	</delete>
+	<delete id="deleteBatch">
+		DELETE FROMsys_project_comment_tag WHERE id IN
+		<foreach item="id" collection="array" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+</mapper>
