@@ -504,4 +504,14 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.success(result);
     }
 
+    /**
+     * 根据手机号查询用户信息
+     * @param phone
+     * @return
+     */
+   public BaseResponse<SysUserInfo> getSysUserByPhone(String phone){
+       SysUserInfo sysUserInfo = sysUserInfoDao.getSysUserByPhone(phone);
+       return BaseResponse.success(sysUserInfo);
+    }
+
 }

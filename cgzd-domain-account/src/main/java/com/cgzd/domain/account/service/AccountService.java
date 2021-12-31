@@ -150,4 +150,11 @@ public interface AccountService {
      * @return 所有用户
      */
     BaseResponse<List<SysUserDictVo>> getSysAndAgentUserDicts(String name);
+
+	/**
+	 * 根据手机号查询用户信息
+	 * @param phone
+	 * @return
+	 */
+	BaseResponse<SysUserInfo> getSysUserByPhone(String phone);
 }
