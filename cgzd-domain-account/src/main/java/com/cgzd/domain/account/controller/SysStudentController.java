@@ -2,7 +2,9 @@ package com.cgzd.domain.account.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.SysStudentDto;
+import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.util.CodeCons;
@@ -11,9 +13,11 @@ import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -36,12 +40,14 @@ public class SysStudentController {
      * 支付报名课程成功后创建学员信息
      *
      * @param userId 用户id
+     * @param studyEndTime 学习截止日期
      * @return success or error
      */
-    @PostMapping("/system/create/v1/userId/{userId}")
-    public BaseResponse<SysStudentVo> createStudent(@PathVariable String userId) {
-        log.info("创建学员, userId = {}", userId);
-        return result(() -> BaseResponse.success(sysStudentService.createStudent(userId)));
+    @PostMapping("/system/create/student/v1")
+    public BaseResponse<SysStudentVo> createStudent(@RequestParam("userId") String userId,
+                                                    @RequestParam("studyEndTime")Date studyEndTime) {
+        log.info("创建学员, userId = {},{}", userId,studyEndTime);
+        return result(() -> BaseResponse.success(sysStudentService.createStudent(userId,studyEndTime)));
     }
 
     /**
@@ -128,4 +134,25 @@ public class SysStudentController {
         }
     }
 
+    /**
+     *  修改学员真是名称和证件号码
+     * @param dto
+     * @return
+     */
+    @PostMapping("/update/student/name/card/v1")
+    public  BaseResponse updateStudentNameAndCard(@RequestBody @Validated SysStudentNameCardDto dto) {
+        return sysStudentService.updateStudentNameAndCard(dto);
+    }
+
+    /**
+     * 发送通知-筛选学员列表
+     * @param phoneOrName 手机号或者姓名
+     * @param readFlag   1：已读学员  0：历史学员
+     * @return
+     */
+    @GetMapping("/student/list/v1")
+    public BaseResponse<List<MessageStudentVo>> getStudentList(@RequestParam(value = "phoneOrName",required = false)String phoneOrName,
+                                                               @RequestParam(value = "readFlag",required = false) Integer readFlag){
+        return sysStudentService.getStudentList(phoneOrName,readFlag);
+    }
 }

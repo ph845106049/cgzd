@@ -1,11 +1,15 @@
 package com.cgzd.domain.account.service;
 
 import com.cgzd.common.account.dto.SysStudentDto;
+import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.github.pagehelper.PageInfo;
 
+import java.util.Date;
 import java.util.List;
 
 public interface SysStudentService {
@@ -15,7 +19,7 @@ public interface SysStudentService {
      *
      * @param userId 用户id
      */
-    SysStudentVo createStudent(String userId);
+    SysStudentVo createStudent(String userId,Date studyEndTime);
 
     /**
      * 更新学员信息
@@ -70,4 +74,20 @@ public interface SysStudentService {
      * @return 学员手机号
      */
     String getStudentPhone(Long id);
+
+    /**
+     *  修改学员真是名称和证件号码
+     * @param dto
+     * @return
+     */
+    public BaseResponse updateStudentNameAndCard(SysStudentNameCardDto dto);
+
+
+    /**
+     * 发送通知-筛选学员列表
+     * @param phoneOrName 手机号或者姓名
+     * @param readFlag   1：已读学员  0：历史学员
+     * @return
+     */
+    public BaseResponse<List<MessageStudentVo>> getStudentList(String phoneOrName, Integer readFlag);
 }

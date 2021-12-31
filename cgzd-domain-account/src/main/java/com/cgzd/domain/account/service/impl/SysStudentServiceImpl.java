@@ -2,11 +2,10 @@ package com.cgzd.domain.account.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.SysStudentDto;
+import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
-import com.cgzd.common.account.vo.AppUserInfoVo;
-import com.cgzd.common.account.vo.SysStudentItemVo;
-import com.cgzd.common.account.vo.SysStudentVo;
-import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.enums.CardTypeEnum;
+import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.common.util.CodeCons;
@@ -28,6 +27,7 @@ import com.cgzd.learning.feign.UserProjectFeign;
 import com.cgzd.learning.feign.UserResourceRecordFeign;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -77,19 +77,27 @@ public class SysStudentServiceImpl implements SysStudentService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public SysStudentVo createStudent(String userId) {
+    public SysStudentVo createStudent(String userId,Date studyEndTime) {
         Long id = Long.valueOf(userId);
         // 校验是否已经生产学员
         SysStudent student = sysStudentMapper.selectByUserId(id);
         if (student != null) {
+            //如果学员已存在 则需要更新学员的学习有效期
+            if(null == student.getStudyEndTime() || cn.hutool.core.date.DateUtil.compare(studyEndTime,student.getStudyEndTime())>0){
+                SysStudent sysStudent = SysStudent.builder().id(student.getId()).updateTime(LocalDateTime.now())
+                            .studyEndTime(studyEndTime).build();
+                sysStudentMapper.updateById(sysStudent);
+            }
             return convertToVo(student);
         }
+
         // 校验用户是否存在
         checkAndGetByUserId(id);
         // 根据userId获取潜客信息
         CustomerInfoVO customer = getCustomer(id);
         // 封装
         SysStudent sysStudent = convertToInsertObj(id, customer);
+        student.setStudyEndTime(studyEndTime);
         // 插入 --> 失败 抛出异常
         if (sysStudentMapper.insert(sysStudent) <= ROWS_ZERO) {
             throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_INSERT_ERROR);
@@ -312,6 +320,7 @@ public class SysStudentServiceImpl implements SysStudentService {
                     .fullName(getString(customer.getFullName()))
                     .weChat(getString(customer.getWeChat()))
                     .qq(getString(customer.getQq()))
+                    .cardType(customer.getCardType())
                     .cardId(getString(customer.getCardId()))
                     .birthday(DateUtil.toLocalDate(customer.getBirthday()))
                     .provinceCode(getString(customer.getProvince()))
@@ -406,6 +415,37 @@ public class SysStudentServiceImpl implements SysStudentService {
             this.code = code;
             this.name = name;
         }
+    }
+
+    /**
+     *  修改学员真是名称和证件号码
+     * @param dto
+     * @return
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public BaseResponse updateStudentNameAndCard(SysStudentNameCardDto dto){
+        List<AppUserInfo> appUserInfoByUserIdList = appUserInfoMapper.findAppUserInfoByUserIdList(Lists.newArrayList(Long.parseLong(dto.getUserId())));
+        if(null == appUserInfoByUserIdList || appUserInfoByUserIdList.size()==0){
+            return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST.getCode(),CodeConsEnum.USER_ID_NOT_EXIST.getMsg());
+        }
+        //更新学员的真实姓名
+        sysStudentMapper.updateStudentNameOrCard(dto);
+        //同时也更新app用户的真实姓名
+        AppUserInfo appUserInfo = AppUserInfo.builder().userId(Long.parseLong(dto.getUserId())).fullName(dto.getFullName())
+                .build();
+        appUserInfoMapper.update(appUserInfo);
+        return BaseResponse.success();
+    }
+
+    /**
+     * 发送通知-筛选学员列表
+     * @param phoneOrName 手机号或者姓名
+     * @param readFlag   1：已读学员  0：历史学员
+     * @return
+     */
+    public BaseResponse<List<MessageStudentVo>> getStudentList(String phoneOrName, Integer readFlag){
+        List<MessageStudentVo> list =sysStudentMapper.getStudentList(phoneOrName,readFlag);
+        return BaseResponse.success(list);
     }
 
 }

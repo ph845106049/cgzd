@@ -10,6 +10,7 @@
         <result column="full_name" property="fullName" jdbcType="VARCHAR"/>
         <result column="we_chat" property="weChat" jdbcType="VARCHAR"/>
         <result column="qq" property="qq" jdbcType="VARCHAR"/>
+        <result column="card_type" property="cardType" jdbcType="TINYINT"/>
         <result column="card_id" property="cardId" jdbcType="VARCHAR"/>
         <result column="birthday" property="birthday" jdbcType="DATE"/>
         <result column="province_code" property="provinceCode" jdbcType="TINYINT"/>
@@ -43,15 +44,16 @@
         <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
         <result column="update_user" property="updateUser" jdbcType="BIGINT"/>
         <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="study_end_time" property="studyEndTime" jdbcType="TIMESTAMP"/>
     </resultMap>
 
     <sql id="column_list">
-        id, user_id, customer_id, full_name, we_chat, qq, card_id, birthday, province_code,
+        id, user_id, customer_id, full_name, we_chat, qq,card_type, card_id, birthday, province_code,
     province_name, city_code, city_name, county_code, county_name, highest_education,
     graduate_school, education_type, graduate_time, major, channel_id, phone1, phone2,
     phone3, emergency_contact_name1, emergency_contact_relation1, emergency_contact_phone1,
     emergency_contact_name2, emergency_contact_relation2, emergency_contact_phone2, score,
-    balance, counselor_id, remark, is_active, `status`, create_user, create_time, update_user, update_time
+    balance, counselor_id, remark, is_active, `status`, create_user, create_time, update_user, update_time,study_end_time
     </sql>
 
     <select id="selectById" resultMap="baseResultMap" parameterType="java.lang.Long">
@@ -145,7 +147,7 @@
     </select>
 
     <insert id="insert" parameterType="com.cgzd.domain.account.entity.SysStudent">
-        insert into sys_student (id, user_id, customer_id, full_name, we_chat, qq, card_id,
+        insert into sys_student (id, user_id, customer_id, full_name, we_chat, qq,card_type, card_id,
                                  birthday, province_code, province_name,
                                  city_code, city_name, county_code,
                                  county_name, highest_education, graduate_school,
@@ -155,10 +157,10 @@
                                  emergency_contact_phone1, emergency_contact_name2,
                                  emergency_contact_relation2, emergency_contact_phone2, score, balance, counselor_id,
                                  remark, is_active, `status`, is_del, first_order_time, create_user,
-                                 create_time, update_user, update_time)
+                                 create_time, update_user, update_time,study_end_time)
         values (#{id,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT}, #{customerId,jdbcType=BIGINT},
                 #{fullName,jdbcType=VARCHAR},
-                #{weChat,jdbcType=VARCHAR}, #{qq,jdbcType=VARCHAR}, #{cardId,jdbcType=VARCHAR},
+                #{weChat,jdbcType=VARCHAR}, #{qq,jdbcType=VARCHAR},#{cardType}, #{cardId,jdbcType=VARCHAR},
                 #{birthday,jdbcType=DATE}, #{provinceCode,jdbcType=TINYINT}, #{provinceName,jdbcType=VARCHAR},
                 #{cityCode,jdbcType=TINYINT}, #{cityName,jdbcType=VARCHAR}, #{countyCode,jdbcType=TINYINT},
                 #{countyName,jdbcType=VARCHAR}, #{highestEducation,jdbcType=TINYINT},
@@ -172,7 +174,7 @@
                 #{score,jdbcType=INTEGER}, #{balance,jdbcType=DECIMAL}, #{counselorId,jdbcType=BIGINT},
                 #{remark,jdbcType=VARCHAR}, #{isActive,jdbcType=BIT}, #{status,jdbcType=TINYINT}, #{isDel,jdbcType=BIT},
                 #{firstOrderTime,jdbcType=TIMESTAMP}, #{createUser,jdbcType=BIGINT},
-                #{createTime,jdbcType=TIMESTAMP}, #{updateUser,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP})
+                #{createTime,jdbcType=TIMESTAMP}, #{updateUser,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP},#{study_end_time,jdbcType=TIMESTAMP})
     </insert>
 
     <insert id="insertSelective" parameterType="com.cgzd.domain.account.entity.SysStudent">
@@ -295,6 +297,9 @@
             <if test="updateTime != null">
                 update_time,
             </if>
+            <if test="studyEndTime != null">
+                study_end_time,
+            </if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="userId != null">
@@ -413,6 +418,9 @@
             </if>
             <if test="updateTime != null">
                 #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="studyEndTime != null">
+                #{studyEndTime,jdbcType=TIMESTAMP},
             </if>
         </trim>
     </insert>
@@ -538,6 +546,9 @@
             <if test="updateTime != null">
                 update_time = #{updateTime,jdbcType=TIMESTAMP},
             </if>
+            <if test="studyEndTime != null">
+                study_end_time = #{studyEndTime,jdbcType=TIMESTAMP},
+            </if>
         </set>
         where id = #{id,jdbcType=BIGINT}
     </update>
@@ -587,4 +598,21 @@
         where id = #{id,jdbcType=BIGINT}
     </update>
 
+    <update id="updateStudentNameOrCard" parameterType="com.cgzd.common.account.dto.SysStudentNameCardDto">
+        update sys_student set card_type=#{cardType},card_id=#{cardId},full_name=#{fullName} where user_id=#{userId}
+    </update>
+
+    <select id="getStudentList" resultType="com.cgzd.common.account.vo.MessageStudentVo">
+        select ss.id,ss.user_id as userId,ss.full_name as fullName,ui.phone_number as phone, ui.sex from sys_student ss left join
+         app_user_info ui  on ui.user_id = ss.user_id where ss.is_del = 0 and ui.is_del = 0
+         <if test="phoneOrName != null and phoneOrName !=''">
+             and ( LOCATE(#{phoneOrName}, ss.full_name) &gt; 0 or LOCATE(#{phoneOrName}, ui.phone_number) &gt; 0 )
+         </if>
+        <if test=" readFlag != null  and readFlag == 0">
+            ss.study_end_time &lt; now()
+        </if>
+        <if test=" readFlag != null  and readFlag == 1">
+            ss.study_end_time >= now()
+        </if>
+    </select>
 </mapper>
