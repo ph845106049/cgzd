@@ -42,7 +42,7 @@ public class AppProjectCommentController {
             return projectCommentService.add(projectCommentDto);
         }catch(Exception exception)
         {
-            log.error("fff{}",exception.toString());
+            log.error("发生异常：{}",exception.toString());
             return BaseResponse.error(99996,exception.getMessage());
         }
     }

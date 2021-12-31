@@ -58,7 +58,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@Transactional(rollbackFor = Exception.class)
 	public BaseResponse<Boolean> add(AppProjectCommentDto appProjectCommentDto) throws Exception{
 
-        String userId =  "333";//getHeaderUserId();
+        String userId = getHeaderUserId();
 
 		log.info("添加项目评价参数:{}",appProjectCommentDto.toString());
 
@@ -122,14 +122,10 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@LogPrint
 	public BaseResponse<List<AppProjectCommentVo>> list(String projectId) {
 		String userId = getHeaderUserId();
-//        projectComment AppProjectCommentVo = new AppProjectCommentVo();
-//        userAddress.setAppUserId(userId);
-//        if(StringUtils.isNotBlank(sysAppUserId)){
-//            userAddress.setAppUserId(sysAppUserId);
-//        }
+
         List<SysProjectCommentEntity> list = SysProjectCommentMapper.list(projectId);
         Optional.ofNullable(list).orElse(new ArrayList<>()).forEach(a -> {
-            //a.setPhoneNumber(a.getPhoneNumber().replaceAll("(\\d{3})\\d*(\\d{4})", "$1****$2"));
+
         });
         return BaseResponse.success();
 	}
@@ -138,27 +134,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@LogPrint
 	public BaseResponse<Boolean> delete(String id) {
 		String userId = getHeaderUserId();
-//		projectComment ProjectCommentEntity = ProjectCommentMapper.findById(id);
-//		if (!ObjectUtils.isEmpty(userAddress)){
-//			//如果删除默认地址，则将列表第一个设为默认；
-//			if(userAddress.getIsDefault()) {
-//                UserAddress addr = new UserAddress();
-//                addr.setAppUserId(userId);
-//                addr.setIsDefault(false);
-//				List<UserAddress> list = appUserAddressMapper.list(addr);
-//				if (!CollectionUtils.isEmpty(list)) {
-//					UserAddress address = list.get(ZERO);
-//					UserAddressDto dto = new UserAddressDto();
-//					dto.setIsDefault(true);
-//					dto.setId(address.getId());
-//					appUserAddressMapper.update(dto);
-//				}
-//			}
-//			UserAddressDto dto = new UserAddressDto();
-//			dto.setIsDel(true);
-//			dto.setId(id);
-//			return BaseResponse.success(true);
-//		}
+
 		return BaseResponse.success(false);
 	}
 
