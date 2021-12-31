@@ -3,6 +3,7 @@ package com.cgzd.feign.account.fallback;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.*;
+import com.cgzd.common.pojo.account.entity.SysUserInfo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.feign.AccountFeign;
 import feign.hystrix.FallbackFactory;
@@ -86,6 +87,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
 
             @Override
             public BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(String phoneOrName) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<SysUserInfo> getSysUserByPhone(String phone) {
                 return null;
             }
 
