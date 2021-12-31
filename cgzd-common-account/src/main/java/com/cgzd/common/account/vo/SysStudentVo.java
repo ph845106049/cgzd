@@ -63,7 +63,7 @@ public class SysStudentVo {
     private String qq;
 
     /**
-     * 证件类型：0：身份证 1：其他
+     * 证件类型：0：身份证 1：其他 2:护照
      */
     private Integer cardType ;
     /**

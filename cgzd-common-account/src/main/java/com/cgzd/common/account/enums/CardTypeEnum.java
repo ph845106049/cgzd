@@ -15,10 +15,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum CardTypeEnum {
     /**
-     * 证件类型：0：身份证 1：其他
+     * 证件类型：0：身份证 1：其他 2:护照
      */
     CARD_TYPE_ID(0, "身份证"),
-    CARD_TYPE_OTHER(1, "其他")
+    CARD_TYPE_OTHER(1, "其他"),
+    CARD_TYPE_PASSPORT(2, "护照")
    ;
 
 
