@@ -16,4 +16,5 @@ import java.util.List;
 public interface SysProjectCommentConvert {
 
     List<SysProjectCommentVo> convert(List<SysProjectCommentEntity> sysProjectComment);
+    SysProjectCommentVo convert(SysProjectCommentEntity sysProjectComment);
 }

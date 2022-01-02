@@ -29,6 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
 
+import java.lang.reflect.Array;
 import java.util.*;
 
 import com.cgzd.common.util.SnowflakeUtil;
@@ -142,7 +143,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@LogPrint
 	public BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId, AppCommentQueryDto queryDto) throws Exception{
 
-		if (! Optional.ofNullable(projectId).isPresent()) {
+		if (Objects.isNull(projectId)) {
 			throw new CgzdBaseException("项目ID不能为空");
 		}
 		PageInfo pageInfo = PageHelper.
@@ -150,7 +151,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 						Optional.ofNullable(queryDto.getPageNum()).orElse(PageInfoCons.DEFAULT_PAGE_NUM),
 						Optional.ofNullable(queryDto.getPageSize()).orElse(PageInfoCons.DEFAULT_PAGE_SIZE)
 				).doSelectPageInfo(
-				() -> SysProjectCommentMapper.list(projectId,null)
+				() -> SysProjectCommentMapper.listForApp(projectId)
 		);
 		// 获取tag 标签
 		List<SysProjectCommentEntity> list = pageInfo.getList();
@@ -159,10 +160,12 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 		List<String> projectCommentIds = new ArrayList<>();
 
-		listVo.forEach(item -> {
+		list.forEach(item -> {
 			projectCommentIds.add(String.valueOf(item.getId()));
 		});
-		List<SysProjectCommentTagEntity> tagList = SysProjectCommentTagMapper.list(projectCommentIds);
+
+		List<SysProjectCommentTagEntity> tagList = SysProjectCommentTagMapper.listByProjectCommentIds(projectCommentIds);
+
 
 		Map<String,List<String>> tagListMap = getCommentTagMapByTagList(tagList);
 
@@ -170,7 +173,8 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			List<String> tagIds =  Optional
 					.ofNullable(tagListMap.get(String.valueOf(item.getId())))
 					.orElse(new ArrayList<>());
-			item.setCommentTag(CommentTagEnum.getNameByIds(tagIds));
+			item.setCommentTag(tagIds);
+			item.setCommentTagLabel(CommentTagEnum.getNameByIds(tagIds));
 		});
 		pageInfo.setList(listVo);
         return BaseResponse.success(pageInfo);
@@ -202,15 +206,41 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 	@Override
 	@LogPrint
-	public BaseResponse<PageInfo<SysProjectCommentVo>> list(
-			String projectId, SysCommentQueryDto queryDto)throws Exception {
+	public BaseResponse<PageInfo<SysProjectCommentVo>> list(SysCommentQueryDto queryDto)throws Exception {
 
-		List<SysProjectCommentEntity> list = SysProjectCommentMapper.list(projectId);
+		PageInfo pageInfo = PageHelper.
+				startPage(
+						Optional.ofNullable(queryDto.getPageNum()).orElse(PageInfoCons.DEFAULT_PAGE_NUM),
+						Optional.ofNullable(queryDto.getPageSize()).orElse(PageInfoCons.DEFAULT_PAGE_SIZE)
+				).doSelectPageInfo(
+				() -> Optional
+						.ofNullable(SysProjectCommentMapper.listForAdmin(queryDto))
+						.orElse(new ArrayList<>())
+		);
+		// 获取tag 标签
+		List<SysProjectCommentEntity> list = pageInfo.getList();
 		List<SysProjectCommentVo> listVo = sysProjectCommentConvert.convert(list);
 
+		listVo.forEach(item -> {
+			//审核标签说明
+			item.setAuditFlagLabel(
+					Optional
+							.ofNullable(AuditFlagEnum.getFlagLabel(item.getAuditFlag()))
+							.orElse("")
+			);
+			//风险词raw
+			List<String> rawRiskWord = Optional
+					.ofNullable(Arrays.asList(item.getCommentRiskWord().split(",")))
+					.orElse(new ArrayList<>());
+			item.setCommentRiskWordRaw(rawRiskWord);
+
+		});
 
 
-		return BaseResponse.success(new PageInfo<>(listVo));
+		List<String> projectCommentIds = new ArrayList<>();
+		pageInfo.setList(listVo);
+
+		return BaseResponse.success(pageInfo);
 	}
 
 	@Override
@@ -240,6 +270,77 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		}
 
 		return BaseResponse.success(tagList);
+	}
+
+	@Override
+	@LogPrint
+	public BaseResponse<AppProjectCommentVo> findByIdForApp(String id)
+	{
+		if(Objects.isNull(id))
+		{
+			return BaseResponse.error(99999,"评价ID不能为空");
+		}
+
+		SysProjectCommentEntity projectComment = SysProjectCommentMapper.findByIdForApp(id);
+
+		if(Objects.isNull(projectComment))
+		{
+			return BaseResponse.error(99999,"评价详情不存在");
+		}
+		// entity => vo
+		AppProjectCommentVo projectCommentVo = appProjectCommentConvert.convert(projectComment);
+
+		List<SysProjectCommentTagEntity> tagList = SysProjectCommentTagMapper
+				.listByProjectCommentIds(Arrays.asList(id));
+
+
+		if(tagList.size() > 0)
+		{
+			Map<String,List<String>> tagListMap = getCommentTagMapByTagList(tagList);
+			List<String> tagIds = Optional
+					.ofNullable(tagListMap.get(id))
+					.orElse(new ArrayList<>());
+			projectCommentVo.setCommentTag(tagIds);
+			projectCommentVo.setCommentTagLabel(CommentTagEnum.getNameByIds(tagIds));
+		}else{
+			projectCommentVo.setCommentTag(new ArrayList<>());
+			projectCommentVo.setCommentTag(new ArrayList<>());
+		}
+
+		return BaseResponse.success(projectCommentVo);
+
+
+	}
+
+	public BaseResponse<SysProjectCommentVo> findByIdForAdmin(String id)
+	{
+		if(Objects.isNull(id))
+		{
+			return BaseResponse.error(99999,"评价ID不能为空");
+		}
+
+		SysProjectCommentEntity projectComment = SysProjectCommentMapper.findByIdForAdmin(id);
+
+		if(Objects.isNull(projectComment))
+		{
+			return BaseResponse.error(99999,"评价详情不存在");
+		}
+		// entity => vo
+		SysProjectCommentVo projectCommentVo = sysProjectCommentConvert.convert(projectComment);
+
+		//审核标签说明
+		projectCommentVo.setAuditFlagLabel(
+				Optional
+						.ofNullable(AuditFlagEnum.getFlagLabel(projectCommentVo.getAuditFlag()))
+						.orElse("")
+		);
+		//风险词raw
+		List<String> rawRiskWord = Optional
+				.ofNullable(Arrays.asList(projectCommentVo.getCommentRiskWord().split(",")))
+				.orElse(new ArrayList<>());
+		projectCommentVo.setCommentRiskWordRaw(rawRiskWord);
+
+		return BaseResponse.success(projectCommentVo);
 	}
 
 	/**

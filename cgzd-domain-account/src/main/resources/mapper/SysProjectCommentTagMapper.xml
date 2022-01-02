@@ -16,10 +16,6 @@
 			`comment_tag_id`
     </sql>
 
-	<select id="getByProjectCommentId" resultType="com.cgzd.domain.account.entity.SysProjectCommentTagEntity">
-		select <include refid="table_columns" /> FROM sys_project_comment_tag WHERE project_comment_id = #{value}
-	</select>
-
 	<insert id="insertBatch">
 		insert into sys_project_comment_tag (`id`, `project_comment_id`, `comment_tag_id`)
 		values
@@ -28,24 +24,22 @@
 		</foreach>
 
 	</insert>
-	<select id="list" resultType="com.cgzd.domain.account.entity.SysProjectCommentTagEntity">
+	<select id="listByProjectCommentIds" resultType="com.cgzd.domain.account.entity.SysProjectCommentTagEntity">
 		select <include refid="table_columns" />
 		from
 		sys_project_comment_tag
-		where
-		project_comment_id IN
-		<foreach item="id" collection="list" open="(" separator="," close=")">
-			#{id}
-		</foreach>
+		<where>
+			<if test=" list != null and list.size() > 0">
+				project_comment_id IN
+				<foreach item="id" collection="list" open="(" separator="," close=")">
+					#{id}
+				</foreach>
+			</if>
+			<if test="list == null or list.size() == 0">
+				project_comment_id = 0
+			</if>
+		</where>
+
 	</select>
-	<delete id="deleteByProjectCommentId">
-		DELETE FROM sys_project_comment_tag WHERE project_comment_id = #{value}
-	</delete>
-	<delete id="deleteBatch">
-		DELETE FROM sys_project_comment_tag WHERE id IN
-		<foreach item="id" collection="array" open="(" separator="," close=")">
-			#{id}
-		</foreach>
-	</delete>
 
 </mapper>

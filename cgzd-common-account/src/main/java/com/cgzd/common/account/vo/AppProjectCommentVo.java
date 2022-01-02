@@ -44,6 +44,10 @@ public class AppProjectCommentVo {
     @JsonProperty("comment_tag")
     private List<String> commentTag;
 
+    //评价标签说明 追加字段
+    @JsonProperty("comment_tag_label")
+    private List<String> commentTagLabel;
+
     // 评价用户ID
     @LongToString
     @JsonProperty("user_id")

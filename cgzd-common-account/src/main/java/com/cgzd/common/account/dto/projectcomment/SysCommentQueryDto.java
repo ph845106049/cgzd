@@ -2,6 +2,8 @@ package com.cgzd.common.account.dto.projectcomment;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Max;
+
 /**
  *
  * @author zzj

@@ -23,11 +23,15 @@ public interface SysProjectCommentService {
 
 	BaseResponse<Boolean> check(String projectId);
 
+	BaseResponse<AppProjectCommentVo> findByIdForApp(String id);
+
+	BaseResponse<SysProjectCommentVo> findByIdForAdmin(String id);
+
 	BaseResponse<Boolean> delete(String id);
 
 	BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId, AppCommentQueryDto queryDTO) throws Exception;
 
-	BaseResponse<PageInfo<SysProjectCommentVo>> list(String projectId, SysCommentQueryDto queryDto) throws Exception;
+	BaseResponse<PageInfo<SysProjectCommentVo>> list(SysCommentQueryDto queryDto) throws Exception;
 
 	BaseResponse<List<AppProjectCommentTagVo>> tagList();
 }

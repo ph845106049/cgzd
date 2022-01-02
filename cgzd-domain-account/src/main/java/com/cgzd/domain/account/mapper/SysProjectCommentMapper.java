@@ -1,5 +1,7 @@
 package com.cgzd.domain.account.mapper;
 
+import com.cgzd.common.account.dto.projectcomment.AppCommentQueryDto;
+import com.cgzd.common.account.dto.projectcomment.SysCommentQueryDto;
 import com.cgzd.domain.account.entity.SysProjectCommentEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -18,9 +20,11 @@ public interface SysProjectCommentMapper {
 
 	int add(SysProjectCommentEntity projectComment);
 
-	SysProjectCommentEntity findById(String id);
+	SysProjectCommentEntity findByIdForApp(String id);
 
-	List<SysProjectCommentEntity> list(@Param("projectId") String projectId);
+	SysProjectCommentEntity findByIdForAdmin(String id);
 
-	List<SysProjectCommentEntity> list(@Param("projectId") String projectId,@Param("auditFlag") String auditFlag);
+	List<SysProjectCommentEntity> listForApp(@Param("projectId") String projectId);
+
+	List<SysProjectCommentEntity> listForAdmin(SysCommentQueryDto queryDto);
 }

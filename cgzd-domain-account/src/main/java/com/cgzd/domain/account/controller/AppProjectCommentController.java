@@ -50,7 +50,7 @@ public class AppProjectCommentController {
 
     /**
      * @description 验证用户是否有评价权限
-     * @author zxz
+     * @author zzj
      * @param projectId
      * @updateTime 2021/12/30
      * @return
@@ -67,10 +67,10 @@ public class AppProjectCommentController {
      * @updateTime 2021/12/30
      * @return
      */
-//    @GetMapping("/detail/v1/{id}")
-//    public BaseResponse<AddressVO> detail(@PathVariable String id) {
-//    	return projectCommentService.findById(id);
-//    }
+    @GetMapping("/detail/v1/{id}")
+    public BaseResponse<AppProjectCommentVo> detail(@PathVariable String id) {
+    	return projectCommentService.findByIdForApp(id);
+    }
 
 
     /**

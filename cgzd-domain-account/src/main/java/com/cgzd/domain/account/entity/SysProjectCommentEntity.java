@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.entity;
 
+import com.cgzd.common.serializer.LongToString;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

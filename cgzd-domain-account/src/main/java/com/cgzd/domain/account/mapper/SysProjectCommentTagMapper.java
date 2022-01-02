@@ -2,6 +2,7 @@ package com.cgzd.domain.account.mapper;
 
 import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -15,9 +16,7 @@ import java.util.List;
 @Mapper
 public interface SysProjectCommentTagMapper {
 
-	int add(SysProjectCommentTagEntity projectCommentTag);
-
 	void insertBatch(List<SysProjectCommentTagEntity> tagList);
 
-	List<SysProjectCommentTagEntity> list(List<String> projectCommentIds);
+	List<SysProjectCommentTagEntity> listByProjectCommentIds(@Param("list") List<String> projectCommentIds);
 }
