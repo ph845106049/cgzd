@@ -1,11 +1,14 @@
 package com.cgzd.domain.account.service.impl;
 
 import com.cgzd.common.account.dto.AppProjectCommentDto;
+import com.cgzd.common.account.dto.projectcomment.AppCommentQueryDto;
+import com.cgzd.common.account.dto.projectcomment.SysCommentQueryDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.account.vo.SysProjectCommentVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.ruoyi.StringUtils;
+import com.cgzd.domain.account.constants.PageInfoCons;
 import com.cgzd.domain.account.mapper.SysProjectCommentMapper;
 import com.cgzd.domain.account.mapper.SysProjectCommentTagMapper;
 import com.cgzd.common.base.header.BaseHeader;
@@ -14,7 +17,10 @@ import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.entity.SysProjectCommentEntity;
 import com.cgzd.domain.account.service.SysProjectCommentService;
 import com.cgzd.teaching.feign.TeachingProjectFeign;
+import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.google.common.base.Splitter;
+import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.EnumUtils;
@@ -86,10 +92,10 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 		if(riskWords.size() > 0)
 		{
-			projectCommentEntity.setAuditFlag(String.valueOf(AuditFlagEnum.AUDIT_FLAG_REJECT.getFlag()));
+			projectCommentEntity.setAuditFlag(AuditFlagEnum.AUDIT_FLAG_REJECT.getFlag());
 			projectCommentEntity.setCommentRiskWord(riskWords.toString());
 		}else{
-			projectCommentEntity.setAuditFlag(String.valueOf(AuditFlagEnum.AUDIT_FLAG_NOT.getFlag()));
+			projectCommentEntity.setAuditFlag(AuditFlagEnum.AUDIT_FLAG_NOT.getFlag());
 			projectCommentEntity.setCommentRiskWord("");
 		}
 
@@ -134,45 +140,70 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	 */
 	@Override
 	@LogPrint
-	public BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId,Integer pageNum ,Integer pageSize) throws Exception{
+	public BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId, AppCommentQueryDto queryDto) throws Exception{
 
-		if (Optional.ofNullable(projectId).isPresent()) {
-			BaseResponse<List<ProjectDetail>> response = getProjectById(projectId);
-
-			if(response.getData().size() <= 0L)
-			{
-				throw new CgzdBaseException("项目ID不存在");
-			}
-		}else{
+		if (! Optional.ofNullable(projectId).isPresent()) {
 			throw new CgzdBaseException("项目ID不能为空");
 		}
-
-        List<SysProjectCommentEntity> list = SysProjectCommentMapper.list(projectId);
+		PageInfo pageInfo = PageHelper.
+				startPage(
+						Optional.ofNullable(queryDto.getPageNum()).orElse(PageInfoCons.DEFAULT_PAGE_NUM),
+						Optional.ofNullable(queryDto.getPageSize()).orElse(PageInfoCons.DEFAULT_PAGE_SIZE)
+				).doSelectPageInfo(
+				() -> SysProjectCommentMapper.list(projectId,null)
+		);
+		// 获取tag 标签
+		List<SysProjectCommentEntity> list = pageInfo.getList();
 		List<AppProjectCommentVo> listVo = appProjectCommentConvert.convert(list);
 
-		// 获取tag 标签
+
 		List<String> projectCommentIds = new ArrayList<>();
 
 		listVo.forEach(item -> {
 			projectCommentIds.add(String.valueOf(item.getId()));
 		});
-
 		List<SysProjectCommentTagEntity> tagList = SysProjectCommentTagMapper.list(projectCommentIds);
 
-		tagList.forEach(item -> {
+		Map<String,List<String>> tagListMap = getCommentTagMapByTagList(tagList);
 
+		listVo.forEach(item -> {
+			List<String> tagIds =  Optional
+					.ofNullable(tagListMap.get(String.valueOf(item.getId())))
+					.orElse(new ArrayList<>());
+			item.setCommentTag(CommentTagEnum.getNameByIds(tagIds));
 		});
+		pageInfo.setList(listVo);
+        return BaseResponse.success(pageInfo);
+	}
 
-        return BaseResponse.success(new PageInfo<>(listVo));
+	/**
+	 * 根据给定的评价ID,获取对应的标签
+	 * @param tagList
+	 * @return
+	 */
+	public Map<String,List<String>> getCommentTagMapByTagList(List<SysProjectCommentTagEntity> tagList)
+	{
+		Map<String,List<String>> tagListMap = new HashMap<>();
+		tagList.forEach(item -> {
+			String mapKey = String.valueOf(item.getProjectCommentId());
+			if(tagListMap.containsKey(mapKey))
+			{
+				List<String> mapList = tagListMap.get(mapKey);
+				mapList.add(String.valueOf(item.getCommentTagId()));
+				tagListMap.put(mapKey, mapList);
+			}else{
+				List<String> mapList = new ArrayList<>();
+				mapList.add(String.valueOf(item.getCommentTagId()));
+				tagListMap.put(mapKey, mapList);
+			}
+		});
+		return tagListMap;
 	}
 
 	@Override
 	@LogPrint
 	public BaseResponse<PageInfo<SysProjectCommentVo>> list(
-			String projectId,
-			String auditFlag,
-			Integer pageNum,
-			Integer pageSize)throws Exception {
+			String projectId, SysCommentQueryDto queryDto)throws Exception {
 
 		List<SysProjectCommentEntity> list = SysProjectCommentMapper.list(projectId);
 		List<SysProjectCommentVo> listVo = sysProjectCommentConvert.convert(list);
@@ -262,16 +293,21 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	protected AppProjectCommentDto checkAndAppProjectCommentDto (AppProjectCommentDto projectCommentDto) throws Exception{
 
 		String commentContent = Optional.ofNullable(projectCommentDto.getCommentContent()).orElse("");
-		List<String> tagList = Optional.ofNullable(projectCommentDto.getCommentTag()).orElse(new ArrayList<String>());
+		List<String> tagList = Optional.ofNullable(projectCommentDto.getCommentTag()).orElse(new ArrayList<>());
 
 		if(commentContent.isEmpty()  && tagList.size() <=0L )
 		{
 			throw new CgzdBaseException("评价内容和评价标签不能同时为空");
 		}
 
-		BaseResponse<List<ProjectDetail>> response = getProjectById(projectCommentDto.getProjectId());
+		String projectId = String.valueOf(projectCommentDto.getProjectId());
+		BaseResponse<List<ProjectDetail>> response = getProjectById(projectId);
 
-		if(response.getData().size() <= 0L)
+		if( Objects.isNull(response) && Objects.isNull(response.getData()))
+		{
+			log.error("调用cgzd-feign-teacher失败 project_id={}",projectId);
+			throw new CgzdBaseException("调用查询项目服务API失败");
+		}else if(response.getData().size() <= 0L)
 		{
 			throw new CgzdBaseException("该项目ID不存在");
 		}

@@ -40,7 +40,7 @@ public class SysProjectCommentEntity implements Serializable {
 	//风险词 多个逗号分割
     private String commentRiskWord;
 	//审核状态
-	private String auditFlag;
+	private Integer auditFlag;
 	//审核用户ID
     private String auditUser;
     //审核时间

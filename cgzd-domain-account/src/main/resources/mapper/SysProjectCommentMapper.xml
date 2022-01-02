@@ -35,7 +35,7 @@
 			`create_user` ,
 			`create_time` ,
 			`update_user` ,
-			`update_time` ,
+			`update_time`
     </sql>
 
 	<select id="findById" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">

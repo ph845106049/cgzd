@@ -11,9 +11,9 @@
     </resultMap>
 
 	<sql id="table_columns">
-			`id` ,
-			`project_comment_id` ,
-			`comment_tag_id` ,
+			`id`,
+			`project_comment_id`,
+			`comment_tag_id`
     </sql>
 
 	<select id="getByProjectCommentId" resultType="com.cgzd.domain.account.entity.SysProjectCommentTagEntity">
@@ -34,7 +34,7 @@
 		sys_project_comment_tag
 		where
 		project_comment_id IN
-		<foreach item="id" collection="array" open="(" separator="," close=")">
+		<foreach item="id" collection="list" open="(" separator="," close=")">
 			#{id}
 		</foreach>
 	</select>

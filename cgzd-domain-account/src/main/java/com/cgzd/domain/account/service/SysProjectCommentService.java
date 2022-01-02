@@ -1,6 +1,8 @@
 package com.cgzd.domain.account.service;
 
 import com.cgzd.common.account.dto.AppProjectCommentDto;
+import com.cgzd.common.account.dto.projectcomment.AppCommentQueryDto;
+import com.cgzd.common.account.dto.projectcomment.SysCommentQueryDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.account.vo.SysProjectCommentVo;
@@ -23,9 +25,9 @@ public interface SysProjectCommentService {
 
 	BaseResponse<Boolean> delete(String id);
 
-	BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId, Integer pageNum,Integer pageSize) throws Exception;
+	BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId, AppCommentQueryDto queryDTO) throws Exception;
 
-	BaseResponse<PageInfo<SysProjectCommentVo>> list(String projectId, String auditFlag,Integer pageNum,Integer pageSize) throws Exception;
+	BaseResponse<PageInfo<SysProjectCommentVo>> list(String projectId, SysCommentQueryDto queryDto) throws Exception;
 
 	BaseResponse<List<AppProjectCommentTagVo>> tagList();
 }

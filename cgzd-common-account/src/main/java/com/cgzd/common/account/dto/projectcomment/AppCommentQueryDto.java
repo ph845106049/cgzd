@@ -12,13 +12,8 @@ import javax.validation.constraints.NotBlank;
  */
 @Data
 @NoArgsConstructor
-public class AppCommentQueryParamDto {
+public class AppCommentQueryDto {
     private static final long serialVersionUID = 5363147503205110334L;
-
-    //项目id
-    @NotBlank(message = "项目ID不能为空")
-    private String projectId;
-
     //页数
     private Integer pageNum;
 

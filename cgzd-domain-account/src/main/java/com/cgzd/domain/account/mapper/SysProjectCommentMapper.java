@@ -2,6 +2,8 @@ package com.cgzd.domain.account.mapper;
 
 import com.cgzd.domain.account.entity.SysProjectCommentEntity;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
 import java.util.List;
 
 /**
@@ -18,7 +20,7 @@ public interface SysProjectCommentMapper {
 
 	SysProjectCommentEntity findById(String id);
 
-	List<SysProjectCommentEntity> list(String projectId);
+	List<SysProjectCommentEntity> list(@Param("projectId") String projectId);
 
-	List<SysProjectCommentEntity> list(String projectId,String auditFlag);
+	List<SysProjectCommentEntity> list(@Param("projectId") String projectId,@Param("auditFlag") String auditFlag);
 }
