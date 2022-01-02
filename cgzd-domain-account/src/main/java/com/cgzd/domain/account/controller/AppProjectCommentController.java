@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.controller;
 
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.AppProjectCommentDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.dto.projectcomment.AppCommentQueryDto;
@@ -44,7 +45,7 @@ public class AppProjectCommentController {
         }catch(Exception exception)
         {
             log.error("发生异常：{}",exception.toString());
-            return BaseResponse.error(99996,exception.getMessage());
+            return BaseResponse.error(CodeConsEnum.OPERATE_ERROR.getCode(),exception.getMessage());
         }
     }
 

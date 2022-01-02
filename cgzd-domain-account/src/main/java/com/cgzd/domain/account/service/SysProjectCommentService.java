@@ -2,6 +2,7 @@ package com.cgzd.domain.account.service;
 
 import com.cgzd.common.account.dto.AppProjectCommentDto;
 import com.cgzd.common.account.dto.projectcomment.AppCommentQueryDto;
+import com.cgzd.common.account.dto.projectcomment.SysCommentAuditDto;
 import com.cgzd.common.account.dto.projectcomment.SysCommentQueryDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
@@ -26,6 +27,8 @@ public interface SysProjectCommentService {
 	BaseResponse<AppProjectCommentVo> findByIdForApp(String id);
 
 	BaseResponse<SysProjectCommentVo> findByIdForAdmin(String id);
+
+	BaseResponse<Boolean> audit(SysCommentAuditDto auditDto);
 
 	BaseResponse<Boolean> delete(String id);
 

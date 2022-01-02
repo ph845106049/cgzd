@@ -14,6 +14,7 @@ import javax.validation.constraints.Max;
 public class SysCommentQueryDto {
     private static final long serialVersionUID = 5363147503205110331L;
 
+    //审核标记
     private Integer auditFlag;
     //页数
     private Integer pageNum;

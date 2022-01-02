@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.controller;
 
 import com.cgzd.common.account.dto.AppProjectCommentDto;
+import com.cgzd.common.account.dto.projectcomment.SysCommentAuditDto;
 import com.cgzd.common.account.dto.projectcomment.SysCommentQueryDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
@@ -20,7 +21,7 @@ import java.util.List;
 /**
  * @author zzj
  * @date 2021/12/30
- * @description 后台项目评价控制层
+ * @description 后台管理项目评价控制层
  */
 @Slf4j
 @RestController
@@ -33,13 +34,13 @@ public class SysProjectCommentController {
     /**
      * @description 验证用户是否有评价权限
      * @author zzj
-     * @param projectId
+     * @param auditDto
      * @updateTime 2021/12/30
      * @return
      */
-    @PutMapping("/audit/v1")
-    public BaseResponse<Boolean> audit(@RequestParam("project_id") String projectId) {
-    	return projectCommentService.check(projectId);
+    @PostMapping("/audit/v1")
+    public BaseResponse<Boolean> audit(@RequestBody @Validated SysCommentAuditDto auditDto) {
+    	return projectCommentService.audit(auditDto);
     }
 
     /**

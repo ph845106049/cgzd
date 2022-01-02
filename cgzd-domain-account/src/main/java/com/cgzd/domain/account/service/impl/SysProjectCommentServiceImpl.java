@@ -1,7 +1,9 @@
 package com.cgzd.domain.account.service.impl;
 
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.AppProjectCommentDto;
 import com.cgzd.common.account.dto.projectcomment.AppCommentQueryDto;
+import com.cgzd.common.account.dto.projectcomment.SysCommentAuditDto;
 import com.cgzd.common.account.dto.projectcomment.SysCommentQueryDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
@@ -278,14 +280,14 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	{
 		if(Objects.isNull(id))
 		{
-			return BaseResponse.error(99999,"评价ID不能为空");
+			return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),"评价ID不能为空");
 		}
 
 		SysProjectCommentEntity projectComment = SysProjectCommentMapper.findByIdForApp(id);
 
 		if(Objects.isNull(projectComment))
 		{
-			return BaseResponse.error(99999,"评价详情不存在");
+			return BaseResponse.error(CodeConsEnum.DATA_NOT_EXIST.getCode(),"评价详情不存在");
 		}
 		// entity => vo
 		AppProjectCommentVo projectCommentVo = appProjectCommentConvert.convert(projectComment);
@@ -316,14 +318,14 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	{
 		if(Objects.isNull(id))
 		{
-			return BaseResponse.error(99999,"评价ID不能为空");
+			return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),"评价ID不能为空");
 		}
 
 		SysProjectCommentEntity projectComment = SysProjectCommentMapper.findByIdForAdmin(id);
 
 		if(Objects.isNull(projectComment))
 		{
-			return BaseResponse.error(99999,"评价详情不存在");
+			return BaseResponse.error(CodeConsEnum.DATA_NOT_EXIST.getCode(),"评价详情不存在");
 		}
 		// entity => vo
 		SysProjectCommentVo projectCommentVo = sysProjectCommentConvert.convert(projectComment);
@@ -341,6 +343,48 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		projectCommentVo.setCommentRiskWordRaw(rawRiskWord);
 
 		return BaseResponse.success(projectCommentVo);
+	}
+
+	/**
+	 * 审核操作
+	 * @param auditDto
+	 * @return
+	 */
+	@Override
+	@LogPrint
+	public BaseResponse<Boolean> audit(SysCommentAuditDto auditDto) {
+
+		if(Objects.isNull(auditDto.getId()) && Objects.isNull(auditDto.getIds()))
+		{
+			return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),"要操作的ID不能为空");
+		}
+
+		String userId = getHeaderUserId();
+
+		if(Objects.isNull(userId))
+		{
+			return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(),"请先登录");
+		}
+		//校验id
+		if(Objects.nonNull(auditDto.getIds()))
+		{
+			//后续优化
+		}else if(Objects.nonNull(auditDto.getId()))
+		{
+			//后续优化
+		}
+
+		auditDto.setAuditUser(userId);
+		auditDto.setAuditTime(new Date());
+
+		if(SysProjectCommentMapper.audit(auditDto) > ZERO)
+		{
+			return BaseResponse.success(true);
+		}else{
+			return BaseResponse.error(CodeConsEnum.OPERATE_ERROR.getCode(),"审核失败");
+		}
+
+
 	}
 
 	/**
