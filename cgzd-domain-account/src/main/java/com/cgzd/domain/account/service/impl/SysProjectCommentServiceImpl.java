@@ -30,7 +30,7 @@ import org.apache.poi.util.ArrayUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
-
+import com.cgzd.feign.account.feign.ProjectCommentFeign;
 import java.lang.reflect.Array;
 import java.util.*;
 
@@ -66,6 +66,9 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 	@Resource
 	private TeachingProjectFeign teachingProjectFeign;
+
+	@Resource
+	private ProjectCommentFeign projectCommentFeign;
 
 	private static final Integer ZERO = 0;
 
@@ -341,6 +344,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 				.ofNullable(Arrays.asList(projectCommentVo.getCommentRiskWord().split(",")))
 				.orElse(new ArrayList<>());
 		projectCommentVo.setCommentRiskWordRaw(rawRiskWord);
+
 
 		return BaseResponse.success(projectCommentVo);
 	}
