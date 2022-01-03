@@ -90,16 +90,25 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		projectCommentEntity.setProjectName(projectCommentDto.getProjectName());
 
 		//保存评论表
-		List<String> riskWords = checkCommentContentRiskWord(projectCommentDto.getCommentContent());
-
-		if(riskWords.size() > 0)
+		//仅有评价标签没有内容 自动过审
+		if(projectCommentDto.getCommentContent().isEmpty())
 		{
-			projectCommentEntity.setAuditFlag(AuditFlagEnum.AUDIT_FLAG_REJECT.getFlag());
-			projectCommentEntity.setCommentRiskWord(riskWords.toString());
-		}else{
-			projectCommentEntity.setAuditFlag(AuditFlagEnum.AUDIT_FLAG_NOT.getFlag());
+			projectCommentEntity.setAuditFlag(AuditFlagEnum.AUDIT_FLAG_ACCEPT.getFlag());
 			projectCommentEntity.setCommentRiskWord("");
+		}//存在内容 ，校验内容是否包含敏感词，包含自动失败，否则等待审核
+		else{
+			List<String> riskWords = checkCommentContentRiskWord(projectCommentDto.getCommentContent());
+
+			if(riskWords.size() > 0)
+			{
+				projectCommentEntity.setAuditFlag(AuditFlagEnum.AUDIT_FLAG_REJECT.getFlag());
+				projectCommentEntity.setCommentRiskWord(riskWords.toString());
+			}else{
+				projectCommentEntity.setAuditFlag(AuditFlagEnum.AUDIT_FLAG_NOT.getFlag());
+				projectCommentEntity.setCommentRiskWord("");
+			}
 		}
+
 
 		projectCommentEntity.setCommentContent(projectCommentDto.getCommentContent());
 		projectCommentEntity.setCreateTime(new Date());
