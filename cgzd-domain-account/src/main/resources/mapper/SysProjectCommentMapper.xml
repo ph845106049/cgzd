@@ -10,8 +10,8 @@
         <result property="projectId" column="project_id"/>
         <result property="projectName" column="project_name"/>
         <result property="commentContent" column="comment_content"/>
-        <result property="CommentRiskWord" column="comment_risk_word"/>
-		<result property="audit_flag" column="audit_flag"/>
+        <result property="commentRiskWord" column="comment_risk_word"/>
+		<result property="auditFlag" column="audit_flag"/>
         <result property="auditUser" column="audit_user"/>
         <result property="auditTime" column="audit_time"/>
         <result property="isDel" column="is_del"/>
@@ -35,26 +35,43 @@
 			`create_user` ,
 			`create_time` ,
 			`update_user` ,
-			`update_time` ,
+			`update_time`
     </sql>
 
-	<select id="findById" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
-		select <include refid="table_columns" /> FROM sys_project_comment WHERE id = #{value}
+	<select id="findByIdForApp" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		SELECT <include refid="table_columns" />
+		FROM sys_project_comment
+		WHERE id = #{value}
+		AND is_del=0
+		AND audit_flag = 2
 	</select>
 
-	<select id="list" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+	<select id="findByIdForAdmin" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		SELECT <include refid="table_columns" />
+		FROM sys_project_comment
+		WHERE id = #{value}
+		AND is_del=0
+	</select>
+
+	<select id="listForApp" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
 		select <include refid="table_columns" />
 		from
 		sys_project_comment
 		where
             is_del = 0
-			<if test="auditFlag != null">and `audit_flag` = #{auditFlag}</if>
-            <if test="projectId != null">and `project_id` = #{projectId}</if>
-			ORDER BY audit_flag ASC , create_time DESC
+            And audit_flag = 2
+            AND `project_id` = #{projectId}
+			ORDER BY create_time DESC
 	</select>
 
- 	<select id="queryTotal" resultType="int">
-		select count(1) from sys_project_comment
+	<select id="listForAdmin" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		select <include refid="table_columns" />
+		from
+		sys_project_comment
+		where
+		is_del = 0
+		<if test="auditFlag != null">and `audit_flag` = #{auditFlag}</if>
+		ORDER BY audit_flag ASC , create_time DESC
 	</select>
 
 	<insert id="add" parameterType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
@@ -84,13 +101,65 @@
 		)
 	</insert>
 
+	<update id="audit">
+		UPDATE
+		sys_project_comment
+
+		<set>
+			<if test="auditFlag != null">
+				`audit_flag` = #{auditFlag},
+			</if>
+
+			<if test="auditUser != null">
+				`audit_user` = #{auditUser},
+			</if>
+			<if test="auditTime != null">
+				`audit_time` = #{auditTime}
+			</if>
+		</set>
+
+		WHERE
+			audit_flag = 1
+		<if test="ids != null and  ids.size() > 0">
+			AND  id IN
+			<foreach item="id" collection="ids" open="(" separator="," close=")">
+				#{id}
+			</foreach>
+		</if>
+
+	</update>
+
+
+	<select id="count" resultType="int">
+		SELECT COUNT(1)
+		FROM sys_project_comment
+		WHERE is_del = 0
+		<where>
+			<if test="ids != null and ids.size() > 0">
+			AND id IN
+				<foreach item="id" collection="ids" open="(" separator="," close=")">
+					#{id}
+				</foreach>
+			</if>
+			<if test="ids == null and id != null">
+				AND id = #{id}
+			</if>
+			<if test="auditFlag != null and auditFlag.size() > 0">
+				AND audit_flag IN
+				<foreach item="flag" collection="auditFlag" open="(" separator="," close=")">
+					#{flag}
+				</foreach>
+			</if>
+		</where>
+	</select>
+
 	<delete id="delete">
 		UPDATE sys_project_comment SET is_del=1  WHERE id = #{value}
 	</delete>
 
 	<delete id="deleteBatch">
 		UPDATE sys_project_comment SET is_del=1 WHERE id IN
-		<foreach item="id" collection="array" open="(" separator="," close=")">
+		<foreach item="id" collection="list" open="(" separator="," close=")">
 			#{id}
 		</foreach>
 	</delete>
