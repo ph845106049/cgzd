@@ -32,7 +32,10 @@ import org.springframework.stereotype.Service;
 import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
 import java.lang.reflect.Array;
 import java.util.*;
+import java.util.stream.Collectors;
 
+import com.cgzd.knowledge.UpsFeign;
+import com.cgzd.knowledge.vo.UpsAppFeignVo;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.teaching.pojo.vo.project.ProjectDetail;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +44,7 @@ import com.cgzd.common.account.enums.SysProjectComment.CommentTagEnum;
 import javax.annotation.Resource;
 import com.cgzd.domain.account.convert.AppProjectCommentConvert;
 import com.cgzd.domain.account.convert.SysProjectCommentConvert;
+
 /**
  * app项目评价service impl
  *
@@ -66,7 +70,12 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@Resource
 	private TeachingProjectFeign teachingProjectFeign;
 
+	@Autowired
+	private UpsFeign upsFeign;
+
 	private static final Integer ZERO = 0;
+
+	private static final Integer COMMENT_TARGET_TYPE = 3; //评价点赞类型
 
 	@Override
 	@LogPrint
@@ -163,6 +172,9 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@LogPrint
 	public BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId, AppCommentQueryDto queryDto) throws Exception{
 
+		String userId = "1"; getHeaderUserId();
+
+
 		if (Objects.isNull(projectId)) {
 			throw new CgzdBaseException("项目ID不能为空");
 		}
@@ -188,13 +200,19 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 
 		Map<String,List<String>> tagListMap = getCommentTagMapByTagList(tagList);
+		Map<String,Boolean> upMaps = getCommentUpMapByUserIdAndProjectIds(userId,projectCommentIds);
 
 		listVo.forEach(item -> {
+			//评价标签展示
 			List<String> tagIds =  Optional
 					.ofNullable(tagListMap.get(String.valueOf(item.getId())))
 					.orElse(new ArrayList<>());
 			item.setCommentTag(tagIds);
 			item.setCommentTagLabel(CommentTagEnum.getNameByIds(tagIds));
+			//评价是否点赞
+			Boolean isUp = Optional.ofNullable(upMaps.get(String.valueOf(item.getId())))
+							.orElse(false);
+			item.setIsUp(isUp);
 		});
 		pageInfo.setList(listVo);
         return BaseResponse.success(pageInfo);
@@ -222,6 +240,49 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			}
 		});
 		return tagListMap;
+	}
+
+	public Map<String,Boolean> getCommentUpMapByUserIdAndProjectIds(String userId,List<String> projectIds)
+	{
+
+		Map<String,Boolean> upMaps = new HashMap<>();
+
+
+
+		if(Objects.nonNull(userId) && Objects.nonNull(projectIds) && projectIds.size() > 0)
+		{
+			//todo 加上占位符 获取 哄啸feign  用户点赞数据
+			String ids = projectIds.stream().collect(Collectors.joining(","));
+			log.debug("ids:{}",ids);
+			BaseResponse<List<UpsAppFeignVo>> response = upsFeign.getIsUps(
+					Long.valueOf(userId),
+					COMMENT_TARGET_TYPE,
+					ids
+			);
+
+			if(Objects.isNull(response) || Objects.isNull(response.getData()))
+			{
+				log.error("请求feign 获取 knowledge 失败:{}",ids);
+				throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
+			}
+			else{
+
+
+
+
+			}
+
+			for(String pid: projectIds){
+				upMaps.put(pid, false);
+			}
+		}else{
+			//默认未点赞
+			for(String pid: projectIds){
+				upMaps.put(pid, false);
+			}
+		}
+
+		return upMaps;
 	}
 
 	@Override

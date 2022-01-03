@@ -58,4 +58,7 @@ public class AppProjectCommentVo {
     @JsonProperty("create_time")
     private Date createTime;
 
+    @JsonProperty("is_up")
+    private Boolean isUp;
+
 }
