@@ -126,11 +126,32 @@
 				#{id}
 			</foreach>
 		</if>
-		<if test="(ids == null or ids.size == 0 ) and id != null">
-			AND id=#{id}
-		</if>
 
 	</update>
+
+
+	<select id="count" resultType="int">
+		SELECT COUNT(1)
+		FROM sys_project_comment
+		WHERE is_del = 0
+		<where>
+			<if test="ids != null and ids.size() > 0">
+			AND id IN
+				<foreach item="id" collection="ids" open="(" separator="," close=")">
+					#{id}
+				</foreach>
+			</if>
+			<if test="ids == null and id != null">
+				AND id = #{id}
+			</if>
+			<if test="auditFlag != null and auditFlag.size() > 0">
+				AND audit_flag IN
+				<foreach item="flag" collection="auditFlag" open="(" separator="," close=")">
+					#{flag}
+				</foreach>
+			</if>
+		</where>
+	</select>
 
 	<delete id="delete">
 		UPDATE sys_project_comment SET is_del=1  WHERE id = #{value}
@@ -138,7 +159,7 @@
 
 	<delete id="deleteBatch">
 		UPDATE sys_project_comment SET is_del=1 WHERE id IN
-		<foreach item="id" collection="array" open="(" separator="," close=")">
+		<foreach item="id" collection="list" open="(" separator="," close=")">
 			#{id}
 		</foreach>
 	</delete>

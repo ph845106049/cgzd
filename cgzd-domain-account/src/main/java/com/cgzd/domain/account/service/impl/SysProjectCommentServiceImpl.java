@@ -30,7 +30,6 @@ import org.apache.poi.util.ArrayUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
-import com.cgzd.feign.account.feign.ProjectCommentFeign;
 import java.lang.reflect.Array;
 import java.util.*;
 
@@ -66,9 +65,6 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 	@Resource
 	private TeachingProjectFeign teachingProjectFeign;
-
-	@Resource
-	private ProjectCommentFeign projectCommentFeign;
 
 	private static final Integer ZERO = 0;
 
@@ -134,7 +130,17 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@LogPrint
 	public BaseResponse<Boolean> check(String projectId) {
 
-		String userId = getHeaderUserId();
+		String userId = Optional.ofNullable(getHeaderUserId()).orElse("");
+
+		if(userId.isEmpty())
+		{
+			return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(),"请先登录");
+		}
+
+		if(Objects.isNull(projectId))
+		{
+			return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),"项目ID不能为空");
+		}
 
 		return BaseResponse.success(checkUserIsAllowedToComment(userId,projectId));
 	}
@@ -218,9 +224,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 						Optional.ofNullable(queryDto.getPageNum()).orElse(PageInfoCons.DEFAULT_PAGE_NUM),
 						Optional.ofNullable(queryDto.getPageSize()).orElse(PageInfoCons.DEFAULT_PAGE_SIZE)
 				).doSelectPageInfo(
-				() -> Optional
-						.ofNullable(SysProjectCommentMapper.listForAdmin(queryDto))
-						.orElse(new ArrayList<>())
+				() -> SysProjectCommentMapper.listForAdmin(queryDto)
 		);
 		// 获取tag 标签
 		List<SysProjectCommentEntity> list = pageInfo.getList();
@@ -358,7 +362,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@LogPrint
 	public BaseResponse<Boolean> audit(SysCommentAuditDto auditDto) {
 
-		if(Objects.isNull(auditDto.getId()) && Objects.isNull(auditDto.getIds()))
+		if(Objects.isNull(auditDto.getIds()))
 		{
 			return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),"要操作的ID不能为空");
 		}
@@ -370,13 +374,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(),"请先登录");
 		}
 		//校验id
-		if(Objects.nonNull(auditDto.getIds()))
-		{
-			//后续优化
-		}else if(Objects.nonNull(auditDto.getId()))
-		{
-			//后续优化
-		}
+		//todo
 
 		auditDto.setAuditUser(userId);
 		auditDto.setAuditTime(new Date());
@@ -461,12 +459,11 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			throw new CgzdBaseException("该项目ID不存在");
 		}
 
-//		tagList.forEach(tagId -> {
-//			if (! EnumUtils.isValidEnum(CommentTagEnum.class, tagId))
-//			{
-//				throw new CgzdBaseException("标签ID不存在");
-//			}
-//		});
+		//校验标签ID
+		if(!CommentTagEnum.checkIdExists(tagList))
+		{
+			throw new CgzdBaseException("标签ID非法");
+		}
 
 		ProjectDetail projectDetail = response.getData().get(0);
 

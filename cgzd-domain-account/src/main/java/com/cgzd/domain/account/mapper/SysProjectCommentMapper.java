@@ -1,6 +1,6 @@
 package com.cgzd.domain.account.mapper;
 
-import com.cgzd.common.account.dto.projectcomment.AppCommentQueryDto;
+import com.cgzd.common.account.dto.projectcomment.SysCommentCountDto;
 import com.cgzd.common.account.dto.projectcomment.SysCommentAuditDto;
 import com.cgzd.common.account.dto.projectcomment.SysCommentQueryDto;
 import com.cgzd.domain.account.entity.SysProjectCommentEntity;
@@ -30,4 +30,6 @@ public interface SysProjectCommentMapper {
 	List<SysProjectCommentEntity> listForApp(@Param("projectId") String projectId);
 
 	List<SysProjectCommentEntity> listForAdmin(SysCommentQueryDto queryDto);
+
+	int count(SysCommentCountDto countDto);
 }
