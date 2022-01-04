@@ -2,10 +2,7 @@ package com.cgzd.feign.account.feign;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
-import com.cgzd.common.account.vo.SysProjectCommentVo;
-import com.cgzd.common.account.vo.SysUserDictVo;
-import com.cgzd.common.account.vo.SysUserInfoResultVo;
-import com.cgzd.common.account.vo.SysUserItemVo;
+import com.cgzd.common.account.vo.*;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.ProjectCommentFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -30,6 +27,6 @@ public interface ProjectCommentFeign {
      * @return
      */
     @GetMapping("/detail/v1/{id}")
-    BaseResponse<SysProjectCommentVo> detail(@PathVariable("id") String projectCommentId);
+    BaseResponse<AppProjectCommentVo> detail(@PathVariable("id") String projectCommentId);
 
 }
