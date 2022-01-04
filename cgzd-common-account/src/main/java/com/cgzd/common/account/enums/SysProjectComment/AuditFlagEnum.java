@@ -20,4 +20,21 @@ public enum AuditFlagEnum {
 
     private Integer flag;
     private String  desc;
+
+    /**
+     * 获取label
+     * @param flag
+     * @return
+     */
+    public static String getFlagLabel(Integer flag) {
+        for(AuditFlagEnum _flag : values())
+        {
+            if(flag.equals(_flag.getFlag()))
+            {
+                return _flag.getDesc();
+            }
+        }
+
+        return null;
+    }
 }
