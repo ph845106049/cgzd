@@ -66,8 +66,13 @@ public class AppProjectCommentVo {
     @JsonProperty("create_time")
     private Date createTime;
 
+    //是否已点赞
     @JsonProperty("is_up")
     private Boolean isUp;
+
+    //点赞总数
+    @JsonProperty("up_num")
+    private Integer upNum;
 
 
 
