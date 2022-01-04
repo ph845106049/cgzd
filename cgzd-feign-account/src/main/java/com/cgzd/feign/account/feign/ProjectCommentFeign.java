@@ -29,7 +29,7 @@ public interface ProjectCommentFeign {
      * @param projectCommentId
      * @return
      */
-    @GetMapping("/detail/v1")
-    BaseResponse<SysProjectCommentVo> getProjectCommentById(@PathVariable("id") String projectCommentId);
+    @GetMapping("/detail/v1/{id}")
+    BaseResponse<SysProjectCommentVo> detail(@PathVariable("id") String projectCommentId);
 
 }

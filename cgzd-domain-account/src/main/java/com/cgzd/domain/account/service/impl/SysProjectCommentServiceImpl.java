@@ -171,7 +171,6 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 		String userId = getHeaderUserId();
 
-
 		if (Objects.isNull(projectId)) {
 			throw new CgzdBaseException("项目ID不能为空");
 		}
@@ -270,6 +269,12 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 	}
 
+	/**
+	 * 查看用户评价是否点赞
+	 * @param userId
+	 * @param projectIds
+	 * @return
+	 */
 	public Map<String,Boolean> getCommentUpMapByUserIdAndProjectIds(String userId,List<String> projectIds)
 	{
 
@@ -279,7 +284,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		{
 			//todo 加上占位符 获取 哄啸feign  用户点赞数据
 			String ids = projectIds.stream().collect(Collectors.joining(","));
-			log.debug("ids:{}",ids);
+			log.info("查询点赞数据 project_ids:{}",ids);
 
 			try{
 				BaseResponse<List<UpsAppFeignVo>> response = upsFeign.getIsUps(
@@ -287,10 +292,10 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 						COMMENT_TARGET_TYPE,
 						ids
 				);
-
+				log.error("resp",response);
 				if(Objects.isNull(response) || Objects.isNull(response.getData()))
 				{
-					log.error("请求feign 获取 knowledge 失败:{}",ids);
+					log.error("请求feign knowledge 获取 点赞数据 失败 请求参数:{}",ids);
 					//throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
 				}
 				else{
@@ -304,7 +309,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 				}
 			}catch(Throwable e){
 
-				log.error("请求feign 获取 knowledge 失败:{}",ids,e);
+				log.error("请求feign knowledge 获取 点赞数据 失败:{} 错误描述:{}",ids,e.getMessage());
 				//throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
 			}
 		}
@@ -342,8 +347,6 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 		});
 
-
-		List<String> projectCommentIds = new ArrayList<>();
 		pageInfo.setList(listVo);
 
 		return BaseResponse.success(pageInfo);
@@ -378,6 +381,11 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		return BaseResponse.success(tagList);
 	}
 
+	/**
+	 * app查看详情
+	 * @param id
+	 * @return
+	 */
 	@Override
 	@LogPrint
 	public BaseResponse<AppProjectCommentVo> findByIdForApp(String id)
@@ -402,6 +410,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 		if(tagList.size() > 0)
 		{
+			//标签
 			Map<String,List<String>> tagListMap = getCommentTagMapByTagList(tagList);
 			List<String> tagIds = Optional
 					.ofNullable(tagListMap.get(id))
@@ -418,6 +427,13 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 	}
 
+	/**
+	 * 后台管理查看评价详情
+	 * @param id
+	 * @return
+	 */
+	@Override
+	@LogPrint
 	public BaseResponse<SysProjectCommentVo> findByIdForAdmin(String id)
 	{
 		if(Objects.isNull(id))
@@ -459,7 +475,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@LogPrint
 	public BaseResponse<Boolean> audit(SysCommentAuditDto auditDto) {
 
-		if(Objects.isNull(auditDto.getIds()))
+		if(Objects.isNull(auditDto.getIds()) || auditDto.getIds().size() == 0)
 		{
 			return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),"要操作的ID不能为空");
 		}
@@ -470,8 +486,6 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		{
 			return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(),"请先登录");
 		}
-		//校验id
-		//todo
 
 		auditDto.setAuditUser(userId);
 		auditDto.setAuditTime(new Date());
@@ -566,7 +580,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		//校验标签ID
 		if(!CommentTagEnum.checkIdExists(tagList))
 		{
-			throw new CgzdBaseException("标签ID非法");
+			throw new CgzdBaseException("标签ID参数错误");
 		}
 
 		ProjectInfoVO projectInfoVo = response.getData();
