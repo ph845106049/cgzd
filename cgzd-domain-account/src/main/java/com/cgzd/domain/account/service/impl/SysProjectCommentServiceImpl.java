@@ -8,15 +8,18 @@ import com.cgzd.common.account.dto.projectcomment.SysCommentQueryDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.account.vo.SysProjectCommentVo;
+import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.ruoyi.StringUtils;
 import com.cgzd.domain.account.constants.PageInfoCons;
+import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysProjectCommentMapper;
 import com.cgzd.domain.account.mapper.SysProjectCommentTagMapper;
 import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.entity.SysProjectCommentEntity;
+import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.domain.account.service.SysProjectCommentService;
 import com.cgzd.teaching.feign.TeachingProjectFeign;
 import com.github.pagehelper.PageHelper;
@@ -33,7 +36,6 @@ import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
 import java.lang.reflect.Array;
 import java.util.*;
 import java.util.stream.Collectors;
-
 import com.cgzd.knowledge.UpsFeign;
 import com.cgzd.knowledge.vo.UpsAppFeignVo;
 import com.cgzd.common.util.SnowflakeUtil;
@@ -44,6 +46,7 @@ import com.cgzd.common.account.enums.SysProjectComment.CommentTagEnum;
 import javax.annotation.Resource;
 import com.cgzd.domain.account.convert.AppProjectCommentConvert;
 import com.cgzd.domain.account.convert.SysProjectCommentConvert;
+import com.cgzd.domain.account.entity.AppUserInfo;
 
 /**
  * app项目评价service impl
@@ -70,12 +73,16 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@Resource
 	private TeachingProjectFeign teachingProjectFeign;
 
-	@Autowired
+	@Resource
+	private AppUserInfoMapper appUserInfoMapper;
+
+	@Resource
 	private UpsFeign upsFeign;
 
 	private static final Integer ZERO = 0;
 
 	private static final Integer COMMENT_TARGET_TYPE = 3; //评价点赞类型
+	private static final Integer COMMENT_IS_UP = 1; //是否点赞标记
 
 	@Override
 	@LogPrint
@@ -172,7 +179,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@LogPrint
 	public BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId, AppCommentQueryDto queryDto) throws Exception{
 
-		String userId = "1"; getHeaderUserId();
+		String userId = getHeaderUserId();
 
 
 		if (Objects.isNull(projectId)) {
@@ -191,16 +198,19 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 
 		List<String> projectCommentIds = new ArrayList<>();
-
+		List<Long> userIds = new ArrayList<>();
 		list.forEach(item -> {
 			projectCommentIds.add(String.valueOf(item.getId()));
+			userIds.add(Long.valueOf(item.getUserId()));
 		});
 
+		//tag list
 		List<SysProjectCommentTagEntity> tagList = SysProjectCommentTagMapper.listByProjectCommentIds(projectCommentIds);
 
 
 		Map<String,List<String>> tagListMap = getCommentTagMapByTagList(tagList);
 		Map<String,Boolean> upMaps = getCommentUpMapByUserIdAndProjectIds(userId,projectCommentIds);
+		Map<String,AppUserInfo> userMaps = getAppUserInfoMapByUserIds(userIds);
 
 		listVo.forEach(item -> {
 			//评价标签展示
@@ -213,6 +223,12 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			Boolean isUp = Optional.ofNullable(upMaps.get(String.valueOf(item.getId())))
 							.orElse(false);
 			item.setIsUp(isUp);
+			//用户头像，昵称
+			AppUserInfo userInfo = Optional
+					.ofNullable(userMaps.get(item.getUserId()))
+					.orElse(new AppUserInfo());
+			item.setUserName(Optional.ofNullable(userInfo.getNickName()).orElse(""));
+			item.setUserAvatar(Optional.ofNullable(userInfo.getAvatar()).orElse(""));
 		});
 		pageInfo.setList(listVo);
         return BaseResponse.success(pageInfo);
@@ -242,43 +258,64 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		return tagListMap;
 	}
 
+	public Map<String,AppUserInfo> getAppUserInfoMapByUserIds(List<Long> userIds){
+
+		Map<String,AppUserInfo> userMaps = new HashMap<>();
+
+		if(userIds.size() > 0)
+		{
+			List<AppUserInfo> userList = appUserInfoMapper.findAppUserInfoByUserIdList(
+					userIds.stream().distinct().collect(Collectors.toList()));
+
+			if(userList.size() > 0)
+			{
+				userList.forEach(item -> {
+					userMaps.put(String.valueOf(item.getUserId()), item);
+				});
+			}
+		}
+
+
+		return userMaps;
+
+	}
+
 	public Map<String,Boolean> getCommentUpMapByUserIdAndProjectIds(String userId,List<String> projectIds)
 	{
 
 		Map<String,Boolean> upMaps = new HashMap<>();
-
-
 
 		if(Objects.nonNull(userId) && Objects.nonNull(projectIds) && projectIds.size() > 0)
 		{
 			//todo 加上占位符 获取 哄啸feign  用户点赞数据
 			String ids = projectIds.stream().collect(Collectors.joining(","));
 			log.debug("ids:{}",ids);
-			BaseResponse<List<UpsAppFeignVo>> response = upsFeign.getIsUps(
-					Long.valueOf(userId),
-					COMMENT_TARGET_TYPE,
-					ids
-			);
 
-			if(Objects.isNull(response) || Objects.isNull(response.getData()))
-			{
-				log.error("请求feign 获取 knowledge 失败:{}",ids);
-				throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
-			}
-			else{
+			try{
+				BaseResponse<List<UpsAppFeignVo>> response = upsFeign.getIsUps(
+						Long.valueOf(userId),
+						COMMENT_TARGET_TYPE,
+						ids
+				);
 
+				if(Objects.isNull(response) || Objects.isNull(response.getData()))
+				{
+					log.error("请求feign 获取 knowledge 失败:{}",ids);
+					//throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
+				}
+				else{
+					//处理逻辑
+					if(response.getData().size() > 0)
+					{
+						response.getData().forEach(item -> {
+							upMaps.put(String.valueOf(item.getTargetId()),COMMENT_IS_UP.equals(item.getIsUps()));
+						});
+					}
+				}
+			}catch(Throwable e){
 
-
-
-			}
-
-			for(String pid: projectIds){
-				upMaps.put(pid, false);
-			}
-		}else{
-			//默认未点赞
-			for(String pid: projectIds){
-				upMaps.put(pid, false);
+				log.error("请求feign 获取 knowledge 失败:{}",ids,e);
+				//throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
 			}
 		}
 

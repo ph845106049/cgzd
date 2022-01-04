@@ -3,6 +3,8 @@ package com.cgzd.common.account.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.Max;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -29,6 +31,7 @@ public class AppProjectCommentDto implements Serializable {
 	private String projectName;
 
 	//评价内容
+	@Max(value=300)
 	@JsonProperty("comment_content")
 	private String commentContent;
 	//评价标签ID
