@@ -100,4 +100,18 @@ public class AppUserInfo implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date updateTime;
 
+    /**
+     * 冗余字段
+     *
+     * 证件类型：0：身份证 1：其他 2:护照
+     */
+    private Integer cardType ;
+
+    /**
+     * 冗余字段
+     *
+     * 证件号码
+     */
+    private String cardId;
+
 }
