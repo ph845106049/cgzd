@@ -2,13 +2,12 @@ package com.cgzd.common.account.enums.SysProjectComment;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * @Classname AuditFlagEnum
+ * @Classname CommentTagEnum
  * @Author zzj
  * @Description 评价标签
  * @Date 2021/12/30 11:34
@@ -59,8 +58,13 @@ public enum CommentTagEnum {
      * @param ids
      * @return
      */
-    public static boolean checkIdExists(List<String> ids)
+    public static Boolean checkIdExists(List<String> ids)
     {
+        if( ids.size() == 0)
+        {
+            return false;
+        }
+
         List<String> _ids = new ArrayList<>();
 
         for(CommentTagEnum item : values())
@@ -68,10 +72,7 @@ public enum CommentTagEnum {
             _ids.add(String.valueOf(item.getId()));
         }
 
-        if( ids.size() == 0)
-        {
-            return false;
-        }
+
 
         for(String id : ids){
             if(!_ids.contains(id))
