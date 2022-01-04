@@ -90,4 +90,12 @@ public interface SysStudentService {
      * @return
      */
     public BaseResponse<List<MessageStudentVo>> getStudentList(String phoneOrName, Integer readFlag);
+
+    /**
+     * 发送通知-筛选学员列表
+     *
+     * @param idList 排除掉的学员ID集合
+     * @return 学员信息集合
+     */
+    BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList);
 }

@@ -615,4 +615,18 @@
             ss.study_end_time >= now()
         </if>
     </select>
+
+    <select id="getStudentListAll" resultType="com.cgzd.common.account.vo.MessageStudentVo">
+        select ss.id,ss.user_id as userId,ss.full_name as fullName,ui.phone_number as phone, ui.sex from sys_student ss left join
+        app_user_info ui  on ui.user_id = ss.user_id where ss.is_del = 0 and ui.is_del = 0
+        <if test="list != null and list.size() > 0 ">
+            and ui.user_id not in
+            <foreach item="id" collection="list" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+
+
+
+    </select>
 </mapper>
