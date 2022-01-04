@@ -287,7 +287,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			log.info("查询点赞数据 project_ids:{}",ids);
 
 			try{
-				BaseResponse<List<UpsAppFeignVo>> response = upsFeign.getIsUps(
+				BaseResponse<List<UpsAppFeignVo>> response = upsFeign.getIsUpsByTargetIds(
 						Long.valueOf(userId),
 						COMMENT_TARGET_TYPE,
 						ids
