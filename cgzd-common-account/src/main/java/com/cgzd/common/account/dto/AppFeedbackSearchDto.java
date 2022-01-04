@@ -24,7 +24,7 @@ public class AppFeedbackSearchDto {
     /**
      * 反馈类型
      */
-    private Integer feedfackType;
+    private Integer feedbackType;
     /**
      * 每页条数
      */

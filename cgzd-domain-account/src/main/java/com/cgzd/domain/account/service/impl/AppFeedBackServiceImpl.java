@@ -11,6 +11,7 @@ import com.cgzd.common.account.vo.AppFeedbackTypeVo;
 import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.convert.AppFeedBackConvert;
+import com.cgzd.domain.account.entity.AppFeedbackDetail;
 import com.cgzd.domain.account.entity.AppFeedbackSearch;
 import com.cgzd.domain.account.entity.AppFeedbackSearchResult;
 import com.cgzd.domain.account.mapper.AppFeedBackMapper;
@@ -75,8 +76,8 @@ public class AppFeedBackServiceImpl implements AppFeedBackService {
     @Override
     public List<AppFeedbackTypeVo> getFeedbackTypes(Long userId) {
         List<AppFeedbackTypeVo> result = new ArrayList<>();
-        Arrays.stream(AppFeedbackTypeEnum.values()).map(f->{
-            return result.add(new AppFeedbackTypeVo(f.getCode(),f.getMsg()));
+        Arrays.stream(AppFeedbackTypeEnum.values()).forEach(f->{
+            result.add(new AppFeedbackTypeVo(f.getCode(),f.getMsg()));
         });
         return result;
     }
@@ -89,7 +90,17 @@ public class AppFeedBackServiceImpl implements AppFeedBackService {
      */
     @Override
     public AppFeedbackInfoVo getFeedbackDetail(Long feedbackId) {
-        return feedBackMapper.getFeedbackDetailInfo(feedbackId);
+        AppFeedbackDetail detailInfo = feedBackMapper.getFeedbackDetailInfo(feedbackId);
+        if (detailInfo != null) {
+            AppFeedbackInfoVo vo = new AppFeedbackInfoVo();
+            vo.setUserName(detailInfo.getUserName());
+            vo.setFeedbackMsg(detailInfo.getFeedbackMsg());
+            vo.setUserPhone(detailInfo.getUserPhone());
+            vo.setPictureUrl(detailInfo.getPictureUrl());
+            vo.setFeedbackType(IEnum.valueOf(AppFeedbackTypeEnum.class,detailInfo.getFeedbackType()).getMsg());
+            return vo;
+        }
+        return null;
     }
 
     /**
@@ -108,7 +119,7 @@ public class AppFeedBackServiceImpl implements AppFeedBackService {
 
     private List<AppFeedbackSearchVo> searchFeedback(AppFeedbackSearchDto dto){
         AppFeedbackSearch search = new AppFeedbackSearch();
-        search.setFeedfackType(dto.getFeedfackType());
+        search.setFeedbackType(dto.getFeedbackType());
         search.setUserName(dto.getUserName());
         List<AppFeedbackSearchResult> searchResults = feedBackMapper.searchFeedbackInfo(search);
         if(!CollectionUtils.isEmpty(searchResults)){

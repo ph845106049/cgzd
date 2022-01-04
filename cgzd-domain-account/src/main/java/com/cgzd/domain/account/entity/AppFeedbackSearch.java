@@ -10,5 +10,5 @@ import lombok.NoArgsConstructor;
 public class AppFeedbackSearch {
     private Long userId;
     private String userName;
-    private Integer feedfackType;
+    private Integer feedbackType;
 }

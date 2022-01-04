@@ -1,7 +1,7 @@
 package com.cgzd.domain.account.mapper;
 
-import com.cgzd.common.account.vo.AppFeedbackInfoVo;
 import com.cgzd.domain.account.entity.AppFeedback;
+import com.cgzd.domain.account.entity.AppFeedbackDetail;
 import com.cgzd.domain.account.entity.AppFeedbackSearch;
 import com.cgzd.domain.account.entity.AppFeedbackSearchResult;
 import org.apache.ibatis.annotations.Mapper;
@@ -28,7 +28,7 @@ public interface AppFeedBackMapper {
      * @param feedbackId 反馈id
      * @return
      */
-    AppFeedbackInfoVo getFeedbackDetailInfo(Long feedbackId);
+    AppFeedbackDetail getFeedbackDetailInfo(Long feedbackId);
 
     /**
      * 查询反馈信息
