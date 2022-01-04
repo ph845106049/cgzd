@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +32,7 @@ public class AppProjectCommentDto implements Serializable {
 	private String projectName;
 
 	//评价内容
-	@Max(value=300)
+	@Size(max = 300, message = "评价内容不能超过300字")
 	@JsonProperty("comment_content")
 	private String commentContent;
 	//评价标签ID
