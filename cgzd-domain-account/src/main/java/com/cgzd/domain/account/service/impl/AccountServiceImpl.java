@@ -2,6 +2,7 @@ package com.cgzd.domain.account.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.*;
@@ -18,6 +19,7 @@ import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.feign.market.feign.MarketFeign;
+import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -258,6 +260,22 @@ public class AccountServiceImpl implements AccountService {
         }
 
         return BaseResponse.error(CodeCons.ERROR_CODE, "保存C端用户信息失败!");
+    }
+
+    /**
+     * 更新用户基本信息
+     * @param appUserBaseInfoDto
+     * @return
+     */
+    public BaseResponse updateUserInfo(AppUserBaseInfoDto appUserBaseInfoDto){
+        List<AppUserInfo> appUserInfoByUserIdList = appUserInfoMapper.findAppUserInfoByUserIdList(Lists.newArrayList(appUserBaseInfoDto.getUserId()));
+        if(appUserInfoByUserIdList == null || appUserInfoByUserIdList.size()==0){
+            return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST.getCode(),CodeConsEnum.USER_ID_NOT_EXIST.getMsg());
+        }
+        AppUserInfo appUserInfo = new AppUserInfo();
+        BeanUtils.copyProperties(appUserBaseInfoDto,appUserInfo);
+        int updateResult  = appUserInfoMapper.update(appUserInfo);
+        return BaseResponse.success(updateResult);
     }
 
     /**

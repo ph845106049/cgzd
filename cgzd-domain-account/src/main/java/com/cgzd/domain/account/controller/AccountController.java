@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.domain.account.service.AccountService;
@@ -8,6 +9,7 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -47,6 +49,16 @@ public class AccountController {
     public BaseResponse<AppUserInfoVo> saveOrUpdate(@RequestBody AppUserInfoDto dto) {
         log.info("account服务更新或者保存用户信息 -> {}", JSONObject.toJSONString(dto));
         return accountService.saveOrUpdate(dto);
+    }
+
+    /**
+     * 更新用户基本信息
+     * @param appUserBaseInfoDto
+     * @return
+     */
+    @PostMapping("/update/user/v1")
+    public BaseResponse updateUserInfo(@RequestBody @Validated AppUserBaseInfoDto appUserBaseInfoDto) {
+        return accountService.updateUserInfo(appUserBaseInfoDto);
     }
 
     /**
