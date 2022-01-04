@@ -8,9 +8,7 @@ import com.cgzd.common.account.dto.projectcomment.SysCommentQueryDto;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.account.vo.SysProjectCommentVo;
-import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.common.exception.CgzdBaseException;
-import com.cgzd.common.util.ruoyi.StringUtils;
 import com.cgzd.domain.account.constants.PageInfoCons;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysProjectCommentMapper;
@@ -19,27 +17,19 @@ import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.entity.SysProjectCommentEntity;
-import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.domain.account.service.SysProjectCommentService;
 import com.cgzd.teaching.feign.TeachingProjectFeign;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
-import com.google.common.base.Splitter;
-import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.EnumUtils;
-import org.apache.poi.util.ArrayUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
-import java.lang.reflect.Array;
 import java.util.*;
 import java.util.stream.Collectors;
 import com.cgzd.knowledge.UpsFeign;
 import com.cgzd.knowledge.vo.UpsAppFeignVo;
 import com.cgzd.common.util.SnowflakeUtil;
-import com.cgzd.teaching.pojo.vo.project.ProjectDetail;
+import com.cgzd.teaching.vo.project.ProjectInfoVO;
 import org.springframework.transaction.annotation.Transactional;
 import com.cgzd.common.account.enums.SysProjectComment.AuditFlagEnum;
 import com.cgzd.common.account.enums.SysProjectComment.CommentTagEnum;
@@ -515,13 +505,17 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	 * @param projectId
 	 * @return
 	 */
-	protected BaseResponse<List<ProjectDetail>> getProjectById(String projectId)
+	protected BaseResponse<ProjectInfoVO> getProjectById(String projectId)
 	{
-		List<Long> queryIds = new ArrayList<>();
-		queryIds.add(Long.valueOf(projectId));
-		log.info("feign 接口参数:{}",queryIds.toString());
-		BaseResponse<List<ProjectDetail>> response = teachingProjectFeign.getProjects(queryIds);
-		return response;
+		log.info("feign 接口参数:{}",projectId);
+		try{
+			BaseResponse<ProjectInfoVO> response = teachingProjectFeign.info(Long.valueOf(projectId));
+			return response;
+		}catch(Throwable e){
+			log.error("feign teacher feign 不可用",e);
+			throw new CgzdBaseException("课程服务不可用");
+		}
+
 	}
 
 	/**
@@ -555,13 +549,16 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		}
 
 		String projectId = String.valueOf(projectCommentDto.getProjectId());
-		BaseResponse<List<ProjectDetail>> response = getProjectById(projectId);
+		BaseResponse<ProjectInfoVO> response = getProjectById(projectId);
 
-		if( Objects.isNull(response) && Objects.isNull(response.getData()))
+		log.info("get feign response:{}",response.toString());
+		if( Objects.isNull(response) || Objects.isNull(response.getCode()) ||
+				response.getCode() != CodeConsEnum.SUCCESS_CODE.getCode())
 		{
 			log.error("调用cgzd-feign-teacher失败 project_id={}",projectId);
-			throw new CgzdBaseException("调用查询项目服务API失败");
-		}else if(response.getData().size() <= 0L)
+
+			throw new CgzdBaseException("系统繁忙，请稍后重试");
+		}else if(Objects.isNull(response.getData()))
 		{
 			throw new CgzdBaseException("该项目ID不存在");
 		}
@@ -572,9 +569,9 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			throw new CgzdBaseException("标签ID非法");
 		}
 
-		ProjectDetail projectDetail = response.getData().get(0);
+		ProjectInfoVO projectInfoVo = response.getData();
 
-		projectCommentDto.setProjectName(projectDetail.getName());
+		projectCommentDto.setProjectName(projectInfoVo.getName());
 		projectCommentDto.setCommentContent(commentContent);
 		projectCommentDto.setCommentTag(tagList);
 
