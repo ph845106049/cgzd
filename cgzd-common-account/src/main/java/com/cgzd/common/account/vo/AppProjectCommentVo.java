@@ -53,9 +53,22 @@ public class AppProjectCommentVo {
     @JsonProperty("user_id")
     private String userId;
 
+    //评价用户名
+    @JsonProperty("user_name")
+    private String userName;
+
+    //评价用户头像
+    @JsonProperty("user_avatar")
+    private String userAvatar;
+
     // 创建时间
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     @JsonProperty("create_time")
     private Date createTime;
+
+    @JsonProperty("is_up")
+    private Boolean isUp;
+
+
 
 }
