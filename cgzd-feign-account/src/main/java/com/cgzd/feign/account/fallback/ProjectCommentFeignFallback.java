@@ -25,9 +25,10 @@ public class ProjectCommentFeignFallback implements FallbackFactory<ProjectComme
         log.error("请求项目评价接口出错: {}", throwable.getMessage());
         return new ProjectCommentFeign() {
             @Override
-            public BaseResponse<SysProjectCommentVo> getProjectCommentById(String id) {
+            public BaseResponse<SysProjectCommentVo> detail(String projectCommentId) {
                 return null;
             }
+
         };
     }
 }
