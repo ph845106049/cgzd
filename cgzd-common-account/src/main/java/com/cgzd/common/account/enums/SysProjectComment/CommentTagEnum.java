@@ -3,6 +3,10 @@ package com.cgzd.common.account.enums.SysProjectComment;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
  * @Classname AuditFlagEnum
  * @Author zzj
@@ -25,4 +29,62 @@ public enum CommentTagEnum {
 
     private Integer id;
     private String  name;
+
+    /**
+     * 给的id 返回list
+     * @param ids
+     * @return
+     */
+    public static List<String> getNameByIds(List<String> ids){
+        List<String> names = new ArrayList<>();
+
+        if(ids.size() == 0)
+        {
+            return names;
+        }
+
+        for(CommentTagEnum item : values())
+        {
+            if(ids.contains(String.valueOf(item.getId())))
+            {
+                names.add(item.getName());
+            }
+        }
+
+        return names;
+    }
+
+    /**
+     * 校验给定的ids 是否属于枚举
+     * @param ids
+     * @return
+     */
+    public static boolean checkIdExists(List<String> ids)
+    {
+        List<String> _ids = new ArrayList<>();
+
+        for(CommentTagEnum item : values())
+        {
+            _ids.add(String.valueOf(item.getId()));
+        }
+
+        if( ids.size() == 0)
+        {
+            return false;
+        }
+
+        for(String id : ids){
+            if(!_ids.contains(id))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static String getNameLabel(List<String> ids){
+
+        return getNameByIds(ids).stream().collect(Collectors.joining(","));
+    }
 }

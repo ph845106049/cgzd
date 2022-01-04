@@ -1,11 +1,14 @@
 package com.cgzd.domain.account.entity;
 
+import com.cgzd.common.serializer.LongToString;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import com.cgzd.common.account.enums.SysProjectComment.AuditFlagEnum;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.Date;
@@ -39,8 +42,11 @@ public class SysProjectCommentEntity implements Serializable {
 	private String commentContent;
 	//风险词 多个逗号分割
     private String commentRiskWord;
-	//审核状态
-	private String auditFlag;
+	//审核状态 1未审核 2 成功  3 失败 默认未审核
+	private Integer auditFlag;
+
+	//点赞总数
+	private Integer upNum;
 	//审核用户ID
     private String auditUser;
     //审核时间
