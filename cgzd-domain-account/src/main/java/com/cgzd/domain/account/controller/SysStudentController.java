@@ -155,4 +155,15 @@ public class SysStudentController {
                                                                @RequestParam(value = "readFlag",required = false) Integer readFlag){
         return sysStudentService.getStudentList(phoneOrName,readFlag);
     }
+
+    /**
+     * 发送通知-筛选学员列表
+     *
+     * @param idList 排除掉的学员ID集合
+     * @return 学员信息集合
+     */
+    @PostMapping("/student/getStudentListAll/v1")
+    public BaseResponse<List<MessageStudentVo>> getStudentListAll(@RequestBody List<Long> idList){
+        return sysStudentService.getStudentListAll(idList);
+    }
 }
