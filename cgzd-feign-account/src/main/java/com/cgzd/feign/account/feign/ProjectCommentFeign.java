@@ -21,7 +21,7 @@ import java.util.List;
  * @Description <请输入一句话描述该类功能>
  * @Copyright <成功之道>
  */
-@FeignClient(value = "cgzd-account", fallbackFactory = ProjectCommentFeignFallback.class, path = "/app/project_comment", contextId = "projectComment")
+@FeignClient(value = "cgzd-account", /** fallbackFactory = ProjectCommentFeignFallback.class,**/ path = "/app/project_comment", contextId = "projectComment")
 public interface ProjectCommentFeign {
 
     /**
