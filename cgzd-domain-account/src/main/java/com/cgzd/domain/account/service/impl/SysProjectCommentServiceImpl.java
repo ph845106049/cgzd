@@ -277,12 +277,11 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	 */
 	public Map<String,Boolean> getCommentUpMapByUserIdAndProjectIds(String userId,List<String> projectIds)
 	{
-
 		Map<String,Boolean> upMaps = new HashMap<>();
 
 		if(Objects.nonNull(userId) && Objects.nonNull(projectIds) && projectIds.size() > 0)
 		{
-			//todo 加上占位符 获取 哄啸feign  用户点赞数据
+			//获取 哄啸feign  用户点赞数据
 			String ids = projectIds.stream().collect(Collectors.joining(","));
 			log.info("查询点赞数据 project_ids:{}",ids);
 
@@ -292,11 +291,10 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 						COMMENT_TARGET_TYPE,
 						ids
 				);
-				log.error("resp",response);
-				if(Objects.isNull(response) || Objects.isNull(response.getData()))
+				if(Objects.isNull(response) || Objects.isNull(response.getData()) || response.getCode() != CodeConsEnum.SUCCESS_CODE.getCode())
 				{
 					log.error("请求feign knowledge 获取 点赞数据 失败 请求参数:{}",ids);
-					//throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
+					throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
 				}
 				else{
 					//处理逻辑
@@ -310,7 +308,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			}catch(Throwable e){
 
 				log.error("请求feign knowledge 获取 点赞数据 失败:{} 错误描述:{}",ids,e.getMessage());
-				//throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
+				throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
 			}
 		}
 
@@ -591,5 +589,49 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 		return projectCommentDto;
 	}
+
+    /**
+     * 增加点赞数量
+     * @param id
+     * @return
+     */
+	public Boolean incrementUpNum(String id)
+    {
+		SysProjectCommentEntity projectCommentEntity = SysProjectCommentMapper.findByIdForApp(id);
+
+		if(Objects.isNull(projectCommentEntity))
+		{
+			throw new CgzdBaseException("评价详情不存在");
+		}
+
+		Integer curUpNum = projectCommentEntity.getUpNum() + 1;
+		return SysProjectCommentMapper.setUpNum(
+				id,
+				curUpNum,
+				projectCommentEntity.getUpNum())
+				> ZERO;
+    }
+
+    /**
+     * 减少点赞数量
+     * @param id
+     * @return
+     */
+    public Boolean decrementUpNum(String id)
+    {
+		SysProjectCommentEntity projectCommentEntity = SysProjectCommentMapper.findByIdForApp(id);
+
+		if(Objects.isNull(projectCommentEntity))
+		{
+			throw new CgzdBaseException("评价详情不存在");
+		}
+
+		Integer curUpNum = projectCommentEntity.getUpNum() <= 1 ? 0 : projectCommentEntity.getUpNum()-1;
+		return SysProjectCommentMapper.setUpNum(
+				id,
+				curUpNum,
+				projectCommentEntity.getUpNum())
+				> ZERO;
+    }
 
 }
