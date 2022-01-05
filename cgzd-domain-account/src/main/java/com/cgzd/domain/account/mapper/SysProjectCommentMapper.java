@@ -32,4 +32,6 @@ public interface SysProjectCommentMapper {
 	List<SysProjectCommentEntity> listForAdmin(SysCommentQueryDto queryDto);
 
 	int count(SysCommentCountDto countDto);
+
+	int setUpNum(@Param("id") String id, @Param("curUpNum") Integer curUpNum,@Param("oldUpNum") Integer oldUpNum);
 }

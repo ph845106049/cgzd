@@ -37,4 +37,8 @@ public interface SysProjectCommentService {
 	BaseResponse<PageInfo<SysProjectCommentVo>> list(SysCommentQueryDto queryDto) throws Exception;
 
 	BaseResponse<List<AppProjectCommentTagVo>> tagList();
+
+	Boolean incrementUpNum(String id);
+
+	Boolean decrementUpNum(String id);
 }

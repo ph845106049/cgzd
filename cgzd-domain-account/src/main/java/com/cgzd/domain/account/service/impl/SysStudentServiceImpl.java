@@ -11,6 +11,7 @@ import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.SysCustomerUserRelationMapper;
 import com.cgzd.domain.account.mapper.SysStudentMapper;
 import com.cgzd.domain.account.entity.SysStudent;
 import com.cgzd.domain.account.service.AccountService;
@@ -74,6 +75,9 @@ public class SysStudentServiceImpl implements SysStudentService {
 
     @Resource
     private UserResourceRecordFeign userResourceRecordFeign;;
+
+    @Resource
+    private SysCustomerUserRelationMapper sysCustomerUserRelationMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -453,4 +457,29 @@ public class SysStudentServiceImpl implements SysStudentService {
         return BaseResponse.success(list);
     }
 
+    /**
+     * 获取顾问信息
+     *
+     * @param userId
+     * @return
+     */
+    @Override
+    public SysCounselorInfoVo getSysCounselorInfo(Long userId) {
+        Long counselorId = sysCustomerUserRelationMapper.getCounselorInfo(userId);
+        if (counselorId == null) {
+            log.info("通过userId = [{}]获取'顾问id'为空", userId);
+            return null;
+        }
+        BaseResponse<List<SysUserItemVo>> users = accountService.getSysUserByIds(Collections.singletonList(counselorId));
+        if (users == null || CollectionUtils.isEmpty(users.getData())) {
+            log.info("通过counselorId = [{}]获取顾问信息为空", counselorId);
+            return null;
+        }
+        SysUserItemVo userItemVo = users.getData().get(0);
+        SysCounselorInfoVo result = new SysCounselorInfoVo();
+        result.setCounselorName(userItemVo.getUserName());
+        result.setContactsPhone(userItemVo.getPhonenumber());
+        result.setEnterpriseWechat(null);
+        return result;
+    }
 }
