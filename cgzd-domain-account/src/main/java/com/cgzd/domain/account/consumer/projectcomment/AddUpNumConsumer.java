@@ -17,7 +17,7 @@ import java.util.Date;
 
 @Slf4j
 @Component
-@RocketMQMessageListener(topic = "${topic.addTargetUps}",consumerGroup = "${topic.addTargetUps}")
+@RocketMQMessageListener(topic = "${topic.addTargetUpsTopic}",consumerGroup = "${topic.addTargetUpsGroup}")
 public class AddUpNumConsumer implements RocketMQListener<String> {
 
     @Resource
@@ -43,9 +43,9 @@ public class AddUpNumConsumer implements RocketMQListener<String> {
             Boolean handle = sysProjectCommentService.incrementUpNum(upTargetId);
             if(handle)
             {
-                log.info("project_id={} 添加点赞mq处理成功",upTargetId);
+                log.info("project_comment_id={} 添加点赞mq处理成功",upTargetId);
             }else{
-                log.error("project_id={} 添加点赞mq处理失败",upTargetId);
+                log.error("project_comment_id={} 添加点赞mq处理失败",upTargetId);
             }
         }
 

@@ -13,7 +13,7 @@ import javax.annotation.Resource;
 
 @Slf4j
 @Component
-@RocketMQMessageListener(topic = "${topic.deleteTargetUps}",consumerGroup = "${topic.deleteTargetUps}")
+@RocketMQMessageListener(topic = "${topic.deleteTargetUpsTopic}",consumerGroup = "${topic.deleteTargetUpsGroup}")
 public class DeleteUpNumConsumer implements RocketMQListener<String> {
 
     @Resource
@@ -39,9 +39,9 @@ public class DeleteUpNumConsumer implements RocketMQListener<String> {
             Boolean handle = sysProjectCommentService.decrementUpNum(upTargetId);
             if(handle)
             {
-                log.info("project_id={} 取消点赞mq处理成功",upTargetId);
+                log.info("project_comment_id={} 取消点赞mq处理成功",upTargetId);
             }else{
-                log.error("project_id={} 取消点赞mq处理失败",upTargetId);
+                log.error("project_comment_id={} 取消点赞mq处理失败",upTargetId);
             }
         }
 
