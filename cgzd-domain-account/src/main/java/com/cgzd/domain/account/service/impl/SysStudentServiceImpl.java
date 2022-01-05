@@ -9,6 +9,7 @@ import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.common.util.CodeCons;
+import com.cgzd.dictionary.vo.tag.TagListVO;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysCustomerUserRelationMapper;
@@ -23,6 +24,7 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.DateUtil;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.bean.BeanUtils;
+import com.cgzd.feign.RoleFeign;
 import com.cgzd.feign.market.feign.MarketFeign;
 import com.cgzd.learning.feign.UserProjectFeign;
 import com.cgzd.learning.feign.UserResourceRecordFeign;
@@ -74,7 +76,10 @@ public class SysStudentServiceImpl implements SysStudentService {
     private UserProjectFeign userProjectFeign;
 
     @Resource
-    private UserResourceRecordFeign userResourceRecordFeign;;
+    private UserResourceRecordFeign userResourceRecordFeign;
+
+    @Resource
+    private RoleFeign roleFeign;
 
     @Resource
     private SysCustomerUserRelationMapper sysCustomerUserRelationMapper;
@@ -142,7 +147,15 @@ public class SysStudentServiceImpl implements SysStudentService {
     }
 
     @Override
-    public PageInfo<SysStudentItemVo> getStudentPageList(SysStudentSearchDto dto) {
+    public PageInfo<SysStudentItemVo> getStudentPageList(SysStudentSearchDto dto ,Long userId) {
+        BaseResponse<List<Long>> result = roleFeign.getUsersByUserId(userId);
+        if (result == null || CollectionUtils.isEmpty(result.getData())) {
+            log.warn("can not find users by userId = {}", userId);
+            //未查询到子级部门用户的异常
+            throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_USER_ID);
+        }
+        List<Long> userList = result.getData();
+        dto.setUserList(userList);
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         List<SysStudentItemVo> list = sysStudentMapper.getActiveStudentList(dto);
         if (CollectionUtils.isEmpty(list)) {
