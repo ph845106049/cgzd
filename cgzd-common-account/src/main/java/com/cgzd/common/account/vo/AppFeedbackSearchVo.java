@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AppFeedbackSearchVo {
-    private Long id;
+    private String id;
     /**
      * 用户昵称
      */

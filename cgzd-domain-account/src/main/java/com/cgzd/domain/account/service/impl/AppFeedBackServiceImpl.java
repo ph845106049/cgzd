@@ -131,7 +131,7 @@ public class AppFeedBackServiceImpl implements AppFeedBackService {
             List<AppFeedbackSearchVo> result = new ArrayList<>(searchResults.size());
             searchResults.forEach(s->{
                 AppFeedbackSearchVo vo = new AppFeedbackSearchVo();
-                vo.setId(s.getId());
+                vo.setId(String.valueOf(s.getId()));
                 vo.setUserName(s.getUserName());
                 vo.setFeedbackType(IEnum.valueOf(AppFeedbackTypeEnum.class,s.getFeedbackType()).getMsg());
                 vo.setCreateTime(LocalDateUtil.localDateTime2String(s.getCreateTime()));
