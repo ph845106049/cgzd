@@ -9,8 +9,8 @@ import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.account.vo.SysProjectCommentVo;
 import com.cgzd.common.exception.CgzdBaseException;
-import com.cgzd.common.util.ruoyi.StringUtils;
 import com.cgzd.domain.account.constants.PageInfoCons;
+import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysProjectCommentMapper;
 import com.cgzd.domain.account.mapper.SysProjectCommentTagMapper;
 import com.cgzd.common.base.header.BaseHeader;
@@ -21,26 +21,23 @@ import com.cgzd.domain.account.service.SysProjectCommentService;
 import com.cgzd.teaching.feign.TeachingProjectFeign;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
-import com.google.common.base.Splitter;
-import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.EnumUtils;
-import org.apache.poi.util.ArrayUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
-import java.lang.reflect.Array;
 import java.util.*;
-
+import java.util.stream.Collectors;
+import com.cgzd.knowledge.UpsFeign;
+import com.cgzd.knowledge.vo.UpsAppFeignVo;
 import com.cgzd.common.util.SnowflakeUtil;
-import com.cgzd.teaching.pojo.vo.project.ProjectDetail;
+import com.cgzd.teaching.vo.project.ProjectInfoVO;
 import org.springframework.transaction.annotation.Transactional;
 import com.cgzd.common.account.enums.SysProjectComment.AuditFlagEnum;
 import com.cgzd.common.account.enums.SysProjectComment.CommentTagEnum;
 import javax.annotation.Resource;
 import com.cgzd.domain.account.convert.AppProjectCommentConvert;
 import com.cgzd.domain.account.convert.SysProjectCommentConvert;
+import com.cgzd.domain.account.entity.AppUserInfo;
+
 /**
  * app项目评价service impl
  *
@@ -66,7 +63,16 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@Resource
 	private TeachingProjectFeign teachingProjectFeign;
 
+	@Resource
+	private AppUserInfoMapper appUserInfoMapper;
+
+	@Resource
+	private UpsFeign upsFeign;
+
 	private static final Integer ZERO = 0;
+
+	private static final Integer COMMENT_TARGET_TYPE = 3; //评价点赞类型
+	private static final Integer COMMENT_IS_UP = 1; //是否点赞标记
 
 	@Override
 	@LogPrint
@@ -163,6 +169,8 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@LogPrint
 	public BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId, AppCommentQueryDto queryDto) throws Exception{
 
+		String userId = getHeaderUserId();
+
 		if (Objects.isNull(projectId)) {
 			throw new CgzdBaseException("项目ID不能为空");
 		}
@@ -179,22 +187,37 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 
 		List<String> projectCommentIds = new ArrayList<>();
-
+		List<Long> userIds = new ArrayList<>();
 		list.forEach(item -> {
 			projectCommentIds.add(String.valueOf(item.getId()));
+			userIds.add(Long.valueOf(item.getUserId()));
 		});
 
+		//tag list
 		List<SysProjectCommentTagEntity> tagList = SysProjectCommentTagMapper.listByProjectCommentIds(projectCommentIds);
 
 
 		Map<String,List<String>> tagListMap = getCommentTagMapByTagList(tagList);
+		Map<String,Boolean> upMaps = getCommentUpMapByUserIdAndProjectIds(userId,projectCommentIds);
+		Map<String,AppUserInfo> userMaps = getAppUserInfoMapByUserIds(userIds);
 
 		listVo.forEach(item -> {
+			//评价标签展示
 			List<String> tagIds =  Optional
 					.ofNullable(tagListMap.get(String.valueOf(item.getId())))
 					.orElse(new ArrayList<>());
 			item.setCommentTag(tagIds);
 			item.setCommentTagLabel(CommentTagEnum.getNameByIds(tagIds));
+			//评价是否点赞
+			Boolean isUp = Optional.ofNullable(upMaps.get(String.valueOf(item.getId())))
+							.orElse(false);
+			item.setIsUp(isUp);
+			//用户头像，昵称
+			AppUserInfo userInfo = Optional
+					.ofNullable(userMaps.get(item.getUserId()))
+					.orElse(new AppUserInfo());
+			item.setUserName(Optional.ofNullable(userInfo.getNickName()).orElse(""));
+			item.setUserAvatar(Optional.ofNullable(userInfo.getAvatar()).orElse(""));
 		});
 		pageInfo.setList(listVo);
         return BaseResponse.success(pageInfo);
@@ -222,6 +245,76 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			}
 		});
 		return tagListMap;
+	}
+
+	public Map<String,AppUserInfo> getAppUserInfoMapByUserIds(List<Long> userIds){
+
+		Map<String,AppUserInfo> userMaps = new HashMap<>();
+
+		if(userIds.size() > 0)
+		{
+			List<AppUserInfo> userList = appUserInfoMapper.findAppUserInfoByUserIdList(
+					userIds.stream().distinct().collect(Collectors.toList()));
+
+			if(userList.size() > 0)
+			{
+				userList.forEach(item -> {
+					userMaps.put(String.valueOf(item.getUserId()), item);
+				});
+			}
+		}
+
+
+		return userMaps;
+
+	}
+
+	/**
+	 * 查看用户评价是否点赞
+	 * @param userId
+	 * @param projectIds
+	 * @return
+	 */
+	public Map<String,Boolean> getCommentUpMapByUserIdAndProjectIds(String userId,List<String> projectIds)
+	{
+
+		Map<String,Boolean> upMaps = new HashMap<>();
+
+		if(Objects.nonNull(userId) && Objects.nonNull(projectIds) && projectIds.size() > 0)
+		{
+			//todo 加上占位符 获取 哄啸feign  用户点赞数据
+			String ids = projectIds.stream().collect(Collectors.joining(","));
+			log.info("查询点赞数据 project_ids:{}",ids);
+
+			try{
+				BaseResponse<List<UpsAppFeignVo>> response = upsFeign.getIsUpsByTargetIds(
+						Long.valueOf(userId),
+						COMMENT_TARGET_TYPE,
+						ids
+				);
+				log.error("resp",response);
+				if(Objects.isNull(response) || Objects.isNull(response.getData()))
+				{
+					log.error("请求feign knowledge 获取 点赞数据 失败 请求参数:{}",ids);
+					//throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
+				}
+				else{
+					//处理逻辑
+					if(response.getData().size() > 0)
+					{
+						response.getData().forEach(item -> {
+							upMaps.put(String.valueOf(item.getTargetId()),COMMENT_IS_UP.equals(item.getIsUps()));
+						});
+					}
+				}
+			}catch(Throwable e){
+
+				log.error("请求feign knowledge 获取 点赞数据 失败:{} 错误描述:{}",ids,e.getMessage());
+				//throw new CgzdBaseException("点赞服务系统异常，请稍后重试");
+			}
+		}
+
+		return upMaps;
 	}
 
 	@Override
@@ -254,8 +347,6 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 		});
 
-
-		List<String> projectCommentIds = new ArrayList<>();
 		pageInfo.setList(listVo);
 
 		return BaseResponse.success(pageInfo);
@@ -290,6 +381,11 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		return BaseResponse.success(tagList);
 	}
 
+	/**
+	 * app查看详情
+	 * @param id
+	 * @return
+	 */
 	@Override
 	@LogPrint
 	public BaseResponse<AppProjectCommentVo> findByIdForApp(String id)
@@ -314,6 +410,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 		if(tagList.size() > 0)
 		{
+			//标签
 			Map<String,List<String>> tagListMap = getCommentTagMapByTagList(tagList);
 			List<String> tagIds = Optional
 					.ofNullable(tagListMap.get(id))
@@ -330,6 +427,13 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 	}
 
+	/**
+	 * 后台管理查看评价详情
+	 * @param id
+	 * @return
+	 */
+	@Override
+	@LogPrint
 	public BaseResponse<SysProjectCommentVo> findByIdForAdmin(String id)
 	{
 		if(Objects.isNull(id))
@@ -371,7 +475,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@LogPrint
 	public BaseResponse<Boolean> audit(SysCommentAuditDto auditDto) {
 
-		if(Objects.isNull(auditDto.getIds()))
+		if(Objects.isNull(auditDto.getIds()) || auditDto.getIds().size() == 0)
 		{
 			return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),"要操作的ID不能为空");
 		}
@@ -382,8 +486,6 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		{
 			return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(),"请先登录");
 		}
-		//校验id
-		//todo
 
 		auditDto.setAuditUser(userId);
 		auditDto.setAuditTime(new Date());
@@ -417,13 +519,17 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	 * @param projectId
 	 * @return
 	 */
-	protected BaseResponse<List<ProjectDetail>> getProjectById(String projectId)
+	protected BaseResponse<ProjectInfoVO> getProjectById(String projectId)
 	{
-		List<Long> queryIds = new ArrayList<>();
-		queryIds.add(Long.valueOf(projectId));
-		log.info("feign 接口参数:{}",queryIds.toString());
-		BaseResponse<List<ProjectDetail>> response = teachingProjectFeign.getProjects(queryIds);
-		return response;
+		log.info("feign 接口参数:{}",projectId);
+		try{
+			BaseResponse<ProjectInfoVO> response = teachingProjectFeign.info(Long.valueOf(projectId));
+			return response;
+		}catch(Throwable e){
+			log.error("feign teacher feign 不可用",e);
+			throw new CgzdBaseException("课程服务不可用");
+		}
+
 	}
 
 	/**
@@ -457,13 +563,16 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		}
 
 		String projectId = String.valueOf(projectCommentDto.getProjectId());
-		BaseResponse<List<ProjectDetail>> response = getProjectById(projectId);
+		BaseResponse<ProjectInfoVO> response = getProjectById(projectId);
 
-		if( Objects.isNull(response) && Objects.isNull(response.getData()))
+		log.info("get feign response:{}",response.toString());
+		if( Objects.isNull(response) || Objects.isNull(response.getCode()) ||
+				response.getCode() != CodeConsEnum.SUCCESS_CODE.getCode())
 		{
 			log.error("调用cgzd-feign-teacher失败 project_id={}",projectId);
-			throw new CgzdBaseException("调用查询项目服务API失败");
-		}else if(response.getData().size() <= 0L)
+
+			throw new CgzdBaseException("系统繁忙，请稍后重试");
+		}else if(Objects.isNull(response.getData()))
 		{
 			throw new CgzdBaseException("该项目ID不存在");
 		}
@@ -471,12 +580,12 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		//校验标签ID
 		if(!CommentTagEnum.checkIdExists(tagList))
 		{
-			throw new CgzdBaseException("标签ID非法");
+			throw new CgzdBaseException("标签ID参数错误");
 		}
 
-		ProjectDetail projectDetail = response.getData().get(0);
+		ProjectInfoVO projectInfoVo = response.getData();
 
-		projectCommentDto.setProjectName(projectDetail.getName());
+		projectCommentDto.setProjectName(projectInfoVo.getName());
 		projectCommentDto.setCommentContent(commentContent);
 		projectCommentDto.setCommentTag(tagList);
 
