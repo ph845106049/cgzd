@@ -432,15 +432,39 @@
 
     <select id="findAppUserInfoByUserIdList" resultType="com.cgzd.domain.account.entity.AppUserInfo">
         SELECT
-        <include refid="Base_Column_List"/>
+        ui.user_id AS userId,
+        ui.dept_id AS deptId,
+        ui.user_name AS username,
+        ui.full_name AS fullName,
+        ui.nick_name AS nickName,
+        ui.email AS email,
+        ui.phone_number AS phoneNumber,
+        ui.sex AS sex,
+        ui.avatar AS avatar,
+        ui.password AS password,
+        ui.open_id AS openId,
+        ui.union_id AS unionId,
+        ui.province AS province,
+        ui.city AS city,
+        ui.status AS status,
+        ui.is_del AS isDel,
+        ui.remark AS remark,
+        ui.login_ip AS loginIp,
+        ui.login_date AS loginDate,
+        ui.create_user AS createUser,
+        ui.create_time AS createTime,
+        ui.update_user AS updateUser,
+        ui.update_time AS updateUser,
+        ss.card_type as cardType,
+        ss.card_id as cardId
         FROM
-        app_user_info
+        app_user_info ui left join sys_student ss on ui.user_id=ss.user_id
         <where>
-            AND user_id IN
+            AND ui.user_id IN
             <foreach item="userId" collection="userIds" separator="," open="(" close=")" index="">
                 #{userId}
             </foreach>
-            AND is_del = 0
+            AND ui.is_del = 0
         </where>
     </select>
 

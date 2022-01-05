@@ -448,4 +448,9 @@ public class SysStudentServiceImpl implements SysStudentService {
         return BaseResponse.success(list);
     }
 
+    public BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList){
+        List<MessageStudentVo> list =sysStudentMapper.getStudentListAll(idList);
+        return BaseResponse.success(list);
+    }
+
 }
