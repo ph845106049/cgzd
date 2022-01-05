@@ -34,7 +34,7 @@ public interface SysStudentService {
      * @param dto 查询参数
      * @return 学员分页列表
      */
-    PageInfo<SysStudentItemVo> getStudentPageList(SysStudentSearchDto dto);
+    PageInfo<SysStudentItemVo> getStudentPageList(SysStudentSearchDto dto,Long userId);
 
     /**
      * 根据学员id查询学员信息

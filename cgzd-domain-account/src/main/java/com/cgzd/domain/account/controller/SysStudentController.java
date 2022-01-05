@@ -1,12 +1,14 @@
 package com.cgzd.domain.account.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
+import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.domain.account.service.SysStudentService;
 import com.cgzd.common.exception.CgzdBaseException;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -30,7 +33,7 @@ import java.util.function.Supplier;
 @RestController
 @RequestMapping("/account/student")
 @Slf4j
-public class SysStudentController {
+public class SysStudentController extends BaseHeader {
 
     @Resource
     private SysStudentService sysStudentService;
@@ -74,7 +77,11 @@ public class SysStudentController {
     @PostMapping("/system/getPageList/v1")
     public BaseResponse<PageInfo<SysStudentItemVo>> getStudentPageList(@RequestBody SysStudentSearchDto dto) {
         log.info("search student list by page, parameter = {}", JSONObject.toJSONString(dto));
-        return result(() -> BaseResponse.success(sysStudentService.getStudentPageList(dto)));
+        Long userId = Long.valueOf(getHeaderUserId());
+        if (Objects.isNull(userId)) {
+            throw new CgzdBaseException(CodeConsEnum.USER_ID_NOT_EXIST);
+        }
+        return result(() -> BaseResponse.success(sysStudentService.getStudentPageList(dto,userId)));
     }
 
     /**
