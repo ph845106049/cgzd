@@ -1,13 +1,16 @@
 package com.cgzd.domain.account.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.vo.*;
+import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,7 +27,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/account")
 @RefreshScope
-public class AccountController {
+public class AccountController extends BaseHeader {
 
     @Autowired
     private AccountService accountService;
@@ -47,6 +50,16 @@ public class AccountController {
     public BaseResponse<AppUserInfoVo> saveOrUpdate(@RequestBody AppUserInfoDto dto) {
         log.info("account服务更新或者保存用户信息 -> {}", JSONObject.toJSONString(dto));
         return accountService.saveOrUpdate(dto);
+    }
+
+    /**
+     * 更新用户基本信息
+     * @param appUserBaseInfoDto
+     * @return
+     */
+    @PostMapping("/update/user/v1")
+    public BaseResponse updateUserInfo(@RequestBody @Validated AppUserBaseInfoDto appUserBaseInfoDto) {
+        return accountService.updateUserInfo(appUserBaseInfoDto);
     }
 
     /**
@@ -128,5 +141,28 @@ public class AccountController {
     BaseResponse<List<AppUserDictVo>> getAppUsers(@RequestParam(value = "name", required = false) String name) {
         return accountService.getAppUsers(name);
     }
+
+    /**
+     * APP用户注销
+     *
+     * @return 返回操作结果
+     */
+    @GetMapping("/get/logout/v1")
+    public BaseResponse logout() {
+        String userId = getHeaderUserId();
+        return accountService.logout(userId);
+    }
+
+    /**
+     * APP用户根据userId查询信息
+     *
+     * @param userId 用户id
+     * @return 返回用户信息
+     */
+    @GetMapping("/get/byUserId/v1/{userId}")
+    public BaseResponse<AppUserInfoVo> byUserId(@PathVariable("userId") Long userId) {
+        return accountService.byUserId(userId);
+    }
+
 
 }

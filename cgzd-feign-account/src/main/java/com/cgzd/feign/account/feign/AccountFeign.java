@@ -3,13 +3,11 @@ package com.cgzd.feign.account.feign;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.*;
+import com.cgzd.common.pojo.account.entity.SysUserInfo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.AccountFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -110,5 +108,22 @@ public interface AccountFeign {
 	 */
     @GetMapping("/getByPhoneOrName/v1")
     BaseResponse<List<AppUserInfoVo>> getAppUserByPhoneOrName(@RequestParam("phoneOrName") String phoneOrName);
+
+    /**
+     * 根据手机号查询用户信息
+     * @param phone
+     * @return
+     */
+    @GetMapping("/get/sysUser/byphone/v1")
+    public BaseResponse<SysUserInfo> getSysUserByPhone(@RequestParam("phone")String phone);
+
+    /**
+     * APP用户根据userId查询信息
+     *
+     * @param userId 用户id
+     * @return 用户信息
+     */
+    @GetMapping("/get/byUserId/v1/{userId}")
+    BaseResponse<AppUserInfoVo> byUserId(@PathVariable("userId") Long userId);
 
 }

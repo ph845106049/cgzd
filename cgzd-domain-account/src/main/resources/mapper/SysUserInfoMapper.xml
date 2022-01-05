@@ -161,4 +161,8 @@
         update sys_user set phonenumber=#{mobile},user_name=#{mobile} where phonenumber=#{oldMobile}
     </update>
 
+	<select id="getSysUserByPhone" resultMap="SysUserInfoResult">
+		select * from sys_user where phonenumber = #{phone} and del_flag=0
+	</select>
+
 </mapper>
