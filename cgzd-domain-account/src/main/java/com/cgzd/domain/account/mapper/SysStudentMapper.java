@@ -80,4 +80,11 @@ public interface SysStudentMapper {
     public List<MessageStudentVo> getStudentList(@Param("phoneOrName")String phoneOrName,
                                                  @Param("readFlag")Integer readFlag);
 
+    /**
+     * 发送通知-筛选学员列表
+     *
+     * @param idList 排除掉的学员ID集合
+     * @return 学员信息集合
+     */
+    List<MessageStudentVo> getStudentListAll(@Param("list") List<Long> idList);
 }

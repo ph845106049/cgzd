@@ -1,7 +1,9 @@
 package com.cgzd.domain.account.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
+import com.alibaba.csp.sentinel.util.StringUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.*;
@@ -18,6 +20,7 @@ import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.feign.market.feign.MarketFeign;
+import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -258,6 +261,22 @@ public class AccountServiceImpl implements AccountService {
         }
 
         return BaseResponse.error(CodeCons.ERROR_CODE, "保存C端用户信息失败!");
+    }
+
+    /**
+     * 更新用户基本信息
+     * @param appUserBaseInfoDto
+     * @return
+     */
+    public BaseResponse updateUserInfo(AppUserBaseInfoDto appUserBaseInfoDto){
+        List<AppUserInfo> appUserInfoByUserIdList = appUserInfoMapper.findAppUserInfoByUserIdList(Lists.newArrayList(appUserBaseInfoDto.getUserId()));
+        if(appUserInfoByUserIdList == null || appUserInfoByUserIdList.size()==0){
+            return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST.getCode(),CodeConsEnum.USER_ID_NOT_EXIST.getMsg());
+        }
+        AppUserInfo appUserInfo = new AppUserInfo();
+        BeanUtils.copyProperties(appUserBaseInfoDto,appUserInfo);
+        int updateResult  = appUserInfoMapper.update(appUserInfo);
+        return BaseResponse.success(updateResult);
     }
 
     /**
@@ -513,5 +532,41 @@ public class AccountServiceImpl implements AccountService {
        SysUserInfo sysUserInfo = sysUserInfoDao.getSysUserByPhone(phone);
        return BaseResponse.success(sysUserInfo);
     }
+
+    @Override
+    public BaseResponse logout(String userId) {
+        log.info("APP用户注销 userId {}", userId);
+        if(StringUtil.isBlank(userId)){
+            log.error("登录用户信息获取失败！userId {}", userId);
+            return BaseResponse.error(10001, "登录用户信息获取失败,请重新登录！");
+        }
+        //查询用户是否存在
+        List<AppUserInfo> users = appUserInfoMapper.findAppUserInfoByUserIdList(Collections.singletonList(Long.valueOf(userId)));
+        if (CollectionUtils.isEmpty(users)) {
+            log.error("用户信息不存在或已删除！userId {}", userId);
+            return BaseResponse.error(10001, "用户信息不存在或已删除");
+        }
+        //操作用户信息，完成已停用与已删除状态的修改
+        Integer upCount = appUserInfoMapper.updateLogout(Long.valueOf(userId));
+        if (upCount.equals(0)) {
+            log.error("用户信息不存在或已删除,数据操作失败！userId {}", userId);
+            return BaseResponse.error(10001, "用户信息不存在或已删除,数据操作失败");
+        }
+        return BaseResponse.success();
+    }
+
+    @Override
+    public BaseResponse<AppUserInfoVo> byUserId(Long userId) {
+        log.info("APP用户根据userId查询信息 userId {}", userId);
+        AppUserInfo appUserInfo = appUserInfoMapper.findById(userId);
+        if (Objects.isNull(appUserInfo)) {
+            log.error("用户信息不存在或已删除！userId {}", userId);
+            return BaseResponse.error(10001, "用户信息不存在或已删除");
+        }
+        AppUserInfoVo appUserInfoVo= new AppUserInfoVo();
+        BeanUtils.copyProperties(appUserInfo, appUserInfoVo);
+        return BaseResponse.success(appUserInfoVo);
+    }
+
 
 }

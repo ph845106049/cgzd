@@ -7,10 +7,7 @@ import com.cgzd.common.pojo.account.entity.SysUserInfo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.AccountFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -119,5 +116,14 @@ public interface AccountFeign {
      */
     @GetMapping("/get/sysUser/byphone/v1")
     public BaseResponse<SysUserInfo> getSysUserByPhone(@RequestParam("phone")String phone);
+
+    /**
+     * APP用户根据userId查询信息
+     *
+     * @param userId 用户id
+     * @return 用户信息
+     */
+    @GetMapping("/get/byUserId/v1/{userId}")
+    BaseResponse<AppUserInfoVo> byUserId(@PathVariable("userId") Long userId);
 
 }

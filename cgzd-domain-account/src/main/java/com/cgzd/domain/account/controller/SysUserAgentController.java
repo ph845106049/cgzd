@@ -69,7 +69,7 @@ public class SysUserAgentController {
     }
 
     /**
-     * 创建代理商用户（已有用户不再处理）
+     * 创建代理商用户（已有用户不再处理）-feign调用
      *
      * @param dto dto
      * @return success or error

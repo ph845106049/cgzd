@@ -42,5 +42,5 @@ public interface AppFeedBackService {
      * @param dto
      * @return
      */
-    PageInfo<List<AppFeedbackSearchVo>> searchFeedbackList(AppFeedbackSearchDto dto);
+    PageInfo<AppFeedbackSearchVo> searchFeedbackList(AppFeedbackSearchDto dto);
 }

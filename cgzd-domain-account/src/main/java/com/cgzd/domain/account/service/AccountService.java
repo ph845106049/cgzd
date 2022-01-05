@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.service;
 
+import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.*;
@@ -62,6 +63,14 @@ public interface AccountService {
 	 * @return
 	 */
 	BaseResponse<AppUserInfoVo> saveOrUpdate(AppUserInfoDto dto);
+
+
+	/**
+	 * 更新用户基本信息
+	 * @param appUserBaseInfoDto
+	 * @return
+	 */
+	public BaseResponse updateUserInfo(AppUserBaseInfoDto appUserBaseInfoDto);
 
 	/**
 	 * 根据openId获取是否绑定手机号
@@ -157,4 +166,20 @@ public interface AccountService {
 	 * @return
 	 */
 	BaseResponse<SysUserInfo> getSysUserByPhone(String phone);
+
+	/**
+	 * APP用户注销
+	 * @param userId 用户ID
+	 * @return 返回操作结果
+	 */
+	BaseResponse logout(String userId);
+
+	/**
+	 * APP用户根据userId查询信息
+	 *
+	 * @param userId 用户id
+	 * @return 返回用户信息
+	 */
+	BaseResponse<AppUserInfoVo> byUserId(Long userId);
+
 }

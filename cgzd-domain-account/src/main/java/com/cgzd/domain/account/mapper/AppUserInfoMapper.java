@@ -100,4 +100,23 @@ public interface AppUserInfoMapper {
 	 * @return 用户信息
 	 */
 	List<AppUserInfo> findByPhoneOrName(@Param("phoneOrName") String phoneOrName);
+
+	/**
+	 * 操作用户信息，完成已停用与已删除状态的修改
+	 *
+	 * @param userId
+	 * @return
+	 */
+	Integer updateLogout(@Param("userId") Long userId);
+
+	/**
+	 * 根据userId获取C端用户对象
+	 *
+	 * @param userId
+	 * @return
+	 */
+	AppUserInfo findById(@Param("userId") Long userId);
+
+
+
 }
