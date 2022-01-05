@@ -5,8 +5,10 @@ import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.MessageStudentVo;
+import com.cgzd.common.account.vo.SysCounselorInfoVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
+import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.domain.account.service.SysStudentService;
 import com.cgzd.common.exception.CgzdBaseException;
@@ -154,5 +156,30 @@ public class SysStudentController {
     public BaseResponse<List<MessageStudentVo>> getStudentList(@RequestParam(value = "phoneOrName",required = false)String phoneOrName,
                                                                @RequestParam(value = "readFlag",required = false) Integer readFlag){
         return sysStudentService.getStudentList(phoneOrName,readFlag);
+    }
+
+    /**
+     * 发送通知-筛选学员列表
+     *
+     * @param idList 排除掉的学员ID集合
+     * @return 学员信息集合
+     */
+    @PostMapping("/student/getStudentListAll/v1")
+    public BaseResponse<List<MessageStudentVo>> getStudentListAll(@RequestBody List<Long> idList){
+        return sysStudentService.getStudentListAll(idList);
+    }
+
+    /**
+     * 获取顾问信息
+     * @return
+     */
+    @GetMapping("/getCounselorInfo/v1")
+    public BaseResponse<SysCounselorInfoVo> getSysCounselorInfo(){
+        Long userId = RequestInfoUtil.getUserId();
+        if (userId == null) {
+            log.info("当前userId = [{}]为空", userId);
+        }
+
+        return BaseResponse.success(sysStudentService.getSysCounselorInfo(userId));
     }
 }

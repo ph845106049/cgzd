@@ -24,5 +24,5 @@ public interface AppUserAddressMapper {
 
 	List<UserAddress> list(UserAddress userAddress);
 
-    UserAddress getDefaultAddr(String userId);
+	UserAddress getDefaultAddr(String userId);
 }

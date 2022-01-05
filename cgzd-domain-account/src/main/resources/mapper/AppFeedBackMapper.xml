@@ -96,4 +96,33 @@
             0
         </trim>
     </insert>
+    <!--  获取反馈详情  -->
+    <select id="getFeedbackDetailInfo" parameterType="java.lang.Long"
+            resultType="com.cgzd.domain.account.entity.AppFeedbackDetail">
+        SELECT f.user_name     as userName,
+               f.feedback_type as feedbackType,
+               f.feedback_msg  as feedbackMsg,
+               f.user_phone    as userPhone,
+               f.picture_url   as pictureUrl
+        FROM app_feedback f
+        WHERE f.id = #{feedbackId,jdbcType=BIGINT}
+    </select>
+    <!--  查询反馈信息  -->
+    <select id="searchFeedbackInfo" parameterType="com.cgzd.domain.account.entity.AppFeedbackSearch"
+            resultType="com.cgzd.domain.account.entity.AppFeedbackSearchResult">
+        SELECT
+        f.id,f.user_name as userName,f.feedback_type as feedbackType,f.create_time as createTime
+        FROM
+        app_feedback f
+        <where>
+            <if test="userName != null">
+                f.user_name  like concat('%', #{userName}, '%') AND
+            </if>
+            <if test="feedbackType != null">
+                f.feedback_type = #{feedbackType} AND
+            </if>
+            f.is_del = 0
+        </where>
+        ORDER BY f.create_time DESC
+    </select>
 </mapper>

@@ -57,4 +57,11 @@ public interface SysUserInfoDao {
 	 * @return 用户名称列表
 	 */
 	List<SysUserDictVo> selectUserNameByUserIds(@Param("userIds") List<Long> userIds);
+
+	/**
+	 * 根据手机号查询sys用户信息
+	 * @param phone
+	 * @return
+	 */
+	public SysUserInfo getSysUserByPhone(@Param("phone")String phone);
 }

@@ -6,6 +6,7 @@ import com.cgzd.common.account.vo.SysUserInfoResultVo;
 import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.entity.SysUserInfo;
 import com.cgzd.domain.account.service.AccountService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +40,16 @@ public class SysUserController {
     @PostMapping("/get/sysUsers/v1")
     BaseResponse<List<SysUserItemVo>> getSysUserByUserIds(@RequestBody List<Long> userIds){
         return accountService.getSysUserByIds(userIds);
+    }
+
+    /**
+     * 根据手机号查询用户信息
+     * @param phone
+     * @return
+     */
+    @GetMapping("/get/sysUser/byphone/v1")
+    BaseResponse<SysUserInfo> getSysUserByPhone(@RequestParam("phone")String phone){
+        return accountService.getSysUserByPhone(phone);
     }
 
     /**

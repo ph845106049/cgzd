@@ -1,5 +1,6 @@
 package com.cgzd.feign.account.fallback;
 
+import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -7,6 +8,7 @@ import com.cgzd.feign.account.feign.StudentFeign;
 import feign.hystrix.FallbackFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Date;
 import java.util.List;
@@ -45,6 +47,11 @@ public class StudentFeignFallback implements FallbackFactory<StudentFeign> {
 
             @Override
             public BaseResponse<SysStudentVo> getStudent(Long userId) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList) {
                 return null;
             }
         };
