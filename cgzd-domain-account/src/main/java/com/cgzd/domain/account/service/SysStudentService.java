@@ -4,6 +4,7 @@ import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.MessageStudentVo;
+import com.cgzd.common.account.vo.SysCounselorInfoVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -98,4 +99,11 @@ public interface SysStudentService {
      * @return 学员信息集合
      */
     BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList);
+
+    /**
+     * 获取顾问信息
+     * @param userId
+     * @return
+     */
+    SysCounselorInfoVo getSysCounselorInfo(Long userId);
 }
