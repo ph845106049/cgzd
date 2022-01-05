@@ -277,7 +277,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	 */
 	public Map<String,Boolean> getCommentUpMapByUserIdAndProjectIds(String userId,List<String> projectIds)
 	{
-
+		userId = "1";//
 		Map<String,Boolean> upMaps = new HashMap<>();
 
 		if(Objects.nonNull(userId) && Objects.nonNull(projectIds) && projectIds.size() > 0)
