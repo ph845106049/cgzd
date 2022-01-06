@@ -1,11 +1,13 @@
 package com.cgzd.feign.account.feign;
 
+import com.cgzd.common.account.PayAddStudentDto;
 import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.StudentFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,14 +34,10 @@ public interface StudentFeign {
 
     /**
      * 支付报名课程成功后创建学员信息
-     *
-     * @param userId       用户id
-     * @param studyEndTime 学习截止日期
      * @return success or error
      */
     @PostMapping("/system/create/student/v1")
-    BaseResponse<SysStudentVo> createStudent(@RequestParam("userId") String userId,
-                                             @RequestParam("studyEndTime") Date studyEndTime);
+    BaseResponse<SysStudentVo> createStudent(@RequestBody @Validated PayAddStudentDto payAddStudentDto);
 
     /**
      * 根据用户id查询学员信息

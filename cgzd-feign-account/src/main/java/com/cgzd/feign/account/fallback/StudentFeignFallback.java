@@ -1,5 +1,6 @@
 package com.cgzd.feign.account.fallback;
 
+import com.cgzd.common.account.PayAddStudentDto;
 import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
@@ -41,7 +42,7 @@ public class StudentFeignFallback implements FallbackFactory<StudentFeign> {
             }
 
             @Override
-            public BaseResponse<SysStudentVo> createStudent(String userId,Date studyEndTime) {
+            public BaseResponse<SysStudentVo> createStudent(PayAddStudentDto payAddStudentDto) {
                 return null;
             }
 

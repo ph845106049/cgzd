@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.account.PayAddStudentDto;
 import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
@@ -38,16 +39,12 @@ public class SysStudentController {
 
     /**
      * 支付报名课程成功后创建学员信息
-     *
-     * @param userId 用户id
-     * @param studyEndTime 学习截止日期
      * @return success or error
      */
     @PostMapping("/system/create/student/v1")
-    public BaseResponse<SysStudentVo> createStudent(@RequestParam("userId") String userId,
-                                                    @RequestParam("studyEndTime")Date studyEndTime) {
-        log.info("创建学员, userId = {},{}", userId,studyEndTime);
-        return result(() -> BaseResponse.success(sysStudentService.createStudent(userId,studyEndTime)));
+    public BaseResponse<SysStudentVo> createStudent(@RequestBody @Validated PayAddStudentDto payAddStudentDto) {
+        log.info("创建学员, userInfo = {}",payAddStudentDto);
+        return result(() -> BaseResponse.success(sysStudentService.createStudent(payAddStudentDto)));
     }
 
     /**
