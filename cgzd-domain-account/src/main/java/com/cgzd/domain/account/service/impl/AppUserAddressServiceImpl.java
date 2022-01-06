@@ -62,6 +62,11 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
         AddressVO vo = new AddressVO();
         UserAddress userAddress = appUserAddressMapper.findById(id);
         BeanUtils.copyProperties(userAddress, vo);
+        if(userAddress.getIsDefault() == true){
+        	vo.setIsDefault(1);
+		}else {
+        	vo.setIsDefault(0);
+		}
         return BaseResponse.success(vo);
 	}
 
