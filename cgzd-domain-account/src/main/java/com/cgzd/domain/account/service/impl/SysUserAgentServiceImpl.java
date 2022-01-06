@@ -92,7 +92,7 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         if (sysUserAgentMapper.insertSelective(sysUserAgent) <= ROWS_ZERO) {
             throw new CgzdBaseException("CodeConsEnum.XXX");
         }
-        // 发送系统开通消息
+        // 开通用户 - 发送系统开通消息
         commonMqService.sendOpenPermissionMsg(sysUserAgent.getUserId());
     }
 

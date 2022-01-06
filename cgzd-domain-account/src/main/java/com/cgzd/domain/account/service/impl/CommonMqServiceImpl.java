@@ -34,6 +34,8 @@ public class CommonMqServiceImpl implements CommonMqService {
         json.put("userId", userId);
         // 用户类型 固定 5：代理商
         json.put("userType", 5);
+        // 用户类型 固定 1：审核通过
+        json.put("agentType", 1);
         // 用户名称
         json.put("userName", user.getUserName());
         // 用户手机号
