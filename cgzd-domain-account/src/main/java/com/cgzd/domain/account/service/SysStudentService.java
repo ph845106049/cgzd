@@ -1,6 +1,6 @@
 package com.cgzd.domain.account.service;
 
-import com.cgzd.common.account.PayAddStudentDto;
+import com.cgzd.common.account.dto.PayAddStudentDto;
 import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
@@ -11,7 +11,6 @@ import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.github.pagehelper.PageInfo;
 
-import java.util.Date;
 import java.util.List;
 
 public interface SysStudentService {

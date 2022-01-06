@@ -1,5 +1,6 @@
-package com.cgzd.common.account;
+package com.cgzd.common.account.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,6 +30,8 @@ public class PayAddStudentDto implements Serializable {
     /**
      * 学习有效期
      */
+
     @NotNull(message = "学习有效期")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date studyEndTime ;
 }
