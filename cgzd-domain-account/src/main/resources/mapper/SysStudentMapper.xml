@@ -623,10 +623,10 @@
              and ( LOCATE(#{phoneOrName}, ss.full_name) &gt; 0 or LOCATE(#{phoneOrName}, ui.phone_number) &gt; 0 )
          </if>
         <if test=" readFlag != null  and readFlag == 0">
-            ss.study_end_time &lt; now()
+           and ss.study_end_time &lt; now()
         </if>
         <if test=" readFlag != null  and readFlag == 1">
-            ss.study_end_time >= now()
+           and  ss.study_end_time >= now()
         </if>
     </select>
 
