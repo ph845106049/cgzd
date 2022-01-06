@@ -139,15 +139,19 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 		// 保存评价标签
 		List<SysProjectCommentTagEntity> tagList = new ArrayList<>();
-		projectCommentDto.getCommentTag().forEach(tagId -> {
-			SysProjectCommentTagEntity tagEntity = new SysProjectCommentTagEntity();
-			tagEntity.setProjectCommentId(id);
-			tagEntity.setCommentTagId(tagId);
-			tagEntity.setId(String.valueOf(SnowflakeUtil.init(ZERO)));
-			tagList.add(tagEntity);
-		});
+		if(tagList.size() > 0)
+		{
+			projectCommentDto.getCommentTag().forEach(tagId -> {
+				SysProjectCommentTagEntity tagEntity = new SysProjectCommentTagEntity();
+				tagEntity.setProjectCommentId(id);
+				tagEntity.setCommentTagId(tagId);
+				tagEntity.setId(String.valueOf(SnowflakeUtil.init(ZERO)));
+				tagList.add(tagEntity);
+			});
 
-		SysProjectCommentTagMapper.insertBatch(tagList);
+			SysProjectCommentTagMapper.insertBatch(tagList);
+		}
+
 
 		return BaseResponse.success(true);
 	}
