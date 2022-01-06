@@ -90,7 +90,7 @@ public interface SysStudentService {
      * @param readFlag   1：已读学员  0：历史学员
      * @return
      */
-    public BaseResponse<List<MessageStudentVo>> getStudentList(String phoneOrName, Integer readFlag);
+    public BaseResponse<PageInfo<MessageStudentVo >> getStudentList(Integer pageNo,Integer pageSize,String phoneOrName,List<String> readFlag);
 
     /**
      * 发送通知-筛选学员列表
