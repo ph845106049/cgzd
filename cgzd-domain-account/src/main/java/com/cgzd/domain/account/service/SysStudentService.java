@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.service;
 
+import com.cgzd.common.account.PayAddStudentDto;
 import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
@@ -18,9 +19,9 @@ public interface SysStudentService {
     /**
      * 根据用户id生成学员信息
      *
-     * @param userId 用户id
+     * @param payAddStudentDto
      */
-    SysStudentVo createStudent(String userId,Date studyEndTime);
+    SysStudentVo createStudent(PayAddStudentDto payAddStudentDto);
 
     /**
      * 更新学员信息
