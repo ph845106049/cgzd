@@ -6,7 +6,7 @@ package com.cgzd.domain.account.service;
 public interface CommonMqService {
 
     /**
-     * 系统个开通发送开通权限消息
+     * 系统开通发送开通权限消息
      */
     void sendOpenPermissionMsg(Long userId);
 
