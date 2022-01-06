@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.account.PayAddStudentDto;
 import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
@@ -86,15 +87,15 @@ public class SysStudentServiceImpl implements SysStudentService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public SysStudentVo createStudent(String userId,Date studyEndTime) {
-        Long id = Long.valueOf(userId);
+    public SysStudentVo createStudent(PayAddStudentDto payAddStudentDto) {
+        Long id = Long.valueOf(payAddStudentDto.getUserId());
         // 校验是否已经生产学员
         SysStudent student = sysStudentMapper.selectByUserId(id);
         if (student != null) {
             //如果学员已存在 则需要更新学员的学习有效期
-            if(null == student.getStudyEndTime() || cn.hutool.core.date.DateUtil.compare(studyEndTime,student.getStudyEndTime())>0){
+            if(null == student.getStudyEndTime() || cn.hutool.core.date.DateUtil.compare(payAddStudentDto.getStudyEndTime(),student.getStudyEndTime())>0){
                 SysStudent sysStudent = SysStudent.builder().id(student.getId()).updateTime(LocalDateTime.now())
-                            .studyEndTime(studyEndTime).build();
+                            .studyEndTime(payAddStudentDto.getStudyEndTime()).build();
                 sysStudentMapper.updateById(sysStudent);
             }
             return convertToVo(student);
@@ -106,7 +107,7 @@ public class SysStudentServiceImpl implements SysStudentService {
         CustomerInfoVO customer = getCustomer(id);
         // 封装
         SysStudent sysStudent = convertToInsertObj(id, customer);
-        student.setStudyEndTime(studyEndTime);
+        student.setStudyEndTime(payAddStudentDto.getStudyEndTime());
         // 插入 --> 失败 抛出异常
         if (sysStudentMapper.insert(sysStudent) <= ROWS_ZERO) {
             throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_INSERT_ERROR);
