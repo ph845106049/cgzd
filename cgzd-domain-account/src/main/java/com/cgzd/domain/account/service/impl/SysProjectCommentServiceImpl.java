@@ -147,7 +147,11 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			tagList.add(tagEntity);
 		});
 
-		SysProjectCommentTagMapper.insertBatch(tagList);
+		if(tagList.size() > 0)
+		{
+			SysProjectCommentTagMapper.insertBatch(tagList);
+		}
+
 
 		return BaseResponse.success(true);
 	}
@@ -531,6 +535,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		    return resp.getData();//观看时长大于10分钟 返回数据为秒
 
 		}catch(Throwable e){
+
 			log.error("调取查询用户时长feign 失败 user_id={},project_id={},error={}",userId,projectId,e.getMessage());
 			log.error("fetch_user_project_count_error_detail_trace",e);
 
@@ -557,14 +562,13 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	}
 
 	/**
-	 * 校验风险词
+	 * 校验风险词 调用服务失败 返回空数组，记录异常日志
 	 * @param commentContent
 	 * @return
 	 */
 	protected List<String> checkCommentContentRiskWord(String commentContent)
 	{
-		//todo 调用feign 接口 获取数据，目前先略过 @刘钟君
-
+		//todo 调 @刘仲君接口
 		List<String> list = new ArrayList<>();
 
 		return list;
@@ -605,7 +609,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
         }
 
 		//校验标签ID
-		if(!CommentTagEnum.checkIdExists(tagList))
+		if(tagList.size() > 0  &&   !CommentTagEnum.checkIdExists(tagList))
 		{
 			throw new CgzdBaseException("标签ID参数错误");
 		}

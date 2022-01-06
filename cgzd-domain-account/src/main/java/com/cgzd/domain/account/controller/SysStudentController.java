@@ -155,10 +155,12 @@ public class SysStudentController extends BaseHeader {
      * @param readFlag   1：已读学员  0：历史学员
      * @return
      */
-    @GetMapping("/student/list/v1")
-    public BaseResponse<List<MessageStudentVo>> getStudentList(@RequestParam(value = "phoneOrName",required = false)String phoneOrName,
-                                                               @RequestParam(value = "readFlag",required = false) Integer readFlag){
-        return sysStudentService.getStudentList(phoneOrName,readFlag);
+    @PostMapping("/list/v1")
+    public BaseResponse<PageInfo<MessageStudentVo >> getStudentList(@RequestParam(value = "pageNo",required = false ,defaultValue = "1")Integer pageNo,
+                                                               @RequestParam(value = "pageSize",required = false,defaultValue = "10")Integer pageSize,
+                                                               @RequestParam(value = "phoneOrName",required = false)String phoneOrName,
+                                                               @RequestParam(value = "readFlag",required = false) List<String> readFlag){
+        return sysStudentService.getStudentList(pageNo,pageSize,phoneOrName,readFlag);
     }
 
     /**
