@@ -1,6 +1,6 @@
 package com.cgzd.feign.account.fallback;
 
-import com.cgzd.common.account.PayAddStudentDto;
+import com.cgzd.common.account.dto.PayAddStudentDto;
 import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
@@ -9,9 +9,7 @@ import com.cgzd.feign.account.feign.StudentFeign;
 import feign.hystrix.FallbackFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.Date;
 import java.util.List;
 
 /**

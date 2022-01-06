@@ -1,6 +1,6 @@
 package com.cgzd.feign.account.feign;
 
-import com.cgzd.common.account.PayAddStudentDto;
+import com.cgzd.common.account.dto.PayAddStudentDto;
 import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.Date;
 import java.util.List;
 
 /**
