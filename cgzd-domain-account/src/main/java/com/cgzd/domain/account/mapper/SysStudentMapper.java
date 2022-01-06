@@ -2,9 +2,11 @@ package com.cgzd.domain.account.mapper;
 
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.domain.account.entity.SysStudent;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -68,4 +70,21 @@ public interface SysStudentMapper {
      * @return
      */
     public int updateStudentNameOrCard(SysStudentNameCardDto sysStudentNameCardDto);
+
+    /**
+     *
+     * @param phoneOrName
+     * @param readFlag
+     * @return
+     */
+    public List<MessageStudentVo> getStudentList(@Param("phoneOrName")String phoneOrName,
+                                                 @Param("readFlag")Integer readFlag);
+
+    /**
+     * 发送通知-筛选学员列表
+     *
+     * @param idList 排除掉的学员ID集合
+     * @return 学员信息集合
+     */
+    List<MessageStudentVo> getStudentListAll(@Param("list") List<Long> idList);
 }

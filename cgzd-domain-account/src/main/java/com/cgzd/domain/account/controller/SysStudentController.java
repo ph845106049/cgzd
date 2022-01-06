@@ -1,11 +1,17 @@
 package com.cgzd.domain.account.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.account.dto.PayAddStudentDto;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
+import com.cgzd.common.account.vo.MessageStudentVo;
+import com.cgzd.common.account.vo.SysCounselorInfoVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
+import com.cgzd.common.base.header.BaseHeader;
+import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.domain.account.service.SysStudentService;
 import com.cgzd.common.exception.CgzdBaseException;
@@ -16,8 +22,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -29,7 +35,7 @@ import java.util.function.Supplier;
 @RestController
 @RequestMapping("/account/student")
 @Slf4j
-public class SysStudentController {
+public class SysStudentController extends BaseHeader {
 
     @Resource
     private SysStudentService sysStudentService;
@@ -37,16 +43,12 @@ public class SysStudentController {
 
     /**
      * 支付报名课程成功后创建学员信息
-     *
-     * @param userId 用户id
-     * @param studyEndTime 学习截止日期
      * @return success or error
      */
     @PostMapping("/system/create/student/v1")
-    public BaseResponse<SysStudentVo> createStudent(@RequestParam("userId") String userId,
-                                                    @RequestParam("studyEndTime")Date studyEndTime) {
-        log.info("创建学员, userId = {},{}", userId,studyEndTime);
-        return result(() -> BaseResponse.success(sysStudentService.createStudent(userId,studyEndTime)));
+    public BaseResponse<SysStudentVo> createStudent(@RequestBody @Validated PayAddStudentDto payAddStudentDto) {
+        log.info("创建学员, userInfo = {}",payAddStudentDto);
+        return result(() -> BaseResponse.success(sysStudentService.createStudent(payAddStudentDto)));
     }
 
     /**
@@ -73,7 +75,11 @@ public class SysStudentController {
     @PostMapping("/system/getPageList/v1")
     public BaseResponse<PageInfo<SysStudentItemVo>> getStudentPageList(@RequestBody SysStudentSearchDto dto) {
         log.info("search student list by page, parameter = {}", JSONObject.toJSONString(dto));
-        return result(() -> BaseResponse.success(sysStudentService.getStudentPageList(dto)));
+        Long userId = Long.valueOf(getHeaderUserId());
+        if (Objects.isNull(userId)) {
+            throw new CgzdBaseException(CodeConsEnum.USER_ID_NOT_EXIST);
+        }
+        return result(() -> BaseResponse.success(sysStudentService.getStudentPageList(dto,userId)));
     }
 
     /**
@@ -143,4 +149,42 @@ public class SysStudentController {
         return sysStudentService.updateStudentNameAndCard(dto);
     }
 
+    /**
+     * 发送通知-筛选学员列表
+     * @param phoneOrName 手机号或者姓名
+     * @param readFlag   1：已读学员  0：历史学员
+     * @return
+     */
+    @PostMapping("/list/v1")
+    public BaseResponse<PageInfo<MessageStudentVo >> getStudentList(@RequestParam(value = "pageNo",required = false ,defaultValue = "1")Integer pageNo,
+                                                               @RequestParam(value = "pageSize",required = false,defaultValue = "10")Integer pageSize,
+                                                               @RequestParam(value = "phoneOrName",required = false)String phoneOrName,
+                                                               @RequestParam(value = "readFlag",required = false) List<String> readFlag){
+        return sysStudentService.getStudentList(pageNo,pageSize,phoneOrName,readFlag);
+    }
+
+    /**
+     * 发送通知-筛选学员列表
+     *
+     * @param idList 排除掉的学员ID集合
+     * @return 学员信息集合
+     */
+    @PostMapping("/student/getStudentListAll/v1")
+    public BaseResponse<List<MessageStudentVo>> getStudentListAll(@RequestBody List<Long> idList){
+        return sysStudentService.getStudentListAll(idList);
+    }
+
+    /**
+     * 获取顾问信息
+     * @return
+     */
+    @GetMapping("/getCounselorInfo/v1")
+    public BaseResponse<SysCounselorInfoVo> getSysCounselorInfo(){
+        Long userId = RequestInfoUtil.getUserId();
+        if (userId == null) {
+            log.info("当前userId = [{}]为空", userId);
+        }
+
+        return BaseResponse.success(sysStudentService.getSysCounselorInfo(userId));
+    }
 }

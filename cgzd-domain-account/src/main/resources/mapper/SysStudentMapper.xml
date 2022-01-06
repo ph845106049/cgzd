@@ -65,6 +65,7 @@
 
     <select id="getActiveStudentList" resultType="com.cgzd.common.account.vo.SysStudentItemVo">
         select
+        distinct
         ss.id,
         ss.full_name,
         aui.user_id,
@@ -78,6 +79,10 @@
         aui.login_date
         from sys_student ss
         left join app_user_info aui on aui.user_id = ss.user_id
+        left join sys_class_student scs on ss.id = scs.student_id
+        left join sys_class sc on scs.class_id = sc.id
+        left join sys_class_master scm on sc.class_master_id = scm.id
+        left join sys_user su on scm.mobile = su.phonenumber
         <if test="studentTagIds != null and studentTagIds.size() > 0">
             left join
             (select student_id, count(1) tag_count from sys_student_tag where is_del = 0 and tag_id in
@@ -88,6 +93,15 @@
             on ss.id = tag.student_id
         </if>
         where ss.is_del = 0 and aui.is_del = 0 and ss.is_active = 1
+        <if test="userList != null and userList.size() > 0">
+            and su.user_id in
+            <foreach collection="userList" item="userId" open="(" close=")" separator=",">
+                #{userId}
+            </foreach>
+        </if>
+        <if test="userList != null and userList.size() == 0">
+            and 1=0
+        </if>
         <if test="studentTagIds != null and studentTagIds.size() > 0">
             and tag.tag_count > 0
         </if>
@@ -601,4 +615,32 @@
     <update id="updateStudentNameOrCard" parameterType="com.cgzd.common.account.dto.SysStudentNameCardDto">
         update sys_student set card_type=#{cardType},card_id=#{cardId},full_name=#{fullName} where user_id=#{userId}
     </update>
+
+    <select id="getStudentList" resultType="com.cgzd.common.account.vo.MessageStudentVo">
+        select ss.id,ss.user_id as userId,ss.full_name as fullName,ui.phone_number as phone, ui.sex from sys_student ss left join
+         app_user_info ui  on ui.user_id = ss.user_id where ss.is_del = 0 and ui.is_del = 0
+         <if test="phoneOrName != null and phoneOrName !=''">
+             and ( LOCATE(#{phoneOrName}, ss.full_name) &gt; 0 or LOCATE(#{phoneOrName}, ui.phone_number) &gt; 0 )
+         </if>
+        <if test=" readFlag != null  and readFlag == 0">
+           and ss.study_end_time &lt; now()
+        </if>
+        <if test=" readFlag != null  and readFlag == 1">
+           and  ss.study_end_time >= now()
+        </if>
+    </select>
+
+    <select id="getStudentListAll" resultType="com.cgzd.common.account.vo.MessageStudentVo">
+        select ss.id,ss.user_id as userId,ss.full_name as fullName,ui.phone_number as phone, ui.sex from sys_student ss left join
+        app_user_info ui  on ui.user_id = ss.user_id where ss.is_del = 0 and ui.is_del = 0
+        <if test="list != null and list.size() > 0 ">
+            and ui.user_id not in
+            <foreach item="id" collection="list" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+
+
+
+    </select>
 </mapper>
