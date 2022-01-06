@@ -458,13 +458,24 @@ public class SysStudentServiceImpl implements SysStudentService {
     /**
      * 发送通知-筛选学员列表
      * @param phoneOrName 手机号或者姓名
-     * @param readFlag   1：已读学员  0：历史学员
+     * @param readFlags   1：已读学员  0：历史学员
      * @return
      */
-    public BaseResponse<List<MessageStudentVo>> getStudentList(String phoneOrName, Integer readFlag){
-        List<MessageStudentVo> list =sysStudentMapper.getStudentList(phoneOrName,readFlag);
-        return BaseResponse.success(list);
+    public BaseResponse<PageInfo<MessageStudentVo >> getStudentList(Integer pageNo,Integer pageSize,String phoneOrName, List<String> readFlags){
+        Integer readFlag = getReadFlag(readFlags);
+        PageInfo<MessageStudentVo > pageInfo = PageHelper.startPage(pageNo, pageSize).doSelectPageInfo(
+                () -> sysStudentMapper.getStudentList(phoneOrName,readFlag)
+        );
+        return BaseResponse.success(pageInfo);
     }
+
+    public Integer getReadFlag(List<String> readFlags){
+        if(null == readFlags || readFlags.size()==0 || readFlags.size()>=2){
+            return null;
+        }
+        return Integer.parseInt(readFlags.get(0));
+    }
+
 
     public BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList){
         List<MessageStudentVo> list =sysStudentMapper.getStudentListAll(idList);
