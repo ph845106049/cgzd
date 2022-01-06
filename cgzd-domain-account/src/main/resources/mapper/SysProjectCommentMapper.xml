@@ -165,4 +165,8 @@
 		</foreach>
 	</delete>
 
+	<update id="setUpNum" >
+		UPDATE sys_project_comment SET up_num=#{curUpNum} WHERE id=#{id} AND up_num=#{oldUpNum}
+	</update>
+
 </mapper>

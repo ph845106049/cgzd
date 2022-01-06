@@ -166,4 +166,20 @@ public interface AccountService {
 	 * @return
 	 */
 	BaseResponse<SysUserInfo> getSysUserByPhone(String phone);
+
+	/**
+	 * APP用户注销
+	 * @param userId 用户ID
+	 * @return 返回操作结果
+	 */
+	BaseResponse logout(String userId);
+
+	/**
+	 * APP用户根据userId查询信息
+	 *
+	 * @param userId 用户id
+	 * @return 返回用户信息
+	 */
+	BaseResponse<AppUserInfoVo> byUserId(Long userId);
+
 }

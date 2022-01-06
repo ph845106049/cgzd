@@ -110,10 +110,15 @@ public class AppFeedBackServiceImpl implements AppFeedBackService {
      * @return
      */
     @Override
-    public PageInfo<List<AppFeedbackSearchVo>> searchFeedbackList(AppFeedbackSearchDto dto) {
-        Page<List<AppFeedbackSearchVo>> page = PageHelper.startPage(dto.getPageNum(), dto.getPageSize()).doSelectPage(()->{
-            searchFeedback(dto);
+    public PageInfo<AppFeedbackSearchVo> searchFeedbackList(AppFeedbackSearchDto dto) {
+        Page<AppFeedbackSearchVo> page = PageHelper.startPage(dto.getPageNum(), dto.getPageSize()).doSelectPage(()->{
         });
+        List<AppFeedbackSearchVo> list = searchFeedback(dto);
+        page.clear();
+        list.forEach(l->{
+            page.add(l);
+        });
+
         return page.toPageInfo();
     }
 
@@ -126,12 +131,13 @@ public class AppFeedBackServiceImpl implements AppFeedBackService {
             List<AppFeedbackSearchVo> result = new ArrayList<>(searchResults.size());
             searchResults.forEach(s->{
                 AppFeedbackSearchVo vo = new AppFeedbackSearchVo();
-                vo.setId(s.getId());
+                vo.setId(String.valueOf(s.getId()));
                 vo.setUserName(s.getUserName());
                 vo.setFeedbackType(IEnum.valueOf(AppFeedbackTypeEnum.class,s.getFeedbackType()).getMsg());
                 vo.setCreateTime(LocalDateUtil.localDateTime2String(s.getCreateTime()));
                 result.add(vo);
             });
+            return result;
         }
         return Collections.emptyList();
     }

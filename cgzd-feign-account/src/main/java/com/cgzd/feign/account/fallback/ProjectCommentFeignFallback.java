@@ -1,5 +1,6 @@
 package com.cgzd.feign.account.fallback;
 
+import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.account.vo.SysProjectCommentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.feign.ProjectCommentFeign;
@@ -25,7 +26,7 @@ public class ProjectCommentFeignFallback implements FallbackFactory<ProjectComme
         log.error("请求项目评价接口出错: {}", throwable.getMessage());
         return new ProjectCommentFeign() {
             @Override
-            public BaseResponse<SysProjectCommentVo> detail(String projectCommentId) {
+            public BaseResponse<AppProjectCommentVo> detail(String projectCommentId) {
                 return null;
             }
 

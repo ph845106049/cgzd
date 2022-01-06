@@ -89,13 +89,13 @@ public class AppFeedbackController {
      * @return
      */
     @GetMapping("/searchAppFeedback")
-    public BaseResponse<PageInfo<List<AppFeedbackSearchVo>>> searchAppFeedback(AppFeedbackSearchDto dto) {
+    public BaseResponse<PageInfo<AppFeedbackSearchVo>> searchAppFeedback(AppFeedbackSearchDto dto) {
         Long userId = RequestInfoUtil.getUserId();
         if (userId == null) {
             log.info("当前userId = [{}]为空", userId);
         }
 
-        PageInfo<List<AppFeedbackSearchVo>> pageInfo = feedbackService.searchFeedbackList(dto);
+        PageInfo<AppFeedbackSearchVo> pageInfo = feedbackService.searchFeedbackList(dto);
         if (pageInfo == null || CollectionUtils.isEmpty(pageInfo.getList())) {
             return BaseResponse.successMsg("没有查询到反馈信息");
         }

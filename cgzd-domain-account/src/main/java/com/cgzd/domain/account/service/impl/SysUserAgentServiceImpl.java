@@ -17,6 +17,7 @@ import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.ruoyi.RuoYiSecurityUtils;
 import com.cgzd.domain.account.mapper.SysUserAgentMapper;
 import com.cgzd.domain.account.entity.SysUserAgent;
+import com.cgzd.domain.account.service.CommonMqService;
 import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.feign.message.feign.MessageFeign;
 import lombok.extern.slf4j.Slf4j;
@@ -69,6 +70,9 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
     @Resource
     private RedisService redisUtil;
 
+    @Resource
+    private CommonMqService commonMqService;
+
     @Override
     public SysUserAgentVo getSysUserAgentById(Long id) {
         SysUserAgent sysUserAgent = sysUserAgentMapper.selectById(id);
@@ -88,6 +92,8 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         if (sysUserAgentMapper.insertSelective(sysUserAgent) <= ROWS_ZERO) {
             throw new CgzdBaseException("CodeConsEnum.XXX");
         }
+        // 开通用户 - 发送系统开通消息
+        commonMqService.sendOpenPermissionMsg(sysUserAgent.getUserId());
     }
 
     @Override
@@ -248,9 +254,9 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         sysUserAgent.setUserId(SnowflakeUtil.init(0));
         sysUserAgent.setStatus(Boolean.TRUE);
         sysUserAgent.setIsDel(Boolean.FALSE);
-        sysUserAgent.setCreateUser(1L);// TODO 用户
+        sysUserAgent.setCreateUser(RequestInfoUtil.getUserIdOrDefault());
         sysUserAgent.setCreateTime(now);
-        sysUserAgent.setUpdateUser(1L);// TODO 用户
+        sysUserAgent.setUpdateUser(RequestInfoUtil.getUserIdOrDefault());
         sysUserAgent.setUpdateTime(now);
         return sysUserAgent;
     }
@@ -259,7 +265,7 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         SysUserAgent sysUserAgent = new SysUserAgent();
         BeanUtils.copyProperties(dto, sysUserAgent);
         LocalDateTime now = LocalDateTime.now();
-        sysUserAgent.setUpdateUser(1L);// TODO 用户
+        sysUserAgent.setUpdateUser(RequestInfoUtil.getUserIdOrDefault());
         sysUserAgent.setUpdateTime(now);
         return sysUserAgent;
     }

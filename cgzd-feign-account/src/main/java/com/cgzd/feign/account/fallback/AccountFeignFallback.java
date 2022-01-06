@@ -95,6 +95,12 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
                 return null;
             }
 
+            @Override
+            public BaseResponse<AppUserInfoVo> byUserId(Long userId) {
+                return null;
+            }
+
+
         };
     }
 }
