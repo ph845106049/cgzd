@@ -20,7 +20,7 @@ import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.entity.SysProjectCommentEntity;
 import com.cgzd.domain.account.service.SysProjectCommentService;
 import com.cgzd.teaching.feign.TeachingProjectFeign;
-//import com.cgzd.learning.feign.UserLearnRecordFeign;
+import com.cgzd.learning.feign.UserLessonRecordFeign;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -73,8 +73,8 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@Resource
 	private UpsFeign upsFeign;
 
-//	@Resource
-//	private UserLearnRecordFeign userLearnRecordFeign;
+	@Resource
+	private UserLessonRecordFeign userLessonRecordFeign;
 
 	@Resource
     private Environment env;
@@ -518,25 +518,24 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	 */
 	protected Boolean checkUserIsAllowedToComment(String userId, String projectId)
 	{
-		return false;
-//		try{
-//		    Integer commentNeedMinSecond = getCommentNeedMinSeconds();
-//		    log.info("获取默认观看时长限制:{}秒",commentNeedMinSecond);
-//		    BaseResponse<Integer> resp =  userLearnRecordFeign.count(Long.valueOf(userId),Long.parseLong(projectId));
-//
-//		    if(Objects.isNull(resp) || Objects.isNull(resp.getData()) || resp.getCode() != CodeConsEnum.SUCCESS_CODE.getCode())
-//		    {
-//			  	throw new CgzdBaseException("用户课程服务不可用,请稍后重试");
-//		    }
-//
-//		    return resp.getData() > commentNeedMinSecond;//观看时长大于10分钟 返回数据为秒
-//
-//		}catch(Throwable e){
-//			log.error("调取查询用户时长feign 失败 user_id={},project_id={},error={}",userId,projectId,e.getMessage());
-//			log.error("fetch_user_project_count_error_detail_trace",e);
-//
-//			return false;
-//		}
+		try{
+		    Integer commentNeedMinSecond = getCommentNeedMinSeconds();
+		    log.info("获取默认观看时长限制:{}秒",commentNeedMinSecond);
+		    BaseResponse<Boolean> resp =  userLessonRecordFeign.match(Long.valueOf(userId),Long.parseLong(projectId),commentNeedMinSecond);
+
+		    if(Objects.isNull(resp) || Objects.isNull(resp.getData()) || resp.getCode() != CodeConsEnum.SUCCESS_CODE.getCode())
+		    {
+			  	throw new CgzdBaseException("用户课程服务不可用,请稍后重试");
+		    }
+
+		    return resp.getData();//观看时长大于10分钟 返回数据为秒
+
+		}catch(Throwable e){
+			log.error("调取查询用户时长feign 失败 user_id={},project_id={},error={}",userId,projectId,e.getMessage());
+			log.error("fetch_user_project_count_error_detail_trace",e);
+
+			return false;
+		}
 	}
 
 	/**
