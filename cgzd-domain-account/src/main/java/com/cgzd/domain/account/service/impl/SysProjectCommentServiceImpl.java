@@ -9,6 +9,7 @@ import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.account.vo.SysProjectCommentVo;
 import com.cgzd.common.exception.CgzdBaseException;
+import com.cgzd.common.util.ruoyi.StringUtils;
 import com.cgzd.domain.account.constants.PageInfoCons;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysProjectCommentMapper;
@@ -19,10 +20,12 @@ import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.entity.SysProjectCommentEntity;
 import com.cgzd.domain.account.service.SysProjectCommentService;
 import com.cgzd.teaching.feign.TeachingProjectFeign;
-import com.cgzd.learning.feign.UserLearnRecordFeign;
+import com.cgzd.learning.feign.UserLessonRecordFeign;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
 import java.util.*;
@@ -71,10 +74,13 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	private UpsFeign upsFeign;
 
 	@Resource
-	private UserLearnRecordFeign userLearnRecordFeign;
+	private UserLessonRecordFeign userLessonRecordFeign;
+
+	@Resource
+    private Environment env;
 
 	private static final Integer ZERO = 0;
-
+    private static final Integer COMMENT_NEED_MIN_SECOND = 600;//评价需要观看最低时长 单位秒
 	private static final Integer COMMENT_TARGET_TYPE = 3; //评价点赞类型
 	private static final Integer COMMENT_IS_UP = 1; //是否点赞标记
 
@@ -90,7 +96,8 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			throw new CgzdBaseException("请先登录");
 		}
 
-		AppProjectCommentDto projectCommentDto = checkAndAppProjectCommentDto(appProjectCommentDto);
+		//校验权限和是否有权限评价
+		AppProjectCommentDto projectCommentDto = checkAndGetAppProjectCommentDto(userId, appProjectCommentDto);
 		SysProjectCommentEntity projectCommentEntity = new SysProjectCommentEntity();
 
 		projectCommentEntity.setUserId(userId);
@@ -99,14 +106,14 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		projectCommentEntity.setProjectId(projectCommentDto.getProjectId());
 		projectCommentEntity.setProjectName(projectCommentDto.getProjectName());
 
-		//保存评论表
 		//仅有评价标签没有内容 自动过审
 		if(projectCommentDto.getCommentContent().isEmpty())
 		{
 			projectCommentEntity.setAuditFlag(AuditFlagEnum.AUDIT_FLAG_ACCEPT.getFlag());
 			projectCommentEntity.setCommentRiskWord("");
-		}//存在内容 ，校验内容是否包含敏感词，包含自动失败，否则等待审核
+		}
 		else{
+            //存在内容 ，校验内容是否包含敏感词，包含自动失败，否则等待审核
 			List<String> riskWords = checkCommentContentRiskWord(projectCommentDto.getCommentContent());
 
 			if(riskWords.size() > 0)
@@ -512,14 +519,16 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	protected Boolean checkUserIsAllowedToComment(String userId, String projectId)
 	{
 		try{
-			  BaseResponse<Integer> resp =  userLearnRecordFeign.count(Long.valueOf(userId),Long.parseLong(projectId));
+		    Integer commentNeedMinSecond = getCommentNeedMinSeconds();
+		    log.info("获取默认观看时长限制:{}秒",commentNeedMinSecond);
+		    BaseResponse<Boolean> resp =  userLessonRecordFeign.match(Long.valueOf(userId),Long.parseLong(projectId),commentNeedMinSecond);
 
-			  if(Objects.isNull(resp) || Objects.isNull(resp.getData()) || resp.getCode() != CodeConsEnum.SUCCESS_CODE.getCode())
-			  {
+		    if(Objects.isNull(resp) || Objects.isNull(resp.getData()) || resp.getCode() != CodeConsEnum.SUCCESS_CODE.getCode())
+		    {
 			  	throw new CgzdBaseException("用户课程服务不可用,请稍后重试");
-			  }
+		    }
 
-			  return resp.getData() > 60 * 10;//观看时长大于10分钟 返回数据为秒
+		    return resp.getData();//观看时长大于10分钟 返回数据为秒
 
 		}catch(Throwable e){
 			log.error("调取查询用户时长feign 失败 user_id={},project_id={},error={}",userId,projectId,e.getMessage());
@@ -567,12 +576,12 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	 * @param projectCommentDto
 	 * @throws Exception
 	 */
-	protected AppProjectCommentDto checkAndAppProjectCommentDto (AppProjectCommentDto projectCommentDto) throws Exception{
+	protected AppProjectCommentDto checkAndGetAppProjectCommentDto (String userId, AppProjectCommentDto projectCommentDto) throws Exception{
 
 		String commentContent = Optional.ofNullable(projectCommentDto.getCommentContent()).orElse("");
 		List<String> tagList = Optional.ofNullable(projectCommentDto.getCommentTag()).orElse(new ArrayList<>());
 
-		if(commentContent.isEmpty()  && tagList.size() <=0L )
+		if(commentContent.isEmpty()  && tagList.size() <=0 )
 		{
 			throw new CgzdBaseException("评价内容和评价标签不能同时为空");
 		}
@@ -580,9 +589,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		String projectId = String.valueOf(projectCommentDto.getProjectId());
 		BaseResponse<ProjectInfoVO> response = getProjectById(projectId);
 
-		log.info("get feign response:{}",response.toString());
-		if( Objects.isNull(response) || Objects.isNull(response.getCode()) ||
-				response.getCode() != CodeConsEnum.SUCCESS_CODE.getCode())
+		if( Objects.isNull(response) ||	response.getCode() != CodeConsEnum.SUCCESS_CODE.getCode())
 		{
 			log.error("调用cgzd-feign-teacher失败 project_id={}",projectId);
 
@@ -591,6 +598,11 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		{
 			throw new CgzdBaseException("该项目ID不存在");
 		}
+		//校验评论权限
+        if(! checkUserIsAllowedToComment(userId,projectId))
+        {
+            throw new CgzdBaseException("观看10分钟后才可进行评价哦");
+        }
 
 		//校验标签ID
 		if(!CommentTagEnum.checkIdExists(tagList))
@@ -649,6 +661,25 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 				curUpNum,
 				projectCommentEntity.getUpNum())
 				> ZERO;
+    }
+
+    /**
+     * 获取评价时长限制 单位秒
+     * @return 未设置 默认 600秒
+     */
+    public Integer getCommentNeedMinSeconds()
+    {
+        String config =  Optional.ofNullable(
+                                env.getProperty("comment.project.min_second")
+                            )
+                            .orElse("");
+
+        if(StringUtils.isEmpty(config))
+        {
+            return COMMENT_NEED_MIN_SECOND;
+        }
+
+        return Integer.valueOf(config);
     }
 
 }
