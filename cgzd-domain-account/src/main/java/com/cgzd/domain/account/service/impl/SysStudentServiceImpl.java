@@ -1,16 +1,14 @@
 package com.cgzd.domain.account.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
-import com.cgzd.common.account.PayAddStudentDto;
+import com.cgzd.common.account.dto.PayAddStudentDto;
 import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
-import com.cgzd.common.account.enums.CardTypeEnum;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.common.util.CodeCons;
-import com.cgzd.dictionary.vo.tag.TagListVO;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysCustomerUserRelationMapper;
