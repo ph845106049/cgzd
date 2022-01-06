@@ -10,6 +10,7 @@ import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.account.vo.SysProjectCommentVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.ruoyi.StringUtils;
+import com.cgzd.dictionary.vo.warning.EarlyWarningWordHitVO;
 import com.cgzd.domain.account.constants.PageInfoCons;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysProjectCommentMapper;
@@ -31,6 +32,7 @@ import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
 import java.util.*;
 import java.util.stream.Collectors;
 import com.cgzd.knowledge.UpsFeign;
+import com.cgzd.feign.tag.feign.WarningFeign;
 import com.cgzd.knowledge.vo.UpsAppFeignVo;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.teaching.vo.project.ProjectInfoVO;
@@ -77,6 +79,9 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	private UserLessonRecordFeign userLessonRecordFeign;
 
 	@Resource
+	private WarningFeign warningFeign;
+
+	@Resource
     private Environment env;
 
 	private static final Integer ZERO = 0;
@@ -119,7 +124,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			if(riskWords.size() > 0)
 			{
 				projectCommentEntity.setAuditFlag(AuditFlagEnum.AUDIT_FLAG_REJECT.getFlag());
-				projectCommentEntity.setCommentRiskWord(riskWords.toString());
+				projectCommentEntity.setCommentRiskWord(riskWords.stream().collect(Collectors.joining(",")));
 			}else{
 				projectCommentEntity.setAuditFlag(AuditFlagEnum.AUDIT_FLAG_NOT.getFlag());
 				projectCommentEntity.setCommentRiskWord("");
@@ -532,7 +537,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			  	throw new CgzdBaseException("用户课程服务不可用,请稍后重试");
 		    }
 
-		    return resp.getData();//观看时长大于10分钟 返回数据为秒
+		    return resp.getData();
 
 		}catch(Throwable e){
 
@@ -568,8 +573,28 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	 */
 	protected List<String> checkCommentContentRiskWord(String commentContent)
 	{
-		//todo 调 @刘仲君接口
 		List<String> list = new ArrayList<>();
+
+		try{
+			BaseResponse <List<EarlyWarningWordHitVO>> resp = warningFeign.searchHitWarningWords(commentContent);
+
+			if(Objects.isNull(resp) || Objects.isNull(resp.getCode()) ||
+					resp.getCode() != (CodeConsEnum.SUCCESS_CODE.getCode()))
+			{
+				throw new CgzdBaseException("风险词服务不可用");
+			}
+
+			if(resp.getData().size() > 0)
+			{
+				resp.getData().forEach(item -> {
+					list.add(item.getHighRiskWord());
+				});
+			}
+
+		}catch(Throwable e){
+			log.error("获取风险词失败 content={}",commentContent);
+			log.error("fetch_risk_work_feign",e);
+		}
 
 		return list;
 
