@@ -605,7 +605,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
         }
 
 		//校验标签ID
-		if(tagList.size() >= 0  &&   !CommentTagEnum.checkIdExists(tagList))
+		if(tagList.size() > 0  &&   !CommentTagEnum.checkIdExists(tagList))
 		{
 			throw new CgzdBaseException("标签ID参数错误");
 		}
