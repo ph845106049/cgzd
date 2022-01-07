@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.service.certificate.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.certificate.CertificateCheckCheckDTO;
 import com.cgzd.common.account.dto.certificate.CertificateCheckInsertDTO;
@@ -13,6 +14,7 @@ import com.cgzd.common.util.SensitiveInfoUtil;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.certificate.CertificateCheckDO;
+import com.cgzd.domain.account.entity.certificate.CertificateCheckMsgDO;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.certificate.ICertificateCheckMapper;
 import com.cgzd.domain.account.service.certificate.ICertificateCheckService;
@@ -20,12 +22,15 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cglib.beans.BeanCopier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -44,6 +49,12 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
 
     @Autowired
     private AppUserInfoMapper appUserInfoMapper;
+
+    @Resource
+    private RocketMQTemplate rocketMQTemplate;
+
+    @Value("${topic.addMessageTopic}")
+    private String addMessageTopic;
 
     /**
      * 临时ID初始值
@@ -95,6 +106,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
     }
 
     @Override
+    @Transactional(rollbackFor = {Exception.class})
     public BaseResponse check(CertificateCheckCheckDTO dto) {
         //当前登录人ID
         String headerUserId = getHeaderUserId();
@@ -117,6 +129,8 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         Integer update = certificateCheckMapper.update(updateDO);
         if (update > ROWS_ZERO) {
             log.info("CertificateCheckServiceImpl check - DO : {}", updateDO);
+            //发送消息
+            sendMsg(updateDO);
             return BaseResponse.success();
         }
         return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(), CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getMsg());
@@ -263,6 +277,31 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
                 vo.setPhone(hidePhone);
             }
         });
+    }
+
+    /**
+     * 发送消息
+     *
+     * @param checkDO
+     */
+    private void sendMsg(CertificateCheckDO checkDO) {
+        //默认 - 不通过
+        Integer type = 4;
+        //审核通过
+        if (checkDO.getStatus().equals(2)) {
+            //通过
+            type = 3;
+        }
+        //消息DO
+        CertificateCheckMsgDO msgDO = CertificateCheckMsgDO.builder()
+                .type(type)
+                .userId(checkDO.getAppUserId())
+                .userType(1)
+                .userName(checkDO.getFullName())
+                .build();
+        //发送消息
+        rocketMQTemplate.convertAndSend(addMessageTopic, JSON.toJSONString(msgDO));
+        log.info("CertificateCheckServiceImpl check sendMsg  - msgDO : {}", msgDO);
     }
 
 }
