@@ -1,28 +1,28 @@
 package com.cgzd.domain.account.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.PayAddStudentDto;
 import com.cgzd.common.account.dto.SysStudentDto;
 import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.*;
+import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
-import com.cgzd.common.util.CodeCons;
-import com.cgzd.domain.account.entity.AppUserInfo;
-import com.cgzd.domain.account.mapper.AppUserInfoMapper;
-import com.cgzd.domain.account.mapper.SysCustomerUserRelationMapper;
-import com.cgzd.domain.account.mapper.SysStudentMapper;
-import com.cgzd.domain.account.entity.SysStudent;
-import com.cgzd.domain.account.service.AccountService;
-import com.cgzd.domain.account.service.SysStudentService;
-import com.cgzd.domain.account.service.SysStudentTagService;
-import com.cgzd.common.Enum.CodeConsEnum;
-import com.cgzd.common.exception.CgzdBaseException;
+import com.cgzd.common.market.pojo.vo.account.CounselorInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.DateUtil;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.bean.BeanUtils;
+import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.domain.account.entity.SysStudent;
+import com.cgzd.domain.account.mapper.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.SysStudentMapper;
+import com.cgzd.domain.account.service.AccountService;
+import com.cgzd.domain.account.service.SysStudentService;
+import com.cgzd.domain.account.service.SysStudentTagService;
 import com.cgzd.feign.RoleFeign;
 import com.cgzd.feign.market.feign.MarketFeign;
 import com.cgzd.learning.feign.UserProjectFeign;
@@ -79,9 +79,6 @@ public class SysStudentServiceImpl implements SysStudentService {
 
     @Resource
     private RoleFeign roleFeign;
-
-    @Resource
-    private SysCustomerUserRelationMapper sysCustomerUserRelationMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -156,6 +153,7 @@ public class SysStudentServiceImpl implements SysStudentService {
         List<Long> userList = result.getData();
         log.info("查询本岗位及以下岗位userIdList入参userId:{},出参:{}",userId,JSONObject.toJSONString(userList));
         dto.setUserList(userList);
+        dto.setLoginUserId(userId);
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         List<SysStudentItemVo> list = sysStudentMapper.getActiveStudentList(dto);
         log.info("查询本岗位及以下岗位学员列表userId:{}，列表{}",userId,JSONObject.toJSONString(list));
@@ -490,21 +488,27 @@ public class SysStudentServiceImpl implements SysStudentService {
      */
     @Override
     public SysCounselorInfoVo getSysCounselorInfo(Long userId) {
-        Long counselorId = sysCustomerUserRelationMapper.getCounselorInfo(userId);
-        if (counselorId == null) {
-            log.info("通过userId = [{}]获取'顾问id'为空", userId);
+        BaseResponse<CounselorInfoVo> counselorInfo = null;
+        try {
+            counselorInfo = marketFeign.getCounselorInfo(userId);
+        } catch (Exception e) {
+            log.error("通过userId = [" + userId + "]获取顾问信息发生异常", e);
             return null;
         }
-        BaseResponse<List<SysUserItemVo>> users = accountService.getSysUserByIds(Collections.singletonList(counselorId));
-        if (users == null || CollectionUtils.isEmpty(users.getData())) {
-            log.info("通过counselorId = [{}]获取顾问信息为空", counselorId);
+
+        if (counselorInfo == null) {
+            log.info("通过userId = [{}]获取顾问信息为空", userId);
             return null;
         }
-        SysUserItemVo userItemVo = users.getData().get(0);
+
+        CounselorInfoVo counselorInfoData = counselorInfo.getData();
         SysCounselorInfoVo result = new SysCounselorInfoVo();
-        result.setCounselorName(userItemVo.getUserName());
-        result.setContactsPhone(userItemVo.getPhonenumber());
-        result.setEnterpriseWechat(null);
+        if (counselorInfoData != null) {
+            result.setCounselorName(counselorInfoData.getCounselorName());
+            result.setContactsPhone(counselorInfoData.getPhonenumber());
+            result.setEnterpriseWechat(null);
+        }
+
         return result;
     }
 }

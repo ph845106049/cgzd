@@ -38,6 +38,7 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
 	@Override
 	@LogPrint
 	public BaseResponse<Boolean> add(UserAddress userAddress) {
+		Boolean isDefault = userAddress.getIsDefault();
         String sysAppUserId = userAddress.getSysAppUserId();
         String userId = getHeaderUserId();
         userAddress.setAppUserId(userId);
@@ -48,10 +49,19 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
 		String id = String.valueOf(SnowflakeUtil.init(ZERO));
 		userAddress.setId(id);
 		userAddress.setCreateTime(new Date());
+		userAddress.setIsDefault(null);
 		List<UserAddress> list = appUserAddressMapper.list(userAddress);
         userAddress.setIsDel(false);
         if (CollectionUtils.isEmpty(list)){
             userAddress.setIsDefault(true);
+		}else if(isDefault!=null && isDefault == true){
+			UserAddressDto dto = new UserAddressDto();
+			dto.setIsDefault(false);
+			dto.setAppUserId(userId);
+			appUserAddressMapper.update(dto);
+			userAddress.setIsDefault(true);
+		}else {
+			userAddress.setIsDefault(false);
 		}
 		return BaseResponse.success(appUserAddressMapper.add(userAddress) > ZERO);
 	}
