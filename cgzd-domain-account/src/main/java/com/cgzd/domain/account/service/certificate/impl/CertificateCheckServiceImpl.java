@@ -130,7 +130,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         if (update > ROWS_ZERO) {
             log.info("CertificateCheckServiceImpl check - DO : {}", updateDO);
             //发送消息
-            sendMsg(updateDO);
+            sendMsg(oldDO, dto.getStatus());
             return BaseResponse.success();
         }
         return BaseResponse.error(CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getCode(), CodeConsEnum.CERTIFICATE_CHECK_OPERATION_FAIL.getMsg());
@@ -284,11 +284,11 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
      *
      * @param checkDO
      */
-    private void sendMsg(CertificateCheckDO checkDO) {
+    private void sendMsg(CertificateCheckDO checkDO, Integer checkStatus) {
         //默认 - 不通过
         Integer type = 4;
         //审核通过
-        if (checkDO.getStatus().equals(2)) {
+        if (checkStatus.equals(2)) {
             //通过
             type = 3;
         }
@@ -301,7 +301,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
                 .build();
         //发送消息
         rocketMQTemplate.convertAndSend(addMessageTopic, JSON.toJSONString(msgDO));
-        log.info("CertificateCheckServiceImpl check sendMsg  - msgDO : {}", msgDO);
+        log.info("CertificateCheckServiceImpl check sendMsg  - topic : {} , msgDO : {}", addMessageTopic, msgDO);
     }
 
 }
