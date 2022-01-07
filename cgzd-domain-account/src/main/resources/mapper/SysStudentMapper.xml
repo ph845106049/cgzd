@@ -64,58 +64,105 @@
     </select>
 
     <select id="getActiveStudentList" resultType="com.cgzd.common.account.vo.SysStudentItemVo">
+
+    select * from (
         select
         distinct
-        ss.id,
-        ss.full_name,
-        aui.user_id,
-        aui.nick_name,
+        ss.id as id,
+        ss.full_name as fullName,
+        aui.user_id as userId,
+        aui.nick_name as nickName,
         aui.phone_number as phone,
-        aui.sex,
-        ss.birthday,
-        ss.create_time,
-        ss.first_order_time,
-        ss.counselor_id,
-        aui.login_date
+        aui.sex as sex,
+        ss.birthday as birthday,
+        ss.create_time as createTime,
+        ss.first_order_time as firstOrderTime,
+        ss.counselor_id as counselorId,
+        aui.login_date as loginDate
         from sys_student ss
         left join app_user_info aui on aui.user_id = ss.user_id
         left join sys_class_student scs on ss.id = scs.student_id
         left join sys_class sc on scs.class_id = sc.id
         left join sys_class_master scm on sc.class_master_id = scm.id
         left join sys_user su on scm.mobile = su.phonenumber
-        <if test="studentTagIds != null and studentTagIds.size() > 0">
-            left join
-            (select student_id, count(1) tag_count from sys_student_tag where is_del = 0 and tag_id in
+        <if test="studentTagIds != null and studentTagIds.size() > 0">left join
+            (select
+            student_id, count(1) tag_count from sys_student_tag where is_del = 0 and tag_id in
             <foreach collection="studentTagIds" item="id" open="(" close=")" separator=",">
-                #{id}
-            </foreach>
-            group by student_id) tag
-            on ss.id = tag.student_id
-        </if>
-        where ss.is_del = 0 and aui.is_del = 0 and ss.is_active = 1
-        <if test="userList != null and userList.size() > 0">
-            and su.user_id in
-            <foreach collection="userList" item="userId" open="(" close=")" separator=",">
-                #{userId}
-            </foreach>
-        </if>
-        <if test="userList != null and userList.size() == 0">
-            and 1=0
-        </if>
-        <if test="studentTagIds != null and studentTagIds.size() > 0">
-            and tag.tag_count > 0
-        </if>
-        <if test="nameOrPhone != null and nameOrPhone != ''">
-            and (ss.full_name like concat('%', #{nameOrPhone}, '%') or aui.phone_number like concat('%', #{nameOrPhone},
-            '%'))
-        </if>
-        <if test="firstOrderStartTime != null">
-            and ss.first_order_time &gt;= #{firstOrderStartTime}
-        </if>
-        <if test="firstOrderEndTime != null">
-            and ss.first_order_time &lt;= #{firstOrderEndTime}
-        </if>
-        order by ss.first_order_time desc
+                    #{id}
+                </foreach>
+                group by student_id) tag
+                on ss.id = tag.student_id
+            </if>
+            where ss.is_del = 0 and aui.is_del = 0 and ss.is_active = 1
+            <if test="userList != null and userList.size() > 0">
+                and su.user_id in
+                <foreach collection="userList" item="userId" open="(" close=")" separator=",">
+                    #{userId}
+                </foreach>
+            </if>
+            <if test="userList != null and userList.size() == 0">
+                and 1=0
+            </if>
+            <if test="studentTagIds != null and studentTagIds.size() > 0">
+                and tag.tag_count > 0
+            </if>
+            <if test="nameOrPhone != null and nameOrPhone != ''">
+                and (ss.full_name like concat('%', #{nameOrPhone}, '%') or aui.phone_number like concat('%', #{nameOrPhone},
+                '%'))
+            </if>
+            <if test="firstOrderStartTime != null">
+                and ss.first_order_time &gt;= #{firstOrderStartTime}
+            </if>
+            <if test="firstOrderEndTime != null">
+                and ss.first_order_time &lt;= #{firstOrderEndTime}
+            </if>
+
+            union
+
+            select
+            ss.id as id,
+            ss.full_name as fullName,
+            aui.user_id as userId,
+            aui.nick_name as nickName,
+            aui.phone_number as phone,
+            aui.sex as sex,
+            ss.birthday as birthday,
+            ss.create_time as createTime,
+            ss.first_order_time as firstOrderTime,
+            ss.counselor_id as counselorId,
+            aui.login_date as loginDate
+            from sys_user su INNER JOIN sys_class_master scm on su.phonenumber = scm.mobile
+            INNER join sys_teach st on scm.id =  st.class_master_id
+            INNER join sys_class sc on st.id = sc.project_id
+            INNER join sys_class_student scs on sc.id = scs.class_id
+            INNER join sys_student ss on scs.student_id = ss.id
+            left join app_user_info aui on ss.user_id = aui.user_id
+            <if test="studentTagIds != null and studentTagIds.size() > 0">
+                left join
+                (select student_id, count(1) tag_count from sys_student_tag where is_del = 0 and tag_id in
+                <foreach collection="studentTagIds" item="id" open="(" close=")" separator=",">
+                    #{id}
+                </foreach>
+                group by student_id) tag
+                on ss.id = tag.student_id
+            </if>
+            where ss.is_del = 0 and aui.is_del = 0 and ss.is_active = 1 and su.user_id = #{loginUserId}
+            <if test="studentTagIds != null and studentTagIds.size() > 0">
+                and tag.tag_count > 0
+            </if>
+            <if test="nameOrPhone != null and nameOrPhone != ''">
+                and (ss.full_name like concat('%', #{nameOrPhone}, '%') or aui.phone_number like concat('%', #{nameOrPhone},
+                '%'))
+            </if>
+            <if test="firstOrderStartTime != null">
+                and ss.first_order_time &gt;= #{firstOrderStartTime}
+            </if>
+            <if test="firstOrderEndTime != null">
+                and ss.first_order_time &lt;= #{firstOrderEndTime}
+            </if>
+        ) unst
+        order by unst.firstOrderTime desc
     </select>
 
     <select id="selectByUserId" resultType="com.cgzd.domain.account.entity.SysStudent">
