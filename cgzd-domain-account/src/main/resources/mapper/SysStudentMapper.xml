@@ -121,6 +121,7 @@
             union
 
             select
+            DISTINCT
             ss.id as id,
             ss.full_name as fullName,
             aui.user_id as userId,
