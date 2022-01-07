@@ -105,7 +105,7 @@ public class SysStudentServiceImpl implements SysStudentService {
         CustomerInfoVO customer = getCustomer(id);
         // 封装
         SysStudent sysStudent = convertToInsertObj(id, customer);
-        student.setStudyEndTime(payAddStudentDto.getStudyEndTime());
+        sysStudent.setStudyEndTime(payAddStudentDto.getStudyEndTime());
         // 插入 --> 失败 抛出异常
         if (sysStudentMapper.insert(sysStudent) <= ROWS_ZERO) {
             throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_INSERT_ERROR);
