@@ -233,6 +233,7 @@ public class AccountServiceImpl implements AccountService {
             // 用户信息存在, 执行更新
             appUserInfo.setUsername(appUserInfoDTO.getUsername());
             appUserInfo.setUpdateUser(appUserInfoDTO.getUsername());
+            Optional.ofNullable(appUserInfoDTO.getLoginDate()).ifPresent(appUserInfo::setLoginDate);
             appUserInfo.setUpdateTime(new Date());
             // 设置默认值
             setDefaultValue(appUserInfo);
