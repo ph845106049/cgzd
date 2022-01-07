@@ -16,10 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 /**
  * <p>
@@ -49,6 +46,14 @@ public class SysUserAgentShortcutServiceImpl implements SysUserAgentShortcutServ
 
     @Override
     public void createSysUserAgentShortcut(SysUserAgentShortcutDto dto) {
+        // 校验是否重复
+        Long userId = RequestInfoUtil.getUserId();
+        if (userId == null) {
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "未获取到登陆用户，请重新登陆");
+        }
+        List<SysUserAgentShortcutItemVo> shortcuts = sysUserAgentShortcutMapper.selectByUserId(userId);
+        Optional.ofNullable(shortcuts).flatMap(s -> s.stream().filter(a -> Objects.equals(a.getCode(), dto.getCode())).findAny())
+                .ifPresent(a -> {throw new CgzdBaseException(CodeCons.ERROR_CODE, "当前快捷方式已存在，请勿重复添加");});
         // 封装实体
         SysUserAgentShortcut sysUserAgentShortcut = transferToInsertObj(dto);
         // 插入
