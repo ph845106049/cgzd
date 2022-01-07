@@ -43,5 +43,9 @@ public class SysStudentSearchDto {
      *  用户idlist
      * */
     private List<Long> userList;
+    /**
+     * 登录人id
+     * */
+    private Long loginUserId;
 
 }
