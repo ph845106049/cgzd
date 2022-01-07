@@ -121,6 +121,7 @@
             union
 
             select
+            DISTINCT
             ss.id as id,
             ss.full_name as fullName,
             aui.user_id as userId,
@@ -134,7 +135,7 @@
             aui.login_date as loginDate
             from sys_user su INNER JOIN sys_class_master scm on su.phonenumber = scm.mobile
             INNER join sys_teach st on scm.id =  st.class_master_id
-            INNER join sys_class sc on st.id = sc.project_id
+            INNER join sys_class sc on st.project_id = sc.project_id
             INNER join sys_class_student scs on sc.id = scs.class_id
             INNER join sys_student ss on scs.student_id = ss.id
             left join app_user_info aui on ss.user_id = aui.user_id
