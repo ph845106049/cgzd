@@ -255,8 +255,10 @@ public class AccountServiceImpl implements AccountService {
         setDefaultValue(appUserInfo1);
         int result = appUserInfoMapper.insertUserInfo(appUserInfo1);
         if (result > 0) {
-            // 同步潜客信息
-            this.synMarketRelation(userId, appUserInfoDTO.getPhoneNumber());
+            // 同步潜客信息 TODO 手机号不为空时同步crm，待优化 - wuhaoran
+            if (!StringUtils.isEmpty(appUserInfoDTO.getPhoneNumber())) {
+                this.synMarketRelation(userId, appUserInfoDTO.getPhoneNumber());
+            }
             return BaseResponse.success();
         }
 
@@ -344,6 +346,9 @@ public class AccountServiceImpl implements AccountService {
         if (result > 0) {
             AppUserInfoVo vo = new AppUserInfoVo();
             BeanUtils.copyProperties(appUserInfo, vo);
+            // TODO 绑定手机号后同步crm，待优化 - wuhaoran
+            AppUserInfo user = appUserInfoMapper.findByOpenId(dto.getOpenId());
+            this.synMarketRelation(user.getUserId(), user.getPhoneNumber());
             return BaseResponse.success(vo);
         }
 
