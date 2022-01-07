@@ -147,7 +147,7 @@
                 group by student_id) tag
                 on ss.id = tag.student_id
             </if>
-            where ss.is_del = 0 and aui.is_del = 0 and ss.is_active = 1 and su.user_id = #{loginUserId}
+            where ss.is_del = 0 and aui.is_del = 0 and ss.is_active = 1 and su.user_id = #{loginUserId} and st.is_leader =1
             <if test="studentTagIds != null and studentTagIds.size() > 0">
                 and tag.tag_count > 0
             </if>
