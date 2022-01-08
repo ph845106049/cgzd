@@ -288,7 +288,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         //默认 - 不通过
         Integer type = 4;
         //审核通过
-        if (checkStatus.equals(2)) {
+        if (checkStatus.equals(3)) {
             //通过
             type = 3;
         }
