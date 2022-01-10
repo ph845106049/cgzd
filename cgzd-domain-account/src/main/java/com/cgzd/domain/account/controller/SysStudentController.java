@@ -1,11 +1,8 @@
 package com.cgzd.domain.account.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.cgzd.common.account.dto.PayAddStudentDto;
+import com.cgzd.common.account.dto.*;
 import com.cgzd.common.Enum.CodeConsEnum;
-import com.cgzd.common.account.dto.SysStudentDto;
-import com.cgzd.common.account.dto.SysStudentNameCardDto;
-import com.cgzd.common.account.dto.SysStudentSearchDto;
 import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysCounselorInfoVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
@@ -156,11 +153,8 @@ public class SysStudentController extends BaseHeader {
      * @return
      */
     @PostMapping("/list/v1")
-    public BaseResponse<PageInfo<MessageStudentVo >> getStudentList(@RequestParam(value = "pageNo",required = false ,defaultValue = "1")Integer pageNo,
-                                                               @RequestParam(value = "pageSize",required = false,defaultValue = "10")Integer pageSize,
-                                                               @RequestParam(value = "phoneOrName",required = false)String phoneOrName,
-                                                               @RequestParam(value = "readFlag",required = false) List<String> readFlag){
-        return sysStudentService.getStudentList(pageNo,pageSize,phoneOrName,readFlag);
+    public BaseResponse<PageInfo<MessageStudentVo >> getStudentList(@RequestBody SysNoticeStudentDto dto){
+        return sysStudentService.getStudentList(dto.getPageNo(),dto.getPageSize(),dto.getPhoneOrName(),dto.getReadFlag());
     }
 
     /**
