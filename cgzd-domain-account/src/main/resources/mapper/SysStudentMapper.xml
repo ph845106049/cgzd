@@ -236,7 +236,7 @@
                 #{score,jdbcType=INTEGER}, #{balance,jdbcType=DECIMAL}, #{counselorId,jdbcType=BIGINT},
                 #{remark,jdbcType=VARCHAR}, #{isActive,jdbcType=BIT}, #{status,jdbcType=TINYINT}, #{isDel,jdbcType=BIT},
                 #{firstOrderTime,jdbcType=TIMESTAMP}, #{createUser,jdbcType=BIGINT},
-                #{createTime,jdbcType=TIMESTAMP}, #{updateUser,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP},#{study_end_time,jdbcType=TIMESTAMP})
+                #{createTime,jdbcType=TIMESTAMP}, #{updateUser,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP},#{studyEndTime,jdbcType=TIMESTAMP})
     </insert>
 
     <insert id="insertSelective" parameterType="com.cgzd.domain.account.entity.SysStudent">
