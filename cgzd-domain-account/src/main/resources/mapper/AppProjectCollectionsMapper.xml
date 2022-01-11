@@ -117,7 +117,7 @@
 
     <!--查询当前项目是否已下架-->
     <select id="selectTeachingProjectById" resultType="int">
-        select count(1) from sys_project where id = #{projectId} and status = 2
+        select count(1) from sys_project where id = #{projectId} and status = 3
     </select>
 
     <!--查询当前项目是否已删除-->
