@@ -97,6 +97,7 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
         int pageNum = (collectionDto.getPageNum() - 1) * collectionDto.getPageSize();
         //这里需要减去取消收藏的个数，不然为造成分页数据的丢失
         collectionDto.setStatusList(statusList).setUserId(RequestInfoUtil.getUserId()).setPageNum(pageNum - (Objects.isNull(collectionDto.getCancelCount()) ? 0 : collectionDto.getCancelCount()));
+        //TODO 查询的表spring7之后要改为sys_teaching_project
         //根据用户Id查询用户收藏的练习题
         List<AppProjectCollection> appProjectCollections = collectionMapper.selectList(collectionDto);
         //求已收藏的总记录数
@@ -124,6 +125,7 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
         if (Objects.isNull(collectionDto.getProjectId())) {
             throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "字段缺失");
         }
+        //TODO 查询的表spring7之后要改为sys_teaching_project
         //查询当前项目是否已删除
         int count = collectionMapper.selectOneByQuestionId(collectionDto);
         if (count > 0) {
