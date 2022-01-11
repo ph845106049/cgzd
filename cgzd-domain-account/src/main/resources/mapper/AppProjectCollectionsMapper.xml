@@ -102,7 +102,7 @@
         select
         (select st.name from sys_project st where st.id = ap.project_id  limit 1) AS 'projectName',
         (select st.images from sys_project st where st.id = ap.project_id limit 1) AS 'projectImage',
-        (select st.sold_base from sys_project st where st.id = ap.project_id limit 1) AS 'soldBase',
+        (select st.sold_base from sys_project st where st.id = ap.project_id limit 1)+(SELECT COUNT(1) FROM sys_learning_user_project WHERE is_del = 0 AND project_id = ap.project_id) AS 'soldBase',
         (select st.describe from sys_project st where st.id = ap.project_id limit 1) AS 'describe',
         <include refid="Base_Column_List"/>
         from app_project_collection ap
