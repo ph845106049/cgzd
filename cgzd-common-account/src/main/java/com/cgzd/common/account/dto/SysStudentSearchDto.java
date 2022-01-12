@@ -39,5 +39,13 @@ public class SysStudentSearchDto {
      * 每页条数
      */
     private Integer pageSize;
+    /**
+     *  用户idlist
+     * */
+    private List<Long> userList;
+    /**
+     * 登录人id
+     * */
+    private Long loginUserId;
 
 }

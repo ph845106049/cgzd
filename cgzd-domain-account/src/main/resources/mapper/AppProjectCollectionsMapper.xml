@@ -100,10 +100,10 @@
     <!--根据用户Id查询用户收藏的项目-->
     <select id="selectList" resultMap="BaseResultMap">
         select
-        (select st.name from sys_teaching_project st where st.id = ap.project_id  limit 1) AS 'projectName',
-        (select st.images from sys_teaching_project st where st.id = ap.project_id limit 1) AS 'projectImage',
-        (select st.sold_base from sys_teaching_project st where st.id = ap.project_id limit 1) AS 'soldBase',
-        (select st.describe from sys_teaching_project st where st.id = ap.project_id limit 1) AS 'describe',
+        (select st.name from sys_project st where st.id = ap.project_id  limit 1) AS 'projectName',
+        (select st.images from sys_project st where st.id = ap.project_id limit 1) AS 'projectImage',
+        (select st.sold_base from sys_project st where st.id = ap.project_id limit 1)+(SELECT COUNT(1) FROM sys_learning_user_project WHERE is_del = 0 AND project_id = ap.project_id) AS 'soldBase',
+        (select st.describe from sys_project st where st.id = ap.project_id limit 1) AS 'describe',
         <include refid="Base_Column_List"/>
         from app_project_collection ap
         where
@@ -117,12 +117,12 @@
 
     <!--查询当前项目是否已下架-->
     <select id="selectTeachingProjectById" resultType="int">
-        select count(1) from sys_teaching_project where id = #{projectId} and status = 2
+        select count(1) from sys_project where id = #{projectId} and status = 3
     </select>
 
     <!--查询当前项目是否已删除-->
     <select id="selectOneByQuestionId" resultType="int">
-        select count(1) from sys_teaching_project where is_del = 1 and id = #{projectId}
+        select count(1) from sys_project where is_del = 1 and id = #{projectId}
     </select>
 
     <!--求总记录数-->

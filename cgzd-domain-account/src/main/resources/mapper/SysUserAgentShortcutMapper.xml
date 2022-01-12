@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.cgzd.domain.account.mapper.SysUserAgentShortcutMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="baseResultMap" type="com.cgzd.domain.account.entity.SysUserAgentShortcut">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="code" property="code"/>
+        <result column="image" property="image"/>
+        <result column="url" property="url"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="base_column_list">
+        `id`,
+        `user_id`,
+        `name`,
+        `code`,
+        `image`,
+        `url`
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO sys_user_agent_shortcut (`id`,
+                                             `user_id`,
+                                             `name`,
+                                             `code`,
+                                             `image`,
+                                             `url`,
+                                             `is_del`)
+        VALUES (#{id},
+                #{userId},
+                #{name},
+                #{code},
+                #{image},
+                #{url},
+                #{isDel})
+    </insert>
+
+    <insert id="insertSelective">
+        INSERT INTO sys_user_agent_shortcut
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            <if test="userId != null">
+                `user_id`,
+            </if>
+            <if test="name != null">
+                `name`,
+            </if>
+            <if test="code != null">
+                `code`,
+            </if>
+            <if test="image != null">
+                `image`,
+            </if>
+            <if test="url != null">
+                `url`,
+            </if>
+            <if test="isDel != null">
+                `is_del`
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <if test="userId != null">
+                #{userId},
+            </if>
+            <if test="name != null">
+                #{name},
+            </if>
+            <if test="code != null">
+                #{code},
+            </if>
+            <if test="image != null">
+                #{image},
+            </if>
+            <if test="url != null">
+                #{url},
+            </if>
+            <if test="isDel != null">
+                #{isDel}
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateById">
+        update sys_user_agent_shortcut
+        <set>
+            <trim suffixOverrides=",">
+                <if test="id != null">
+                    `id` = #{id},
+                </if>
+                <if test="userId != null">
+                    `user_id` = #{userId},
+                </if>
+                <if test="name != null">
+                    `name` = #{name},
+                </if>
+                <if test="code != null">
+                    `code` = #{code},
+                </if>
+                <if test="image != null">
+                    `image` = #{image},
+                </if>
+                <if test="url != null">
+                    `url` = #{url},
+                </if>
+                <if test="isDel != null">
+                    `is_del` = #{isDel},
+                </if>
+            </trim>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="count" resultType="java.lang.Integer">
+        select count(id)
+        from sys_user_agent_shortcut
+        where id = #{id}
+          and is_del = 0
+    </select>
+
+    <select id="selectById" resultMap="baseResultMap">
+        select
+        <include refid="base_column_list"/>
+        from sys_user_agent_shortcut
+        where id = #{id} and is_del = 0
+    </select>
+    <select id="selectByUserId" resultType="com.cgzd.common.account.vo.SysUserAgentShortcutItemVo">
+        select
+        <include refid="base_column_list"/>
+        from sys_user_agent_shortcut
+        where user_id = #{userId} and is_del = 0
+    </select>
+
+</mapper>

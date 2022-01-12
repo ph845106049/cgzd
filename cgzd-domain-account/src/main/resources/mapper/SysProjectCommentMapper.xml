@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.mapper.SysProjectCommentMapper">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cgzd.domain.account.entity.SysProjectCommentEntity" id="SysProjectCommentMap">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="projectId" column="project_id"/>
+        <result property="projectName" column="project_name"/>
+        <result property="commentContent" column="comment_content"/>
+        <result property="commentRiskWord" column="comment_risk_word"/>
+		<result property="auditFlag" column="audit_flag"/>
+        <result property="auditUser" column="audit_user"/>
+        <result property="auditTime" column="audit_time"/>
+        <result property="isDel" column="is_del"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+	<sql id="table_columns">
+			`id` ,
+			`user_id` ,
+			`project_id` ,
+			`project_name` ,
+            `comment_content` ,
+            `comment_risk_word`,
+            `audit_flag` ,
+            `audit_user` ,
+            `audit_time` ,
+            `up_num`,
+			`is_del` ,
+			`create_user` ,
+			`create_time` ,
+			`update_user` ,
+			`update_time`
+    </sql>
+
+	<select id="findByIdForApp" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		SELECT <include refid="table_columns" />
+		FROM sys_project_comment
+		WHERE id = #{value}
+		AND is_del=0
+		AND audit_flag = 2
+	</select>
+
+	<select id="findByIdForAdmin" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		SELECT <include refid="table_columns" />
+		FROM sys_project_comment
+		WHERE id = #{value}
+		AND is_del=0
+	</select>
+
+	<select id="listForApp" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		select <include refid="table_columns" />
+		from
+		sys_project_comment
+		where
+            is_del = 0
+            And audit_flag = 2
+            AND `project_id` = #{projectId}
+			ORDER BY create_time DESC
+	</select>
+
+	<select id="listForAdmin" resultType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		select <include refid="table_columns" />
+		from
+		sys_project_comment
+		where
+		is_del = 0
+		<if test="auditFlag != null">and `audit_flag` = #{auditFlag}</if>
+		ORDER BY audit_flag ASC , create_time DESC
+	</select>
+
+	<insert id="add" parameterType="com.cgzd.domain.account.entity.SysProjectCommentEntity">
+		INSERT INTO sys_project_comment
+		(
+			`id`,
+			`user_id`,
+			`project_id`,
+			`project_name`,
+            `comment_content`,
+            `comment_risk_word`,
+			`audit_flag`,
+			`create_user`,
+			`create_time`
+		)
+		values
+		(
+			#{id},
+			#{userId},
+			#{projectId},
+			#{projectName},
+			#{commentContent},
+            #{commentRiskWord},
+            #{auditFlag},
+			#{createUser},
+			#{createTime}
+		)
+	</insert>
+
+	<update id="audit">
+		UPDATE
+		sys_project_comment
+
+		<set>
+			<if test="auditFlag != null">
+				`audit_flag` = #{auditFlag},
+			</if>
+
+			<if test="auditUser != null">
+				`audit_user` = #{auditUser},
+			</if>
+			<if test="auditTime != null">
+				`audit_time` = #{auditTime}
+			</if>
+		</set>
+
+		WHERE
+			audit_flag = 1
+		<if test="ids != null and  ids.size() > 0">
+			AND  id IN
+			<foreach item="id" collection="ids" open="(" separator="," close=")">
+				#{id}
+			</foreach>
+		</if>
+
+	</update>
+
+
+	<select id="count" resultType="int">
+		SELECT COUNT(1)
+		FROM sys_project_comment
+		WHERE is_del = 0
+		<where>
+			<if test="ids != null and ids.size() > 0">
+			AND id IN
+				<foreach item="id" collection="ids" open="(" separator="," close=")">
+					#{id}
+				</foreach>
+			</if>
+			<if test="ids == null and id != null">
+				AND id = #{id}
+			</if>
+			<if test="auditFlag != null and auditFlag.size() > 0">
+				AND audit_flag IN
+				<foreach item="flag" collection="auditFlag" open="(" separator="," close=")">
+					#{flag}
+				</foreach>
+			</if>
+		</where>
+	</select>
+
+	<delete id="delete">
+		UPDATE sys_project_comment SET is_del=1  WHERE id = #{value}
+	</delete>
+
+	<delete id="deleteBatch">
+		UPDATE sys_project_comment SET is_del=1 WHERE id IN
+		<foreach item="id" collection="list" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+	<update id="setUpNum" >
+		UPDATE sys_project_comment SET up_num=#{curUpNum} WHERE id=#{id} AND up_num=#{oldUpNum}
+	</update>
+
+</mapper>

@@ -23,9 +23,10 @@ public class AppUserBaseVo {
     private Long userId;
 
     /**
-     * 用户名
+     * 用户账号
      */
     private String username;
+
     /**
      * 用户昵称
      */
@@ -49,5 +50,19 @@ public class AppUserBaseVo {
      * 头像地址
      */
     private String avatar;
+
+    /**
+     * 证件类型：0：身份证 1：其他 2:护照
+     */
+    private Integer cardType ;
+    /**
+     * 证件号码
+     */
+    private String cardId;
+
+    /**
+     * 用户真实姓名
+     */
+    private String fullName ;
 
 }

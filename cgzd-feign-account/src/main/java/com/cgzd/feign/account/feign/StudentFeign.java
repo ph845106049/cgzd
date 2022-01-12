@@ -1,11 +1,17 @@
 package com.cgzd.feign.account.feign;
 
+import com.cgzd.common.account.dto.PayAddStudentDto;
+import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.StudentFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -27,12 +33,10 @@ public interface StudentFeign {
 
     /**
      * 支付报名课程成功后创建学员信息
-     *
-     * @param userId 用户id
      * @return success or error
      */
-    @PostMapping("/system/create/v1/userId/{userId}")
-    BaseResponse<SysStudentVo> createStudent(@PathVariable("userId") String userId);
+    @PostMapping("/system/create/student/v1")
+    BaseResponse<SysStudentVo> createStudent(@RequestBody @Validated PayAddStudentDto payAddStudentDto);
 
     /**
      * 根据用户id查询学员信息
@@ -42,5 +46,14 @@ public interface StudentFeign {
      */
     @GetMapping("/system/getByUserId/v1")
     BaseResponse<com.cgzd.common.account.vo.SysStudentVo> getStudent(@RequestParam("userId") Long userId);
+
+    /**
+     * 发送通知-筛选学员列表
+     *
+     * @param idList 排除掉的学员ID集合
+     * @return 学员信息集合
+     */
+    @PostMapping("/student/getStudentListAll/v1")
+    BaseResponse<List<MessageStudentVo>> getStudentListAll(@RequestBody List<Long> idList);
 
 }

@@ -1,33 +1,35 @@
 package com.cgzd.domain.account.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.account.dto.PayAddStudentDto;
 import com.cgzd.common.account.dto.SysStudentDto;
+import com.cgzd.common.account.dto.SysStudentNameCardDto;
 import com.cgzd.common.account.dto.SysStudentSearchDto;
-import com.cgzd.common.account.vo.AppUserInfoVo;
-import com.cgzd.common.account.vo.SysStudentItemVo;
-import com.cgzd.common.account.vo.SysStudentVo;
-import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.*;
+import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
-import com.cgzd.common.util.CodeCons;
-import com.cgzd.domain.account.entity.AppUserInfo;
-import com.cgzd.domain.account.mapper.AppUserInfoMapper;
-import com.cgzd.domain.account.mapper.SysStudentMapper;
-import com.cgzd.domain.account.entity.SysStudent;
-import com.cgzd.domain.account.service.AccountService;
-import com.cgzd.domain.account.service.SysStudentService;
-import com.cgzd.domain.account.service.SysStudentTagService;
-import com.cgzd.common.Enum.CodeConsEnum;
-import com.cgzd.common.exception.CgzdBaseException;
+import com.cgzd.common.market.pojo.vo.account.CounselorInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.DateUtil;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.bean.BeanUtils;
+import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.domain.account.entity.SysStudent;
+import com.cgzd.domain.account.mapper.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.SysStudentMapper;
+import com.cgzd.domain.account.service.AccountService;
+import com.cgzd.domain.account.service.SysStudentService;
+import com.cgzd.domain.account.service.SysStudentTagService;
+import com.cgzd.feign.RoleFeign;
 import com.cgzd.feign.market.feign.MarketFeign;
 import com.cgzd.learning.feign.UserProjectFeign;
 import com.cgzd.learning.feign.UserResourceRecordFeign;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -73,23 +75,34 @@ public class SysStudentServiceImpl implements SysStudentService {
     private UserProjectFeign userProjectFeign;
 
     @Resource
-    private UserResourceRecordFeign userResourceRecordFeign;;
+    private UserResourceRecordFeign userResourceRecordFeign;
+
+    @Resource
+    private RoleFeign roleFeign;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public SysStudentVo createStudent(String userId) {
-        Long id = Long.valueOf(userId);
+    public SysStudentVo createStudent(PayAddStudentDto payAddStudentDto) {
+        Long id = Long.valueOf(payAddStudentDto.getUserId());
         // 校验是否已经生产学员
         SysStudent student = sysStudentMapper.selectByUserId(id);
         if (student != null) {
+            //如果学员已存在 则需要更新学员的学习有效期
+            if(null == student.getStudyEndTime() || cn.hutool.core.date.DateUtil.compare(payAddStudentDto.getStudyEndTime(),student.getStudyEndTime())>0){
+                SysStudent sysStudent = SysStudent.builder().id(student.getId()).updateTime(LocalDateTime.now())
+                            .studyEndTime(payAddStudentDto.getStudyEndTime()).build();
+                sysStudentMapper.updateById(sysStudent);
+            }
             return convertToVo(student);
         }
+
         // 校验用户是否存在
         checkAndGetByUserId(id);
         // 根据userId获取潜客信息
         CustomerInfoVO customer = getCustomer(id);
         // 封装
         SysStudent sysStudent = convertToInsertObj(id, customer);
+        sysStudent.setStudyEndTime(payAddStudentDto.getStudyEndTime());
         // 插入 --> 失败 抛出异常
         if (sysStudentMapper.insert(sysStudent) <= ROWS_ZERO) {
             throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_INSERT_ERROR);
@@ -130,9 +143,20 @@ public class SysStudentServiceImpl implements SysStudentService {
     }
 
     @Override
-    public PageInfo<SysStudentItemVo> getStudentPageList(SysStudentSearchDto dto) {
+    public PageInfo<SysStudentItemVo> getStudentPageList(SysStudentSearchDto dto ,Long userId) {
+        BaseResponse<List<Long>> result = roleFeign.getUsersByUserId(userId);
+        if (result == null || CollectionUtils.isEmpty(result.getData())) {
+            log.warn("can not find users by userId = {}", userId);
+            //未查询到子级部门用户的异常
+            throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_USER_ID);
+        }
+        List<Long> userList = result.getData();
+        log.info("查询本岗位及以下岗位userIdList入参userId:{},出参:{}",userId,JSONObject.toJSONString(userList));
+        dto.setUserList(userList);
+        dto.setLoginUserId(userId);
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         List<SysStudentItemVo> list = sysStudentMapper.getActiveStudentList(dto);
+        log.info("查询本岗位及以下岗位学员列表userId:{}，列表{}",userId,JSONObject.toJSONString(list));
         if (CollectionUtils.isEmpty(list)) {
             return new PageInfo<>(Collections.emptyList());
         }
@@ -312,6 +336,7 @@ public class SysStudentServiceImpl implements SysStudentService {
                     .fullName(getString(customer.getFullName()))
                     .weChat(getString(customer.getWeChat()))
                     .qq(getString(customer.getQq()))
+                    .cardType(customer.getCardType())
                     .cardId(getString(customer.getCardId()))
                     .birthday(DateUtil.toLocalDate(customer.getBirthday()))
                     .provinceCode(getString(customer.getProvince()))
@@ -408,4 +433,82 @@ public class SysStudentServiceImpl implements SysStudentService {
         }
     }
 
+    /**
+     *  修改学员真是名称和证件号码
+     * @param dto
+     * @return
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public BaseResponse updateStudentNameAndCard(SysStudentNameCardDto dto){
+        List<AppUserInfo> appUserInfoByUserIdList = appUserInfoMapper.findAppUserInfoByUserIdList(Lists.newArrayList(Long.parseLong(dto.getUserId())));
+        if(null == appUserInfoByUserIdList || appUserInfoByUserIdList.size()==0){
+            return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST.getCode(),CodeConsEnum.USER_ID_NOT_EXIST.getMsg());
+        }
+        //更新学员的真实姓名
+        sysStudentMapper.updateStudentNameOrCard(dto);
+        //同时也更新app用户的真实姓名
+        AppUserInfo appUserInfo = AppUserInfo.builder().userId(Long.parseLong(dto.getUserId())).fullName(dto.getFullName())
+                .build();
+        appUserInfoMapper.update(appUserInfo);
+        return BaseResponse.success();
+    }
+
+    /**
+     * 发送通知-筛选学员列表
+     * @param phoneOrName 手机号或者姓名
+     * @param readFlags   1：已读学员  0：历史学员
+     * @return
+     */
+    public BaseResponse<PageInfo<MessageStudentVo >> getStudentList(Integer pageNo,Integer pageSize,String phoneOrName, List<String> readFlags){
+        Integer readFlag = getReadFlag(readFlags);
+        PageInfo<MessageStudentVo > pageInfo = PageHelper.startPage(pageNo, pageSize).doSelectPageInfo(
+                () -> sysStudentMapper.getStudentList(phoneOrName,readFlag)
+        );
+        return BaseResponse.success(pageInfo);
+    }
+
+    public Integer getReadFlag(List<String> readFlags){
+        if(null == readFlags || readFlags.size()==0 || readFlags.size()>=2){
+            return null;
+        }
+        return Integer.parseInt(readFlags.get(0));
+    }
+
+
+    public BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList){
+        List<MessageStudentVo> list =sysStudentMapper.getStudentListAll(idList);
+        return BaseResponse.success(list);
+    }
+
+    /**
+     * 获取顾问信息
+     *
+     * @param userId
+     * @return
+     */
+    @Override
+    public SysCounselorInfoVo getSysCounselorInfo(Long userId) {
+        BaseResponse<CounselorInfoVo> counselorInfo = null;
+        try {
+            counselorInfo = marketFeign.getCounselorInfo(userId);
+        } catch (Exception e) {
+            log.error("通过userId = [" + userId + "]获取顾问信息发生异常", e);
+            return null;
+        }
+
+        if (counselorInfo == null) {
+            log.info("通过userId = [{}]获取顾问信息为空", userId);
+            return null;
+        }
+
+        CounselorInfoVo counselorInfoData = counselorInfo.getData();
+        SysCounselorInfoVo result = new SysCounselorInfoVo();
+        if (counselorInfoData != null) {
+            result.setCounselorName(counselorInfoData.getCounselorName());
+            result.setContactsPhone(counselorInfoData.getPhonenumber());
+            result.setEnterpriseWechat(null);
+        }
+
+        return result;
+    }
 }

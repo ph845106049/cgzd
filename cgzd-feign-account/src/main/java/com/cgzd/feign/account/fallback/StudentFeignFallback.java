@@ -1,5 +1,7 @@
 package com.cgzd.feign.account.fallback;
 
+import com.cgzd.common.account.dto.PayAddStudentDto;
+import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -38,12 +40,17 @@ public class StudentFeignFallback implements FallbackFactory<StudentFeign> {
             }
 
             @Override
-            public BaseResponse<SysStudentVo> createStudent(String userId) {
+            public BaseResponse<SysStudentVo> createStudent(PayAddStudentDto payAddStudentDto) {
                 return null;
             }
 
             @Override
             public BaseResponse<SysStudentVo> getStudent(Long userId) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList) {
                 return null;
             }
         };
