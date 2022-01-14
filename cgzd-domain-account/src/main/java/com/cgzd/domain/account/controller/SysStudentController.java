@@ -170,7 +170,7 @@ public class SysStudentController extends BaseHeader {
 
     /**
      * 获取顾问信息
-     * @return
+     * @return 顾问信息
      */
     @GetMapping("/getCounselorInfo/v1")
     public BaseResponse<SysCounselorInfoVo> getSysCounselorInfo(){
