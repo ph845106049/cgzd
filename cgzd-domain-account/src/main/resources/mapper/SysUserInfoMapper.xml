@@ -52,7 +52,7 @@
 
 	<sql id="selectUserInfoVo">
         user_id, dept_id, user_name, nick_name, email, avatar, phonenumber, password, sex, status, del_flag,
-        login_ip, login_date, create_by, create_time, remark
+        login_ip, login_date, create_by, create_time, remark, wechat
     </sql>
 
 	<select id="getUserInfo" resultMap="SysUserInfoVoResult" >

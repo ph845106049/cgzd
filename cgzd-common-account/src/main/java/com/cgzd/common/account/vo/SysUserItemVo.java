@@ -85,4 +85,6 @@ public class SysUserItemVo {
     /** 备注 */
     private String remark;
 
+    /** 微信 */
+    private String wechat;
 }
