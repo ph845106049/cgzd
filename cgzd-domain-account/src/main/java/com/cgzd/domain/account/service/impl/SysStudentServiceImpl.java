@@ -483,8 +483,8 @@ public class SysStudentServiceImpl implements SysStudentService {
     /**
      * 获取顾问信息
      *
-     * @param userId
-     * @return
+     * @param userId c端用户id
+     * @return 顾问信息
      */
     @Override
     public SysCounselorInfoVo getSysCounselorInfo(Long userId) {
