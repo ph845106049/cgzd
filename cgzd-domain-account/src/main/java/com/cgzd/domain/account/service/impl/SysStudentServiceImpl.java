@@ -506,7 +506,7 @@ public class SysStudentServiceImpl implements SysStudentService {
         if (counselorInfoData != null) {
             result.setCounselorName(counselorInfoData.getCounselorName());
             result.setContactsPhone(counselorInfoData.getPhonenumber());
-            result.setEnterpriseWechat(null);
+            result.setEnterpriseWechat(counselorInfoData.getWechat());
         }
 
         return result;
