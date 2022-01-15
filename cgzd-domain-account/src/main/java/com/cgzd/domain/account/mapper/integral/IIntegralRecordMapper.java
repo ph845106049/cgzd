@@ -1,7 +1,7 @@
 package com.cgzd.domain.account.mapper.integral;
 
-import com.cgzd.common.system.school.pojo.integral.dto.IntegralListQueryDTO;
-import com.cgzd.common.system.school.pojo.integral.entity.IntegralRecordDO;
+import com.cgzd.common.account.dto.IntegralListQueryDTO;
+import com.cgzd.domain.account.entity.IntegralRecordDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

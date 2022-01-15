@@ -154,11 +154,6 @@
 
         <dependency>
             <groupId>com.cgzd</groupId>
-            <artifactId>cgzd-feign-school</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>com.cgzd</groupId>
             <artifactId>cgzd-feign-message</artifactId>
         </dependency>
 

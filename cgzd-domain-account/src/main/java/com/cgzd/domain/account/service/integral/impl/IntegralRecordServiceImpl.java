@@ -1,9 +1,9 @@
 package com.cgzd.domain.account.service.integral.impl;
 
+import com.cgzd.common.account.dto.IntegralListQueryDTO;
+import com.cgzd.common.account.vo.IntegralRecordVO;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.system.school.pojo.integral.dto.IntegralListQueryDTO;
-import com.cgzd.common.system.school.pojo.integral.entity.IntegralRecordDO;
-import com.cgzd.common.system.school.pojo.integral.vo.IntegralRecordVO;
+import com.cgzd.domain.account.entity.IntegralRecordDO;
 import com.cgzd.domain.account.mapper.integral.IIntegralRecordMapper;
 import com.cgzd.domain.account.service.integral.IIntegralRecordService;
 import lombok.extern.slf4j.Slf4j;

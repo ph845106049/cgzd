@@ -124,12 +124,6 @@
 
             <dependency>
                 <groupId>com.cgzd</groupId>
-                <artifactId>cgzd-feign-school</artifactId>
-                <version>${cgzd.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>com.cgzd</groupId>
                 <artifactId>cgzd-feign-message</artifactId>
                 <version>${cgzd.version}</version>
             </dependency>

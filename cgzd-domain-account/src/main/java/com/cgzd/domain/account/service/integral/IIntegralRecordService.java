@@ -1,8 +1,8 @@
 package com.cgzd.domain.account.service.integral;
 
+import com.cgzd.common.account.dto.IntegralListQueryDTO;
+import com.cgzd.common.account.vo.IntegralRecordVO;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.system.school.pojo.integral.dto.IntegralListQueryDTO;
-import com.cgzd.common.system.school.pojo.integral.vo.IntegralRecordVO;
 
 import java.util.List;
 

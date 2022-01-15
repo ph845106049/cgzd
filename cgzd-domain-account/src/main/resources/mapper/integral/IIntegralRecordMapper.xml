@@ -4,7 +4,7 @@
 <mapper namespace="com.cgzd.domain.account.mapper.integral.IIntegralRecordMapper">
 
     <!-- result -->
-    <resultMap id="resultMap" type="com.cgzd.common.system.school.pojo.integral.entity.IntegralRecordDO">
+    <resultMap id="resultMap" type="com.cgzd.domain.account.entity.IntegralRecordDO">
 
         <result property="id" column="id"/>
         <result property="appUserId" column="app_user_id"/>
@@ -49,7 +49,7 @@
     </sql>
 
     <!-- insert -->
-    <insert id="insert" parameterType="com.cgzd.common.system.school.pojo.integral.entity.IntegralRecordDO"
+    <insert id="insert" parameterType="com.cgzd.domain.account.entity.IntegralRecordDO"
             useGeneratedKeys="true"
             keyProperty="id">
         INSERT INTO sys_integral_record (

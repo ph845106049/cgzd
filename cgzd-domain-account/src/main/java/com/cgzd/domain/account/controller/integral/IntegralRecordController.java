@@ -1,7 +1,7 @@
 package com.cgzd.domain.account.controller.integral;
 
+import com.cgzd.common.account.dto.IntegralListQueryDTO;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.system.school.pojo.integral.dto.IntegralListQueryDTO;
 import com.cgzd.domain.account.service.integral.IIntegralRecordService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
