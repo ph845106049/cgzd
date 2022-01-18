@@ -182,4 +182,10 @@ public interface AccountService {
 	 */
 	BaseResponse<AppUserInfoVo> byUserId(Long userId);
 
+	/**
+	 * 根据用户名获取 教育云pc用户登录信息
+	 * @param dto
+	 * @return
+	 */
+	SysUserInfoResultVo getEduxlySysUserInfo(SysUserInfoDto dto);
 }

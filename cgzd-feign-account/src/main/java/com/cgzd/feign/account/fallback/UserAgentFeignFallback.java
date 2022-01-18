@@ -1,8 +1,10 @@
 package com.cgzd.feign.account.fallback;
 
 import com.cgzd.common.account.dto.SysUserAgentDto;
+import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.SysUserAgentVo;
 import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.feign.UserAgentFeign;
 import feign.hystrix.FallbackFactory;
@@ -41,6 +43,11 @@ public class UserAgentFeignFallback implements FallbackFactory<UserAgentFeign> {
 
             @Override
             public BaseResponse<List<SysUserDictVo>> getUserNames(List<Long> agentUserIds) {
+                return null;
+            }
+
+            @Override
+            public SysUserInfoResultVo getEduxlySysUserInfo(SysUserInfoDto dto) {
                 return null;
             }
         };
