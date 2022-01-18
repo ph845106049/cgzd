@@ -132,6 +132,6 @@ public interface AccountFeign {
      * @return
      */
     @PostMapping("/get/EduxlysysUser/v1")
-    public SysUserInfoResultVo getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto);
+    BaseResponse<SysUserInfoResultVo> getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto);
 
 }

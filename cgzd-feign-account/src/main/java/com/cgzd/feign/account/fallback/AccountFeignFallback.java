@@ -101,7 +101,7 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             }
 
             @Override
-            public SysUserInfoResultVo getEduxlySysUserInfo(SysUserInfoDto dto) {
+            public BaseResponse<SysUserInfoResultVo> getEduxlySysUserInfo(SysUserInfoDto dto) {
                 return null;
             }
 
