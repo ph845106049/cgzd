@@ -7,6 +7,7 @@
         <artifactId>cgzd-account</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
+
     <artifactId>cgzd-feign-account</artifactId>
     <version>1.0-SNAPSHOT</version>
     <name>cgzd-feign-account</name>
@@ -18,8 +19,15 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.22</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-common-account</artifactId>
+            <version>TKS-1.0-SNAPSHOT</version>
         </dependency>
 
         <dependency>

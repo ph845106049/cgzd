@@ -1,10 +1,10 @@
 package com.cgzd.common.account.vo;
 
+
 import com.cgzd.common.serializer.LongToString;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 /**
