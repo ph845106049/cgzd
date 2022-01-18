@@ -52,12 +52,6 @@ public interface UserAgentFeign {
     @GetMapping("/getUserNames/v1")
     BaseResponse<List<SysUserDictVo>> getUserNames(@RequestParam("agentUserIds") List<Long> agentUserIds);
 
-    /**
-     * 根据用户名获取 教育云pc用户登录信息
-     * @param dto
-     * @return
-     */
-    @PostMapping("/get/EduxlysysUser/v1")
-    public SysUserInfoResultVo getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto);
+
 
 }

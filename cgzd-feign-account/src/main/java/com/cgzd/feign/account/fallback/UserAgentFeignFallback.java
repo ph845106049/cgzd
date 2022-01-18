@@ -46,10 +46,6 @@ public class UserAgentFeignFallback implements FallbackFactory<UserAgentFeign> {
                 return null;
             }
 
-            @Override
-            public SysUserInfoResultVo getEduxlySysUserInfo(SysUserInfoDto dto) {
-                return null;
-            }
         };
     }
 }
