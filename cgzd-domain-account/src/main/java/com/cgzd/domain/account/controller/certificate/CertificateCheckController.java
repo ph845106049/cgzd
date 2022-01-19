@@ -96,6 +96,18 @@ public class CertificateCheckController extends BaseHeader {
     }
 
     /**
+     * 用户结业证书审核信息查询 - 根据 appUserID 查询
+     *
+     * @param userId
+     * @return
+     */
+    @GetMapping(value = "findByUserId/v1")
+    public BaseResponse<CertificateCheckInfoVO> findByUserId(@RequestParam(value = "userId") Long userId) {
+        log.info("CertificateCheckController findByUserId - userId : {}", userId);
+        return certificateCheckService.selectByUserId(userId);
+    }
+
+    /**
      * 分页列表查询
      *
      * @param queryDTO
