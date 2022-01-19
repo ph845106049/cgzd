@@ -8,6 +8,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import com.cgzd.common.market.pojo.entity.IEntityId;
 import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -21,7 +22,8 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Entity
 @Table(name="kts_depts")
 @Data
-public class KtsDepts {
+public class KtsDepts implements IEntityId {
+
     /**
      *
      *
@@ -29,8 +31,7 @@ public class KtsDepts {
      */
     @Column(name="id")
     @Id
-    @GeneratedValue
-    private Integer id;
+    private Long id;
 
     /**
      * 名称
@@ -66,7 +67,7 @@ public class KtsDepts {
      * @mbg.generated Tue Jan 18 19:13:03 CST 2022
      */
     @Column(name="pid")
-    private Integer pid;
+    private Long pid;
 
     /**
      * 路径
@@ -93,7 +94,7 @@ public class KtsDepts {
      * @mbg.generated Tue Jan 18 19:13:03 CST 2022
      */
     @Column(name="office_id")
-    private Integer officeId;
+    private Long officeId;
 
     /**
      * 学校教育路径
@@ -129,6 +130,5 @@ public class KtsDepts {
      */
     @Column(name="deleted_at")
     private Date deletedAt;
-
 
 }
