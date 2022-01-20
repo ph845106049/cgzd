@@ -97,4 +97,16 @@ public class SysUserController {
         }
     }
 
+
+    /**
+     * 根据用户名获取 教育云pc用户登录信息
+     * @param dto
+     * @return
+     */
+    @PostMapping("/get/EduxlysysUser/v1")
+    public SysUserInfoResultVo getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto){
+        return accountService.getEduxlySysUserInfo(dto);
+    }
+
+
 }

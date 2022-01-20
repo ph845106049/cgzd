@@ -126,4 +126,12 @@ public interface AccountFeign {
     @GetMapping("/get/byUserId/v1/{userId}")
     BaseResponse<AppUserInfoVo> byUserId(@PathVariable("userId") Long userId);
 
+    /**
+     * 根据用户名获取 教育云pc用户登录信息
+     * @param dto
+     * @return
+     */
+    @PostMapping("/get/EduxlysysUser/v1")
+    BaseResponse<SysUserInfoResultVo> getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto);
+
 }
