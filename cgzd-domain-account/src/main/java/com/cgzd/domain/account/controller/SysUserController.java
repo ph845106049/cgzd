@@ -115,7 +115,7 @@ public class SysUserController {
      * @param dto
      * @return
      */
-    @PostMapping("/get/EduxlysysUser/v1")
+    @PostMapping("/get/getEduxlyIdcardUserInfo/v1")
     public BaseResponse<KtsUsersVO> getEduxlyIdcardUserInfo(@RequestBody SysUserInfoDto dto){
         return BaseResponse.success(accountService.getEduxlyIdcardUserInfo(dto));
     }
