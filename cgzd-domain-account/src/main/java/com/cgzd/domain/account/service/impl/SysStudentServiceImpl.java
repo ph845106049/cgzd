@@ -14,6 +14,7 @@ import com.cgzd.common.market.pojo.vo.account.CounselorInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.DateUtil;
+import com.cgzd.common.util.ResultUtil;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.bean.BeanUtils;
 import com.cgzd.domain.account.entity.AppUserInfo;
@@ -165,6 +166,8 @@ public class SysStudentServiceImpl implements SysStudentService {
         Map<Long, Integer> projectCounts = getProjectCounts(userIds);
         // 获取学员已学习时长
         Map<Long, Integer> durations = getDurations(userIds);
+        // 获取顾问
+        Map<Long, SysCounselorInfoVo> counselorMap = getCounselorMap(userIds);
         // 参数赋值
         list.forEach(vo -> {
             Optional.ofNullable(vo.getBirthday()).ifPresent(b -> vo.setAge(DateUtil.getAge(b)));
@@ -172,7 +175,10 @@ public class SysStudentServiceImpl implements SysStudentService {
             Integer count = projectCounts.get(Long.valueOf(vo.getUserId()));
             vo.setProjectCount(count == null ? 0 : count);
             // 设置课程顾问
-            vo.setCourseConsultant(getUsername(vo.getCounselorId()));
+            Optional.ofNullable(counselorMap.get(Long.parseLong(vo.getUserId()))).ifPresent(s -> {
+                vo.setCounselorId(s.getCounselorId());
+                vo.setCourseConsultant(s.getCounselorName());
+            });
             // 设置学习时长RF
             Integer duration = durations.get(Long.valueOf(vo.getUserId()));
             vo.setLearningTime(duration == null ? 0 : duration);
@@ -229,7 +235,8 @@ public class SysStudentServiceImpl implements SysStudentService {
 //        Optional.ofNullable(vo.getPhone2()).ifPresent(p -> vo.setPhone2(hidePhone(p)));
 //        Optional.ofNullable(vo.getPhone2()).ifPresent(p -> vo.setPhone3(hidePhone(p)));
         // 设置课程顾问
-        vo.setCourseConsultant(getUsername(sysStudent.getCounselorId()));
+        SysCounselorInfoVo sysCounselorInfo = getSysCounselorInfo(Long.parseLong(vo.getUserId()));
+        Optional.ofNullable(sysCounselorInfo).ifPresent(s -> vo.setCourseConsultant(s.getCounselorName()));
         // 设置学员标签列表
         vo.setTags(sysStudentTagService.getStudentTagList(id));
         return vo;
@@ -507,8 +514,32 @@ public class SysStudentServiceImpl implements SysStudentService {
             result.setCounselorName(counselorInfoData.getCounselorName());
             result.setContactsPhone(counselorInfoData.getPhonenumber());
             result.setEnterpriseWechat(counselorInfoData.getWechat());
+            result.setUserId(userId);
+            result.setCounselorId(counselorInfoData.getCounselorId());
         }
 
         return result;
+    }
+
+    private Map<Long, SysCounselorInfoVo> getCounselorMap(List<Long> userIds) {
+        List<SysCounselorInfoVo> sysCounselorInfos = getSysCounselorInfos(userIds);
+        return sysCounselorInfos.stream().collect(Collectors.toMap(SysCounselorInfoVo::getUserId, s -> s));
+    }
+
+    private List<SysCounselorInfoVo> getSysCounselorInfos(List<Long> userIds) {
+        if (CollectionUtils.isEmpty(userIds)) {
+            return Collections.emptyList();
+        }
+        // 查询顾问信息
+        List<CounselorInfoVo> counselorInfoVos = ResultUtil.feignResult(marketFeign::getCounselorInfos, userIds, "查询顾问信息");
+        if (CollectionUtils.isEmpty(counselorInfoVos)) {
+            return Collections.emptyList();
+        }
+        return counselorInfoVos.stream().map(s -> {
+            SysCounselorInfoVo result = new SysCounselorInfoVo();
+            result.setUserId(s.getUserId());
+            result.setCounselorId(s.getCounselorId());
+            return result;
+        }).collect(Collectors.toList());
     }
 }

@@ -77,7 +77,6 @@
         ss.birthday as birthday,
         ss.create_time as createTime,
         ss.first_order_time as firstOrderTime,
-        ss.counselor_id as counselorId,
         aui.login_date as loginDate
         from sys_student ss
         left join app_user_info aui on aui.user_id = ss.user_id
