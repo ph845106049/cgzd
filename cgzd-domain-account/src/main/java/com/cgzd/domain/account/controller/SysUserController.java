@@ -1,10 +1,7 @@
 package com.cgzd.domain.account.controller;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
-import com.cgzd.common.account.vo.KtsUsersVO;
-import com.cgzd.common.account.vo.SysUserDictVo;
-import com.cgzd.common.account.vo.SysUserInfoResultVo;
-import com.cgzd.common.account.vo.SysUserItemVo;
+import com.cgzd.common.account.vo.*;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.SysUserInfo;
@@ -120,5 +117,14 @@ public class SysUserController {
         return BaseResponse.success(accountService.getEduxlyIdcardUserInfo(dto));
     }
 
+    /**
+     * 根据手机好获取用户信息
+     *
+     * @return 返回用户信息
+     */
+    @GetMapping("/get/getEduxlyPhoneInfo/v1")
+    public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(@RequestParam String phone) {
+        return BaseResponse.success(accountService.getEduxlyPhoneInfo(phone));
+    }
 
 }

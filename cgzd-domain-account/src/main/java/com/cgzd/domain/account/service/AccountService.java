@@ -197,4 +197,12 @@ public interface AccountService {
 	 * @return
 	 */
 	KtsUsersVO getEduxlyIdcardUserInfo(SysUserInfoDto dto);
+
+
+	/**
+	 * 教育云 根据手机获取用户信息
+	 * @param phone
+	 * @return
+	 */
+	KtsUsersVO getEduxlyPhoneInfo(String phone);
 }

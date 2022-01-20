@@ -127,15 +127,28 @@ public interface AccountFeign {
     BaseResponse<AppUserInfoVo> byUserId(@PathVariable("userId") Long userId);
 
     /**
-     * 根据用户名获取 教育云pc用户登录信息
+     * 教育云身份证登录 根据用户名获取 教育云pc用户登录信息
      * @param dto
      * @return
      */
     @PostMapping("/get/EduxlysysUser/v1")
     BaseResponse<KtsUsersVO> getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto);
 
+    /**
+     * 教育云身份证登录
+     * @param dto
+     * @return
+     */
+    @PostMapping("/get/getEduxlyIdcardUserInfo/v1")
+    BaseResponse<KtsUsersVO> getEduxlyIdcardUserInfo(@RequestBody SysUserInfoDto dto);
 
-    @PostMapping("/get/EduxlysysUser/v1")
-    public BaseResponse<KtsUsersVO> getEduxlyIdcardUserInfo(@RequestBody SysUserInfoDto dto);
+
+    /**
+     * 教育云 手机号验证码登录
+     * @param phone
+     * @return
+     */
+    @GetMapping("/get/getEduxlyPhoneInfo/v1")
+    BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(@RequestParam String phone);
 
 }

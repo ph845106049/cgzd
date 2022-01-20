@@ -110,6 +110,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
                 return null;
             }
 
+            @Override
+            public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(String phone) {
+                return null;
+            }
+
         };
     }
 }
