@@ -72,10 +72,11 @@ public class SysStudentController extends BaseHeader {
     @PostMapping("/system/getPageList/v1")
     public BaseResponse<PageInfo<SysStudentItemVo>> getStudentPageList(@RequestBody SysStudentSearchDto dto) {
         log.info("search student list by page, parameter = {}", JSONObject.toJSONString(dto));
-        Long userId = Long.valueOf(getHeaderUserId());
-        if (Objects.isNull(userId)) {
+        String userIdStr;
+        if ((userIdStr = getHeaderUserId()) == null) {
             throw new CgzdBaseException(CodeConsEnum.USER_ID_NOT_EXIST);
         }
+        Long userId = Long.valueOf(userIdStr);
         return result(() -> BaseResponse.success(sysStudentService.getStudentPageList(dto,userId)));
     }
 

@@ -11,6 +11,16 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SysCounselorInfoVo {
+
+    /**
+     * 用户id
+     */
+    private Long UserId;
+
+    /**
+     * 顾问id
+     */
+    private Long counselorId;
     /**
      * 顾问名称
      */
