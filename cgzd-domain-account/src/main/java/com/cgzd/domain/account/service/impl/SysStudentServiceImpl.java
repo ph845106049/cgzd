@@ -539,6 +539,7 @@ public class SysStudentServiceImpl implements SysStudentService {
             SysCounselorInfoVo result = new SysCounselorInfoVo();
             result.setUserId(s.getUserId());
             result.setCounselorId(s.getCounselorId());
+            result.setCounselorName(s.getCounselorName());
             return result;
         }).collect(Collectors.toList());
     }
