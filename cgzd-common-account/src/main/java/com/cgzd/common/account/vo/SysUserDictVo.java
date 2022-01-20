@@ -4,8 +4,6 @@ import com.cgzd.common.serializer.LongToString;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
 /**
  * @author user
  * @Version v1.0
@@ -30,6 +28,7 @@ public class SysUserDictVo {
     private String userName;
 
     /**
+     *
      * 用户手机号
      */
     private String phonenumber;
