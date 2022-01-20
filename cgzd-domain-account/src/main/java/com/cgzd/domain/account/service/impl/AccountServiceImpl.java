@@ -2,16 +2,19 @@ package com.cgzd.domain.account.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.csp.sentinel.util.StringUtil;
+import com.alibaba.druid.sql.visitor.functions.Concat;
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
+import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysUserInfoDao;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysUserInfo;
+import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -30,6 +33,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -56,6 +60,9 @@ public class AccountServiceImpl implements AccountService {
     private final MarketFeign marketFeign;
 
     private final SysUserAgentService sysUserAgentService;
+
+    @Resource
+    private KtsUsersMapper ktsUsersMapper;
 
     /**
      * 默认用户头像 - 男
@@ -575,18 +582,18 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public SysUserInfoResultVo getEduxlySysUserInfo(SysUserInfoDto dto) {
+    public KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto) {
         log.info("查询用户信息 sysUserInfoDTO={} ", dto);
-        //查询 教育云用户表 获得用户信息
-        //todo 换查询
-        SysUserInfo userInfo = sysUserInfoDao.getUserInfo(dto);
+        //通过查询 教育云用户表 获得用户信息
+        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getUserName()).build());
         log.info("查询用户信息结果 userInfo={}", userInfo);
-        if (userInfo == null) {
-            return new SysUserInfoResultVo();
+        KtsUsersVO ktsUsersVO = new KtsUsersVO();
+        if (CollectionUtils.isEmpty(userInfo)) {
+            return ktsUsersVO;
         }
-        SysUserInfoResultVo vo = new SysUserInfoResultVo();
-        BeanUtils.copyProperties(userInfo, vo);
-        return vo;
+
+        BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
+        return ktsUsersVO;
     }
 
 

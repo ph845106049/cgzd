@@ -7,6 +7,7 @@ import com.cgzd.common.account.vo.*;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysUserInfo;
+import com.cgzd.domain.account.entity.kts.KtsUsers;
 
 import java.util.List;
 
@@ -187,5 +188,5 @@ public interface AccountService {
 	 * @param dto
 	 * @return
 	 */
-	SysUserInfoResultVo getEduxlySysUserInfo(SysUserInfoDto dto);
+	KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto);
 }

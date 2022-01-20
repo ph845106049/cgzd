@@ -1,12 +1,14 @@
 package com.cgzd.domain.account.controller;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.vo.KtsUsersVO;
 import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserInfoResultVo;
 import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.SysUserInfo;
+import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.service.AccountService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -104,8 +106,8 @@ public class SysUserController {
      * @return
      */
     @PostMapping("/get/EduxlysysUser/v1")
-    public SysUserInfoResultVo getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto){
-        return accountService.getEduxlySysUserInfo(dto);
+    public BaseResponse<KtsUsersVO> getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto){
+        return BaseResponse.success(accountService.getEduxlySysUserInfo(dto));
     }
 
 

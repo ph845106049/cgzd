@@ -7,7 +7,10 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
 /**
@@ -20,6 +23,9 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Entity
 @Table(name="kts_users")
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class KtsUsers {
     /**
      *
