@@ -29,4 +29,9 @@ public class SysUserDictVo {
      */
     private String userName;
 
+    /**
+     * 手机号
+     */
+    private String phonenumber;
+
 }
