@@ -134,4 +134,8 @@ public interface AccountFeign {
     @PostMapping("/get/EduxlysysUser/v1")
     BaseResponse<KtsUsersVO> getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto);
 
+
+    @PostMapping("/get/EduxlysysUser/v1")
+    public BaseResponse<KtsUsersVO> getEduxlyIdcardUserInfo(@RequestBody SysUserInfoDto dto);
+
 }

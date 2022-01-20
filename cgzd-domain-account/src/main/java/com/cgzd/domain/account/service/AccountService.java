@@ -189,4 +189,12 @@ public interface AccountService {
 	 * @return
 	 */
 	KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto);
+
+
+	/**
+	 * 根据身份证获取 教育云用户的信息
+	 * @param dto
+	 * @return
+	 */
+	KtsUsersVO getEduxlyIdcardUserInfo(SysUserInfoDto dto);
 }

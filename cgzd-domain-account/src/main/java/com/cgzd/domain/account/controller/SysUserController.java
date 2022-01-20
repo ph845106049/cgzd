@@ -110,5 +110,15 @@ public class SysUserController {
         return BaseResponse.success(accountService.getEduxlySysUserInfo(dto));
     }
 
+    /**
+     * 根据身份证获取 教育云用户登录信息
+     * @param dto
+     * @return
+     */
+    @PostMapping("/get/EduxlysysUser/v1")
+    public BaseResponse<KtsUsersVO> getEduxlyIdcardUserInfo(@RequestBody SysUserInfoDto dto){
+        return BaseResponse.success(accountService.getEduxlyIdcardUserInfo(dto));
+    }
+
 
 }

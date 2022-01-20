@@ -597,4 +597,20 @@ public class AccountServiceImpl implements AccountService {
     }
 
 
+    @Override
+    public KtsUsersVO getEduxlyIdcardUserInfo(SysUserInfoDto dto) {
+        log.info("查询用户信息 sysUserInfoDTO={} ", dto);
+        //通过查询 教育云用户表 获得用户信息
+        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().idcard(dto.getUserName()).build());
+        log.info("查询用户信息结果 userInfo={}", userInfo);
+        KtsUsersVO ktsUsersVO = new KtsUsersVO();
+        if (CollectionUtils.isEmpty(userInfo)) {
+            return ktsUsersVO;
+        }
+
+        BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
+        return ktsUsersVO;
+    }
+
+
 }
