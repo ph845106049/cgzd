@@ -9,7 +9,7 @@
     </parent>
 
     <artifactId>cgzd-feign-account</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>TKS-1.0-SNAPSHOT</version>
     <name>cgzd-feign-account</name>
     <description>cgzd-feign-account</description>
 
