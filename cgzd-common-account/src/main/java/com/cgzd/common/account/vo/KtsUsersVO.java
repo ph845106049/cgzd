@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
 
 /**
  * Created By MBG-GUI-EXTENSION https://github.com/spawpaw/mybatis-generator-gui-extension
@@ -68,28 +67,12 @@ public class KtsUsersVO {
     private String idcard;
 
     /**
-     * 电话号码验证成功时间
-     *
-     *
-     * @mbg.generated Wed Jan 19 11:08:03 CST 2022
-     */
-    private Date phoneVerifiedAt;
-
-    /**
      * 邮箱
      *
      *
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
     private String email;
-
-    /**
-     * 邮箱验证成功时间
-     *
-     *
-     * @mbg.generated Wed Jan 19 11:08:03 CST 2022
-     */
-    private Date emailVerifiedAt;
 
     /**
      * 密码
@@ -132,14 +115,6 @@ public class KtsUsersVO {
     private Integer createdBy;
 
     /**
-     * 最后登录时间
-     *
-     *
-     * @mbg.generated Wed Jan 19 11:08:03 CST 2022
-     */
-    private Date lastAt;
-
-    /**
      * 最后登录IP
      *
      *
@@ -169,27 +144,6 @@ public class KtsUsersVO {
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
     private String rememberToken;
-
-    /**
-     *
-     *
-     * @mbg.generated Wed Jan 19 11:08:03 CST 2022
-     */
-    private Date createdAt;
-
-    /**
-     *
-     *
-     * @mbg.generated Wed Jan 19 11:08:03 CST 2022
-     */
-    private Date updatedAt;
-
-    /**
-     *
-     *
-     * @mbg.generated Wed Jan 19 11:08:03 CST 2022
-     */
-    private Date deletedAt;
 
     /**
      * office_id

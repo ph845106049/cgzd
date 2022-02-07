@@ -585,7 +585,7 @@ public class AccountServiceImpl implements AccountService {
     public KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto) {
         log.info("查询用户信息 sysUserInfoDTO={} ", dto);
         //通过查询 教育云用户表 获得用户信息
-        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getUserName()).status(true).isAdmin(true).build());
+        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getUserName()).status(true).build());
         log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         if (CollectionUtils.isEmpty(userInfo)) {
@@ -601,7 +601,7 @@ public class AccountServiceImpl implements AccountService {
     public KtsUsersVO getEduxlyIdcardUserInfo(SysUserInfoDto dto) {
         log.info("查询用户信息 sysUserInfoDTO={} ", dto);
         //通过查询 教育云用户表 获得用户信息
-        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().idcard(dto.getUserName()).build());
+        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().status(true).idcard(dto.getUserName()).build());
         log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         if (CollectionUtils.isEmpty(userInfo)) {
@@ -616,7 +616,7 @@ public class AccountServiceImpl implements AccountService {
     public KtsUsersVO getEduxlyPhoneInfo(String phone) {
         log.info("查询用户信息 phone={} ", phone);
         //通过查询 教育云用户表 获得用户信息
-        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().phone(phone).build());
+        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().phone(phone).status(true).build());
         log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         if (CollectionUtils.isEmpty(userInfo)) {
