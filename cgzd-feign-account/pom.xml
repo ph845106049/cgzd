@@ -9,7 +9,7 @@
     </parent>
 
     <artifactId>cgzd-feign-account</artifactId>
-    <version>TKS-1.0-SNAPSHOT</version>
+    <version>KTS-1.0-SNAPSHOT</version>
     <name>cgzd-feign-account</name>
     <description>cgzd-feign-account</description>
 
@@ -27,7 +27,7 @@
         <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-common-account</artifactId>
-            <version>TKS-1.0-SNAPSHOT</version>
+            <version>KTS-1.0-SNAPSHOT</version>
         </dependency>
 
         <dependency>
