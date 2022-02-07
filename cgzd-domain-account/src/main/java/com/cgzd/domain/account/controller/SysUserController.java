@@ -123,7 +123,7 @@ public class SysUserController {
      * @return 返回用户信息
      */
     @GetMapping("/get/getEduxlyPhoneInfo/v1")
-    public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(@RequestParam String phone) {
+    public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(@RequestParam(value = "phone") String phone) {
         return BaseResponse.success(accountService.getEduxlyPhoneInfo(phone));
     }
 
