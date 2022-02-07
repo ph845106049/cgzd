@@ -585,7 +585,7 @@ public class AccountServiceImpl implements AccountService {
     public KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto) {
         log.info("查询用户信息 sysUserInfoDTO={} ", dto);
         //通过查询 教育云用户表 获得用户信息
-        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getUserName()).build());
+        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getUserName()).status(true).isAdmin(true).build());
         log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         if (CollectionUtils.isEmpty(userInfo)) {

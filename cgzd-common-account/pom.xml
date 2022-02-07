@@ -8,13 +8,13 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
     <artifactId>cgzd-common-account</artifactId>
-    <version>KTS-1.0-SNAPSHOT</version>
+    <version>TKS-1.0-SNAPSHOT</version>
     <name>cgzd-common-account</name>
     <description>cgzd-common-account</description>
 
     <properties>
         <java.version>1.8</java.version>
-        <cgzd.version>KTS-1.0-SNAPSHOT</cgzd.version>
+        <cgzd.version>TKS-1.0-SNAPSHOT</cgzd.version>
     </properties>
 
     <dependencies>
