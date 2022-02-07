@@ -19,7 +19,7 @@ import java.util.Date;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class KtsUsersVO implements Serializable {
+public class KtsUsersVO {
     /**
      *
      *
@@ -106,7 +106,7 @@ public class KtsUsersVO implements Serializable {
      *
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
-    private Boolean status;
+    private String status;
 
     /**
      * 是否允许登录后台 1 允许 0 不允许
@@ -114,7 +114,7 @@ public class KtsUsersVO implements Serializable {
      *
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
-    private Boolean isAdmin;
+    private String isAdmin;
 
     /**
      * 注册IP
