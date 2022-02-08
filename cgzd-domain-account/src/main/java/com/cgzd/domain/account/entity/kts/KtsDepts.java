@@ -31,6 +31,7 @@ public class KtsDepts implements IEntityId {
      */
     @Column(name="id")
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     /**
