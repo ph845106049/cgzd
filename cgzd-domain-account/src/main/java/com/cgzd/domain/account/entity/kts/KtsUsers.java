@@ -8,6 +8,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import com.cgzd.domain.account.entity.IEntityCreateUpdateDate;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,7 +28,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class KtsUsers {
+public class KtsUsers implements IEntityCreateUpdateDate {
     /**
      *
      *
@@ -54,7 +55,7 @@ public class KtsUsers {
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
     @Column(name="nickname")
-    @NotEmpty
+    
     private String nickname;
 
     /**
@@ -64,7 +65,7 @@ public class KtsUsers {
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
     @Column(name="avatar")
-    @NotEmpty
+    
     private String avatar;
 
     /**
@@ -119,7 +120,7 @@ public class KtsUsers {
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
     @Column(name="password")
-    @NotEmpty
+    
     private String password;
 
     /**
@@ -129,7 +130,7 @@ public class KtsUsers {
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
     @Column(name="status")
-    @NotEmpty
+    
     private Boolean status;
 
     /**
@@ -139,7 +140,7 @@ public class KtsUsers {
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
     @Column(name="is_admin")
-    @NotEmpty
+    
     private Boolean isAdmin;
 
     /**
@@ -158,7 +159,7 @@ public class KtsUsers {
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
     @Column(name="created_by")
-    @NotEmpty
+    
     private Integer createdBy;
 
     /**
@@ -186,7 +187,7 @@ public class KtsUsers {
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
     @Column(name="last_api_source")
-    @NotEmpty
+    
     private String lastApiSource;
 
     /**
@@ -196,7 +197,7 @@ public class KtsUsers {
      * @mbg.generated Wed Jan 19 11:08:03 CST 2022
      */
     @Column(name="last_admin_source")
-    @NotEmpty
+    
     private String lastAdminSource;
 
     /**
@@ -258,4 +259,23 @@ public class KtsUsers {
     @Column(name="platform")
     private Byte platform;
 
+    @Override
+    public void setCreateTime(Date createTime) {
+        this.createdAt=createTime;
+    }
+
+    @Override
+    public Date getCreateTime() {
+        return createdAt;
+    }
+
+    @Override
+    public void setUpdateTime(Date updateTime) {
+        this.updatedAt=updateTime;
+    }
+
+    @Override
+    public Date getUpdateTime() {
+        return updatedAt;
+    }
 }

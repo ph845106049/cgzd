@@ -22,7 +22,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Entity
 @Table(name="kts_depts")
 @Data
-public class KtsDepts implements IEntityId {
+public class KtsDepts  {
 
     /**
      *

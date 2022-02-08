@@ -1,0 +1,49 @@
+package com.cgzd.domain.account.service.kts.backend.user;
+
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import javax.validation.Valid;
+
+/**
+ * 用户管理-学生管理
+ * @author wangnan
+ * @create 2022/2/8
+ */
+public interface BackendStudentService {
+    /**
+     * 添加
+     * @param studentAddParam
+     * @return
+     */
+     BaseResponse<Boolean> add(StudentAddParam studentAddParam) ;
+
+    /**
+     * 搜索
+     * @param studentAddParam
+     * @return
+     */
+     BaseResponse<Long> query(StudentAddParam studentAddParam) ;
+
+    /**
+     * 查询详情
+     * @param studentAddParam
+     * @return
+     */
+     BaseResponse<Long> getDetail(StudentAddParam studentAddParam) ;
+
+    /**
+     * 修改
+     * @param studentAddParam
+     * @return
+     */
+     BaseResponse<Long> editDetail(@RequestBody @Valid StudentAddParam studentAddParam) ;
+
+    /**
+     * 设置状态
+     * @param studentAddParam
+     * @return
+     */
+     BaseResponse<Long> editStatus(@RequestBody @Valid StudentAddParam studentAddParam) ;
+}

@@ -24,7 +24,7 @@ public class StudentBackendController {
 
     //添加
     @PostMapping("/student/add")
-    public BaseResponse<Long> getAppUserInfo(@RequestBody @Valid StudentAddParam studentAddParam) {
+    public BaseResponse<Long> add(@RequestBody @Valid StudentAddParam studentAddParam) {
 
         return BaseResponse.success(1L);
     }

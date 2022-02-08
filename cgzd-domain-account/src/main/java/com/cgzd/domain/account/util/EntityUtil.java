@@ -1,8 +1,9 @@
 package com.cgzd.domain.account.util;
 
-import com.cgzd.common.market.pojo.entity.IEntityCreateUpdateInfo;
 import com.cgzd.common.market.pojo.entity.IEntityId;
 import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.domain.account.entity.IEntityCreateUpdateDate;
+import com.cgzd.domain.account.entity.IEntityDelDateInfo;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -24,13 +25,20 @@ public class EntityUtil {
         return SnowflakeUtil.init(0L);
     }
 
-    public static void setEntityUpdateInfo(IEntityCreateUpdateInfo entityUpdateInfo,Long operatorId){
-        entityUpdateInfo.setUpdateUser(operatorId);
+    public static void setEntityUpdateDate(IEntityCreateUpdateDate entityUpdateInfo){
         entityUpdateInfo.setUpdateTime(new Date());
     }
 
-    public static void setEntityCreateInfo(IEntityCreateUpdateInfo entityUpdateInfo,Long operatorId){
-        entityUpdateInfo.setCreateUser(operatorId);
+    public static void setEntityCreateDate(IEntityCreateUpdateDate entityUpdateInfo){
         entityUpdateInfo.setCreateTime(new Date());
+    }
+
+    public static void setEntityCreateUpdateDate(IEntityCreateUpdateDate entityUpdateInfo){
+        Date createUpdate = new Date();
+        entityUpdateInfo.setCreateTime(createUpdate);
+        entityUpdateInfo.setUpdateTime(createUpdate);
+    }
+    public static void setEntityDelDate(IEntityDelDateInfo entityDelDate){
+        entityDelDate.setDelTime(new Date());
     }
 }

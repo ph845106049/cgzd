@@ -8,6 +8,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import com.cgzd.domain.account.entity.IEntityCreateUpdateDate;
 import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -21,7 +22,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Entity
 @Data
 @Table(name="kts_user_edu")
-public class KtsUserEdu {
+public class KtsUserEdu implements IEntityCreateUpdateDate {
     /**
      *
      *
@@ -38,7 +39,7 @@ public class KtsUserEdu {
      * @mbg.generated Tue Feb 08 11:28:53 CST 2022
      */
     @Column(name="user_id")
-    @NotEmpty
+    
     private Integer userId;
 
     /**
@@ -47,7 +48,7 @@ public class KtsUserEdu {
      * @mbg.generated Tue Feb 08 11:28:53 CST 2022
      */
     @Column(name="uuid")
-    @NotEmpty
+    
     private Integer uuid;
 
     /**
@@ -56,7 +57,7 @@ public class KtsUserEdu {
      * @mbg.generated Tue Feb 08 11:28:53 CST 2022
      */
     @Column(name="bureau_id")
-    @NotEmpty
+    
     private Integer bureauId;
 
     /**
@@ -65,7 +66,7 @@ public class KtsUserEdu {
      * @mbg.generated Tue Feb 08 11:28:53 CST 2022
      */
     @Column(name="school_id")
-    @NotEmpty
+    
     private Integer schoolId;
 
     /**
@@ -74,7 +75,7 @@ public class KtsUserEdu {
      * @mbg.generated Tue Feb 08 11:28:53 CST 2022
      */
     @Column(name="grade_id")
-    @NotEmpty
+    
     private Integer gradeId;
 
     /**
@@ -83,7 +84,7 @@ public class KtsUserEdu {
      * @mbg.generated Tue Feb 08 11:28:53 CST 2022
      */
     @Column(name="class_id")
-    @NotEmpty
+    
     private Integer classId;
 
     /**
@@ -103,5 +104,23 @@ public class KtsUserEdu {
      */
     @Column(name="updated_at")
     private Date updatedAt;
+    @Override
+    public void setCreateTime(Date createTime) {
+        this.createdAt=createTime;
+    }
 
+    @Override
+    public Date getCreateTime() {
+        return createdAt;
+    }
+
+    @Override
+    public void setUpdateTime(Date updateTime) {
+        this.updatedAt=updateTime;
+    }
+
+    @Override
+    public Date getUpdateTime() {
+        return updatedAt;
+    }
 }

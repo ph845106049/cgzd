@@ -1,15 +1,15 @@
 package com.cgzd.domain.account.entity.kts;
 
-import java.util.Date;
+import com.cgzd.domain.account.entity.IEntityCreateUpdateDate;
+import lombok.Data;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
-
-import lombok.Data;
-import org.hibernate.validator.constraints.NotEmpty;
+import java.util.Date;
 
 /**
  * Created By MBG-GUI-EXTENSION https://github.com/spawpaw/mybatis-generator-gui-extension
@@ -21,7 +21,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Entity
 @Table(name="kts_user_data")
 @Data
-public class KtsUserData {
+public class KtsUserData implements IEntityCreateUpdateDate {
     /**
      * 业务用户主键
      *
@@ -67,7 +67,7 @@ public class KtsUserData {
      * @mbg.generated Wed Jan 19 11:07:51 CST 2022
      */
     @Column(name="sex")
-    private Boolean sex;
+    private Byte sex;
 
     /**
      * 实名
@@ -251,5 +251,23 @@ public class KtsUserData {
     @Column(name="identity")
  
     private String identity;
+    @Override
+    public void setCreateTime(Date createTime) {
+        this.createdAt=createTime;
+    }
 
+    @Override
+    public Date getCreateTime() {
+        return createdAt;
+    }
+
+    @Override
+    public void setUpdateTime(Date updateTime) {
+        this.updatedAt=updateTime;
+    }
+
+    @Override
+    public Date getUpdateTime() {
+        return updatedAt;
+    }
 }

@@ -8,6 +8,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import com.cgzd.common.market.pojo.entity.IEntityId;
 import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -21,7 +22,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Entity
 @Data
 @Table(name="kts_office")
-public class KtsOffice {
+public class KtsOffice  {
     /**
      *
      *
@@ -39,7 +40,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="pid")
-    @NotEmpty
+    
     private Integer pid;
 
     /**
@@ -49,7 +50,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="name")
-    @NotEmpty
+    
     private String name;
 
     /**
@@ -59,7 +60,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="en_name")
-    @NotEmpty
+    
     private String enName;
 
     /**
@@ -69,7 +70,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="type")
-    @NotEmpty
+    
     private String type;
 
     /**
@@ -79,7 +80,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="status")
-    @NotEmpty
+    
     private Boolean status;
 
     /**
@@ -89,7 +90,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="tree_path")
-    @NotEmpty
+    
     private String treePath;
 
     /**
@@ -99,7 +100,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="level")
-    @NotEmpty
+    
     private Byte level;
 
     /**
@@ -109,7 +110,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="region_code")
-    @NotEmpty
+    
     private Integer regionCode;
 
     /**
@@ -119,7 +120,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="region_tree_path")
-    @NotEmpty
+    
     private String regionTreePath;
 
     /**
@@ -129,7 +130,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="region_tree_name")
-    @NotEmpty
+    
     private String regionTreeName;
 
     /**
@@ -139,7 +140,7 @@ public class KtsOffice {
      * @mbg.generated Tue Feb 08 11:28:15 CST 2022
      */
     @Column(name="created_by")
-    @NotEmpty
+    
     private Integer createdBy;
 
     /**
@@ -159,5 +160,6 @@ public class KtsOffice {
      */
     @Column(name="updated_at")
     private Date updatedAt;
+
 
 }

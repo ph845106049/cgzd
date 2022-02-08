@@ -6,6 +6,7 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import com.cgzd.domain.account.entity.IEntityCreateUpdateDate;
 import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -19,7 +20,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Entity
 @Data
 @Table(name="kts_has_depts")
-public class KtsHasDepts {
+public class KtsHasDepts    {
     /**
      * 主键ID
      *
