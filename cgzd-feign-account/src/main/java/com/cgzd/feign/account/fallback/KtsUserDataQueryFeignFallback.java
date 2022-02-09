@@ -25,7 +25,7 @@ public class KtsUserDataQueryFeignFallback implements FallbackFactory<KtsUserDat
 
     @Override
     public KtsUserDataQueryFeign create(Throwable throwable) {
-        log.error("请求查询教育心理云用户信息-userData错误: {}", throwable.getMessage());
+        log.error("请求查询教育心理云用户信息-userData错误", throwable);
         return new KtsUserDataQueryFeign() {
             @Override
             public BaseResponse<List<ApiKtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(Collection<Integer> uuids) {
