@@ -2,6 +2,7 @@ package com.cgzd.domain.account.controller.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import javax.validation.Valid;
 
 /**
@@ -22,11 +24,13 @@ import javax.validation.Valid;
 @RequestMapping("/account/kts/backend/user")
 public class StudentBackendController {
 
+    @Resource
+    private BackendStudentService backendStudentService;
     //添加
     @PostMapping("/student/add")
-    public BaseResponse<Long> add(@RequestBody @Valid StudentAddParam studentAddParam) {
-
-        return BaseResponse.success(1L);
+    public BaseResponse<Boolean> add(@RequestBody @Valid StudentAddParam studentAddParam) {
+        BaseResponse<Boolean> baseResponse = backendStudentService.add(studentAddParam);
+        return baseResponse;
     }
 
     //搜索

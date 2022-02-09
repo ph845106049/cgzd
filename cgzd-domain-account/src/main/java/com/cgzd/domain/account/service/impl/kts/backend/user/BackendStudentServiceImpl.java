@@ -18,13 +18,11 @@ import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -60,7 +58,7 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         // 添加学生与学校班级关系
         createStudentEdu(userDataId,userId,officeGradeClass);
         // 删除已存在的 学生与班级、年级关系
-        delHashDepts(userDataId);
+     //   delHashDepts(userDataId);
         // 添加学生与班级、年级关系
         createHshDepts(userDataId,officeGradeClass);
         return BaseResponse.success(true);
@@ -127,7 +125,7 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         ktsUserData.setRealname(studentAddParam.getRealName());
         ktsUserData.setAvatar(studentAddParam.getAvatar());
 
-        ktsUserData.setIdcard(studentAddParam.getIdCar());
+        ktsUserData.setIdcard(studentAddParam.getIdCard());
         ktsUserData.setStudentNo(studentAddParam.getStudentNo());
         ktsUserData.setAddress("");
         ktsUserData.setWork("");
