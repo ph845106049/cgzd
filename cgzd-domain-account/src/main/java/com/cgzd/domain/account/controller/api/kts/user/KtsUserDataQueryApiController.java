@@ -1,6 +1,6 @@
 package com.cgzd.domain.account.controller.api.kts.user;
 
-import com.cgzd.common.account.vo.kts.feign.userdata.ApiKtsUserDataBaseInfoVo;
+import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
@@ -25,19 +25,21 @@ import java.util.stream.Collectors;
 public class KtsUserDataQueryApiController {
 
     @GetMapping("/list/userData/baseInfosByUuIds")
-    BaseResponse<List<ApiKtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(@RequestParam("uuids") Collection<Integer> uuids){
+    BaseResponse<List<KtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(@RequestParam("uuids") Collection<Integer> uuids){
         List<Integer> queryUuidsParam = uuids.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
         //todo: mock-data
         if (CollectionUtils.isEmpty(queryUuidsParam)) {
             return BaseResponse.success(new ArrayList<>());
         }
-        List<ApiKtsUserDataBaseInfoVo> dataList = new ArrayList<>(queryUuidsParam.size());
+        List<KtsUserDataBaseInfoVo> dataList = new ArrayList<>(queryUuidsParam.size());
         for (Integer uuid : queryUuidsParam) {
-            ApiKtsUserDataBaseInfoVo userDataBaseInfoVo = new ApiKtsUserDataBaseInfoVo();
+            KtsUserDataBaseInfoVo userDataBaseInfoVo = new KtsUserDataBaseInfoVo();
             userDataBaseInfoVo.setUuid(uuid);
             userDataBaseInfoVo.setNickName(String.format("mock-nickName-%s",uuid));
             userDataBaseInfoVo.setRealName(String.format("mock-realName-%s",uuid));
             userDataBaseInfoVo.setAvatar(String.format("img/mock-avatar-%s.png",uuid));
+            userDataBaseInfoVo.setOfficeId(32);
+            userDataBaseInfoVo.setOfficeTreePath(",27,32,");
             dataList.add(userDataBaseInfoVo);
         }
         return BaseResponse.success(dataList);

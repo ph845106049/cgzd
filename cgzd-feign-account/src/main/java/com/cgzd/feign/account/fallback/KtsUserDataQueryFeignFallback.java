@@ -1,6 +1,6 @@
 package com.cgzd.feign.account.fallback;
 
-import com.cgzd.common.account.vo.kts.feign.userdata.ApiKtsUserDataBaseInfoVo;
+import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.feign.kts.KtsUserDataQueryFeign;
 import feign.hystrix.FallbackFactory;
@@ -28,7 +28,7 @@ public class KtsUserDataQueryFeignFallback implements FallbackFactory<KtsUserDat
         log.error("请求查询教育心理云用户信息-userData错误", throwable);
         return new KtsUserDataQueryFeign() {
             @Override
-            public BaseResponse<List<ApiKtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(Collection<Integer> uuids) {
+            public BaseResponse<List<KtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(Collection<Integer> uuids) {
                 return null;
             }
         };

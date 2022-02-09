@@ -1,6 +1,6 @@
 package com.cgzd.feign.account.feign.kts;
 
-import com.cgzd.common.account.vo.kts.feign.userdata.ApiKtsUserDataBaseInfoVo;
+import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.KtsUserDataQueryFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -18,5 +18,5 @@ import java.util.List;
 @FeignClient(value = "cgzd-account", fallbackFactory = KtsUserDataQueryFeignFallback.class, path = "/account/api/kts/userdata", contextId = "KtsUserDataQueryFeign")
 public interface KtsUserDataQueryFeign {
     @GetMapping("/list/userData/baseInfosByUuIds")
-    BaseResponse<List<ApiKtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(@RequestParam("uuids")Collection<Integer> uuids);
+    BaseResponse<List<KtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(@RequestParam("uuids")Collection<Integer> uuids);
 }

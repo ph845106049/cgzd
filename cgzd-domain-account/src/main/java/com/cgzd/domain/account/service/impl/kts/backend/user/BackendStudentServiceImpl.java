@@ -1,8 +1,11 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
+import cn.hutool.core.collection.ListUtil;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
+import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsHasDepts;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
@@ -14,16 +17,21 @@ import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author wangnan
@@ -85,8 +93,8 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
             ktsHasDepts.setModelId(userDataId.longValue());
             int i = ktsHasDeptsMapper.insertSelective(ktsHasDepts);
         }
-
     }
+
     // 添加学生与学校班级关系
     private void createStudentEdu(Integer userDataId, Integer userId,SchoolDto schoolDto){
         KtsUserEdu ktsUserEdu = new KtsUserEdu();
@@ -99,7 +107,6 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         ktsUserEdu.setClassId(schoolDto.getClasses());
         EntityUtil.setEntityCreateUpdateDate(ktsUserEdu);
         int i = ktsUserEduMapper.insertSelective(ktsUserEdu);
-
     }
     private Integer createUser(StudentAddParam studentAddParam){
         KtsUsers ktsUsers = new KtsUsers();
@@ -184,14 +191,92 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
     /**
      * 查询详情
      *
-     * @param studentAddParam
+     * @param userDataId
      * @return
      */
     @Override
-    public BaseResponse<Long> getDetail(StudentAddParam studentAddParam) {
-        return null;
+    public BaseResponse<StudentDetailVo> getDetail(Integer userDataId) {
+        // userData  头像、姓名、地区、生日、学号、身份证 性别
+        // kts_users:手机号
+        // kts_user_edu 获得学校、年级、班级信息
+        KtsUserData ktsUserData = getUserDataByUuid(userDataId);
+        if (ktsUserData == null) {
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(),"未找到用户信息");
+        }
+        Integer userId = ktsUserData.getUserId();
+        KtsUsers ktsUsers = getUserById(userId);
+        KtsUserEdu ktsUserEdu = getUserEduByUuid(userDataId);
+        StudentDetailVo studentDetailVo = genStudentDetailVo(ktsUsers, ktsUserData, ktsUserEdu);
+        return BaseResponse.success(studentDetailVo);
     }
 
+    private StudentDetailVo genStudentDetailVo(KtsUsers ktsUsers,KtsUserData ktsUserData,KtsUserEdu ktsUserEdu){
+        StudentDetailVo studentDetailVo = new StudentDetailVo();
+        studentDetailVo.setUuid(ktsUserData.getUuid());
+        studentDetailVo.setRealName(ktsUserData.getRealname());
+        studentDetailVo.setGender(ktsUserData.getSex().intValue());
+        studentDetailVo.setPhone(ktsUsers.getPhone());
+        studentDetailVo.setIdCard(ktsUserData.getIdcard());
+        studentDetailVo.setBirthday(ktsUserData.getBirthday());
+        studentDetailVo.setStudentNo(ktsUserData.getStudentNo());
+        if (ktsUserEdu != null) {
+            // 学校、年级、班级
+            SchoolDto schoolDto = new SchoolDto();
+            schoolDto.setSchools(ktsUserEdu.getSchoolId());
+            schoolDto.setClasses(ktsUserEdu.getClassId());
+            schoolDto.setGrades(ktsUserEdu.getGradeId());
+            studentDetailVo.setOfficeGradeClass(schoolDto);
+        }
+
+
+        String regionTreePath = ktsUserData.getRegionTreePath();
+        if (StringUtils.isNotBlank(regionTreePath)) {
+            List<Integer> regionCodes = Arrays.stream(regionTreePath.split(",")).map(NumberUtils::toInt).collect(Collectors.toList());
+            studentDetailVo.setRegionCodes(regionCodes);
+        }
+        studentDetailVo.setAvatar(ktsUserData.getAvatar());
+        return studentDetailVo;
+    }
+    // 获得学生与学校班级关系
+    private KtsUserEdu getUserEduByUuid(Integer uuid) {
+        Example example = new Example(KtsUserEdu.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("uuid", uuid);
+        PageHelper.startPage(1, 1);
+        List<KtsUserEdu> searchResult = ktsUserEduMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUserEdu ktsUserEdu = searchResult.get(0);
+        return ktsUserEdu;
+    }
+
+    private KtsUsers getUserById(Integer userId){
+        Example example = new Example(KtsUsers.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("id", userId);
+        PageHelper.startPage(1, 1);
+        List<KtsUsers> searchResult = ktsUsersMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUsers ktsUsers = searchResult.get(0);
+        return ktsUsers;
+
+    }
+    //获得userData信息
+    private KtsUserData getUserDataByUuid(Integer userDataId){
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("uuid", userDataId);
+        PageHelper.startPage(1, 1);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUserData ktsUserData = searchResult.get(0);
+        return ktsUserData;
+    }
     /**
      * 修改
      *
