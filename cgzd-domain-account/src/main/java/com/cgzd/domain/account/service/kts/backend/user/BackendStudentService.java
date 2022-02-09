@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,15 +37,15 @@ public interface BackendStudentService {
 
     /**
      * 修改
-     * @param studentAddParam
+     * @param studentUpdateParam
      * @return
      */
-     BaseResponse<Long> editDetail(@RequestBody @Valid StudentAddParam studentAddParam) ;
+     BaseResponse<Boolean> editDetail(StudentUpdateParam studentUpdateParam) ;
 
     /**
      * 设置状态
      * @param studentAddParam
      * @return
      */
-     BaseResponse<Long> editStatus(@RequestBody @Valid StudentAddParam studentAddParam) ;
+     BaseResponse<Long> editStatus(StudentAddParam studentAddParam) ;
 }

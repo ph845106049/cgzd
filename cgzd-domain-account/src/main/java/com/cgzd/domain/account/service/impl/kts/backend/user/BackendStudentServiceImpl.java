@@ -1,9 +1,9 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
-import cn.hutool.core.collection.ListUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -28,8 +28,8 @@ import org.springframework.util.CollectionUtils;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -59,6 +59,7 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
     @Transactional(rollbackFor =  Throwable.class )
     public BaseResponse<Boolean> add(StudentAddParam studentAddParam) {
 
+        //todo: 业务合法性检查，例如 手机号是否已存在
         SchoolDto officeGradeClass = studentAddParam.getOfficeGradeClass();
 
         Integer userId = createUser(studentAddParam);
@@ -71,6 +72,7 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         createHshDepts(userDataId,officeGradeClass);
         return BaseResponse.success(true);
     }
+
     private void delHashDepts( Integer userDataId){
         Example example=new Example(KtsHasDepts.class);
         Example.Criteria criteria = example.createCriteria();
@@ -78,7 +80,6 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
                 .andEqualTo("modelId",userDataId)
                 .andEqualTo("modelType",KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
         int i = ktsHasDeptsMapper.deleteByExample(example);
-
     }
 
     // 添加学生与班级、年级关系
@@ -108,6 +109,7 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         EntityUtil.setEntityCreateUpdateDate(ktsUserEdu);
         int i = ktsUserEduMapper.insertSelective(ktsUserEdu);
     }
+
     private Integer createUser(StudentAddParam studentAddParam){
         KtsUsers ktsUsers = new KtsUsers();
         ktsUsers.setPhone(studentAddParam.getPhone());
@@ -173,10 +175,6 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
     //todo: 依赖字典服务 根据code获得信息即可，取数据的tree_name字段
         ktsUserData.setRegionTreeName("北京市|市辖区|东城区");
     }
-    private Integer getRegionsCodeByCode(Integer code){
-        return 110106;
-    }
-
     /**
      * 搜索
      *
@@ -277,17 +275,123 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         KtsUserData ktsUserData = searchResult.get(0);
         return ktsUserData;
     }
+
     /**
      * 修改
      *
-     * @param studentAddParam
+     * @param studentUpdateParam
      * @return
      */
     @Override
-    public BaseResponse<Long> editDetail(StudentAddParam studentAddParam) {
-        return null;
+    @Transactional(rollbackFor =  Throwable.class )
+    public BaseResponse<Boolean> editDetail(StudentUpdateParam studentUpdateParam) {
+        //todo: 合法性检查  手机号是否已存在
+        BaseResponse<Boolean> checkRes = checkEditDetail(studentUpdateParam);
+        if (!checkRes.getData()) {
+            return checkRes;
+        }
+        // userData  头像、姓名、地区、生日、学号、身份证 性别
+        updateUserData(studentUpdateParam);
+        // kts_users:手机号
+        updateUser(studentUpdateParam);
+        // kts_user_edu 获得学校、年级、班级信息， 用uuid 更新 只有一条
+        updateUserEdu(studentUpdateParam);
+        // 学生与年级和班级关系
+        updateHasDepts(studentUpdateParam);
+        return BaseResponse.success(true);
     }
 
+    private void updateHasDepts(StudentUpdateParam studentUpdateParam){
+        Integer uuid = studentUpdateParam.getUuid();
+        SchoolDto officeGradeClass = studentUpdateParam.getOfficeGradeClass();
+        Integer grades = officeGradeClass.getGrades();
+        Integer classes = officeGradeClass.getClasses();
+        List<Integer> deptIdList = Lists.newArrayList(grades,classes);
+
+        Example example = new Example(KtsHasDepts.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria
+                .andEqualTo("modelId", uuid)
+                .andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
+        PageHelper.startPage(1, 2);
+        List<KtsHasDepts> ktsHasDepts = ktsHasDeptsMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(ktsHasDepts)) {
+            //添加操作
+            createHshDepts(uuid,officeGradeClass);
+            return ;
+        }
+        //目前业务场景不应出现下标越界
+        for (int i = 0; i < deptIdList.size(); i++) {
+            Integer deptId = deptIdList.get(i);
+            KtsHasDepts updateData = ktsHasDepts.get(i);
+            updateData.setDeptId(deptId);
+            int updateState = ktsHasDeptsMapper.updateByPrimaryKeySelective(updateData);
+        }
+    }
+    private void updateUserEdu(StudentUpdateParam studentUpdateParam){
+        Integer uuid = studentUpdateParam.getUuid();
+        SchoolDto officeGradeClass = studentUpdateParam.getOfficeGradeClass();
+        Integer schools = officeGradeClass.getSchools();
+        Integer grades = officeGradeClass.getGrades();
+        Integer classes = officeGradeClass.getClasses();
+
+        Example example = new Example(KtsUserEdu.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria
+                .andEqualTo("uuid",uuid);
+        PageHelper.startPage(1, 1);
+        List<KtsUserEdu> searchDataList = ktsUserEduMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchDataList)) {
+            return ;
+        }
+        KtsUserEdu updateData = searchDataList.get(0);
+        updateData.setSchoolId(schools);
+        updateData.setGradeId(grades);
+        updateData.setClassId(classes);
+        EntityUtil.setEntityUpdateDate(updateData);
+        int i = ktsUserEduMapper.updateByPrimaryKeySelective(updateData);
+    }
+
+    private void updateUser(StudentUpdateParam studentUpdateParam){
+        final String phone = studentUpdateParam.getPhone();
+        KtsUserData ktsUserData = getUserDataByUuid(studentUpdateParam.getUuid());
+        Integer userId = ktsUserData.getUserId();
+        KtsUsers ktsUsers = getUserById(userId);
+        if (ktsUsers.getPhone().equals(phone)) {
+            return ;
+        }
+        KtsUsers updateData = new KtsUsers();
+        updateData.setId(userId);
+        updateData.setPhone(phone);
+        EntityUtil.setEntityUpdateDate(updateData);
+
+        int i = ktsUsersMapper.updateByPrimaryKeySelective(updateData);
+    }
+    private void updateUserData(StudentUpdateParam studentUpdateParam) {
+        Integer uuid = studentUpdateParam.getUuid();
+        KtsUserData updateData = new KtsUserData();
+        EntityUtil.setEntityUpdateDate(updateData);
+        updateData.setUuid(uuid);
+        updateData.setSex(studentUpdateParam.getGender().byteValue());
+        updateData.setRealname(studentUpdateParam.getRealName());
+        updateData.setAvatar(studentUpdateParam.getAvatar());
+        updateData.setBirthday(studentUpdateParam.getBirthday());
+//        updateData.setRegionCode();
+//        updateData.setRegionTreePath();
+//        updateData.setRegionTreeName();
+        updateData.setIdcard(studentUpdateParam.getIdCard());
+        updateData.setStudentNo(studentUpdateParam.getStudentNo());
+//        updateData.setOfficeId();
+//        updateData.setOfficeTreePath();
+        fillRegionInfo(updateData, studentUpdateParam);
+        fillOfficeInfo(updateData, studentUpdateParam);
+        int i = ktsUserDataMapper.updateByPrimaryKeySelective(updateData);
+    }
+
+    public BaseResponse<Boolean> checkEditDetail(StudentUpdateParam studentUpdateParam) {
+        //todo: 合法性检查  手机号是否已存在
+        return BaseResponse.success(true);
+    }
     /**
      * 设置状态
      *

@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
@@ -51,8 +52,9 @@ public class StudentBackendController {
 
     //修改
     @PutMapping("/student/edit/detail")
-    public BaseResponse<Long> editDetail(@RequestBody @Valid StudentAddParam studentAddParam) {
-        return BaseResponse.success(1L);
+    public BaseResponse<Boolean> editDetail(@RequestBody @Valid StudentUpdateParam studentUpdateParam) {
+        BaseResponse<Boolean> baseResponse = backendStudentService.editDetail(studentUpdateParam);
+        return baseResponse;
     }
 
     //设置状态
