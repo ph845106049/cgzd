@@ -3,22 +3,26 @@ package com.cgzd.domain.account.service.impl.kts.backend.user;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
+import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsHasDepts;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
+import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
@@ -30,9 +34,10 @@ import org.springframework.util.CollectionUtils;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -50,7 +55,8 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
     private KtsUserDataMapper ktsUserDataMapper;
     @Resource
     private KtsUsersMapper ktsUsersMapper;
-
+    @Resource
+    private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
     /**
      * 添加
      *  {"code":200,"message":"保存成功"}
@@ -184,11 +190,33 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
      * @return
      */
     @Override
-    public BaseResponse<PageResult> query(StudentSearchParam studentSearchParam) {
-        // 地区条件不为空  user_data.region_tree_path
-        // 当班级id不为空时，office_id 和kts_has_depts表
+    public BaseResponse<PageResult<StudentSearchResultDto>> search(StudentSearchParam studentSearchParam) {
 
-        return null;
+        final String source= KtsSourceEnum.STUDENT.getName();
+
+        String regionTreePath = studentSearchParam.genRegionTreePath();
+        Integer classes = studentSearchParam.getClasses();
+        Integer schools = studentSearchParam.getSchools();
+        String keyword = studentSearchParam.getKeyword();
+
+        Integer pageNum = studentSearchParam.getPageNum();
+        Integer pageSize = studentSearchParam.getPageSize();
+        studentSearchParam.setSource(KtsSourceEnum.STUDENT.getName());
+        Page<StudentSearchResultDto> page = PageHelper.startPage(pageNum, pageSize);
+        List<StudentSearchResultDto> searchDataList = new ArrayList<>();
+
+        // 班级id 不为空,
+        if (Objects.nonNull(classes)) {
+            searchDataList = ktsBackendUserSearchMapper.searchUserDataWithUsersAndHasDepts(studentSearchParam);
+        } else {
+            searchDataList =  ktsBackendUserSearchMapper.searchUserDataWithUsers(studentSearchParam);
+        }
+
+        PageResult pageResult = new PageResult();
+        pageResult.setPageDataList(searchDataList);
+        pageResult.setTotal(page.getTotal());
+
+        return BaseResponse.success(pageResult);
     }
 
     /**
@@ -395,6 +423,7 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
 
     public BaseResponse<Boolean> checkEditDetail(StudentUpdateParam studentUpdateParam) {
         //todo: 合法性检查  手机号是否已存在
+
         return BaseResponse.success(true);
     }
     /**

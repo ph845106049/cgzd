@@ -1,8 +1,10 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
+import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
@@ -38,10 +40,10 @@ public class StudentBackendController {
     }
 
     //搜索
-    @PostMapping("/student/query")
-    public BaseResponse<Long> query(@RequestBody @Valid StudentSearchParam studentSearchParam) {
-
-        return BaseResponse.success(1L);
+    @PostMapping("/student/search")
+    public  BaseResponse<PageResult<StudentSearchResultDto>> query(@RequestBody @Valid StudentSearchParam studentSearchParam) {
+        BaseResponse<PageResult<StudentSearchResultDto>> baseResponse = backendStudentService.search(studentSearchParam);
+        return baseResponse;
     }
 
     //查询

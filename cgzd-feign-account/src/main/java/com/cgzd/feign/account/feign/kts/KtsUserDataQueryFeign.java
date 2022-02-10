@@ -17,6 +17,7 @@ import java.util.List;
  */
 @FeignClient(value = "cgzd-account", fallbackFactory = KtsUserDataQueryFeignFallback.class, path = "/account/api/kts/userdata", contextId = "KtsUserDataQueryFeign")
 public interface KtsUserDataQueryFeign {
+
     @GetMapping("/list/userData/baseInfosByUuIds")
     BaseResponse<List<KtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(@RequestParam("uuids")Collection<Integer> uuids);
 }

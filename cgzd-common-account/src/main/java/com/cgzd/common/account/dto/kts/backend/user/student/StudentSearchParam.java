@@ -1,14 +1,14 @@
 package com.cgzd.common.account.dto.kts.backend.user.student;
 
-import com.cgzd.common.account.dto.kts.backend.SchoolDto;
+import cn.hutool.core.collection.CollectionUtil;
 import com.cgzd.common.account.dto.paging.PageBaseParam;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Setter;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-import java.util.Date;
+import javax.validation.constraints.Null;
 import java.util.List;
+import java.util.StringJoiner;
 
 /**
  * @author wangnan
@@ -24,4 +24,21 @@ public class StudentSearchParam extends PageBaseParam {
     private Integer grades;
     //班级
     private  Integer  classes;
+    @Null(message = "前端不能设置regionTreePath参数")
+    @Setter(AccessLevel.PRIVATE)
+    private String regionTreePath;
+    @Null(message = "前端不能设置source参数")
+    private String source;
+
+    public String genRegionTreePath() {
+        if (CollectionUtil.isNotEmpty(regionList)) {
+            StringJoiner stringJoiner = new StringJoiner(",", ",", "");
+            regionList.forEach(id -> {
+                stringJoiner.add(String.valueOf(id));
+            });
+            regionTreePath = stringJoiner.toString();
+            return regionTreePath;
+        }
+        return regionTreePath;
+    }
 }

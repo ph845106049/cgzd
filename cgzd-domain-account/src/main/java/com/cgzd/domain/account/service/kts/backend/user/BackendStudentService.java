@@ -1,14 +1,12 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import org.springframework.web.bind.annotation.RequestBody;
-
-import javax.validation.Valid;
 
 /**
  * 用户管理-学生管理
@@ -28,7 +26,7 @@ public interface BackendStudentService {
      * @param studentSearchParam
      * @return
      */
-     BaseResponse<PageResult> query(StudentSearchParam studentSearchParam) ;
+     BaseResponse<PageResult<StudentSearchResultDto>> search(StudentSearchParam studentSearchParam) ;
 
     /**
      * 查询详情
