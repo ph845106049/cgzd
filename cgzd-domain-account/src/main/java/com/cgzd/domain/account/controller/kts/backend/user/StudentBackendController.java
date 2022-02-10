@@ -1,6 +1,8 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
+import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import lombok.extern.slf4j.Slf4j;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -41,15 +44,17 @@ public class StudentBackendController {
     }
 
     //查询
-    @GetMapping("/student/get/detail")
-    public BaseResponse<Long> getDetail(@RequestBody @Valid StudentAddParam studentAddParam) {
-        return BaseResponse.success(1L);
+    @GetMapping("/student/get/detail/byUuid")
+    public BaseResponse<StudentDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
+        BaseResponse<StudentDetailVo> baseResponse = backendStudentService.getDetail(uuid);
+        return baseResponse;
     }
 
     //修改
     @PutMapping("/student/edit/detail")
-    public BaseResponse<Long> editDetail(@RequestBody @Valid StudentAddParam studentAddParam) {
-        return BaseResponse.success(1L);
+    public BaseResponse<Boolean> editDetail(@RequestBody @Valid StudentUpdateParam studentUpdateParam) {
+        BaseResponse<Boolean> baseResponse = backendStudentService.editDetail(studentUpdateParam);
+        return baseResponse;
     }
 
     //设置状态
