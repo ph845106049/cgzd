@@ -3,7 +3,9 @@ package com.cgzd.domain.account.service.impl.kts.backend.user;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
+import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -178,11 +180,14 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
     /**
      * 搜索
      *
-     * @param studentAddParam
+     * @param studentSearchParam
      * @return
      */
     @Override
-    public BaseResponse<Long> query(StudentAddParam studentAddParam) {
+    public BaseResponse<PageResult> query(StudentSearchParam studentSearchParam) {
+        // 地区条件不为空  user_data.region_tree_path
+        // 当班级id不为空时，office_id 和kts_has_depts表
+
         return null;
     }
 

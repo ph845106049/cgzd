@@ -1,7 +1,9 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
+import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,10 +25,10 @@ public interface BackendStudentService {
 
     /**
      * 搜索
-     * @param studentAddParam
+     * @param studentSearchParam
      * @return
      */
-     BaseResponse<Long> query(StudentAddParam studentAddParam) ;
+     BaseResponse<PageResult> query(StudentSearchParam studentSearchParam) ;
 
     /**
      * 查询详情

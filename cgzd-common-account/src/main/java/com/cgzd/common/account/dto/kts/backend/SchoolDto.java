@@ -19,4 +19,5 @@ public class SchoolDto {
     //年级
     @NotNull(message = "年级id不能为空")
     private Integer grades;
+
 }
