@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * @author : fht
  * @date : 2022/1/19 16:15
- * @description :
+ * @description : CertificateCheckFeignFallback
  */
 @Slf4j
 @Component
