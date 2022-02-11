@@ -43,9 +43,17 @@ public interface BackendStudentService {
      BaseResponse<Boolean> editDetail(StudentUpdateParam studentUpdateParam) ;
 
     /**
-     * 设置状态
-     * @param studentAddParam
+     * 设置状态-激活
+     * @param uuid
      * @return
      */
-     BaseResponse<Long> editStatus(StudentAddParam studentAddParam) ;
+     BaseResponse<Boolean> editStatusEnabled(Integer uuid) ;
+
+    /**
+     * 设置状态-冻结
+     * @param uuid
+     * @return
+     */
+     BaseResponse<Boolean> editStatusDisabled(Integer uuid) ;
+
 }

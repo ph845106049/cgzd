@@ -2,6 +2,8 @@ package com.cgzd.domain.account.service.impl.kts.backend.user;
 
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
+import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
+import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
@@ -11,6 +13,8 @@ import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.component.kts.KtsDeptComponent;
+import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.entity.kts.KtsHasDepts;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
@@ -26,17 +30,19 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -57,6 +63,10 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
     private KtsUsersMapper ktsUsersMapper;
     @Resource
     private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
+    @Resource
+    private KtsOfficeComponent ktsOfficeComponent;
+    @Resource
+    private KtsDeptComponent ktsDeptComponent;
     /**
      * 添加
      *  {"code":200,"message":"保存成功"}
@@ -192,13 +202,7 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
     @Override
     public BaseResponse<PageResult<StudentSearchResultDto>> search(StudentSearchParam studentSearchParam) {
 
-        final String source= KtsSourceEnum.STUDENT.getName();
-
-        String regionTreePath = studentSearchParam.genRegionTreePath();
         Integer classes = studentSearchParam.getClasses();
-        Integer schools = studentSearchParam.getSchools();
-        String keyword = studentSearchParam.getKeyword();
-
         Integer pageNum = studentSearchParam.getPageNum();
         Integer pageSize = studentSearchParam.getPageSize();
         studentSearchParam.setSource(KtsSourceEnum.STUDENT.getName());
@@ -211,12 +215,66 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         } else {
             searchDataList =  ktsBackendUserSearchMapper.searchUserDataWithUsers(studentSearchParam);
         }
+        if (CollectionUtils.isNotEmpty(searchDataList)) {
+            List<Integer> shcoolIds= searchDataList.stream().map(StudentSearchResultDto::getSchoolsId).filter(Objects::nonNull).distinct().collect(Collectors.toList());
+            List<Integer> uuidList = searchDataList.stream().map(StudentSearchResultDto::getUuid).filter(Objects::nonNull).distinct().collect(Collectors.toList());
+            //班级id、年级id  has_dept
+            List<KtsHasDepts> depListForClassWithGrade = getDepListForClassWithGrade(uuidList);
+            if (CollectionUtils.isNotEmpty(depListForClassWithGrade)) {
+                List<Integer> deptIdList = depListForClassWithGrade.stream().map(KtsHasDepts::getDeptId).distinct().collect(Collectors.toList());
+                Map<Long, List<KtsHasDepts>> modelIdGroup = depListForClassWithGrade.stream().collect(Collectors.groupingBy(KtsHasDepts::getModelId));
+                Map<Integer, DeptInfoDto> deptInfoDtoMap = ktsDeptComponent.getDeptInfoMapByIds(deptIdList);
+                Map<Integer, OfficeInfoDto> officeInfoMap = ktsOfficeComponent.getOfficeInfoMapByIds(shcoolIds);
+                searchDataList.forEach(item->{
+                    long uuid = item.getUuid().longValue();
+                    Integer schoolsId = item.getSchoolsId();
+                    List<KtsHasDepts> ktsHasDepts = modelIdGroup.get(uuid);
+                    if (CollectionUtils.isEmpty(ktsHasDepts)) {
+                        return ;
+                    }
+                    for (KtsHasDepts ktsHasDept : ktsHasDepts) {
+                        Integer deptId = ktsHasDept.getDeptId();
+                        DeptInfoDto deptInfoDto = deptInfoDtoMap.get(deptId);
+                        if (deptInfoDto == null) {
+                            continue;
+                        }
+                        String type = deptInfoDto.getType();
+                        String deptName = deptInfoDto.getName();
+                        String remark = deptInfoDto.getNameAlias();
+                        if (KtsDeptComponent.TYPE_CLASS.equals(type)) {
+                            item.setClassesName(deptName);
+                            item.setRemark(remark);
+                        } else if (KtsDeptComponent.TYPE_GRADE.equals(type)) {
+                            item.setGradesName(deptName);
+                        }
+                        OfficeInfoDto officeInfoDto = officeInfoMap.get(schoolsId);
+                        if (Objects.nonNull(officeInfoDto)) {
+                            String name = officeInfoDto.getName();
+                            item.setSchoolsName(name);
+                        }
+                    }
+                });
+            }
+
+        }
 
         PageResult pageResult = new PageResult();
         pageResult.setPageDataList(searchDataList);
         pageResult.setTotal(page.getTotal());
 
         return BaseResponse.success(pageResult);
+    }
+    // 获得班级id、年级id
+    private List<KtsHasDepts> getDepListForClassWithGrade(Collection<Integer> uuidIds) {
+        Example example = new Example(KtsHasDepts.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andIn("modelId", uuidIds);
+        List<KtsHasDepts> ktsHasDepts = ktsHasDeptsMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(ktsHasDepts)) {
+            return new ArrayList<>();
+        }
+
+        return ktsHasDepts;
     }
 
     /**
@@ -426,14 +484,41 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
 
         return BaseResponse.success(true);
     }
+
+    private BaseResponse<Boolean> editStatus(Integer uuid, boolean status) {
+        KtsUserData ktsUserData = getUserDataByUuid(uuid);
+        if (ktsUserData == null) {
+            String warnMsg = String.format("%s用户信息不存在", uuid);
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
+        KtsUserData update = new KtsUserData();
+        update.setUuid(uuid);
+        update.setStatus(status);
+        EntityUtil.setEntityUpdateDate(update);
+        int i = ktsUserDataMapper.updateByPrimaryKeySelective(update);
+        return BaseResponse.success(true);
+    }
+
     /**
-     * 设置状态
+     * 设置状态-激活
      *
-     * @param studentAddParam
+     * @param uuid
      * @return
      */
     @Override
-    public BaseResponse<Long> editStatus(StudentAddParam studentAddParam) {
-        return null;
+    public BaseResponse<Boolean> editStatusEnabled(Integer uuid) {
+
+        return editStatus(uuid, true);
+    }
+
+    /**
+     * 设置状态-冻结
+     *
+     * @param uuid
+     * @return
+     */
+    @Override
+    public BaseResponse<Boolean> editStatusDisabled(Integer uuid) {
+        return editStatus(uuid, false);
     }
 }
