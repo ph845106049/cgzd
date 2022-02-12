@@ -610,6 +610,7 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
             List<KtsUsers> usersListForPhone = getUsersListByPhone(phoneCollect);
             existPhoneSet = usersListForPhone.stream().map(KtsUsers::getPhone).collect(Collectors.toSet());
         }
+
         if (CollectionUtils.isNotEmpty(idCardCollect)) {
             List<KtsUsers> usersListForIdCard = getUsersListByIdCard(idCardCollect);
             existIdCardSet = usersListForIdCard.stream().map(KtsUsers::getPhone).collect(Collectors.toSet());
@@ -773,7 +774,7 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         }
         //检查字段
         CheckInfo<StudentExcelImportParam> filedCheckInfo = checkImportExcelField(importParams);
-        List<ImportErrorRecord<StudentExcelImportParam>> importErrorRecords = filedCheckInfo.getErrorRecordList();
+        List<ImportErrorRecord<StudentExcelImportParam>> importFieldErrorRecords = filedCheckInfo.getErrorRecordList();
         if (filedCheckInfo.isFail()) {
             String failMsg = filedCheckInfo.getFailMsg();
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(),failMsg);
@@ -782,51 +783,75 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         List<StudentExcelImportParam> passList = filedCheckInfo.getValidList();
         //全都没有通过字段信息检查
         if (CollectionUtils.isEmpty(passList)) {
-            progressSaveErrorRecordInfo(filedCheckInfo,importResultData,officeId);
+                progressSaveErrorRecordInfo(filedCheckInfo.getErrorRecordList(),importResultData,officeId);
             return BaseResponse.success(importResultData);
         }
         //验证待导入的数据有效性
         CheckInfo<StudentExcelImportParam> dataCheckInfo = checkImportExcelData(passList, officeId);
         List<StudentExcelImportParam> validList = dataCheckInfo.getValidList();
+        List<ImportErrorRecord<StudentExcelImportParam>> importDataErrorRecords = dataCheckInfo.getErrorRecordList();
+        KtsDeptComponent.DeptInfoSearcher searcherGraderWithClass = ktsDeptComponent.genDeptInfoSearcherGraderWithClassBySchoolId(officeId);
         for (int i = 0; i < validList.size(); i++) {
             StudentExcelImportParam studentExcelImportParam = validList.get(i);
-            Integer schoolsId = studentExcelImportParam.getSchoolsId();
             String classesName = studentExcelImportParam.getClassesName();
             String gradesName = studentExcelImportParam.getGradesName();
-
-            String realName = studentExcelImportParam.getRealName();
+            DeptInfoDto classesDeptInfo = searcherGraderWithClass.getClassesByGradeNameAndClassName(gradesName, classesName);
+            Integer classId = classesDeptInfo.getId();
+            DeptInfoDto gradeDeptInfo = searcherGraderWithClass.getGradeByGradeName(gradesName);
+            Integer gradeId=gradeDeptInfo.getId();
             String gender = studentExcelImportParam.getGender();
-            GenderTypeEnum genderTypeEnum = GenderUtil.getGenderByChineseName(gender, true);
-            Date birthday = studentExcelImportParam.getBirthday();
-            String idCard = studentExcelImportParam.getIdCard();
-            String studentNo = studentExcelImportParam.getStudentNo();
 
-            // 证件号检查 是否存在
-            // 手机号检查 是否存在
-            // GenderTypeEnum GenderUtil
+            //todo: 导入数据处理
+            StudentAddParam addParam = convertStudentAddParam(studentExcelImportParam, gradeId, classId);
+            self.add(addParam);
         }
 
-        //处理错误信息
-//        if (checkInfo.isContainErrorRecord()) {
-//            //保存错误信息到redis中
-//            List<String> errorRecordList = importErrorRecords.stream().map(ImportErrorRecord::getErrorInfo).collect(Collectors.toList());
-//            importResultData.setErrorRecordList(errorRecordList);
-//            String recordStoreKey = saveErrorRecordInfoToRedis(importErrorRecords, userId);
-//            importResultData.setDownloadErrorInfoKey(recordStoreKey);
-//        }
+        if (dataCheckInfo.isContainErrorRecord()) {
+            List<ImportErrorRecord<StudentExcelImportParam>> mergeErrorRecordList = new ArrayList<>(200);
+            mergeErrorRecordList.addAll(importFieldErrorRecords);
+            mergeErrorRecordList.addAll(importDataErrorRecords);
+            progressSaveErrorRecordInfo(mergeErrorRecordList,importResultData,officeId);
+        }
 
-        return null;
+        return BaseResponse.success(importResultData);
     }
-    private void progressSaveErrorRecordInfo(CheckInfo<StudentExcelImportParam> checkInfo,ImportResultData importResultData,Integer userId){
 
-        if (checkInfo.isContainErrorRecord()) {
-            List<ImportErrorRecord<StudentExcelImportParam>> importErrorRecords = checkInfo.getErrorRecordList();
+    private StudentAddParam convertStudentAddParam(StudentExcelImportParam studentExcelImportParam,Integer grandeId,Integer classesId){
+        Integer schoolsId = studentExcelImportParam.getSchoolsId();
+
+        String realName = studentExcelImportParam.getRealName();
+        String gender = studentExcelImportParam.getGender();
+        String phone = studentExcelImportParam.getPhone();
+        GenderTypeEnum genderTypeEnum = GenderUtil.getGenderByChineseName(gender, true);
+        Date birthday = studentExcelImportParam.getBirthday();
+        String idCard = studentExcelImportParam.getIdCard();
+        String studentNo = studentExcelImportParam.getStudentNo();
+
+        SchoolDto schoolDto = new SchoolDto();
+        schoolDto.setSchools(schoolsId);
+        schoolDto.setClasses(classesId);
+        schoolDto.setGrades(grandeId);
+
+        StudentAddParam addParam = new StudentAddParam();
+        addParam.setRealName(realName);
+        addParam.setIdCard(idCard);
+        addParam.setBirthday(birthday);
+        addParam.setGender(genderTypeEnum.getCode());
+        if (StringUtils.isNotBlank(phone)) {
+            addParam.setPhone(phone);
+        }
+        addParam.setStudentNo(studentNo);
+        addParam.setOfficeGradeClass(schoolDto);
+        addParam.setAvatar("");
+
+        return addParam;
+    }
+    private void progressSaveErrorRecordInfo(List<ImportErrorRecord<StudentExcelImportParam>> importErrorRecords,ImportResultData importResultData,Integer userId){
             //保存错误信息到redis中
             List<String> errorRecordList = importErrorRecords.stream().map(ImportErrorRecord::getErrorInfo).collect(Collectors.toList());
             importResultData.setErrorRecordList(errorRecordList);
             String recordStoreKey = saveErrorRecordInfoToRedis(importErrorRecords, userId);
             importResultData.setDownloadErrorInfoKey(recordStoreKey);
-        }
     }
 
     private String saveErrorRecordInfoToRedis(List<ImportErrorRecord<StudentExcelImportParam>> importErrorRecords, Integer userId) {
