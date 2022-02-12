@@ -1,7 +1,9 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
@@ -12,6 +14,11 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -20,10 +27,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 用户管理->学生观念里
@@ -34,9 +43,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/account/kts/backend/user")
 public class StudentBackendController {
-
     @Resource
     private BackendStudentService backendStudentService;
+
     //添加
     @PostMapping("/student/add")
     public BaseResponse<Boolean> add(@RequestBody @Valid StudentAddParam studentAddParam) {
@@ -63,7 +72,6 @@ public class StudentBackendController {
 
             baseResponse.setData(pageResult);
         }
-
         return baseResponse;
     }
 
@@ -118,5 +126,10 @@ public class StudentBackendController {
     public BaseResponse<Boolean> editStatusDisabled(@Param("uuid") Integer uuid) {
         BaseResponse<Boolean> baseResponse = backendStudentService.editStatusDisabled(uuid);
         return baseResponse;
+    }
+    // 批量导入
+    @PostMapping("/student/import/excel")
+    public BaseResponse<List<String>> batchCreateForImportExcel(@RequestBody @Valid List<StudentExcelImportParam> importParams) {
+        return null;
     }
 }

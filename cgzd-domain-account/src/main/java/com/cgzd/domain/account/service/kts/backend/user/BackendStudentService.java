@@ -1,12 +1,18 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
+import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import javax.validation.Valid;
+import java.util.List;
 
 /**
  * 用户管理-学生管理
@@ -56,4 +62,11 @@ public interface BackendStudentService {
      */
      BaseResponse<Boolean> editStatusDisabled(Integer uuid) ;
 
+    /**
+     * 批量导入学生
+     * @param importParams
+     * @param  userId 登录用户Id
+     * @return
+     */
+    BaseResponse<ImportResultData> batchCreateForImportExcel(List<StudentExcelImportParam> importParams, Integer userId);
 }

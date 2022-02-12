@@ -1,18 +1,24 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
+import cn.hutool.core.lang.UUID;
+import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.Enum.dictionary.GenderTypeEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
 import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
+import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.component.RedisComponent;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.entity.kts.KtsHasDepts;
@@ -26,9 +32,11 @@ import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.cgzd.domain.account.util.GenderUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -41,9 +49,14 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.StringJoiner;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -67,6 +80,29 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
     private KtsOfficeComponent ktsOfficeComponent;
     @Resource
     private KtsDeptComponent ktsDeptComponent;
+    @Resource
+    private RedisComponent redisComponent;
+    @Resource
+    private BackendStudentService self;
+
+    @Data
+    private static class ImportErrorRecord<E>{
+        private E target ;
+        private String errorInfo;
+    }
+    @Data
+    private  static  class CheckInfo<E>{
+        private List<ImportErrorRecord<E>> errorRecordList = new ArrayList<>();
+        private List<StudentExcelImportParam> validList;
+        private  boolean isFail;
+        private String failMsg ;
+        public boolean isContainErrorRecord(){
+            return CollectionUtils.isNotEmpty(errorRecordList);
+        }
+    }
+
+
+
     /**
      * 添加
      *  {"code":200,"message":"保存成功"}
@@ -91,17 +127,17 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         return BaseResponse.success(true);
     }
 
-    private void delHashDepts( Integer userDataId){
-        Example example=new Example(KtsHasDepts.class);
+    private void delHashDepts(Integer userDataId) {
+        Example example = new Example(KtsHasDepts.class);
         Example.Criteria criteria = example.createCriteria();
         criteria
-                .andEqualTo("modelId",userDataId)
-                .andEqualTo("modelType",KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
+                .andEqualTo("modelId", userDataId)
+                .andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
         int i = ktsHasDeptsMapper.deleteByExample(example);
     }
 
     // 添加学生与班级、年级关系
-    private void createHshDepts( Integer userDataId,SchoolDto schoolDto){
+    private void createHshDepts(Integer userDataId, SchoolDto schoolDto) {
         Integer classes = schoolDto.getClasses();
         Integer grades = schoolDto.getGrades();
         List<Integer> deptIds = Lists.newArrayList(classes, grades);
@@ -367,6 +403,30 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
         return ktsUserData;
     }
 
+    private List<KtsUsers> getUsersListByIdCard(Collection<String> idCards){
+        Example example = new Example(KtsUsers.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andIn("idcard", idCards)
+                .andIsNull("deletedAt");;
+        List<KtsUsers> searchResult = ktsUsersMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return new ArrayList<>();
+        }
+        return searchResult;
+    }
+
+    private List<KtsUsers> getUsersListByPhone(Collection<String> phones){
+        Example example = new Example(KtsUsers.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria
+                .andIn("phone", phones)
+                .andIsNull("deletedAt");
+        List<KtsUsers> searchResult = ktsUsersMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return new ArrayList<>();
+        }
+        return searchResult;
+    }
     /**
      * 修改
      *
@@ -507,7 +567,6 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
      */
     @Override
     public BaseResponse<Boolean> editStatusEnabled(Integer uuid) {
-
         return editStatus(uuid, true);
     }
 
@@ -521,4 +580,261 @@ public class BackendStudentServiceImpl  implements BackendStudentService {
     public BaseResponse<Boolean> editStatusDisabled(Integer uuid) {
         return editStatus(uuid, false);
     }
+
+
+
+    /**
+     * 核实待导入数据的有效性
+     * @param passList
+     * @return
+     */
+    private CheckInfo<StudentExcelImportParam> checkImportExcelData(List<StudentExcelImportParam> passList,Integer officeId) {
+        //
+        CheckInfo<StudentExcelImportParam> checkInfo = new CheckInfo();
+        List<StudentExcelImportParam> validList = new ArrayList<>(passList.size());
+        List<ImportErrorRecord<StudentExcelImportParam>> errorRecordList = new ArrayList<>(100);
+//        StudentExcelImportParam studentExcelImportParam1 = passList.get(0);
+//        Integer schoolsId = studentExcelImportParam1.getSchoolsId();
+        //班级、年级所搜器
+        KtsDeptComponent.DeptInfoSearcher searcherGraderWithClass = ktsDeptComponent.genDeptInfoSearcherGraderWithClassBySchoolId(officeId);
+        //核实手机号 和证件号
+        List<String> idCardCollect = passList.stream().map(StudentExcelImportParam::getIdCard).collect(Collectors.toList());
+
+        List<String> phoneCollect = passList.stream().map(StudentExcelImportParam::getPhone).filter(StringUtils::isNotEmpty).collect(Collectors.toList());
+
+        Set<String> existPhoneSet = new HashSet<>();
+        Set<String> existIdCardSet = new HashSet<>();
+
+
+        if (CollectionUtils.isNotEmpty(phoneCollect)) {
+            List<KtsUsers> usersListForPhone = getUsersListByPhone(phoneCollect);
+            existPhoneSet = usersListForPhone.stream().map(KtsUsers::getPhone).collect(Collectors.toSet());
+        }
+        if (CollectionUtils.isNotEmpty(idCardCollect)) {
+            List<KtsUsers> usersListForIdCard = getUsersListByIdCard(idCardCollect);
+            existIdCardSet = usersListForIdCard.stream().map(KtsUsers::getPhone).collect(Collectors.toSet());
+        }
+
+
+        for (int i = 0; i < passList.size(); i++) {
+            StringJoiner errorMsg = new StringJoiner(";");
+            boolean isWarn = false;
+            StudentExcelImportParam studentExcelImportParam = passList.get(i);
+            String classesName = studentExcelImportParam.getClassesName();
+            String gradesName = studentExcelImportParam.getGradesName();
+            String phone = studentExcelImportParam.getPhone();
+            String idCard = studentExcelImportParam.getIdCard();
+
+            //手机号验证
+            if (existPhoneSet.contains(phone)) {
+                errorMsg.add(String.format("手机号[%s]已存在",gradesName));
+                isWarn = true;
+            }
+
+            //身份证验证
+            if (existIdCardSet.contains(idCard)) {
+                errorMsg.add(String.format("身份证号[%s]已存在",gradesName));
+                isWarn = true;
+            }
+
+            DeptInfoDto gradeDeptInfo = searcherGraderWithClass.getGradeByGradeName(gradesName);
+            if (Objects.isNull(gradeDeptInfo)) {
+                errorMsg.add(String.format("年级[%s]不存在",gradesName));
+                isWarn = true;
+            }
+
+            DeptInfoDto classDeptInfo = searcherGraderWithClass.getClassesByGradeNameAndClassName(gradesName, classesName);
+            if (Objects.isNull(classDeptInfo)) {
+                errorMsg.add(String.format("班级[%s]不存在",classesName));
+                isWarn = true;
+            }
+            //排除不符合条件的数据
+            if (isWarn) {
+                ImportErrorRecord errorRecord = new ImportErrorRecord();
+                errorRecord.setTarget(studentExcelImportParam);
+                errorRecord.setErrorInfo(errorMsg.toString());
+                errorRecordList.add(errorRecord);
+            } else {
+                validList.add(studentExcelImportParam);
+            }
+        }
+
+        checkInfo.setErrorRecordList(errorRecordList);
+        checkInfo.setValidList(validList);
+        return checkInfo;
+    }
+
+    /**
+     * 检查导入数据的字段
+     * @param importParams
+     * @return
+     */
+    private CheckInfo<StudentExcelImportParam> checkImportExcelField(List<StudentExcelImportParam> importParams){
+        List<StudentExcelImportParam> passList = new ArrayList<>(importParams.size());
+        List<ImportErrorRecord<StudentExcelImportParam>> errorRecordList = new ArrayList<>(100);
+        Set<String> phoneRepeatSet = new HashSet<>();
+        Set<String> studentNoRepeatSet = new HashSet<>();
+        Set<String> idCardRepeatSet = new HashSet<>();
+        CheckInfo<StudentExcelImportParam> checkInfo = new CheckInfo();
+        for (int i = 0; i < importParams.size(); i++) {
+            int index=i+1;
+            StudentExcelImportParam importParam = importParams.get(i);
+            String realName = StringUtils.trim(importParam.getRealName());
+            String phone = StringUtils.trim(importParam.getPhone());
+            String idCard = StringUtils.trim(importParam.getIdCard());
+            String studentNo = StringUtils.trim(importParam.getStudentNo());
+            Integer schoolsId = importParam.getSchoolsId();
+            String prefixText = String.format("第%s行",index);
+            StringJoiner errorMsg = new StringJoiner(";",prefixText,";");
+            boolean isWarn = false;
+            //学生姓名检查
+            if (StringUtils.isEmpty(realName)) {
+                isWarn = true;
+                errorMsg.add(String.format("学生姓名不能为空"));
+            }
+
+            //手机号检查
+            if (StringUtils.isNotBlank(phone) && phoneRepeatSet.contains(phone)) {
+                isWarn = true;
+                errorMsg.add(String.format("excel中手机号重复"));
+            } else if (phone.length() != 11) {
+                isWarn = true;
+                errorMsg.add(String.format("手机号格式不正确"));
+            } else {
+                phoneRepeatSet.add(phone);
+            }
+
+            //身份证检查
+            if (StringUtils.isEmpty(idCard)) {
+                isWarn=true;
+                errorMsg.add(String.format("证件号为空"));
+            } else{
+                if (idCardRepeatSet.contains(idCard)) {
+                    isWarn = true;
+                    errorMsg.add(String.format("excel中身份证重复"));
+                } else {
+                    idCardRepeatSet.add(idCard);
+                }
+            }
+            // 学号检查
+            if (StringUtils.isEmpty(studentNo)) {
+                isWarn=true;
+                errorMsg.add(String.format("学号为空"));
+            }else{
+                if (studentNoRepeatSet.contains(studentNo)) {
+                    isWarn = true;
+                    errorMsg.add(String.format("excel中学号重复"));
+                } else {
+                    studentNoRepeatSet.add(studentNo);
+                }
+            }
+            //学校id检查
+            if (Objects.nonNull(schoolsId)) {
+                checkInfo.setFail(true);
+                String failMsg = prefixText.concat("学校id为空");
+                checkInfo.setFailMsg(failMsg);
+                break;
+            }
+            if (isWarn) {
+                ImportErrorRecord errorRecord = new ImportErrorRecord();
+                errorRecord.setTarget(importParam);
+                errorRecord.setErrorInfo(errorMsg.toString());
+                errorRecordList.add(errorRecord);
+            }else{
+                passList.add(importParam);
+            }
+        }
+
+        checkInfo.setErrorRecordList(errorRecordList);
+        checkInfo.setValidList(passList);
+        return checkInfo;
+    }
+
+
+    /**
+     * 批量导入学生
+     *
+     * @param importParams
+     * @param  userId
+     * @return
+     */
+    @Override
+    public BaseResponse<ImportResultData> batchCreateForImportExcel(List<StudentExcelImportParam> importParams, Integer userId) {
+        ImportResultData importResultData = new ImportResultData();
+        KtsUsers ktsUsers = getUserById(userId);
+        Integer officeId = ktsUsers.getOfficeId();
+        if (officeId == null || officeId < 1) {
+            String warnMsg = "当前用户未绑定学校信息";
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(),warnMsg);
+        }
+        if (CollectionUtils.isEmpty(importParams)) {
+            String warnMsg = "参数数据为空";
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(),warnMsg);
+        }
+        //检查字段
+        CheckInfo<StudentExcelImportParam> filedCheckInfo = checkImportExcelField(importParams);
+        List<ImportErrorRecord<StudentExcelImportParam>> importErrorRecords = filedCheckInfo.getErrorRecordList();
+        if (filedCheckInfo.isFail()) {
+            String failMsg = filedCheckInfo.getFailMsg();
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(),failMsg);
+        }
+        //处理数据
+        List<StudentExcelImportParam> passList = filedCheckInfo.getValidList();
+        //全都没有通过字段信息检查
+        if (CollectionUtils.isEmpty(passList)) {
+            progressSaveErrorRecordInfo(filedCheckInfo,importResultData,officeId);
+            return BaseResponse.success(importResultData);
+        }
+        //验证待导入的数据有效性
+        CheckInfo<StudentExcelImportParam> dataCheckInfo = checkImportExcelData(passList, officeId);
+        List<StudentExcelImportParam> validList = dataCheckInfo.getValidList();
+        for (int i = 0; i < validList.size(); i++) {
+            StudentExcelImportParam studentExcelImportParam = validList.get(i);
+            Integer schoolsId = studentExcelImportParam.getSchoolsId();
+            String classesName = studentExcelImportParam.getClassesName();
+            String gradesName = studentExcelImportParam.getGradesName();
+
+            String realName = studentExcelImportParam.getRealName();
+            String gender = studentExcelImportParam.getGender();
+            GenderTypeEnum genderTypeEnum = GenderUtil.getGenderByChineseName(gender, true);
+            Date birthday = studentExcelImportParam.getBirthday();
+            String idCard = studentExcelImportParam.getIdCard();
+            String studentNo = studentExcelImportParam.getStudentNo();
+
+            // 证件号检查 是否存在
+            // 手机号检查 是否存在
+            // GenderTypeEnum GenderUtil
+        }
+
+        //处理错误信息
+//        if (checkInfo.isContainErrorRecord()) {
+//            //保存错误信息到redis中
+//            List<String> errorRecordList = importErrorRecords.stream().map(ImportErrorRecord::getErrorInfo).collect(Collectors.toList());
+//            importResultData.setErrorRecordList(errorRecordList);
+//            String recordStoreKey = saveErrorRecordInfoToRedis(importErrorRecords, userId);
+//            importResultData.setDownloadErrorInfoKey(recordStoreKey);
+//        }
+
+        return null;
+    }
+    private void progressSaveErrorRecordInfo(CheckInfo<StudentExcelImportParam> checkInfo,ImportResultData importResultData,Integer userId){
+
+        if (checkInfo.isContainErrorRecord()) {
+            List<ImportErrorRecord<StudentExcelImportParam>> importErrorRecords = checkInfo.getErrorRecordList();
+            //保存错误信息到redis中
+            List<String> errorRecordList = importErrorRecords.stream().map(ImportErrorRecord::getErrorInfo).collect(Collectors.toList());
+            importResultData.setErrorRecordList(errorRecordList);
+            String recordStoreKey = saveErrorRecordInfoToRedis(importErrorRecords, userId);
+            importResultData.setDownloadErrorInfoKey(recordStoreKey);
+        }
+    }
+
+    private String saveErrorRecordInfoToRedis(List<ImportErrorRecord<StudentExcelImportParam>> importErrorRecords, Integer userId) {
+        String recordJson = JSONUtil.toJsonStr(importErrorRecords);
+        String key = String.format("%s-%s-%s", System.currentTimeMillis(), UUID.randomUUID(true).getMostSignificantBits(), userId);
+        //后面优化到set中
+        redisComponent.setKeyStringValue(key,recordJson,1, TimeUnit.HOURS);
+        return key;
+    }
+
 }

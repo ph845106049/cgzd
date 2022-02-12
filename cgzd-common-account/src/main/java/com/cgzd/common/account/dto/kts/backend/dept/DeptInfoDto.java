@@ -2,6 +2,9 @@ package com.cgzd.common.account.dto.kts.backend.dept;
 
 import lombok.Data;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * @author wangnan
  * @create 2022/2/11
@@ -12,4 +15,5 @@ public class DeptInfoDto {
     private String name ;
     private String type;
     private String nameAlias;
+    private List<DeptInfoDto> childer=new ArrayList<>();
 }
