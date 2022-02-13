@@ -1,14 +1,21 @@
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.UUID;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.client.utils.JSONUtils;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.util.JsonUtils;
 import com.cgzd.domain.account.util.excel.ExcelData;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import com.google.common.collect.Lists;
 import org.junit.Test;
 
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,7 +32,7 @@ public class TestCommons {
         StringJoiner warnMsg = new StringJoiner(";",String.format("第%s行",1),";");
         System.out.println(warnMsg.length());
         System.out.println(UUID.randomUUID(true).toString());
-        System.out.println(JsonUtils.writeString(new StudentExcelImportParam()));
+        System.out.println(JsonUtils.writeString(new StudentSearchParam()));
         LinkedHashMap linkedHashMap = new LinkedHashMap();
         System.out.println(linkedHashMap.keySet().getClass());
     }
@@ -46,6 +53,36 @@ public class TestCommons {
         try (FileOutputStream outputStream = new FileOutputStream("H:\\temp\\download-excel.xlsx");) {
 
             ExportExcelUtils.exportExcel(data, outputStream);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    @Test
+    public void testParseJson(){
+        try (FileInputStream fileInputStream=new FileInputStream("h:/temp/php_telescope.json");){
+            String json = IoUtil.read(fileInputStream, Charset.forName("utf-8"));
+            JSONObject jsonObject = JSONUtil.parseObj(json);
+            JSONArray batchArray = jsonObject.getJSONArray("batch");
+            for (int i = batchArray.size() - 1; i >= 0; i--) {
+
+                JSONObject jsonObj = (JSONObject)batchArray.get(i);
+                JSONObject content = jsonObj.getJSONObject("content");
+                Object sql = content.get("sql");
+                if (sql != null) {
+                    System.out.println(sql);
+                }
+            }
+//            batchArray.forEach(item->{
+//                JSONObject jsonObj = (JSONObject)item;
+//                JSONObject content = jsonObj.getJSONObject("content");
+//                Object sql = content.get("sql");
+//                if (sql != null) {
+//                    System.out.println(sql);
+//                }
+//            });
+
         } catch (Exception e) {
             e.printStackTrace();
         }
