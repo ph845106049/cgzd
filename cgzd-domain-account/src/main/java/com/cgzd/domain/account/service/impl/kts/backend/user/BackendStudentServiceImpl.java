@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
+import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
@@ -9,8 +10,8 @@ import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
 import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
@@ -31,8 +32,11 @@ import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
+import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.GenderUtil;
+import com.cgzd.domain.account.util.excel.ExcelData;
+import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
@@ -45,18 +49,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tk.mybatis.mapper.entity.Example;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -84,6 +93,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     private RedisComponent redisComponent;
     @Resource
     private BackendStudentService self;
+    private LinkedHashMap<String, Function<ImportErrorRecord<StudentExcelImportParam>,String>> downloadExcelFieldLinkedMapping = new LinkedHashMap<>();
+    private List<String> downloadExcelTitleNameList = new ArrayList<>();
 
     @Data
     private static class ImportErrorRecord<E> {
@@ -103,7 +114,29 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         }
     }
 
+    private final String EXCEL_DOWNLOAD_TITLE_STUDENT_NAME = "姓名";
+    private final String EXCEL_DOWNLOAD_TITLE_GENDER = "性别";
+    private final String EXCEL_DOWNLOAD_TITLE_PHONE = "手机号";
+    private final String EXCEL_DOWNLOAD_TITLE_ID_CARD = "身份证号";
+    private final String EXCEL_DOWNLOAD_TITLE_BIRTHDAY = "出生日期";
+    private final String EXCEL_DOWNLOAD_TITLE_STUDENT_NO = "学号";
+    private final String EXCEL_DOWNLOAD_TITLE_GRADE_NAME = "年级";
+    private final String EXCEL_DOWNLOAD_TITLE_CLASS_NAME = "班级";
+    private final String EXCEL_DOWNLOAD_TITLE_ERROR_INFO = "错误信息";
 
+    @PostConstruct
+    public void init(){
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_STUDENT_NAME,(t)->t.getTarget().getRealName());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_GENDER,(t)->t.getTarget().getGender());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_PHONE,(t)->t.getTarget().getPhone());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_ID_CARD,(t)->t.getTarget().getIdCard());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_BIRTHDAY,(t)->t.getTarget().getBirthday());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_STUDENT_NO,(t)->t.getTarget().getStudentNo());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_GRADE_NAME,(t)->t.getTarget().getGradesName());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_CLASS_NAME,(t)->t.getTarget().getClassesName());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_ERROR_INFO,(t)->t.getErrorInfo());
+        downloadExcelTitleNameList = downloadExcelFieldLinkedMapping.keySet().stream().collect(Collectors.toList());
+    }
     /**
      * 添加
      * {"code":200,"message":"保存成功"}
@@ -828,6 +861,36 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         return BaseResponse.success(importResultData);
     }
 
+    @Override
+    public void downloadImportErrorInfoExcel(OutputStream outputStream,String downloadKey, Integer userId) throws Exception {
+
+        Set<String> titles = downloadExcelFieldLinkedMapping.keySet();
+        ExcelData data = new ExcelData();
+        data.setTitles(downloadExcelTitleNameList);
+        data.setName("错误信息");
+
+        String keyStringValue = redisComponent.getKeyStringValue(downloadKey);
+        if (StringUtils.isNotBlank(keyStringValue)) {
+            List<ImportErrorRecord<StudentExcelImportParam>> errorRecordList=     JSONUtil.toBean(keyStringValue, new TypeReference<List<ImportErrorRecord<StudentExcelImportParam>>>() {
+            },false);
+            if(CollectionUtils.isNotEmpty(errorRecordList)){
+                List<List<Object>> rows = new ArrayList<>(100);
+                data.setRows(rows);
+                for (ImportErrorRecord<StudentExcelImportParam> record : errorRecordList) {
+                    List cellData = new ArrayList<>(10);
+                    titles.forEach(title -> {
+                        Function<ImportErrorRecord<StudentExcelImportParam>, String> fn = downloadExcelFieldLinkedMapping.get(title);
+                        String filedName = fn.apply(record);
+                        cellData.add(filedName);
+                    });
+                    rows.add(cellData);
+                }
+
+            }
+        }
+        ExportExcelUtils.exportExcel(data, outputStream);
+    }
+
     private StudentAddParam convertStudentAddParam(StudentExcelImportParam studentExcelImportParam, Integer grandeId, Integer classesId) {
         Integer schoolsId = studentExcelImportParam.getSchoolsId();
 
@@ -835,7 +898,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         String gender = studentExcelImportParam.getGender();
         String phone = studentExcelImportParam.getPhone();
         GenderTypeEnum genderTypeEnum = GenderUtil.getGenderByChineseName(gender, true);
-        Date birthday = studentExcelImportParam.getBirthday();
+        String birthdayParam = studentExcelImportParam.getBirthday();
+        Date birthdayDate = DateUtil.parseStrToDate(birthdayParam, DateUtil.DATE_FORMAT_YYYYMMDD);;
         String idCard = studentExcelImportParam.getIdCard();
         String studentNo = studentExcelImportParam.getStudentNo();
 
@@ -847,7 +911,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         StudentAddParam addParam = new StudentAddParam();
         addParam.setRealName(realName);
         addParam.setIdCard(idCard);
-        addParam.setBirthday(birthday);
+        addParam.setBirthday(birthdayDate);
         addParam.setGender(genderTypeEnum.getCode());
         if (StringUtils.isNotBlank(phone)) {
             addParam.setPhone(phone);

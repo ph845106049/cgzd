@@ -14,6 +14,8 @@ import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
+import com.cgzd.domain.account.util.DateUtil;
+import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,11 +31,16 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.resource.HttpResource;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -137,5 +144,22 @@ public class StudentBackendController {
                                                                     @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId) {
         BaseResponse<ImportResultData> importResultDataBaseResponse = backendStudentService.batchCreateForImportExcel(importParams,backendLoginUserId);
         return importResultDataBaseResponse;
+    }
+    @GetMapping("/student/download/import-errorInfo")
+    public void batchCreateForImportExcel(@RequestParam("downloadKey") String downloadKey,
+                                                                    @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId, HttpServletResponse httpResource) {
+
+        BaseResponse<ImportResultData> importResultDataBaseResponse = null;
+        try {
+            String fileName =String.format("学生批量导入错误信息-%s.%s", DateUtil.parseDateToStr(new Date(),DateUtil.DATE_TIME_FORMAT_YYYYMMDDHHMISSSSS),ExportExcelUtils.EXCEL_TYPE_NAME);
+            httpResource.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            // 下载文件的默认名称
+            httpResource.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "utf-8"));
+
+            ServletOutputStream outputStream = httpResource.getOutputStream();
+             backendStudentService.downloadImportErrorInfoExcel(outputStream,downloadKey,backendLoginUserId);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

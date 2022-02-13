@@ -26,12 +26,11 @@ public class StudentExcelImportParam {
     @NotNull(message = "身份证号不能为空")
     private String idCard;
     //生日
-    @JsonFormat(pattern = "yyyyMMdd", timezone = "GMT+8")
-    private Date birthday;
+    private String birthday;
     //学号
     @NotNull(message = "学号不能为空")
     private String studentNo;
-    @Valid
+
     @NotNull(message = "所属学校Id不能为空")
     private Integer schoolsId;
     //班级
@@ -40,5 +39,6 @@ public class StudentExcelImportParam {
     //年级
     @NotNull(message = "年级名称不能为空")
     private String gradesName;
+
 
 }

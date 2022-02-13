@@ -12,6 +12,7 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import javax.validation.Valid;
+import java.io.OutputStream;
 import java.util.List;
 
 /**
@@ -69,4 +70,13 @@ public interface BackendStudentService {
      * @return
      */
     BaseResponse<ImportResultData> batchCreateForImportExcel(List<StudentExcelImportParam> importParams, Integer userId);
+
+    /**
+     * 生成批量导入的错误信息的Excel文件流
+     * @param downloadKey
+     * @param userId
+     * @param  outputStream
+     * @return
+     */
+    void downloadImportErrorInfoExcel(OutputStream outputStream,String downloadKey, Integer userId) throws Exception;
 }
