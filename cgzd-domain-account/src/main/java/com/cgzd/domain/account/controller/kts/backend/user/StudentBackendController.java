@@ -8,9 +8,11 @@ import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultD
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
+import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -127,9 +130,12 @@ public class StudentBackendController {
         BaseResponse<Boolean> baseResponse = backendStudentService.editStatusDisabled(uuid);
         return baseResponse;
     }
+
     // 批量导入
     @PostMapping("/student/import/excel")
-    public BaseResponse<List<String>> batchCreateForImportExcel(@RequestBody @Valid List<StudentExcelImportParam> importParams) {
-        return null;
+    public BaseResponse<ImportResultData> batchCreateForImportExcel(@RequestBody @Valid List<StudentExcelImportParam> importParams,
+                                                                    @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId) {
+        BaseResponse<ImportResultData> importResultDataBaseResponse = backendStudentService.batchCreateForImportExcel(importParams,backendLoginUserId);
+        return importResultDataBaseResponse;
     }
 }
