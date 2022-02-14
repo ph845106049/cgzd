@@ -165,4 +165,22 @@
 		select * from sys_user where phonenumber = #{phone} and del_flag=0
 	</select>
 
+
+	<select id="searchSysUser" parameterType="com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto" resultType="com.cgzd.common.account.vo.SysUserDictVo">
+		select user_id as 'userId', user_name as 'userName' ,phonenumber as 'phonenumber' from sys_user
+		<where>
+			<if test="userIds!=null and userIds.size()>0">
+				user_id in
+				<foreach collection="userIds" item="userId" open="(" separator="," close=")">
+				#{userId}
+				</foreach>
+			</if>
+			<if test="passExaminationMark!=null">
+				and pass_examination_mark = #{passExaminationMark}
+			</if>
+			and del_flag = 0
+		</where>
+
+	</select>
+
 </mapper>

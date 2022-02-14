@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
@@ -20,6 +21,8 @@ import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.feign.market.feign.MarketFeign;
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -616,6 +619,24 @@ public class AccountServiceImpl implements AccountService {
             return BaseResponse.success(appUserInfoVO);
         }
         return BaseResponse.error(CodeCons.ERROR_CODE, "代理商预制订单时创建APP用户信息失败!");
+    }
+
+    /**
+     * 根据条件查询sysUser
+     *
+     * @param searchParamDto
+     * @return
+     */
+    @Override
+    public PageResult<SysUserDictVo> searchSysUser(SysUserSearchParamDto searchParamDto) {
+        Integer pageNum = searchParamDto.getPageNum();
+        Integer pageSize = searchParamDto.getPageSize();
+        Page<SysUserDictVo> page = PageHelper.startPage(pageNum, pageSize);
+        List<SysUserDictVo> sysUserDictVos = sysUserInfoDao.searchSysUser(searchParamDto);
+        PageResult pageResult = new PageResult();
+        pageResult.setTotal(page.getTotal());
+        pageResult.setPageDataList(sysUserDictVos);
+        return pageResult;
     }
 
 }

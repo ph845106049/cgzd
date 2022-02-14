@@ -2,6 +2,8 @@ package com.cgzd.feign.account.fallback;
 
 import com.cgzd.common.account.dto.SysUserAgentDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
+import com.cgzd.common.account.vo.PageResult;
 import com.cgzd.common.account.vo.SysUserAgentVo;
 import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserInfoResultVo;

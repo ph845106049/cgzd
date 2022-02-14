@@ -1,6 +1,8 @@
 package com.cgzd.domain.account.controller;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
+import com.cgzd.common.account.vo.PageResult;
 import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserInfoResultVo;
 import com.cgzd.common.account.vo.SysUserItemVo;
@@ -12,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -108,5 +111,14 @@ public class SysUserController {
         return accountService.getEduxlySysUserInfo(dto);
     }
 
-
+    /**
+     * 根据条件查询sysUser
+     * @param searchParamDto
+     * @return
+     */
+    @PostMapping("/search/sysUser/v1")
+    public PageResult<SysUserDictVo> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto){
+        PageResult<SysUserDictVo> sysUserDictVoPageResult = accountService.searchSysUser(searchParamDto);
+        return sysUserDictVoPageResult;
+    }
 }

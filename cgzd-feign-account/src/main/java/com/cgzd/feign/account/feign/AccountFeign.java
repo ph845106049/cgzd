@@ -2,6 +2,7 @@ package com.cgzd.feign.account.feign;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.pojo.account.entity.SysUserInfo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -9,6 +10,7 @@ import com.cgzd.feign.account.fallback.AccountFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -143,4 +145,11 @@ public interface AccountFeign {
     @PostMapping("/get/EduxlysysUser/v1")
     BaseResponse<SysUserInfoResultVo> getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto);
 
+    /**
+     * 根据条件查询sysUser
+     * @param searchParamDto
+     * @return
+     */
+    @PostMapping("/search/sysUser/v1")
+    PageResult<SysUserDictVo> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto);
 }

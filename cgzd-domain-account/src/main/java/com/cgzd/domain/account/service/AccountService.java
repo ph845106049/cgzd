@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.AppUserInfo;
@@ -196,4 +197,11 @@ public interface AccountService {
      * @return
      */
     BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto);
+
+	/**
+	 * 根据条件查询sysUser
+	 * @param searchParamDto
+	 * @return
+	 */
+	PageResult<SysUserDictVo> searchSysUser(SysUserSearchParamDto searchParamDto);
 }
