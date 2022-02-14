@@ -628,7 +628,7 @@ public class AccountServiceImpl implements AccountService {
      * @return
      */
     @Override
-    public PageResult<SysUserDictVo> searchSysUser(SysUserSearchParamDto searchParamDto) {
+    public BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto) {
         Integer pageNum = searchParamDto.getPageNum();
         Integer pageSize = searchParamDto.getPageSize();
         Page<SysUserDictVo> page = PageHelper.startPage(pageNum, pageSize);
@@ -636,7 +636,7 @@ public class AccountServiceImpl implements AccountService {
         PageResult pageResult = new PageResult();
         pageResult.setTotal(page.getTotal());
         pageResult.setPageDataList(sysUserDictVos);
-        return pageResult;
+        return BaseResponse.success(pageResult);
     }
 
 }

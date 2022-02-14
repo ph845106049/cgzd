@@ -203,5 +203,5 @@ public interface AccountService {
 	 * @param searchParamDto
 	 * @return
 	 */
-	PageResult<SysUserDictVo> searchSysUser(SysUserSearchParamDto searchParamDto);
+	BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto);
 }

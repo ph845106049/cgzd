@@ -117,8 +117,8 @@ public class SysUserController {
      * @return
      */
     @PostMapping("/search/sysUser/v1")
-    public PageResult<SysUserDictVo> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto){
-        PageResult<SysUserDictVo> sysUserDictVoPageResult = accountService.searchSysUser(searchParamDto);
+    public  BaseResponse<PageResult<SysUserDictVo>> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto){
+        BaseResponse<PageResult<SysUserDictVo>> sysUserDictVoPageResult = accountService.searchSysUser(searchParamDto);
         return sysUserDictVoPageResult;
     }
 }

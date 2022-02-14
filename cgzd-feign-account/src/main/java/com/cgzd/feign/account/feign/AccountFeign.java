@@ -151,5 +151,5 @@ public interface AccountFeign {
      * @return
      */
     @PostMapping("/search/sysUser/v1")
-    PageResult<SysUserDictVo> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto);
+    BaseResponse<PageResult<SysUserDictVo>> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto);
 }

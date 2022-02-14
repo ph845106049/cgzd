@@ -118,7 +118,7 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
              * @return
              */
             @Override
-            public PageResult<SysUserDictVo> searchSysUser(SysUserSearchParamDto searchParamDto) {
+            public BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto) {
                 return null;
             }
 
