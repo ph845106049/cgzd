@@ -402,6 +402,7 @@ public class AccountServiceImpl implements AccountService {
         userInfo.setUserId(userId);
         userInfo.setUsername(dto.getPhoneNumber());
         userInfo.setUserType("0");
+        userInfo.setFullName(dto.getFullName());
         userInfo.setPassword(dto.getPhoneNumber());
         userInfo.setCreateUser(dto.getPhoneNumber());
         userInfo.setCreateTime(new Date());
@@ -589,5 +590,32 @@ public class AccountServiceImpl implements AccountService {
         return vo;
     }
 
+    @Override
+    public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto) {
+        // 根据用户名获取用户信息, 若存在直接返回
+        AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
+        if (Objects.nonNull(appUserInfo)) {
+            AppUserInfoVo appUserInfoVO = convert.entityConvertVO(appUserInfo, AppUserInfoVo.class, false);
+            return BaseResponse.success(appUserInfoVO);
+        }
+        // 否则注册用户信息后返回
+        AppUserInfo userInfo = convert.dtoConvertEntity(dto, AppUserInfo.class, false);
+        log.info("crm系统创建的用户信息同步 DTO -> Entity: {}", userInfo);
+        long userId = SnowflakeUtil.init(0L);
+        userInfo.setUserId(userId);
+        userInfo.setUsername(dto.getPhoneNumber());
+        userInfo.setUserType("0");
+        userInfo.setFullName(dto.getFullName());
+        userInfo.setPassword(dto.getPhoneNumber());
+        userInfo.setCreateUser(dto.getPhoneNumber());
+        userInfo.setCreateTime(new Date());
+        setDefaultValue(userInfo);
+        int result = appUserInfoMapper.insertUserInfo(userInfo);
+        if (result > 0) {
+            AppUserInfoVo appUserInfoVO = convert.entityConvertVO(userInfo, AppUserInfoVo.class, false);
+            return BaseResponse.success(appUserInfoVO);
+        }
+        return BaseResponse.error(CodeCons.ERROR_CODE, "代理商预制订单时创建APP用户信息失败!");
+    }
 
 }

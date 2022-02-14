@@ -73,6 +73,15 @@ public interface AccountFeign {
     @PostMapping("/registerAppUserInfoByCRM/v1")
     BaseResponse<AppUserInfoVo> registerAppUserInfoByCRM(@RequestBody AppUserInfoDto dto);
 
+    /**
+     * 代理商预制订单时创建APP用户信息
+     *
+     * @param dto
+     * @return
+     */
+    @PostMapping("/registerAppUserInfoByAgent/v1")
+    BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(@RequestBody AppUserInfoDto dto);
+
 
     /**
      * @description 批量查询用户

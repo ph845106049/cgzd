@@ -71,6 +71,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             }
 
             @Override
+            public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto) {
+                return null;
+            }
+
+            @Override
             public BaseResponse<List<SysUserItemVo>> getSysUserByUserIds(List<Long> userIds) {
                 return null;
             }

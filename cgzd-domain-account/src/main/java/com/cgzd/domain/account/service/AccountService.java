@@ -188,4 +188,12 @@ public interface AccountService {
 	 * @return
 	 */
 	SysUserInfoResultVo getEduxlySysUserInfo(SysUserInfoDto dto);
+
+    /**
+     * 代理商预制订单时创建APP用户信息
+     *
+     * @param dto
+     * @return
+     */
+    BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto);
 }
