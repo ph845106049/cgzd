@@ -107,7 +107,7 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
         list.stream().forEach(s -> {
             if (!StringUtils.isEmpty(s.getProjectImage())) {
                 JSONObject jsonObject = JSONObject.parseObject(s.getProjectImage());
-                s.setProjectImage(jsonObject.getString("header"));
+                s.setProjectImage(jsonObject.getString("list"));
             }
         });
         return CollectionCommonVo.builder().list(list).totalCount(totalCount).build();
