@@ -1,16 +1,26 @@
 package com.cgzd.domain.account.controller;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
-import com.cgzd.common.account.vo.*;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
+import com.cgzd.common.account.vo.KtsUsersVO;
+import com.cgzd.common.account.vo.PageResult;
+import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
+import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.SysUserInfo;
-import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.service.AccountService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -98,8 +108,8 @@ public class SysUserController {
 
 
     /**
-     * 根据用户名获取 教育云pc用户登录信息
-     * @param dto
+     * 根据条件查询sysUser
+     * @param searchParamDto
      * @return
      */
     @PostMapping("/get/EduxlysysUser/v1")
@@ -127,4 +137,9 @@ public class SysUserController {
         return BaseResponse.success(accountService.getEduxlyPhoneInfo(phone));
     }
 
+    @PostMapping("/search/sysUser/v1")
+    public  BaseResponse<PageResult<SysUserDictVo>> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto){
+        BaseResponse<PageResult<SysUserDictVo>> sysUserDictVoPageResult = accountService.searchSysUser(searchParamDto);
+        return sysUserDictVoPageResult;
+    }
 }

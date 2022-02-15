@@ -2,6 +2,7 @@ package com.cgzd.feign.account.feign;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.pojo.account.entity.SysUserInfo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -9,6 +10,7 @@ import com.cgzd.feign.account.fallback.AccountFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -73,6 +75,15 @@ public interface AccountFeign {
     @PostMapping("/registerAppUserInfoByCRM/v1")
     BaseResponse<AppUserInfoVo> registerAppUserInfoByCRM(@RequestBody AppUserInfoDto dto);
 
+    /**
+     * 代理商预制订单时创建APP用户信息
+     *
+     * @param dto
+     * @return
+     */
+    @PostMapping("/registerAppUserInfoByAgent/v1")
+    BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(@RequestBody AppUserInfoDto dto);
+
 
     /**
      * @description 批量查询用户
@@ -126,6 +137,7 @@ public interface AccountFeign {
     @GetMapping("/get/byUserId/v1/{userId}")
     BaseResponse<AppUserInfoVo> byUserId(@PathVariable("userId") Long userId);
 
+
     /**
      * 教育云身份证登录 根据用户名获取 教育云pc用户登录信息
      * @param dto
@@ -151,4 +163,10 @@ public interface AccountFeign {
     @GetMapping("/get/getEduxlyPhoneInfo/v1")
     BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(@RequestParam(value = "phone") String phone);
 
+     /** 根据条件查询sysUser
+     * @param searchParamDto
+     * @return
+     */
+    @PostMapping("/search/sysUser/v1")
+    BaseResponse<PageResult<SysUserDictVo>> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto);
 }

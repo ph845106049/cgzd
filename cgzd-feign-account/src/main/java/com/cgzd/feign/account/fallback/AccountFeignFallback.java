@@ -2,6 +2,7 @@ package com.cgzd.feign.account.fallback;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.pojo.account.entity.SysUserInfo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
@@ -71,6 +72,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             }
 
             @Override
+            public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto) {
+                return null;
+            }
+
+            @Override
             public BaseResponse<List<SysUserItemVo>> getSysUserByUserIds(List<Long> userIds) {
                 return null;
             }
@@ -100,6 +106,13 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
                 return null;
             }
 
+
+            /**
+             * 根据条件查询sysUser
+             *
+             * @param
+             * @return
+             */
             @Override
             public BaseResponse<KtsUsersVO> getEduxlySysUserInfo(SysUserInfoDto dto) {
                 return null;
@@ -112,6 +125,9 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
 
             @Override
             public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(String phone) {
+                return null;
+            }
+            public BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto) {
                 return null;
             }
 
