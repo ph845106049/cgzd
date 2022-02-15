@@ -13,6 +13,4 @@ public enum KtsDeptModelTypeEnum {
 
     APP_MODELS_USER_USERDATA("App\\Models\\User\\UserData");
     private final String name;
-
-
 }

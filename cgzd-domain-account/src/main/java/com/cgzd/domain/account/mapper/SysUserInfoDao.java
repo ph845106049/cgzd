@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.mapper;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.domain.account.entity.SysUserInfo;
@@ -50,6 +51,13 @@ public interface SysUserInfoDao {
      * @return 所有用户
      */
 	List<SysUserDictVo> selectAllSysUserDicts(@Param("name") String name);
+
+	/**
+	 * 根据多条件查询
+	 * @param searchParamDto
+	 * @return
+	 */
+	List<SysUserDictVo> searchSysUser(SysUserSearchParamDto searchParamDto);
 
 	/**
 	 * 批量查询用户名称

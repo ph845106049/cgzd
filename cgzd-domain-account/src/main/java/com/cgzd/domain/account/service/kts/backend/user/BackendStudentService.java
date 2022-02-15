@@ -1,12 +1,19 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
+import com.cgzd.common.account.dto.paging.PageResult;
+import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import javax.validation.Valid;
+import java.io.OutputStream;
+import java.util.List;
 
 /**
  * 用户管理-学生管理
@@ -23,10 +30,10 @@ public interface BackendStudentService {
 
     /**
      * 搜索
-     * @param studentAddParam
+     * @param studentSearchParam
      * @return
      */
-     BaseResponse<Long> query(StudentAddParam studentAddParam) ;
+     BaseResponse<PageResult<StudentSearchResultDto>> search(StudentSearchParam studentSearchParam) ;
 
     /**
      * 查询详情
@@ -43,9 +50,33 @@ public interface BackendStudentService {
      BaseResponse<Boolean> editDetail(StudentUpdateParam studentUpdateParam) ;
 
     /**
-     * 设置状态
-     * @param studentAddParam
+     * 设置状态-激活
+     * @param uuid
      * @return
      */
-     BaseResponse<Long> editStatus(StudentAddParam studentAddParam) ;
+     BaseResponse<Boolean> editStatusEnabled(Integer uuid) ;
+
+    /**
+     * 设置状态-冻结
+     * @param uuid
+     * @return
+     */
+     BaseResponse<Boolean> editStatusDisabled(Integer uuid) ;
+
+    /**
+     * 批量导入学生
+     * @param importParams
+     * @param  userId 登录用户Id
+     * @return
+     */
+    BaseResponse<ImportResultData> batchCreateForImportExcel(List<StudentExcelImportParam> importParams, Integer userId);
+
+    /**
+     * 生成批量导入的错误信息的Excel文件流
+     * @param downloadKey
+     * @param userId
+     * @param  outputStream
+     * @return
+     */
+    void downloadImportErrorInfoExcel(OutputStream outputStream,String downloadKey, Integer userId) throws Exception;
 }

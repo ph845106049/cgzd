@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.AppUserInfo;
@@ -183,9 +184,18 @@ public interface AccountService {
 	 */
 	BaseResponse<AppUserInfoVo> byUserId(Long userId);
 
+
+    /**
+     * 代理商预制订单时创建APP用户信息
+     *
+     * @param dto
+     * @return
+     */
+    BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto);
+
 	/**
-	 * 根据用户名获取 教育云pc用户登录信息
-	 * @param dto
+	 * 根据条件查询sysUser
+	 * @param searchParamDto
 	 * @return
 	 */
 	KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto);
@@ -205,4 +215,5 @@ public interface AccountService {
 	 * @return
 	 */
 	KtsUsersVO getEduxlyPhoneInfo(String phone);
+	BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto);
 }
