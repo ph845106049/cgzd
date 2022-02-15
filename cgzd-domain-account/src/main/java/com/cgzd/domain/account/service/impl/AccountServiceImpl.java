@@ -578,20 +578,6 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.success(appUserInfoVo);
     }
 
-    @Override
-    public SysUserInfoResultVo getEduxlySysUserInfo(SysUserInfoDto dto) {
-        log.info("查询用户信息 sysUserInfoDTO={} ", dto);
-        //查询 教育云用户表 获得用户信息
-        //todo 换查询
-        SysUserInfo userInfo = sysUserInfoDao.getUserInfo(dto);
-        log.info("查询用户信息结果 userInfo={}", userInfo);
-        if (userInfo == null) {
-            return new SysUserInfoResultVo();
-        }
-        SysUserInfoResultVo vo = new SysUserInfoResultVo();
-        BeanUtils.copyProperties(userInfo, vo);
-        return vo;
-    }
 
     @Override
     public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto) {
