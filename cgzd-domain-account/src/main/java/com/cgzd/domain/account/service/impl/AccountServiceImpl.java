@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
+import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
@@ -20,6 +21,8 @@ import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.feign.market.feign.MarketFeign;
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -387,14 +390,19 @@ public class AccountServiceImpl implements AccountService {
      */
     @Override
     public BaseResponse<AppUserInfoVo> registerAppUserInfoByCRM(AppUserInfoDto dto) {
+        AppUserInfoVo appUserInfoVo = registerAppUserInfo(dto);
+        this.synMarketRelation(appUserInfoVo.getUserId(), appUserInfoVo.getPhoneNumber());
+        log.info("crm系统创建的用户信息同步关联关系 {}, {}", appUserInfoVo.getUserId(), appUserInfoVo.getPhoneNumber());
+        return BaseResponse.success(appUserInfoVo);
+    }
 
+    public AppUserInfoVo registerAppUserInfo(AppUserInfoDto dto) {
         // 根据用户名获取用户信息, 若存在直接返回
         AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
         if (Objects.nonNull(appUserInfo)) {
             AppUserInfoVo appUserInfoVO = convert.entityConvertVO(appUserInfo, AppUserInfoVo.class, false);
-            return BaseResponse.success(appUserInfoVO);
+            return appUserInfoVO;
         }
-
         // 否则注册用户信息后返回
         AppUserInfo userInfo = convert.dtoConvertEntity(dto, AppUserInfo.class, false);
         log.info("crm系统创建的用户信息同步 DTO -> Entity: {}", userInfo);
@@ -402,19 +410,14 @@ public class AccountServiceImpl implements AccountService {
         userInfo.setUserId(userId);
         userInfo.setUsername(dto.getPhoneNumber());
         userInfo.setUserType("0");
+        userInfo.setFullName(dto.getFullName());
         userInfo.setPassword(dto.getPhoneNumber());
         userInfo.setCreateUser(dto.getPhoneNumber());
         userInfo.setCreateTime(new Date());
         setDefaultValue(userInfo);
         int result = appUserInfoMapper.insertUserInfo(userInfo);
-        if (result > 0) {
-            AppUserInfoVo appUserInfoVO = convert.entityConvertVO(userInfo, AppUserInfoVo.class, false);
-            this.synMarketRelation(userId, appUserInfoVO.getPhoneNumber());
-            log.info("crm系统创建的用户信息同步关联关系 {}, {}", userId, appUserInfoVO.getPhoneNumber());
-            return BaseResponse.success(appUserInfoVO);
-        }
-
-        return BaseResponse.error(CodeCons.ERROR_CODE, "crm系统创建的用户信息同步新增失败!");
+        AppUserInfoVo appUserInfoVO = convert.entityConvertVO(userInfo, AppUserInfoVo.class, false);
+        return appUserInfoVO;
     }
 
     /**
@@ -574,20 +577,29 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.success(appUserInfoVo);
     }
 
+
     @Override
-    public SysUserInfoResultVo getEduxlySysUserInfo(SysUserInfoDto dto) {
-        log.info("查询用户信息 sysUserInfoDTO={} ", dto);
-        //查询 教育云用户表 获得用户信息
-        //todo 换查询
-        SysUserInfo userInfo = sysUserInfoDao.getUserInfo(dto);
-        log.info("查询用户信息结果 userInfo={}", userInfo);
-        if (userInfo == null) {
-            return new SysUserInfoResultVo();
-        }
-        SysUserInfoResultVo vo = new SysUserInfoResultVo();
-        BeanUtils.copyProperties(userInfo, vo);
-        return vo;
+    public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto) {
+        AppUserInfoVo appUserInfoVo = registerAppUserInfo(dto);
+        return BaseResponse.success(appUserInfoVo);
     }
 
+    /**
+     * 根据条件查询sysUser
+     *
+     * @param searchParamDto
+     * @return
+     */
+    @Override
+    public BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto) {
+        Integer pageNum = searchParamDto.getPageNum();
+        Integer pageSize = searchParamDto.getPageSize();
+        Page<SysUserDictVo> page = PageHelper.startPage(pageNum, pageSize);
+        List<SysUserDictVo> sysUserDictVos = sysUserInfoDao.searchSysUser(searchParamDto);
+        PageResult pageResult = new PageResult();
+        pageResult.setTotal(page.getTotal());
+        pageResult.setPageDataList(sysUserDictVos);
+        return BaseResponse.success(pageResult);
+    }
 
 }

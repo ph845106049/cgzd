@@ -110,6 +110,15 @@ public class AccountController extends BaseHeader {
     }
 
     /**
+     * 代理商预制订单时创建APP用户信息
+     */
+    @PostMapping("/registerAppUserInfoByAgent/v1")
+    public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(@RequestBody AppUserInfoDto dto) {
+        log.info("代理商预制订单时创建APP用户信息 dto -> {}", dto);
+        return accountService.registerAppUserInfoByAgent(dto);
+    }
+
+    /**
      * 根据手机号查询用户信息
      *
      * @param phone 手机号
