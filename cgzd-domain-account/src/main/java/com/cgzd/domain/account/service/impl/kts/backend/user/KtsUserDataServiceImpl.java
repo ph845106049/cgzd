@@ -1,15 +1,13 @@
-package com.cgzd.domain.account.service.impl.kts;
+package com.cgzd.domain.account.service.impl.kts.backend.user;
 
-import cn.hutool.core.lang.hash.Hash;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.UserDataBaseInfoSearchDto;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
-import com.cgzd.domain.account.service.kts.backend.user.UserDataService;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -30,7 +28,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class UserDataServiceImpl implements UserDataService {
+public class KtsUserDataServiceImpl implements KtsUserDataService {
     @Resource
     private KtsUsersMapper ktsUsersMapper;
     @Resource

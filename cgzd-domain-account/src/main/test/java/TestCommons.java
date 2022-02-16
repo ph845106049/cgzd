@@ -61,7 +61,7 @@ public class TestCommons {
 
     @Test
     public void testParseJson(){
-        try (FileInputStream fileInputStream=new FileInputStream("h:/temp/php_telescope.json");){
+        try (FileInputStream fileInputStream=new FileInputStream("d:/temp/php_telescope.json");){
             String json = IoUtil.read(fileInputStream, Charset.forName("utf-8"));
             JSONObject jsonObject = JSONUtil.parseObj(json);
             JSONArray batchArray = jsonObject.getJSONArray("batch");

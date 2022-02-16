@@ -20,7 +20,9 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 public class KtsOfficeComponent {
-
+    public static  interface FillOfficeInfo{
+        void setOfficeTreePath(String officeTreePath);
+    }
     public List<OfficeInfoDto> getOfficeInfoByIds(Collection<Integer> officeIds) {
         if (CollectionUtil.isEmpty(officeIds)) {
             return new ArrayList<>();
@@ -40,5 +42,12 @@ public class KtsOfficeComponent {
         List<OfficeInfoDto> officeInfoByIds = getOfficeInfoByIds(officeIds);
         Map<Integer, OfficeInfoDto> map = officeInfoByIds.stream().collect(Collectors.toMap(OfficeInfoDto::getOfficeId, Function.identity(), (o, n) -> o));
         return map;
+    }
+
+    public void fillRegionName(Integer officeId, FillOfficeInfo fillOfficeInfo) {
+        if (fillOfficeInfo == null || officeId==null) {
+            return;
+        }
+        fillOfficeInfo.setOfficeTreePath(",27,41,");
     }
 }

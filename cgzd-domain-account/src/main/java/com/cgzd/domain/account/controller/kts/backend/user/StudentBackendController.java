@@ -51,20 +51,20 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @RestController
-@RequestMapping("/account/kts/backend/user")
+@RequestMapping("/account/kts/backend/user/student")
 public class StudentBackendController {
     @Resource
     private BackendStudentService backendStudentService;
 
     //添加
-    @PostMapping("/student/add")
+    @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Valid StudentAddParam studentAddParam) {
         BaseResponse<Boolean> baseResponse = backendStudentService.add(studentAddParam);
         return baseResponse;
     }
 
     //搜索
-    @PostMapping("/student/search")
+    @PostMapping("/search")
     public  BaseResponse<PageResult<StudentSearchVo>> query(@RequestBody @Valid StudentSearchParam studentSearchParam) {
         BaseResponse<PageResult<StudentSearchResultDto>> searchResult = backendStudentService.search(studentSearchParam);
 
@@ -111,41 +111,41 @@ public class StudentBackendController {
         return list;
     }
     //查询
-    @GetMapping("/student/get/detail/byUuid")
+    @GetMapping("/get/detail/byUuid")
     public BaseResponse<StudentDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
         BaseResponse<StudentDetailVo> baseResponse = backendStudentService.getDetail(uuid);
         return baseResponse;
     }
 
     //修改
-    @PutMapping("/student/edit/detail")
+    @PutMapping("/edit/detail")
     public BaseResponse<Boolean> editDetail(@RequestBody @Valid StudentUpdateParam studentUpdateParam) {
         BaseResponse<Boolean> baseResponse = backendStudentService.editDetail(studentUpdateParam);
         return baseResponse;
     }
 
     //设置状态-激活
-    @PutMapping("/student/edit/status/enabled")
+    @PutMapping("/edit/status/enabled")
     public BaseResponse<Boolean> editStatusEnabled(@Param("uuid") Integer uuid) {
         BaseResponse<Boolean> baseResponse = backendStudentService.editStatusEnabled(uuid);
         return baseResponse;
     }
 
     //设置状态太-冻结
-    @PutMapping("/student/edit/status/disabled")
+    @PutMapping("/edit/status/disabled")
     public BaseResponse<Boolean> editStatusDisabled(@Param("uuid") Integer uuid) {
         BaseResponse<Boolean> baseResponse = backendStudentService.editStatusDisabled(uuid);
         return baseResponse;
     }
 
     // 批量导入
-    @PostMapping("/student/import/excel")
+    @PostMapping("/import/excel")
     public BaseResponse<ImportResultData> batchCreateForImportExcel(@RequestBody @Valid List<StudentExcelImportParam> importParams,
                                                                     @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId) {
         BaseResponse<ImportResultData> importResultDataBaseResponse = backendStudentService.batchCreateForImportExcel(importParams,backendLoginUserId);
         return importResultDataBaseResponse;
     }
-    @GetMapping("/student/download/import-errorInfo")
+    @GetMapping("/download/import-errorInfo")
     public void batchCreateForImportExcel(@RequestParam("downloadKey") String downloadKey,
                                                                     @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId, HttpServletResponse httpResource) {
 

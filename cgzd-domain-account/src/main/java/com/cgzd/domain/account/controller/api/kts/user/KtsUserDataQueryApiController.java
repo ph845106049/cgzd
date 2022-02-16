@@ -4,16 +4,14 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.service.kts.backend.user.UserDataService;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -30,7 +28,7 @@ import static java.lang.String.format;
 @RequestMapping("/account/api/kts/userdata")
 public class KtsUserDataQueryApiController {
     @Resource
-    private UserDataService userDataService;
+    private KtsUserDataService userDataService;
     @GetMapping("/list/userData/baseInfosByUuIds")
     BaseResponse<List<KtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(@RequestParam("uuids") Collection<Integer> uuids){
          final String methodName = "api接口-教育心理云-通过uuid批量获得用户基本信息";
