@@ -125,7 +125,6 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
         if (Objects.isNull(collectionDto.getProjectId())) {
             throw new CgzdBaseException(CodeConsEnum.ERROR_CODE, "字段缺失");
         }
-        //TODO 查询的表spring7之后要改为sys_teaching_project
         //查询当前项目是否已删除
         int count = collectionMapper.selectOneByQuestionId(collectionDto);
         if (count > 0) {
