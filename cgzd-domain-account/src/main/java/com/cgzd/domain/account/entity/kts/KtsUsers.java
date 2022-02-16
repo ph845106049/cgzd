@@ -37,6 +37,7 @@ public class KtsUsers implements IEntityCreateUpdateDate {
     @Column(name="id")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Integer id;
 
     /**

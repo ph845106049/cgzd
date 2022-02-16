@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.service.impl.kts;
 
 import cn.hutool.core.lang.hash.Hash;
+import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.UserDataBaseInfoSearchDto;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
@@ -37,38 +38,42 @@ public class UserDataServiceImpl implements UserDataService {
 
     @Override
     public List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByIdCard(Collection<Integer> uuids) {
+         final String methodName = "教育心理云-通过uuid批量获得用户基本信息";
         if (CollectionUtils.isEmpty(uuids)) {
-            new ArrayList<>();
+               log.warn("[{}] [结束] [参数为空]", methodName);
+            return new ArrayList<>();
         }
         int uuidSize = uuids.size();
         UserDataBaseInfoSearchDto searchDto = new UserDataBaseInfoSearchDto();
         searchDto.setUuids(uuids);
         List<KtsUserData> ktsUserData = getUserDataListByIdCard(searchDto);
         if (CollectionUtils.isEmpty(ktsUserData)) {
-            new ArrayList<>();
+               log.warn("[{}] [结束] [userData数据为空] [uuids:{}]", methodName, JSONUtil.toJsonStr(uuids));
+            return new ArrayList<>();
         }
         List<Integer> userIdList = ktsUserData.stream().map(KtsUserData::getUserId).collect(Collectors.toList());
-        Map<Integer, KtsUserData> userDataMap = ktsUserData.stream().collect(Collectors.toMap(KtsUserData::getUserId, Function.identity(), (o, n) -> o));
-        Map<Integer, KtsUsers> userMap =new HashMap<>();
+        Map<Integer, KtsUserData> userDataMapByUserId = ktsUserData.stream().collect(Collectors.toMap(KtsUserData::getUserId, Function.identity(), (o, n) -> o));
+        Map<Integer, KtsUsers> UserMap =new HashMap<>();
         List<KtsUsers> ktsUsers = getUserListByIdCard(userIdList);
-        if(CollectionUtils.isNotEmpty(ktsUsers)){
-            userMap=  ktsUsers.stream().collect(Collectors.toMap(KtsUsers::getId, Function.identity(), (o, n) -> o));
+        if (CollectionUtils.isEmpty(ktsUsers)) {
+            log.warn("[{}] [结束] [users数据为空] [userIdList:{}] [uuids:{}]", methodName, JSONUtil.toJsonStr(userIdList), JSONUtil.toJsonStr(uuids));
+            return new ArrayList<>();
         }
+        UserMap=  ktsUsers.stream().collect(Collectors.toMap(KtsUsers::getId, Function.identity(), (o, n) -> o));
         List<KtsUserDataBaseInfoVo> dataBaseInfoList = new ArrayList<>(uuidSize);
         for (KtsUserData ktsUserDataItem : ktsUserData) {
             Integer userId = ktsUserDataItem.getUserId();
-            Integer uuid = ktsUserDataItem.getUuid();
-            KtsUserData ktsUserDataValue = userDataMap.get(uuid);
-            KtsUsers ktsUsersValue = userMap.get(userId);
+            KtsUserData ktsUserDataValue = userDataMapByUserId.get(userId);
+            KtsUsers ktsUsersValue = UserMap.get(userId);
             KtsUserDataBaseInfoVo baseInfoVo =createKtsUserDataBaseInfoVo(ktsUsersValue,ktsUserDataValue);
             dataBaseInfoList.add(baseInfoVo);
         }
+
         return dataBaseInfoList;
     }
 
     private KtsUserDataBaseInfoVo createKtsUserDataBaseInfoVo(KtsUsers ktsUsers,KtsUserData ktsUserData){
         Integer userId = ktsUserData.getUserId();
-        Integer uuid = ktsUserData.getUuid();
         KtsUserDataBaseInfoVo baseInfoVo = new KtsUserDataBaseInfoVo();
         baseInfoVo.setUuid(userId);
         if (ktsUsers != null) {
@@ -101,7 +106,7 @@ public class UserDataServiceImpl implements UserDataService {
         return searchResult;
     }
     private List<KtsUsers> getUserListByIdCard(Collection<Integer> ids) {
-        Example example = new Example(KtsUserData.class);
+        Example example = new Example(KtsUsers.class);
         Example.Criteria criteria = example.createCriteria();
             criteria.andIn("id", ids);
 

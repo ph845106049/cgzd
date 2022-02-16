@@ -1,7 +1,10 @@
 package com.cgzd.domain.account.controller.api.kts.user;
 
+import cn.hutool.json.JSONUtil;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.service.kts.backend.user.UserDataService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,11 +12,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+
+import static java.lang.String.format;
 
 /**
  * @author wangnan
@@ -23,25 +29,23 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/account/api/kts/userdata")
 public class KtsUserDataQueryApiController {
-
+    @Resource
+    private UserDataService userDataService;
     @GetMapping("/list/userData/baseInfosByUuIds")
     BaseResponse<List<KtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(@RequestParam("uuids") Collection<Integer> uuids){
+         final String methodName = "api接口-教育心理云-通过uuid批量获得用户基本信息";
         List<Integer> queryUuidsParam = uuids.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
-        //todo: mock-data
-        if (CollectionUtils.isEmpty(queryUuidsParam)) {
-            return BaseResponse.success(new ArrayList<>());
+        log.info("[{}] [请求参数] [uuidsSize:{}] [uuids:{}] [queryUuidsParamSize:{}] [queryUuidsParam:{}]",
+                methodName, uuids.size(),
+                JSONUtil.toJsonStr(uuids), queryUuidsParam.size(),
+                JSONUtil.toJsonStr(queryUuidsParam));
+        try {
+            List<KtsUserDataBaseInfoVo> userDataBaseInfoListByIdCard =  userDataBaseInfoListByIdCard = userDataService.getUserDataBaseInfoListByIdCard(queryUuidsParam);
+            return BaseResponse.success(userDataBaseInfoListByIdCard);
+        } catch (Exception e) {
+            String errorMsg = format("[%s] [异常] [uuids:%s]", methodName,JSONUtil.toJsonStr(uuids));
+            log.error(errorMsg, e);
         }
-        List<KtsUserDataBaseInfoVo> dataList = new ArrayList<>(queryUuidsParam.size());
-        for (Integer uuid : queryUuidsParam) {
-            KtsUserDataBaseInfoVo userDataBaseInfoVo = new KtsUserDataBaseInfoVo();
-            userDataBaseInfoVo.setUuid(uuid);
-            userDataBaseInfoVo.setNickName(String.format("mock-nickName-%s",uuid));
-            userDataBaseInfoVo.setRealName(String.format("mock-realName-%s",uuid));
-            userDataBaseInfoVo.setAvatar(String.format("img/mock-avatar-%s.png",uuid));
-            userDataBaseInfoVo.setOfficeId(32);
-            userDataBaseInfoVo.setOfficeTreePath(",27,32,");
-            dataList.add(userDataBaseInfoVo);
-        }
-        return BaseResponse.success(dataList);
+        return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), "系统繁忙");
     }
 }

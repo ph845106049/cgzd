@@ -197,15 +197,15 @@
         </snapshotRepository>
     </distributionManagement>
 
-    <repositories>
-        <repository>
-            <id>cgzd-releases</id>
-            <url>http://nexus.keyto168.com/repository/cgzd-release/</url>
-        </repository>
-        <repository>
-            <id>cgzd-snapshots</id>
-            <url>http://nexus.keyto168.com/repository/cgzd-snapshot</url>
-        </repository>
-    </repositories>
+<!--    <repositories>-->
+<!--        <repository>-->
+<!--            <id>cgzd-releases</id>-->
+<!--            <url>http://nexus.keyto168.com/repository/cgzd-release/</url>-->
+<!--        </repository>-->
+<!--        <repository>-->
+<!--            <id>cgzd-snapshots</id>-->
+<!--            <url>http://nexus.keyto168.com/repository/cgzd-snapshot</url>-->
+<!--        </repository>-->
+<!--    </repositories>-->
 
 </project>
