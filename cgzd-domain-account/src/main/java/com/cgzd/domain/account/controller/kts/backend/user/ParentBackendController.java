@@ -3,39 +3,28 @@ package com.cgzd.domain.account.controller.kts.backend.user;
 import cn.hutool.core.collection.CollectionUtil;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentUpdateParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
-import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
+import com.cgzd.common.account.vo.kts.userdata.ParentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendParentService;
-import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
-import com.cgzd.domain.account.util.DateUtil;
-import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import javax.servlet.ServletOutputStream;
-import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
-import java.net.URLEncoder;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -48,19 +37,19 @@ import java.util.List;
 @RequestMapping("/account/kts/backend/user/parent")
 public class ParentBackendController {
     @Resource
-    private BackendParentService backendStudentService;
+    private BackendParentService backendParentService;
 
     //添加
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Valid ParentAddParam parentStudentInfo) {
-        BaseResponse<Boolean> baseResponse = backendStudentService.add(parentStudentInfo);
+        BaseResponse<Boolean> baseResponse = backendParentService.add(parentStudentInfo);
         return baseResponse;
     }
 
     //搜索
     @PostMapping("/search")
     public  BaseResponse<PageResult<StudentSearchVo>> query(@RequestBody @Valid ParentAddParam parentStudentInfo) {
-        BaseResponse<PageResult<StudentSearchResultDto>> searchResult = backendStudentService.search(parentStudentInfo);
+        BaseResponse<PageResult<StudentSearchResultDto>> searchResult = backendParentService.search(parentStudentInfo);
 
         BaseResponse<PageResult<StudentSearchVo>> baseResponse = new BaseResponse();
         baseResponse.setCode(searchResult.getCode());
@@ -104,31 +93,32 @@ public class ParentBackendController {
         });
         return list;
     }
+
     //查询
     @GetMapping("/get/detail/byUuid")
-    public BaseResponse<StudentDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
-        BaseResponse<StudentDetailVo> baseResponse = backendStudentService.getDetail(uuid);
+    public BaseResponse<ParentDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
+        BaseResponse<ParentDetailVo> baseResponse = backendParentService.getDetail(uuid);
         return baseResponse;
     }
 
     //修改
     @PutMapping("/edit/detail")
-    public BaseResponse<Boolean> editDetail(@RequestBody @Valid ParentStudentInfo parentStudentInfo) {
-        BaseResponse<Boolean> baseResponse = backendStudentService.editDetail(parentStudentInfo);
+    public BaseResponse<Boolean> editDetail(@RequestBody @Valid ParentUpdateParam parentStudentInfo) {
+        BaseResponse<Boolean> baseResponse = backendParentService.editDetail(parentStudentInfo);
         return baseResponse;
     }
 
     //设置状态-激活
     @PutMapping("/edit/status/enabled")
     public BaseResponse<Boolean> editStatusEnabled(@Param("uuid") Integer uuid) {
-        BaseResponse<Boolean> baseResponse = backendStudentService.editStatusEnabled(uuid);
+        BaseResponse<Boolean> baseResponse = backendParentService.editStatusEnabled(uuid);
         return baseResponse;
     }
 
     //设置状态太-冻结
     @PutMapping("/edit/status/disabled")
     public BaseResponse<Boolean> editStatusDisabled(@Param("uuid") Integer uuid) {
-        BaseResponse<Boolean> baseResponse = backendStudentService.editStatusDisabled(uuid);
+        BaseResponse<Boolean> baseResponse = backendParentService.editStatusDisabled(uuid);
         return baseResponse;
     }
 }

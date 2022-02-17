@@ -32,6 +32,8 @@ import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.GenderUtil;
@@ -91,6 +93,10 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     private KtsDeptComponent ktsDeptComponent;
     @Resource
     private RedisComponent redisComponent;
+    @Resource
+    private KtsUserService ktsUserService;
+    @Resource
+    private KtsUserDataService userDataService;
     @Resource
     private BackendStudentService self;
     private LinkedHashMap<String, Function<ImportErrorRecord<StudentExcelImportParam>,String>> downloadExcelFieldLinkedMapping = new LinkedHashMap<>();
@@ -416,30 +422,13 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     }
 
     private KtsUsers getUserById(Integer userId) {
-        Example example = new Example(KtsUsers.class);
-        Example.Criteria criteria = example.createCriteria();
-        criteria.andEqualTo("id", userId);
-        PageHelper.startPage(1, 1);
-        List<KtsUsers> searchResult = ktsUsersMapper.selectByExample(example);
-        if (CollectionUtils.isEmpty(searchResult)) {
-            return null;
-        }
-        KtsUsers ktsUsers = searchResult.get(0);
+        KtsUsers ktsUsers = ktsUserService.getUserById(userId);
         return ktsUsers;
-
     }
 
     //获得userData信息
     private KtsUserData getUserDataByUuid(Integer userDataId) {
-        Example example = new Example(KtsUserData.class);
-        Example.Criteria criteria = example.createCriteria();
-        criteria.andEqualTo("uuid", userDataId);
-        PageHelper.startPage(1, 1);
-        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
-        if (CollectionUtils.isEmpty(searchResult)) {
-            return null;
-        }
-        KtsUserData ktsUserData = searchResult.get(0);
+        KtsUserData ktsUserData = userDataService.getUserDataByUuid(userDataId);
         return ktsUserData;
     }
 
@@ -571,13 +560,10 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         updateData.setRealname(studentUpdateParam.getRealName());
         updateData.setAvatar(studentUpdateParam.getAvatar());
         updateData.setBirthday(studentUpdateParam.getBirthday());
-//        updateData.setRegionCode();
-//        updateData.setRegionTreePath();
-//        updateData.setRegionTreeName();
+
         updateData.setIdcard(studentUpdateParam.getIdCard());
         updateData.setStudentNo(studentUpdateParam.getStudentNo());
-//        updateData.setOfficeId();
-//        updateData.setOfficeTreePath();
+
         fillRegionInfo(updateData, studentUpdateParam);
         fillOfficeInfo(updateData, studentUpdateParam);
         int i = ktsUserDataMapper.updateByPrimaryKeySelective(updateData);
@@ -589,20 +575,6 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         return BaseResponse.success(true);
     }
 
-    private BaseResponse<Boolean> editStatus(Integer uuid, boolean status) {
-        KtsUserData ktsUserData = getUserDataByUuid(uuid);
-        if (ktsUserData == null) {
-            String warnMsg = String.format("%s用户信息不存在", uuid);
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
-        }
-        KtsUserData update = new KtsUserData();
-        update.setUuid(uuid);
-        update.setStatus(status);
-        EntityUtil.setEntityUpdateDate(update);
-        int i = ktsUserDataMapper.updateByPrimaryKeySelective(update);
-        return BaseResponse.success(true);
-    }
-
     /**
      * 设置状态-激活
      *
@@ -611,7 +583,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
      */
     @Override
     public BaseResponse<Boolean> editStatusEnabled(Integer uuid) {
-        return editStatus(uuid, true);
+        return userDataService.editStatus(uuid, true);
     }
 
     /**
@@ -622,7 +594,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
      */
     @Override
     public BaseResponse<Boolean> editStatusDisabled(Integer uuid) {
-        return editStatus(uuid, false);
+        return userDataService.editStatus(uuid, false);
+
     }
 
 

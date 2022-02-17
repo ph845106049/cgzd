@@ -1,13 +1,17 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
 import cn.hutool.json.JSONUtil;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.UserDataBaseInfoSearchDto;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
+import com.cgzd.domain.account.util.EntityUtil;
+import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -68,6 +72,36 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         }
 
         return dataBaseInfoList;
+    }
+
+
+    @Override
+    public KtsUserData getUserDataByUuid(Integer userDataId) {
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("uuid", userDataId);
+        PageHelper.startPage(1, 1);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUserData ktsUserData = searchResult.get(0);
+        return ktsUserData;
+    }
+
+    @Override
+    public BaseResponse<Boolean> editStatus(Integer uuid, boolean status) {
+        KtsUserData ktsUserData = getUserDataByUuid(uuid);
+        if (ktsUserData == null) {
+            String warnMsg = String.format("%s用户信息不存在", uuid);
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
+        KtsUserData update = new KtsUserData();
+        update.setUuid(uuid);
+        update.setStatus(status);
+        EntityUtil.setEntityUpdateDate(update);
+        int i = ktsUserDataMapper.updateByPrimaryKeySelective(update);
+        return BaseResponse.success(true);
     }
 
     private KtsUserDataBaseInfoVo createKtsUserDataBaseInfoVo(KtsUsers ktsUsers,KtsUserData ktsUserData){

@@ -4,11 +4,16 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentBaseParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentUpdateParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsKinsfolkRelationEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
+import com.cgzd.common.account.vo.kts.userdata.ParentDetailVo;
+import com.cgzd.common.account.vo.kts.userdata.ParentStudentInfoVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.RedisComponent;
@@ -26,26 +31,37 @@ import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendParentService;
+import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * @author wangnan
  * @create 2022/2/16
  */
+@Validated
 @Slf4j
 @Service
+
 public class BackendParentServiceImpl implements BackendParentService {
     @Resource
     private KtsUserEduMapper ktsUserEduMapper;
@@ -67,6 +83,12 @@ public class BackendParentServiceImpl implements BackendParentService {
     private KtsRegionComponent ktsRegionComponent;
     @Resource
     private KtsParentChildrenMapper ktsParentChildrenMapper;
+    @Resource
+    private KtsUserService ktsUserService;
+    @Resource
+    private KtsUserDataService userDataService;
+    @Resource
+    private BackendStudentService backendStudentService;
     /**
      * 添加
      *
@@ -234,7 +256,7 @@ public class BackendParentServiceImpl implements BackendParentService {
         criteria.andEqualTo("childrenUuid",studentUuid);
         criteria.andEqualTo("type",relationType);
         Page<KtsParentChildren> page = PageHelper.startPage(1, 1);
-        List<KtsParentChildren> ktsParentChildrenList = ktsParentChildrenMapper.selectByExample(criteria);
+        List<KtsParentChildren> ktsParentChildrenList = ktsParentChildrenMapper.selectByExample(example);
         if (CollectionUtils.isEmpty(ktsParentChildrenList)) {
             return null;
         }
@@ -257,10 +279,10 @@ public class BackendParentServiceImpl implements BackendParentService {
     /**
      * 填充地区信息
      * @param ktsUserData
-     * @param parentAddParam
+     * @param parentBaseParam
      */
-    private void fillRegionInfo(KtsUserData ktsUserData, ParentAddParam parentAddParam) {
-        List<Integer> regionCodes = parentAddParam.getRegionCodes();
+    private void fillRegionInfo(KtsUserData ktsUserData, ParentBaseParam parentBaseParam) {
+        List<Integer> regionCodes = parentBaseParam.getRegionCodes();
         if (CollectionUtils.isEmpty(regionCodes)) {
             return;
         }
@@ -284,32 +306,167 @@ public class BackendParentServiceImpl implements BackendParentService {
         return null;
     }
 
+
     /**
-     * 查询详情
-     *
-     * @param userDataId
+     * 构建家长详情实体数据
+     * @param parentUserData 家长UserData
+     * @param parentUsers 家长User
+     * @param relation 家长和学生关系名称
+     * @param studentDetailVo 学生信息
      * @return
      */
-    @Override
-    public BaseResponse<StudentDetailVo> getDetail(Integer userDataId) {
-        //user表 手机号
-        //userdata
-        // relation关系
-        // edu 学生 学校信息
-        // office 学校
+    private ParentDetailVo createParentDetailVo(KtsUserData parentUserData, KtsUsers parentUsers, String relation, StudentDetailVo studentDetailVo) {
 
-        return null;
+        ParentStudentInfoVo parentStudentInfoVo = new ParentStudentInfoVo();
+       // 学生信息
+        if (Objects.nonNull(studentDetailVo)) {
+            parentStudentInfoVo.setStudentRealName(studentDetailVo.getRealName());
+            parentStudentInfoVo.setStudentNo(studentDetailVo.getStudentNo());
+            parentStudentInfoVo.setStudentIdCard(studentDetailVo.getIdCard());
+            parentStudentInfoVo.setOfficeGradeClass(studentDetailVo.getOfficeGradeClass());
+        }
+
+        ParentDetailVo parentDetailVo = new ParentDetailVo();
+
+        parentDetailVo.setUuid(parentUserData.getUuid());
+        parentDetailVo.setRealName(parentUserData.getRealname());
+        parentDetailVo.setPhone(parentUsers.getPhone());
+        parentDetailVo.setIdCard(parentUserData.getIdcard());
+        parentDetailVo.setBirthday(parentUserData.getBirthday());
+
+        parentDetailVo.setAvatar(parentUserData.getAvatar());
+        parentDetailVo.setRelation(relation);
+        parentDetailVo.setStudentInfo(parentStudentInfoVo);
+
+        String regionTreePath = parentUserData.getRegionTreePath();
+        if (StringUtils.isNotBlank(regionTreePath)) {
+            List<Integer> regionCodes  = Arrays.stream(regionTreePath.split(",")).map(NumberUtils::toInt).collect(Collectors.toList());
+            parentDetailVo.setRegionCodes(regionCodes);
+        }
+
+        return parentDetailVo;
     }
 
     /**
-     * 修改
+     * 查询详情
      *
-     * @param studentUpdateParam
+     * @param parentUuid
      * @return
      */
     @Override
-    public BaseResponse<Boolean> editDetail(ParentStudentInfo studentUpdateParam) {
-        return null;
+    public BaseResponse<ParentDetailVo> getDetail(Integer parentUuid) {
+         final String methodName = "根据家长的uuid查询详情";
+            log.info("[{}] [请求参数] [parentUuid:{}]", methodName,parentUuid);
+        KtsUserData ktsUserData = userDataService.getUserDataByUuid(parentUuid);
+        if (Objects.isNull(ktsUserData)) {
+            String warnMsg = "未找到uuid数据";
+               log.warn("[{}] [结束] [{}] [parentUuid:{}]", methodName,warnMsg,parentUuid);
+            return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),warnMsg);
+        }
+
+        Integer userId = ktsUserData.getUserId();
+        KtsUsers ktsUsers = ktsUserService.getUserById(userId);
+        if (Objects.isNull(ktsUsers)) {
+            String warnMsg = "未找到users信息";
+            log.warn("[{}] [结束] [{}] [parentUuid:{}]", methodName,warnMsg,parentUuid);
+            return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),warnMsg);
+        }
+//user表 手机号
+        // relation关系
+        KtsParentChildren ktsParentChildren = getRelationByParentUuid(parentUuid);
+
+        if (Objects.isNull(ktsParentChildren)) {
+            String warnMsg = "未获得家长关系数据";
+            log.warn("[{}] [结束] [{}] [parentUuid:{}]", methodName,warnMsg,parentUuid);
+            return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),warnMsg);
+        }
+        String relation  = ktsParentChildren.getType();
+        Integer childrenUuid = ktsParentChildren.getChildrenUuid();
+//学生信息
+        BaseResponse<StudentDetailVo> studentDetailVoBaseResponse = backendStudentService.getDetail(childrenUuid);
+        StudentDetailVo studentDetailVo = studentDetailVoBaseResponse.getData();
+        ParentDetailVo parentDetailVo = createParentDetailVo(ktsUserData, ktsUsers, relation, studentDetailVo);
+          log.info("[{}] [完成] [parentUuid:{}] [parentDetailVo:{}]", methodName,parentUuid,JSONUtil.toJsonStr(parentDetailVo));
+        return BaseResponse.success(parentDetailVo);
+    }
+
+    /**
+     * 通过家长的uud获得，家长和学生的关联关系信息
+     * @param parentUuid
+     * @return
+     */
+    private KtsParentChildren getRelationByParentUuid(Integer parentUuid) {
+
+        Example example = new Example(KtsParentChildren.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("parentUuid", parentUuid);
+        PageHelper.startPage(1, 1);
+        List<KtsParentChildren> ktsParentChildrenList = ktsParentChildrenMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(ktsParentChildrenList)) {
+            return null;
+        }
+        KtsParentChildren ktsParentChildren = ktsParentChildrenList.get(0);
+        return ktsParentChildren;
+    }
+    private   BaseResponse<Boolean> checkPhone(ParentUpdateParam updateParam){
+        final String methodName = "家长管理更新手机号检查";
+        Integer uuid = updateParam.getUuid();
+        String phoneParam = updateParam.getPhone();
+        KtsUsers ktsUsers = ktsUserService.getUserById(uuid);
+        String phone = ktsUsers.getPhone();
+        // 更新后的手机号与原手机号不一致
+        if (phone != null && !phone.equals(phoneParam)) {
+            KtsUsers usersForPhone = ktsUserService.getUsersByPhone(phone);
+            if (Objects.isNull(usersForPhone)) {
+                String existPhone = usersForPhone.getPhone();
+                if (existPhone.equals(phoneParam)) {
+                    String warn = "手机号已存在";
+                    log.warn("[{}] [结束] [{}] [updateParam:{}]", methodName, JSONUtil.toJsonStr(updateParam));
+                    return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(),warn);
+                }
+            }
+        }
+        return BaseResponse.success(true);
+    }
+    /**
+     * 修改
+     *
+     * @param updateParam
+     * @return
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public BaseResponse<Boolean> editDetail(ParentUpdateParam updateParam) {
+         final String methodName = "家长管理更新操作";
+        // 更新后的手机号与原手机号不一致
+        BaseResponse<Boolean> checkResult = checkPhone(updateParam);
+        if (!checkResult.getData()) {
+            return checkResult;
+        }
+        //更新 user和 userData表
+        updateUserData(updateParam);
+        return BaseResponse.success(true);
+    }
+
+    /**
+     * <pre>
+     *     更新家长基本信息
+     *     姓名、身份证号、出生日期、区域、头像
+     * </pre>
+     * @param parentUpdateParam
+     */
+    private void updateUserData(ParentUpdateParam parentUpdateParam) {
+        Integer uuid = parentUpdateParam.getUuid();
+        KtsUserData updateData = new KtsUserData();
+        EntityUtil.setEntityUpdateDate(updateData);
+        updateData.setUuid(uuid);
+        updateData.setRealname(parentUpdateParam.getRealName());
+        updateData.setAvatar(parentUpdateParam.getAvatar());
+        updateData.setBirthday(parentUpdateParam.getBirthday());
+
+        updateData.setIdcard(parentUpdateParam.getIdCard());
+        fillRegionInfo(updateData, parentUpdateParam);
+        int i = ktsUserDataMapper.updateByPrimaryKeySelective(updateData);
     }
 
     /**
@@ -320,7 +477,7 @@ public class BackendParentServiceImpl implements BackendParentService {
      */
     @Override
     public BaseResponse<Boolean> editStatusEnabled(Integer uuid) {
-        return null;
+        return userDataService.editStatus(uuid, true);
     }
 
     /**
@@ -331,6 +488,6 @@ public class BackendParentServiceImpl implements BackendParentService {
      */
     @Override
     public BaseResponse<Boolean> editStatusDisabled(Integer uuid) {
-        return null;
+        return userDataService.editStatus(uuid, false);
     }
 }

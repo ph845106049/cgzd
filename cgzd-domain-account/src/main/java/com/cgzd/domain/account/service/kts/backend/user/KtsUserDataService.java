@@ -1,6 +1,8 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.entity.kts.KtsUserData;
 
 import java.util.Collection;
 import java.util.List;
@@ -12,4 +14,8 @@ import java.util.List;
 public interface KtsUserDataService {
 
     List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByIdCard(Collection<Integer> uuids);
+
+    KtsUserData getUserDataByUuid(Integer userDataId);
+
+    BaseResponse<Boolean> editStatus(Integer uuid, boolean status);
 }
