@@ -87,4 +87,9 @@ public class SysUserItemVo {
 
     /** 微信 */
     private String wechat;
+
+    /**
+     * 微信二维码链接
+     */
+    private String wechatQrCode;
 }

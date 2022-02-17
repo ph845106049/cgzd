@@ -33,4 +33,9 @@ public class SysCounselorInfoVo {
      * 企业微信
      */
     private String enterpriseWechat;
+
+    /**
+     * 微信二维码
+     */
+    private String wechatQrCode;
 }
