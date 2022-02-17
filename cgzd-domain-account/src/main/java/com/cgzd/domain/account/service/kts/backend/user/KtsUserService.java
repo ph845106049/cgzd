@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
@@ -19,5 +20,6 @@ public interface KtsUserService {
 
     KtsUsers getUsersByPhone(String phone);
 
+    int updateUserPhoneByUserId(Integer userId,String phone);
 
 }

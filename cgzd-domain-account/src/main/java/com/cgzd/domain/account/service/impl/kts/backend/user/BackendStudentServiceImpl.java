@@ -543,12 +543,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         if (ktsUsers.getPhone().equals(phone)) {
             return;
         }
-        KtsUsers updateData = new KtsUsers();
-        updateData.setId(userId);
-        updateData.setPhone(phone);
-        EntityUtil.setEntityUpdateDate(updateData);
-
-        int i = ktsUsersMapper.updateByPrimaryKeySelective(updateData);
+        ktsUserService.updateUserPhoneByUserId(userId,phone);
     }
 
     private void updateUserData(StudentUpdateParam studentUpdateParam) {

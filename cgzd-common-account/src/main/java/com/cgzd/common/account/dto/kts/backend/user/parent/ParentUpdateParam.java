@@ -19,5 +19,4 @@ import java.util.List;
 public class ParentUpdateParam extends ParentBaseParam {
     @NotNull(message = "家长uuid不能为空")
     private Integer uuid;
-
 }

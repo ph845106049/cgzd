@@ -12,6 +12,7 @@ import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import tk.mybatis.mapper.entity.Example;
@@ -20,6 +21,7 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author wangnan
@@ -71,6 +73,22 @@ public class KtsUserServiceImpl implements KtsUserService {
         }
         KtsUsers ktsUsers = usersListByPhone.get(0);
         return ktsUsers;
+    }
+
+    @Override
+    public int updateUserPhoneByUserId(Integer userId, String phone) {
+         final String methodName = "通过用户id更新手机号";
+        if (!ObjectUtils.allNotNull(userId,phone)) {
+            String warnMsg = "存在空值参数";
+               log.warn("[{}] [结束] [{}] [userId:{}] [phone:{}]", methodName,userId,phone);
+            throw new NullPointerException(String.format("%s userId:%s phone:%s",warnMsg,userId,phone));
+        }
+        KtsUsers updateData = new KtsUsers();
+        updateData.setId(userId);
+        updateData.setPhone(phone);
+        EntityUtil.setEntityUpdateDate(updateData);
+        int i = ktsUsersMapper.updateByPrimaryKeySelective(updateData);
+        return i;
     }
 
 
