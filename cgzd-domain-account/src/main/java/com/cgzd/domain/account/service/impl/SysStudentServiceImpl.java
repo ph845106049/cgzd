@@ -470,6 +470,7 @@ public class SysStudentServiceImpl implements SysStudentService {
                         .stream()
                         .map(
                                 x->{
+                                    //手机号脱敏
                                     x.setPhoneNumber(SensitiveInfoUtil.mobilePhone(x.getPhone()));
                                     return x;
                                 }
@@ -479,11 +480,6 @@ public class SysStudentServiceImpl implements SysStudentService {
         return BaseResponse.success(pageInfo);
     }
 
-
-    public static void main(String[] args) {
-        String hidePhone = SensitiveInfoUtil.mobilePhone("17686940339");
-        System.out.println(hidePhone);
-    }
 
     public Integer getReadFlag(List<String> readFlags){
         if(null == readFlags || readFlags.size()==0 || readFlags.size()>=2){
