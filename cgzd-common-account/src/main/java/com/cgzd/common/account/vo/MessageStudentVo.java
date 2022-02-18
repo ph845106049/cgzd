@@ -34,6 +34,11 @@ public class MessageStudentVo implements Serializable {
     private String phone;
 
     /**
+     * 脱敏手机号
+     */
+    private String phoneNumber;
+
+    /**
      * 性别 - 1:男、2:女、3:未知
      */
     private Integer sex;

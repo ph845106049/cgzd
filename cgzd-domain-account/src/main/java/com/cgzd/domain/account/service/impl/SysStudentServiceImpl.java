@@ -12,10 +12,7 @@ import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.common.market.pojo.vo.account.CounselorInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.util.CodeCons;
-import com.cgzd.common.util.DateUtil;
-import com.cgzd.common.util.ResultUtil;
-import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.common.util.*;
 import com.cgzd.common.util.bean.BeanUtils;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysStudent;
@@ -470,8 +467,22 @@ public class SysStudentServiceImpl implements SysStudentService {
         Integer readFlag = getReadFlag(readFlags);
         PageInfo<MessageStudentVo > pageInfo = PageHelper.startPage(pageNo, pageSize).doSelectPageInfo(
                 () -> sysStudentMapper.getStudentList(phoneOrName,readFlag)
+                        .stream()
+                        .map(
+                                x->{
+                                    x.setPhoneNumber(SensitiveInfoUtil.mobilePhone(x.getPhone()));
+                                    return x;
+                                }
+                        ).collect(Collectors.toList())
         );
+
         return BaseResponse.success(pageInfo);
+    }
+
+
+    public static void main(String[] args) {
+        String hidePhone = SensitiveInfoUtil.mobilePhone("17686940339");
+        System.out.println(hidePhone);
     }
 
     public Integer getReadFlag(List<String> readFlags){
