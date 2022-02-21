@@ -518,12 +518,15 @@ public class SysStudentServiceImpl implements SysStudentService {
         CounselorInfoVo counselorInfoData = counselorInfo.getData();
         SysCounselorInfoVo result = new SysCounselorInfoVo();
         if (counselorInfoData != null) {
+            log.info("获取顾问信息：{}",counselorInfoData);
             result.setCounselorName(counselorInfoData.getCounselorName());
             result.setContactsPhone(counselorInfoData.getPhonenumber());
             result.setEnterpriseWechat(counselorInfoData.getWechat());
             result.setUserId(userId);
             result.setCounselorId(counselorInfoData.getCounselorId());
             result.setWechatQrCode(counselorInfoData.getWechatQrCode());
+        }else{
+            log.info("获取顾问信息为空");
         }
 
         return result;
