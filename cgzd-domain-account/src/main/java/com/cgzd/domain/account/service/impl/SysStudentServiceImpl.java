@@ -523,7 +523,7 @@ public class SysStudentServiceImpl implements SysStudentService {
             result.setEnterpriseWechat(counselorInfoData.getWechat());
             result.setUserId(userId);
             result.setCounselorId(counselorInfoData.getCounselorId());
-            result.setCounselorName(counselorInfoData.getWechatQrCode());
+            result.setWechatQrCode(counselorInfoData.getWechatQrCode());
         }
 
         return result;
