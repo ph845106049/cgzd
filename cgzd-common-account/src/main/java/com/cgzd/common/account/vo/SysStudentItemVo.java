@@ -64,6 +64,11 @@ public class SysStudentItemVo {
     private Integer learningTime;
 
     /**
+     * 学习进度
+     */
+    private Double progress;
+
+    /**
      * 课程顾问id
      */
     @LongToString
