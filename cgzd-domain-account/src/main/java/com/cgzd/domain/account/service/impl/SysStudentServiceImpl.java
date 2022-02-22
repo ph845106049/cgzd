@@ -86,9 +86,9 @@ public class SysStudentServiceImpl implements SysStudentService {
         SysStudent student = sysStudentMapper.selectByUserId(id);
         if (student != null) {
             //如果学员已存在 则需要更新学员的学习有效期
-            if(null == student.getStudyEndTime() || cn.hutool.core.date.DateUtil.compare(payAddStudentDto.getStudyEndTime(),student.getStudyEndTime())>0){
+            if (null == student.getStudyEndTime() || cn.hutool.core.date.DateUtil.compare(payAddStudentDto.getStudyEndTime(), student.getStudyEndTime()) > 0) {
                 SysStudent sysStudent = SysStudent.builder().id(student.getId()).updateTime(LocalDateTime.now())
-                            .studyEndTime(payAddStudentDto.getStudyEndTime()).build();
+                        .studyEndTime(payAddStudentDto.getStudyEndTime()).build();
                 sysStudentMapper.updateById(sysStudent);
             }
             return convertToVo(student);
@@ -109,7 +109,7 @@ public class SysStudentServiceImpl implements SysStudentService {
             AppUserInfo userInfo = new AppUserInfo();
             userInfo.setFullName(sysStudent.getFullName());
             userInfo.setUserId(id);
-            if (appUserInfoMapper.update(userInfo)  <= ROWS_ZERO) {
+            if (appUserInfoMapper.update(userInfo) <= ROWS_ZERO) {
                 throw new CgzdBaseException(CodeCons.ERROR_CODE, "更新app用户信息失败");
             }
         }
@@ -141,7 +141,7 @@ public class SysStudentServiceImpl implements SysStudentService {
     }
 
     @Override
-    public PageInfo<SysStudentItemVo> getStudentPageList(SysStudentSearchDto dto ,Long userId) {
+    public PageInfo<SysStudentItemVo> getStudentPageList(SysStudentSearchDto dto, Long userId) {
         BaseResponse<List<Long>> result = roleFeign.getUsersByUserId(userId);
         if (result == null || CollectionUtils.isEmpty(result.getData())) {
             log.warn("can not find users by userId = {}", userId);
@@ -149,12 +149,12 @@ public class SysStudentServiceImpl implements SysStudentService {
             throw new CgzdBaseException(CodeConsEnum.ACCOUNT_STUDENT_UNIDENTIFIED_USER_ID);
         }
         List<Long> userList = result.getData();
-        log.info("查询本岗位及以下岗位userIdList入参userId:{},出参:{}",userId,JSONObject.toJSONString(userList));
+        log.info("查询本岗位及以下岗位userIdList入参userId:{},出参:{}", userId, JSONObject.toJSONString(userList));
         dto.setUserList(userList);
         dto.setLoginUserId(userId);
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         List<SysStudentItemVo> list = sysStudentMapper.getActiveStudentList(dto);
-        log.info("查询本岗位及以下岗位学员列表userId:{}，列表{}",userId,JSONObject.toJSONString(list));
+        log.info("查询本岗位及以下岗位学员列表userId:{}，列表{}", userId, JSONObject.toJSONString(list));
         if (CollectionUtils.isEmpty(list)) {
             return new PageInfo<>(Collections.emptyList());
         }
@@ -438,15 +438,16 @@ public class SysStudentServiceImpl implements SysStudentService {
     }
 
     /**
-     *  修改学员真是名称和证件号码
+     * 修改学员真是名称和证件号码
+     *
      * @param dto
      * @return
      */
     @Transactional(rollbackFor = Exception.class)
-    public BaseResponse updateStudentNameAndCard(SysStudentNameCardDto dto){
+    public BaseResponse updateStudentNameAndCard(SysStudentNameCardDto dto) {
         List<AppUserInfo> appUserInfoByUserIdList = appUserInfoMapper.findAppUserInfoByUserIdList(Lists.newArrayList(Long.parseLong(dto.getUserId())));
-        if(null == appUserInfoByUserIdList || appUserInfoByUserIdList.size()==0){
-            return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST.getCode(),CodeConsEnum.USER_ID_NOT_EXIST.getMsg());
+        if (null == appUserInfoByUserIdList || appUserInfoByUserIdList.size() == 0) {
+            return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST.getCode(), CodeConsEnum.USER_ID_NOT_EXIST.getMsg());
         }
         //更新学员的真实姓名
         sysStudentMapper.updateStudentNameOrCard(dto);
@@ -459,38 +460,41 @@ public class SysStudentServiceImpl implements SysStudentService {
 
     /**
      * 发送通知-筛选学员列表
+     *
      * @param phoneOrName 手机号或者姓名
      * @param readFlags   1：已读学员  0：历史学员
      * @return
      */
-    public BaseResponse<PageInfo<MessageStudentVo >> getStudentList(Integer pageNo,Integer pageSize,String phoneOrName, List<String> readFlags){
+    public BaseResponse<PageInfo<MessageStudentVo>> getStudentList(Integer pageNo, Integer pageSize, String phoneOrName, List<String> readFlags) {
         Integer readFlag = getReadFlag(readFlags);
-        PageInfo<MessageStudentVo > pageInfo = PageHelper.startPage(pageNo, pageSize).doSelectPageInfo(
-                () -> sysStudentMapper.getStudentList(phoneOrName,readFlag)
-                        .stream()
-                        .map(
-                                x->{
-                                    //手机号脱敏
-                                    x.setPhoneNumber(SensitiveInfoUtil.mobilePhone(x.getPhone()));
-                                    return x;
-                                }
-                        ).collect(Collectors.toList())
+        PageInfo<MessageStudentVo> pageInfo = PageHelper.startPage(pageNo, pageSize).doSelectPageInfo(
+                () -> sysStudentMapper.getStudentList(phoneOrName, readFlag)
+                        .forEach(x -> {
+                            //姓名+昵称
+                            if (StringUtils.isNotEmpty(x.getNickName()) && StringUtils.isNotEmpty(x.getFullName())) {
+                                x.setJointName(x.getFullName() + "(" + x.getNickName() + ")");
+                            }else if (StringUtils.isNotEmpty(x.getFullName())){
+                                x.setJointName(x.getFullName());
+                            }
+                            //手机号脱敏
+                            x.setPhoneNumber(SensitiveInfoUtil.mobilePhone(x.getPhone()));
+                        })
         );
 
         return BaseResponse.success(pageInfo);
     }
 
 
-    public Integer getReadFlag(List<String> readFlags){
-        if(null == readFlags || readFlags.size()==0 || readFlags.size()>=2){
+    public Integer getReadFlag(List<String> readFlags) {
+        if (null == readFlags || readFlags.size() == 0 || readFlags.size() >= 2) {
             return null;
         }
         return Integer.parseInt(readFlags.get(0));
     }
 
 
-    public BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList){
-        List<MessageStudentVo> list =sysStudentMapper.getStudentListAll(idList);
+    public BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList) {
+        List<MessageStudentVo> list = sysStudentMapper.getStudentListAll(idList);
         return BaseResponse.success(list);
     }
 
@@ -518,11 +522,15 @@ public class SysStudentServiceImpl implements SysStudentService {
         CounselorInfoVo counselorInfoData = counselorInfo.getData();
         SysCounselorInfoVo result = new SysCounselorInfoVo();
         if (counselorInfoData != null) {
+            log.info("获取顾问信息：{}", counselorInfoData);
             result.setCounselorName(counselorInfoData.getCounselorName());
             result.setContactsPhone(counselorInfoData.getPhonenumber());
             result.setEnterpriseWechat(counselorInfoData.getWechat());
             result.setUserId(userId);
             result.setCounselorId(counselorInfoData.getCounselorId());
+            result.setWechatQrCode(counselorInfoData.getWechatQrCode());
+        } else {
+            log.info("获取顾问信息为空");
         }
 
         return result;

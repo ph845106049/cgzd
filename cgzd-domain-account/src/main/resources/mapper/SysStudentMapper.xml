@@ -663,7 +663,7 @@
     </update>
 
     <select id="getStudentList" resultType="com.cgzd.common.account.vo.MessageStudentVo">
-        select ss.id,ss.user_id as userId,ss.full_name as fullName,ui.phone_number as phone, ui.sex from sys_student ss left join
+        select ss.id,ss.user_id as userId,ui.full_name as fullName,ui.phone_number as phone, ui.sex,ui.nick_name 'nickName' from sys_student ss left join
          app_user_info ui  on ui.user_id = ss.user_id where ss.is_del = 0 and ui.is_del = 0
          <if test="phoneOrName != null and phoneOrName !=''">
              and ( LOCATE(#{phoneOrName}, ss.full_name) &gt; 0 or LOCATE(#{phoneOrName}, ui.phone_number) &gt; 0 )
