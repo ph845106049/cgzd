@@ -181,7 +181,7 @@ public class AccountServiceImpl implements AccountService {
         }
         // 默认性别
         if (appUserInfo.getSex() == null) {
-            appUserInfo.setSex("3"); // 设置性别未知
+            appUserInfo.setSex("2"); // 设置性别未知
         }
         // 设置默认头像地址
         if (StringUtils.isEmpty(appUserInfo.getAvatar())) {
@@ -192,12 +192,10 @@ public class AccountServiceImpl implements AccountService {
     private String getAvatar(String sex) {
         // 默认头像地址
         switch (sex) {
-            case "1":
+            case "0":
                 return manAvatar;
-            case "2":
+            case "1":
                 return womanAvatar;
-            case "3":
-                return unKnowAvatar;
             default:
                 return unKnowAvatar;
         }
