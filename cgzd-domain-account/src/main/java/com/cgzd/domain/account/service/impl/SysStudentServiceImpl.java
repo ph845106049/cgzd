@@ -150,6 +150,7 @@ public class SysStudentServiceImpl implements SysStudentService {
         }
         List<Long> userList = result.getData();
         log.info("查询本岗位及以下岗位userIdList入参userId:{},出参:{}", userId, JSONObject.toJSONString(userList));
+
         dto.setUserList(userList);
         dto.setLoginUserId(userId);
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
