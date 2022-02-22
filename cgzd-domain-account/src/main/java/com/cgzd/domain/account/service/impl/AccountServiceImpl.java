@@ -20,6 +20,7 @@ import com.cgzd.common.util.BeanCopierUtil;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.service.SysUserAgentService;
+import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.feign.market.feign.MarketFeign;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -33,6 +34,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -77,6 +79,9 @@ public class AccountServiceImpl implements AccountService {
      */
     @Value("${avatar.default.unKnowAvatar}")
     private String unKnowAvatar;
+
+    @Resource
+    private UniqueService uniqueService;
 
     /**
      * 查询用户信息
@@ -251,7 +256,7 @@ public class AccountServiceImpl implements AccountService {
         // 用户信息不存在, 执行新增
         AppUserInfo appUserInfo1 = convert.dtoConvertEntity(appUserInfoDTO, AppUserInfo.class, false);
         log.info("更新或者保存C端用户信息 DTO -> Entity :{}", appUserInfo1);
-        long userId = SnowflakeUtil.init(0L);
+        long userId = uniqueService.getSnowKey();
         appUserInfo1.setUserId(userId);
         appUserInfo1.setCreateUser(appUserInfoDTO.getUsername());
         appUserInfo1.setCreateTime(new Date());
@@ -315,7 +320,7 @@ public class AccountServiceImpl implements AccountService {
         AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
         if (Objects.nonNull(appUserInfo)) {
             Long userId = appUserInfo.getUserId();
-            appUserInfo.setUserId(SnowflakeUtil.init(0L));
+            appUserInfo.setUserId(uniqueService.getSnowKey());
             appUserInfo.setIsDel(true);
             appUserInfo.setUpdateUser(dto.getOpenId());
             appUserInfo.setUpdateTime(new Date());
@@ -406,7 +411,7 @@ public class AccountServiceImpl implements AccountService {
         // 否则注册用户信息后返回
         AppUserInfo userInfo = convert.dtoConvertEntity(dto, AppUserInfo.class, false);
         log.info("crm系统创建的用户信息同步 DTO -> Entity: {}", userInfo);
-        long userId = SnowflakeUtil.init(0L);
+        long userId = uniqueService.getSnowKey();
         userInfo.setUserId(userId);
         userInfo.setUsername(dto.getPhoneNumber());
         userInfo.setUserType("0");

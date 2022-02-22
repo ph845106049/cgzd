@@ -21,6 +21,7 @@ import com.cgzd.domain.account.mapper.SysStudentMapper;
 import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.domain.account.service.SysStudentService;
 import com.cgzd.domain.account.service.SysStudentTagService;
+import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.feign.RoleFeign;
 import com.cgzd.feign.market.feign.MarketFeign;
 import com.cgzd.learning.feign.UserProjectFeign;
@@ -77,6 +78,9 @@ public class SysStudentServiceImpl implements SysStudentService {
 
     @Resource
     private RoleFeign roleFeign;
+
+    @Resource
+    private UniqueService uniqueService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -329,7 +333,7 @@ public class SysStudentServiceImpl implements SysStudentService {
     private SysStudent convertToInsertObj(Long id, CustomerInfoVO customer) {
         LocalDateTime now = LocalDateTime.now();
         // 封装基础信息
-        SysStudent.SysStudentBuilder builder = SysStudent.builder().id(SnowflakeUtil.init(0)).userId(id)
+        SysStudent.SysStudentBuilder builder = SysStudent.builder().id(uniqueService.getSnowKey()).userId(id)
                 .isActive(Boolean.TRUE)   // 是否学员
                 .status(studentStatus.Learning.code) // 在读学员
                 .firstOrderTime(now)  // 首单时间

@@ -106,7 +106,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		SysProjectCommentEntity projectCommentEntity = new SysProjectCommentEntity();
 
 		projectCommentEntity.setUserId(userId);
-		String id = String.valueOf(SnowflakeUtil.init(ZERO));
+		String id = String.valueOf(uniqueService.getSnowKey()ZERO));
 		projectCommentEntity.setId(id);
 		projectCommentEntity.setProjectId(projectCommentDto.getProjectId());
 		projectCommentEntity.setProjectName(projectCommentDto.getProjectName());
@@ -148,7 +148,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			SysProjectCommentTagEntity tagEntity = new SysProjectCommentTagEntity();
 			tagEntity.setProjectCommentId(id);
 			tagEntity.setCommentTagId(tagId);
-			tagEntity.setId(String.valueOf(SnowflakeUtil.init(ZERO)));
+			tagEntity.setId(String.valueOf(uniqueService.getSnowKey()ZERO)));
 			tagList.add(tagEntity);
 		});
 

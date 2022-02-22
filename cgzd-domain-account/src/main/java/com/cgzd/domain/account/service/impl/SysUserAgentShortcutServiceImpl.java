@@ -10,6 +10,7 @@ import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.entity.SysUserAgentShortcut;
 import com.cgzd.domain.account.mapper.SysUserAgentShortcutMapper;
 import com.cgzd.domain.account.service.SysUserAgentShortcutService;
+import com.cgzd.domain.account.service.UniqueService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -29,7 +30,8 @@ import java.util.*;
 @Service
 @Slf4j
 public class SysUserAgentShortcutServiceImpl implements SysUserAgentShortcutService {
-
+    @Resource
+    private UniqueService uniqueService;
     /**
      * sql执行结果行数为0
      */
@@ -100,7 +102,7 @@ public class SysUserAgentShortcutServiceImpl implements SysUserAgentShortcutServ
     private SysUserAgentShortcut transferToInsertObj(SysUserAgentShortcutDto dto) {
         SysUserAgentShortcut sysUserAgentShortcut = new SysUserAgentShortcut();
         BeanUtils.copyProperties(dto, sysUserAgentShortcut);
-        sysUserAgentShortcut.setId(SnowflakeUtil.init(0));
+        sysUserAgentShortcut.setId(uniqueService.getSnowKey());
         sysUserAgentShortcut.setUserId(RequestInfoUtil.getUserIdOrDefault());
         sysUserAgentShortcut.setIsDel(Boolean.FALSE);
         return sysUserAgentShortcut;
