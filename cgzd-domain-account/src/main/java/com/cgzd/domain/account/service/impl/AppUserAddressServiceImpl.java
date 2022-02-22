@@ -46,7 +46,7 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
             userAddress.setAppUserId(sysAppUserId);
         }
 		userAddress.setCreateUser(userId);
-		String id = String.valueOf(SnowflakeUtil.init(ZERO));
+		String id = String.valueOf(uniqueService.getSnowKey()ZERO));
 		userAddress.setId(id);
 		userAddress.setCreateTime(new Date());
 		userAddress.setIsDefault(null);

@@ -18,6 +18,7 @@ import com.cgzd.domain.account.mapper.SysUserAgentMapper;
 import com.cgzd.domain.account.entity.SysUserAgent;
 import com.cgzd.domain.account.service.CommonMqService;
 import com.cgzd.domain.account.service.SysUserAgentService;
+import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.message.dto.sms.SmsCodeDTO;
 
 import com.cgzd.message.feign.MessageFeign;
@@ -73,7 +74,8 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
 
     @Resource
     private CommonMqService commonMqService;
-
+    @Resource
+    private UniqueService uniqueService;
     @Override
     public SysUserAgentVo getSysUserAgentById(Long id) {
         SysUserAgent sysUserAgent = sysUserAgentMapper.selectById(id);
@@ -252,7 +254,7 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         SysUserAgent sysUserAgent = new SysUserAgent();
         BeanUtils.copyProperties(dto, sysUserAgent);
         LocalDateTime now = LocalDateTime.now();
-        sysUserAgent.setUserId(SnowflakeUtil.init(0));
+        sysUserAgent.setUserId(uniqueService.getSnowKey());
         sysUserAgent.setStatus(Boolean.TRUE);
         sysUserAgent.setIsDel(Boolean.FALSE);
         sysUserAgent.setCreateUser(RequestInfoUtil.getUserIdOrDefault());
