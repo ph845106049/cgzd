@@ -17,6 +17,7 @@ import com.cgzd.domain.account.entity.AppFeedbackSearchResult;
 import com.cgzd.domain.account.mapper.AppFeedBackMapper;
 import com.cgzd.domain.account.entity.AppFeedback;
 import com.cgzd.domain.account.service.AppFeedBackService;
+import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.domain.account.util.LocalDateUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -27,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,6 +49,8 @@ public class AppFeedBackServiceImpl implements AppFeedBackService {
     private final AppFeedBackMapper feedBackMapper;
 
     private final AppFeedBackConvert feedBackConvert;
+    @Resource
+    private UniqueService uniqueService;
 
     /**
      * @Description 新增意见反馈接口
@@ -59,7 +63,7 @@ public class AppFeedBackServiceImpl implements AppFeedBackService {
     public void insertAppFeedback(AppFeedbackDto feedbackDto) {
         //Dto转Entity
         AppFeedback appFeedback = feedBackConvert.convertToEntity(feedbackDto);
-        appFeedback.setUserId(RequestInfoUtil.getUserId()).setId(SnowflakeUtil.init(0L))
+        appFeedback.setUserId(RequestInfoUtil.getUserId()).setId(uniqueService.getSnowKey())
                 .setCreateTime(LocalDateTime.now()).setUpdateTime(LocalDateTime.now())
                 .setCreateUser(RequestInfoUtil.getUserId()).setUpdateUser(RequestInfoUtil.getUserId())
                 .setProcessingResult(ProcessingEnum.NOT_DEAL_WITH.getCode());

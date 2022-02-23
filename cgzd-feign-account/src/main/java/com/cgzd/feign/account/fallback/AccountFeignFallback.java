@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -115,6 +116,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
              */
             @Override
             public BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<Map<String, Integer>> getCountByUserId(Long userId) {
                 return null;
             }
 

@@ -14,6 +14,7 @@ import com.cgzd.domain.account.convert.AppCourseCollectionsConvert;
 import com.cgzd.domain.account.mapper.AppCourseCollectionsMapper;
 import com.cgzd.domain.account.entity.AppCourseCollection;
 import com.cgzd.domain.account.service.AppCourseCollectionsService;
+import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.knowledge.KnowledgeFeign;
 import com.cgzd.knowledge.vo.SysQuestionBankVo;
 import com.github.pagehelper.PageHelper;
@@ -24,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
@@ -45,6 +47,8 @@ public class AppCourseCollectionsServiceImpl implements AppCourseCollectionsServ
     private final KnowledgeFeign knowledgeFeign;
 
     private final AppCourseCollectionsConvert collectionsConvert;
+    @Resource
+    private UniqueService uniqueService;
 
     /**
      * 已收藏
@@ -63,7 +67,7 @@ public class AppCourseCollectionsServiceImpl implements AppCourseCollectionsServ
     public void collectionCourse(AppCourseCollectionDto collectionDto) {
         //收藏
         if (AppCollectionStatusEnum.ALREADY_COLLECTED.getCode().equals(collectionDto.getStatus())) {
-            AppCourseCollection collection = AppCourseCollection.builder().id(SnowflakeUtil.init(0L)).courseId(collectionDto.getCourseId())
+            AppCourseCollection collection = AppCourseCollection.builder().id(uniqueService.getSnowKey()).courseId(collectionDto.getCourseId())
                     .userId(RequestInfoUtil.getUserId()).questionId(collectionDto.getQuestionId()).status(collectionDto.getStatus()).createUser(RequestInfoUtil.getUserId())
                     .updateUser(RequestInfoUtil.getUserId()).createTime(LocalDateTime.now()).updateTime(LocalDateTime.now()).build();
             //查询当前课次下是否有该题
