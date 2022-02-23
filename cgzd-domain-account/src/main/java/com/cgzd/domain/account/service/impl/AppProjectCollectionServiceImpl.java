@@ -14,6 +14,7 @@ import com.cgzd.domain.account.convert.AppProjectCollectionConvert;
 import com.cgzd.domain.account.mapper.AppProjectCollectionMapper;
 import com.cgzd.domain.account.entity.AppProjectCollection;
 import com.cgzd.domain.account.service.AppProjectCollectionService;
+import com.cgzd.domain.account.service.UniqueService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
@@ -40,7 +42,8 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
     private final AppProjectCollectionMapper collectionMapper;
 
     private final AppProjectCollectionConvert projectCollectionConvert;
-
+    @Resource
+    private UniqueService uniqueService;
     /**
      * 已收藏
      */
@@ -58,7 +61,7 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
     public void collectionProject(AppProjectCollectionDto collectionDto) {
         //收藏
         if (AppCollectionStatusEnum.ALREADY_COLLECTED.getCode().equals(collectionDto.getStatus())) {
-            AppProjectCollection collection = AppProjectCollection.builder().id(SnowflakeUtil.init(0L)).projectId(collectionDto.getProjectId())
+            AppProjectCollection collection = AppProjectCollection.builder().id(uniqueService.getSnowKey()).projectId(collectionDto.getProjectId())
                     .userId(RequestInfoUtil.getUserId()).status(collectionDto.getStatus()).createUser(RequestInfoUtil.getUserId())
                     .updateUser(RequestInfoUtil.getUserId()).createTime(LocalDateTime.now()).updateTime(LocalDateTime.now()).build();
             //查询是否有该项目

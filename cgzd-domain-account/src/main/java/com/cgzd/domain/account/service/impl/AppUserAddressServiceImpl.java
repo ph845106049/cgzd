@@ -9,6 +9,7 @@ import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.mapper.AppUserAddressMapper;
 import com.cgzd.domain.account.entity.UserAddress;
 import com.cgzd.domain.account.service.AppUserAddressService;
+import com.cgzd.domain.account.service.UniqueService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -34,7 +36,8 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
 	private AppUserAddressMapper appUserAddressMapper;
 
 	private static final Integer ZERO = 0;
-
+	@Resource
+	private UniqueService uniqueService;
 	@Override
 	@LogPrint
 	public BaseResponse<Boolean> add(UserAddress userAddress) {
@@ -46,7 +49,7 @@ public  class AppUserAddressServiceImpl extends BaseHeader implements AppUserAdd
             userAddress.setAppUserId(sysAppUserId);
         }
 		userAddress.setCreateUser(userId);
-		String id = String.valueOf(SnowflakeUtil.init(ZERO));
+		String id = String.valueOf(uniqueService.getSnowKey());
 		userAddress.setId(id);
 		userAddress.setCreateTime(new Date());
 		userAddress.setIsDefault(null);

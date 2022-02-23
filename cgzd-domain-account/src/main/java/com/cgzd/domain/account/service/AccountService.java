@@ -10,6 +10,7 @@ import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysUserInfo;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author user
@@ -198,4 +199,13 @@ public interface AccountService {
 	 * @return
 	 */
 	BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto);
+
+	/**
+	 * @Description 根据用户Id查询数据库中是否存在该用户
+	 * @param: userId
+	 * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
+	 * @Author: hongyu.guo
+	 * @Date: 2022/2/23 10:05
+	 */
+	BaseResponse<Map<String,Integer>> getCountByUserId(Long userId);
 }
