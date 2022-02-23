@@ -14,6 +14,7 @@ import com.cgzd.domain.account.convert.AppProjectCollectionConvert;
 import com.cgzd.domain.account.mapper.AppProjectCollectionMapper;
 import com.cgzd.domain.account.entity.AppProjectCollection;
 import com.cgzd.domain.account.service.AppProjectCollectionService;
+import com.cgzd.domain.account.service.UniqueService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
