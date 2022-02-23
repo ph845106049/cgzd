@@ -25,6 +25,7 @@ import com.cgzd.feign.market.feign.MarketFeign;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -605,4 +606,18 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.success(pageResult);
     }
 
+    /**
+     * @Description 根据用户Id查询数据库中是否存在该用户
+     * @param: userId
+     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
+     * @Author: hongyu.guo
+     * @Date: 2022/2/23 10:05
+     */
+    @Override
+    public BaseResponse<Map<String,Integer>> getCountByUserId(Long userId) {
+        int count  = sysUserInfoDao.getCountByUserId(userId);
+        HashMap<String,Integer> map = Maps.newHashMap();
+        map.put("count",count);
+        return BaseResponse.success(map);
+    }
 }

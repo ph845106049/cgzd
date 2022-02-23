@@ -72,4 +72,11 @@ public interface SysUserInfoDao {
 	 * @return
 	 */
 	public SysUserInfo getSysUserByPhone(@Param("phone")String phone);
+
+	/**
+	 * 根据用户Id查询数据库中是否存在该用户
+	 * @param userId
+	 * @return
+	 */
+	int getCountByUserId(Long userId);
 }
