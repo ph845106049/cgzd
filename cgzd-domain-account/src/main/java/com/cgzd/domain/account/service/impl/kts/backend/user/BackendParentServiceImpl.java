@@ -19,6 +19,7 @@ import com.cgzd.domain.account.component.RedisComponent;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
+import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsParentChildren;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
@@ -95,7 +96,7 @@ public class BackendParentServiceImpl implements BackendParentService {
      * @return
      */
     @Override
-    @Transactional(rollbackFor = Throwable.class)
+    @KtsTransactional
     public BaseResponse<Boolean> add(ParentAddParam parentAddParam) {
         final String methodName = "添加家长";
         ParentStudentInfo studentInfo = parentAddParam.getStudentInfo();
@@ -472,7 +473,7 @@ public class BackendParentServiceImpl implements BackendParentService {
      * @return
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    @KtsTransactional
     public BaseResponse<Boolean> editDetail(ParentUpdateParam updateParam) {
         final String methodName = "家长管理更新操作";
         // 更新后的手机号与原手机号不一致
