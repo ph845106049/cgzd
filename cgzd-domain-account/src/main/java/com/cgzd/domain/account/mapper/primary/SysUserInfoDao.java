@@ -1,4 +1,4 @@
-package com.cgzd.domain.account.mapper;
+package com.cgzd.domain.account.mapper.primary;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;

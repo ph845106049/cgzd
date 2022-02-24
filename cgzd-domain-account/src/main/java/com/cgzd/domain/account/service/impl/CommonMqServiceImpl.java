@@ -2,7 +2,7 @@ package com.cgzd.domain.account.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.domain.account.entity.SysUserAgent;
-import com.cgzd.domain.account.mapper.SysUserAgentMapper;
+import com.cgzd.domain.account.mapper.primary.SysUserAgentMapper;
 import com.cgzd.domain.account.service.CommonMqService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
