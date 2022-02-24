@@ -1,4 +1,4 @@
-package com.cgzd.domain.account.mapper;
+package com.cgzd.domain.account.mapper.primary;
 
 import com.cgzd.common.account.dto.AppProjectCollectionDto;
 import com.cgzd.domain.account.entity.AppProjectCollection;
