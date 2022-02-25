@@ -22,6 +22,7 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.RedisComponent;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
+import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsHasDepts;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
@@ -151,7 +152,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
      * @return
      */
     @Override
-    @Transactional(rollbackFor = Throwable.class)
+    @KtsTransactional
     public BaseResponse<Boolean> add(StudentAddParam studentAddParam) {
 
         //todo: 业务合法性检查，例如 手机号是否已存在
@@ -465,7 +466,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
      * @return
      */
     @Override
-    @Transactional(rollbackFor = Throwable.class)
+    @KtsTransactional
     public BaseResponse<Boolean> editDetail(StudentUpdateParam studentUpdateParam) {
         //todo: 合法性检查  手机号是否已存在
         BaseResponse<Boolean> checkRes = checkEditDetail(studentUpdateParam);

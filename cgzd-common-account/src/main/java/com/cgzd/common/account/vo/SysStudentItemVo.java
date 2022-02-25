@@ -64,6 +64,16 @@ public class SysStudentItemVo {
     private Integer learningTime;
 
     /**
+     * 学习总课次数
+     */
+    private Integer learnCount;
+
+    /**
+     * 学习已完成课次数
+     */
+    private Integer learnFinish;
+
+    /**
      * 课程顾问id
      */
     @LongToString

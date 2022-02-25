@@ -3,12 +3,13 @@ package com.cgzd.domain.account.service.impl;
 import com.cgzd.common.account.dto.AppUserSettingDto;
 import com.cgzd.common.account.vo.AppUserSettingVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.util.SnowflakeUtil;
-import com.cgzd.domain.account.mapper.AppUserSettingMapper;
+import com.cgzd.domain.account.mapper.primary.AppUserSettingMapper;
 import com.cgzd.domain.account.service.AppUserSettingService;
+import com.cgzd.domain.account.service.UniqueService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.Date;
 
 /**
@@ -24,7 +25,8 @@ public class AppUserSettingServiceImpl implements AppUserSettingService {
 
     @Autowired
     private AppUserSettingMapper appUserSettingMapper;
-
+    @Resource
+    private UniqueService uniqueService;
 
     /**
      * 根据用户id查询用户设置信息
@@ -48,7 +50,7 @@ public class AppUserSettingServiceImpl implements AppUserSettingService {
     public BaseResponse saveSettingInfo(AppUserSettingDto appUserSettingDto){
         AppUserSettingVo settingInfo = appUserSettingMapper.getSettingInfo(appUserSettingDto.getUserId());
         if(null == settingInfo){
-            appUserSettingDto.setId(SnowflakeUtil.init(0L));
+            appUserSettingDto.setId(uniqueService.getSnowKey());
             appUserSettingDto.setCreateTime(new Date());
             int result = appUserSettingMapper.saveSettingInfo(appUserSettingDto);
             return BaseResponse.success(result);

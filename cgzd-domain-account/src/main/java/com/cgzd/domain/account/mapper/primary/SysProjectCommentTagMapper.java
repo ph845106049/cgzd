@@ -1,4 +1,4 @@
-package com.cgzd.domain.account.mapper;
+package com.cgzd.domain.account.mapper.primary;
 
 import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
 import org.apache.ibatis.annotations.Mapper;

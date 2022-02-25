@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author zxz
@@ -169,4 +170,14 @@ public interface AccountFeign {
      */
     @PostMapping("/search/sysUser/v1")
     BaseResponse<PageResult<SysUserDictVo>> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto);
+
+    /**
+     * @Description 根据用户Id查询数据库中是否存在改用户
+     * @param: userId
+     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
+     * @Author: hongyu.guo
+     * @Date: 2022/2/23 10:12
+     */
+    @GetMapping("/get/getCount/{userId}")
+    BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId);
 }

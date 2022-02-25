@@ -2,8 +2,8 @@ package com.cgzd.domain.account.service.impl;
 
 import com.cgzd.common.account.vo.AddressVO;
 import com.cgzd.common.util.log.LogPrint;
-import com.cgzd.domain.account.mapper.AddressMapper;
-import com.cgzd.domain.account.mapper.AppUserAddressMapper;
+import com.cgzd.domain.account.mapper.primary.AddressMapper;
+import com.cgzd.domain.account.mapper.primary.AppUserAddressMapper;
 import com.cgzd.domain.account.entity.UserAddress;
 import com.cgzd.domain.account.service.AddressService;
 import org.springframework.beans.factory.annotation.Autowired;
