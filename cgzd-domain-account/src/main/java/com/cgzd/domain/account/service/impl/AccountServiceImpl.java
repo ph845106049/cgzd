@@ -10,11 +10,13 @@ import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
+import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysUserInfoDao;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysUserInfo;
+import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.common.Enum.CodeConsEnum;
@@ -66,6 +68,9 @@ public class AccountServiceImpl implements AccountService {
 
     @Resource
     private KtsUsersMapper ktsUsersMapper;
+
+    @Resource
+    private KtsUserDataMapper ktsUserDataMapper;
 
     /**
      * 默认用户头像 - 男
@@ -592,12 +597,25 @@ public class AccountServiceImpl implements AccountService {
         List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getUserName()).status(true).build());
         log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
-        if (CollectionUtils.isEmpty(userInfo)) {
+        //校验来源
+        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),dto.getSource())) {
             return ktsUsersVO;
         }
 
         BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
         return ktsUsersVO;
+    }
+
+
+    //校验该用户的来源是否存在
+    private boolean checkSource(Integer userId, String source) {
+        //校验用户来源类型是否存在
+        KtsUserData ktsUserData = new KtsUserData();
+        ktsUserData.setUserId(userId);
+        ktsUserData.setSource(source);
+        List<KtsUserData> userSourceList = ktsUserDataMapper.select(ktsUserData);
+
+        return CollectionUtils.isEmpty(userSourceList);
     }
 
 
@@ -608,7 +626,8 @@ public class AccountServiceImpl implements AccountService {
         List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().status(true).idcard(dto.getUserName()).build());
         log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
-        if (CollectionUtils.isEmpty(userInfo)) {
+        //校验来源
+        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),dto.getSource())) {
             return ktsUsersVO;
         }
 
@@ -617,13 +636,13 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public KtsUsersVO getEduxlyPhoneInfo(String phone) {
+    public KtsUsersVO getEduxlyPhoneInfo(String phone,String source) {
         log.info("查询用户信息 phone={} ", phone);
         //通过查询 教育云用户表 获得用户信息
         List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().phone(phone).status(true).build());
         log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
-        if (CollectionUtils.isEmpty(userInfo)) {
+        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),source)) {
             return ktsUsersVO;
         }
 
