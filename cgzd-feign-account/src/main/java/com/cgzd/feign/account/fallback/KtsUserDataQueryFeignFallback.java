@@ -31,6 +31,11 @@ public class KtsUserDataQueryFeignFallback implements FallbackFactory<KtsUserDat
             public BaseResponse<List<KtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(Collection<Integer> uuids) {
                 return null;
             }
+
+            @Override
+            public BaseResponse<KtsUserDataBaseInfoVo> getUserDataBaseInfoByUesrId(Integer userId, String source) {
+                return null;
+            }
         };
     }
 }

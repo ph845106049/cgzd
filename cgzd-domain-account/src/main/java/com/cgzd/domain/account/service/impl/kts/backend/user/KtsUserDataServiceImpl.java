@@ -12,6 +12,7 @@ import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.PageHelper;
+import com.ruoyi.common.core.utils.bean.BeanUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -87,6 +88,28 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         }
         KtsUserData ktsUserData = searchResult.get(0);
         return ktsUserData;
+    }
+
+    /**
+     * 根据userId查询userData数据
+     * **/
+    @Override
+    public KtsUserDataBaseInfoVo getUserDataByUserId(Integer userId,String source) {
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("userId", userId);
+        criteria.andEqualTo("status", 1);
+        criteria.andEqualTo("source",source);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUserDataBaseInfoVo userDataBaseInfoVo=new KtsUserDataBaseInfoVo();
+        KtsUserData ktsUserData = searchResult.get(0);
+        userDataBaseInfoVo.setUuid(ktsUserData.getUuid());
+        userDataBaseInfoVo.setNickName(ktsUserData.getNickname());
+        userDataBaseInfoVo.setRealName(ktsUserData.getRealname());
+        return userDataBaseInfoVo;
     }
 
     @Override

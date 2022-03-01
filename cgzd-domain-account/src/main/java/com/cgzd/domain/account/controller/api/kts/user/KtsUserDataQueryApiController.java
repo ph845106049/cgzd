@@ -46,4 +46,9 @@ public class KtsUserDataQueryApiController {
         }
         return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), "系统繁忙");
     }
+
+    @GetMapping("/getUserDataBaseInfoByUesrId")
+    BaseResponse<KtsUserDataBaseInfoVo> getUserDataBaseInfoByUesrId(@RequestParam("userId") Integer userId,@RequestParam("source") String source){
+        return BaseResponse.success(userDataService.getUserDataByUserId(userId,source));
+    }
 }

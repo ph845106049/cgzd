@@ -16,6 +16,7 @@ public interface KtsUserDataService {
     List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByIdCard(Collection<Integer> uuids);
 
     KtsUserData getUserDataByUuid(Integer userDataId);
+    KtsUserDataBaseInfoVo getUserDataByUserId(Integer userId,String source);
 
     BaseResponse<Boolean> editStatus(Integer uuid, boolean status);
 }
