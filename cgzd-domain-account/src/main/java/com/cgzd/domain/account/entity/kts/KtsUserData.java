@@ -1,5 +1,7 @@
 package com.cgzd.domain.account.entity.kts;
 
+import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
+import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.entity.IEntityCreateUpdateDate;
 import lombok.Data;
 
@@ -21,7 +23,7 @@ import java.util.Date;
 @Entity
 @Table(name="kts_user_data")
 @Data
-public class KtsUserData implements IEntityCreateUpdateDate {
+public class KtsUserData implements IEntityCreateUpdateDate, KtsRegionComponent.FillRegionInfo, KtsOfficeComponent.FillOfficeInfo {
     /**
      * 业务用户主键
      *

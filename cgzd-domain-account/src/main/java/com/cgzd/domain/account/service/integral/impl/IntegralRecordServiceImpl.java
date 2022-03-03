@@ -4,7 +4,7 @@ import com.cgzd.common.account.dto.IntegralListQueryDTO;
 import com.cgzd.common.account.vo.IntegralRecordVO;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.IntegralRecordDO;
-import com.cgzd.domain.account.mapper.integral.IIntegralRecordMapper;
+import com.cgzd.domain.account.mapper.primary.integral.IIntegralRecordMapper;
 import com.cgzd.domain.account.service.integral.IIntegralRecordService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

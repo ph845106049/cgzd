@@ -33,6 +33,9 @@ public class SysUserInfoDto implements Serializable {
     // 验证码
     private String checkCode;
 
+    //登录用户来源 学生、老师、家长、校长、心理老师、咨询师、机构管理员、督导
+    private String source;
+
     // 是否记住我
     private Boolean rememberMe;
 

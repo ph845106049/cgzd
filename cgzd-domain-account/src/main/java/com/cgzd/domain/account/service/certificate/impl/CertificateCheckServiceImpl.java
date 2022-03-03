@@ -11,12 +11,12 @@ import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.SensitiveInfoUtil;
-import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.certificate.CertificateCheckDO;
 import com.cgzd.domain.account.entity.certificate.CertificateCheckMsgDO;
-import com.cgzd.domain.account.mapper.AppUserInfoMapper;
-import com.cgzd.domain.account.mapper.certificate.ICertificateCheckMapper;
+import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.primary.certificate.ICertificateCheckMapper;
+import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.domain.account.service.certificate.ICertificateCheckService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
@@ -65,7 +65,8 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
      * 操作行数 - 0
      */
     private static final Integer ROWS_ZERO = 0;
-
+    @Resource
+    private UniqueService uniqueService;
 
     @Override
     @Transactional(rollbackFor = {Exception.class})
@@ -78,7 +79,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         //DTO - DO
         CertificateCheckDO certificateCheckDO = convertDTO(dto);
         //ID
-        certificateCheckDO.setId(SnowflakeUtil.init(ID_INIT_TEMP));
+        certificateCheckDO.setId(uniqueService.getSnowKey());
         certificateCheckDO.setAppUserId(Long.valueOf(headerUserId));
         certificateCheckDO.setCreateUser(Long.valueOf(headerUserId));
         certificateCheckDO.setUpdateUser(Long.valueOf(headerUserId));

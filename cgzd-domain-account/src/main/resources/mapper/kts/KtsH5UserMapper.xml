@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.mapper.kts.KtsH5UserMapper">
+
+    <resultMap id="Base_Map" type="com.cgzd.common.account.dto.kts.h5.UserDetailCard">
+        <result column="uuid" property="uuid"/>
+        <result column="address" property="address"/>
+        <result column="age" property="age"/>
+        <result column="avatar" property="avatar"/>
+        <result column="birthday" property="birthday"/>
+        <result column="uuid" property="has_card"/>
+        <result column="nickname" property="nickname"/>
+        <result column="office_id" property="office_id"/>
+        <result column="uuid" property="office_name"/>
+        <result column="realname" property="realname"/>
+        <result column="region_code" property="region_code"/>
+        <result column="uuid" property="region_name"/>
+        <result column="region_tree_name" property="region_tree_name"/>
+        <result column="region_tree_path" property="region_tree_path"/>
+        <result column="sex" property="sex"/>
+        <result column="source" property="source"/>
+        <result column="state" property="state"/>
+
+
+        <result column="appointment_num" property="appointment_num"/>
+        <result column="appointment_status" property="appointment_status"/>
+        <result column="complete_rate" property="complete_rate"/>
+        <result column="contact" property="contact"/>
+        <result column="custom_professional_title" property="customProfessionalTitleStr"/>
+        <result column="education" property="education"/>
+        <result column="message" property="message"/>
+        <result column="natural" property="naturalStr"/>
+        <result column="org_id" property="org_id"/>
+        <result column="org_name" property="org_name"/>
+        <result column="professional_title" property="professionalTitleStr"/>
+        <result column="signature" property="signature"/>
+        <result column="skill_labels" property="skillLabelsStr"/>
+        <result column="skills" property="skillsStr"/>
+        <result column="summary" property="summary"/>
+        <result column="view_num" property="view_num"/>
+        <result column="train" property="trainStr"/>
+        <result column="supervise_duration" property="superviseDurationStr"/>
+    </resultMap>
+
+    <!--通过userId、userSource获取用户详情-->
+    <select id="userDetail" resultMap="Base_Map">
+        select
+        kud.uuid,
+        kud.address,
+        kud.age,
+        kud.avatar,
+        kud.birthday,
+        kud.nickname,
+        kud.office_id,
+        ko.name office_name,
+        kud.realname,
+        kud.region_code,
+        kr.name region_name,
+        kud.region_tree_name,
+        kud.sex,
+        kud.source,
+        kud.state
+        <if test="cardFlag==true">
+            ,
+            kuc.appointment_num,
+            kuc.appointment_status,
+            kuc.complete_rate,
+            kuc.contact,
+            kuc.custom_professional_title,
+            kuc.education,
+            kuc.message,
+            kuc.natural,
+            kuc.org_id,
+            kuc.org_name,
+            kuc.professional_title,
+            kuc.signature,
+            kuc.skill_labels,
+            kuc.skills,
+            kuc.summary,
+            kuc.view_num,
+            kuc.train,
+            kuc.supervise_duration
+        </if>
+        from
+        kts_user_data kud
+        left join kts_office ko on kud.office_id=ko.id
+        left join kts_regions kr on kud.office_id=kr.code
+        <if test="cardFlag==true">
+            left join kts_user_cards kuc on kud.uuid=kuc.uuid
+        </if>
+        where kud.user_id=#{userId}
+        and kud.source=#{userSource}
+    </select>
+
+
+</mapper>

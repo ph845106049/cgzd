@@ -1,9 +1,13 @@
-import cn.hutool.core.io.IoUtil;
+
+import com.cgzd.common.account.dto.kts.backend.SchoolDto;
+import java.util.Date;import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.client.utils.JSONUtils;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.util.JsonUtils;
@@ -36,7 +40,31 @@ public class TestCommons {
         LinkedHashMap linkedHashMap = new LinkedHashMap();
         System.out.println(linkedHashMap.keySet().getClass());
     }
+    @Test
+    public void toParamsJson(){
+        SchoolDto schoolDto = new SchoolDto();
+        schoolDto.setSchools(0);
+        schoolDto.setClasses(0);
+        schoolDto.setGrades(0);
 
+        ParentStudentInfo parentStudentInfo = new ParentStudentInfo();
+        parentStudentInfo.setStudentRealName("");
+        parentStudentInfo.setStudentNo("");
+        parentStudentInfo.setStudentIdCard("");
+        parentStudentInfo.setOfficeGradeClass(schoolDto);
+
+        ParentAddParam parentAddParam = new ParentAddParam();
+        parentAddParam.setRelation("");
+        parentAddParam.setStudentInfo(parentStudentInfo);
+        parentAddParam.setRealName("");
+        parentAddParam.setPhone("");
+        parentAddParam.setIdCard("");
+        parentAddParam.setBirthday(new Date());
+        parentAddParam.setRegionCodes(Lists.newArrayList());
+        parentAddParam.setAvatar("");
+
+        System.out.println(JSONUtil.toJsonPrettyStr(parentAddParam));
+    }
     @Test
     public void testCreateExcel() {
 
@@ -61,7 +89,7 @@ public class TestCommons {
 
     @Test
     public void testParseJson(){
-        try (FileInputStream fileInputStream=new FileInputStream("h:/temp/php_telescope.json");){
+        try (FileInputStream fileInputStream=new FileInputStream("d:/temp/php_telescope.json");){
             String json = IoUtil.read(fileInputStream, Charset.forName("utf-8"));
             JSONObject jsonObject = JSONUtil.parseObj(json);
             JSONArray batchArray = jsonObject.getJSONArray("batch");

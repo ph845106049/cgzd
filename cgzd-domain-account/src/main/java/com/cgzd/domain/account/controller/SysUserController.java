@@ -108,8 +108,7 @@ public class SysUserController {
 
 
     /**
-     * 根据条件查询sysUser
-     * @param searchParamDto
+     * pc 查询sysUser
      * @return
      */
     @PostMapping("/get/EduxlysysUser/v1")
@@ -128,13 +127,13 @@ public class SysUserController {
     }
 
     /**
-     * 根据手机好获取用户信息
+     * 根据手机号获取用户信息
      *
      * @return 返回用户信息
      */
     @GetMapping("/get/getEduxlyPhoneInfo/v1")
-    public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(@RequestParam(value = "phone") String phone) {
-        return BaseResponse.success(accountService.getEduxlyPhoneInfo(phone));
+    public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(@RequestParam(value = "phone") String phone, @RequestParam(value = "source") String source) {
+        return BaseResponse.success(accountService.getEduxlyPhoneInfo(phone,source));
     }
 
     @PostMapping("/search/sysUser/v1")

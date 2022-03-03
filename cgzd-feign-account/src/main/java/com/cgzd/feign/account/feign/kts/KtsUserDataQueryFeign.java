@@ -20,4 +20,7 @@ public interface KtsUserDataQueryFeign {
 
     @GetMapping("/list/userData/baseInfosByUuIds")
     BaseResponse<List<KtsUserDataBaseInfoVo>> getUserDataBaseInfoByUuids(@RequestParam("uuids")Collection<Integer> uuids);
+
+    @GetMapping("/getUserDataBaseInfoByUesrId")
+    BaseResponse<KtsUserDataBaseInfoVo> getUserDataBaseInfoByUesrId(@RequestParam("userId") Integer userId,@RequestParam("source") String source);
 }

@@ -108,4 +108,7 @@ public class AppUserInfoDto implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date updateTime;
 
+    //登录用户来源 学生、老师、家长、校长、心理老师、咨询师、机构管理员、督导
+    private String source;
+
 }
