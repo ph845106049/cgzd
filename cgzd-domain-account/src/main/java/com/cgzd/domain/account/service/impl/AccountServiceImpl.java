@@ -202,6 +202,10 @@ public class AccountServiceImpl implements AccountService {
         if (StringUtils.isEmpty(appUserInfo.getAvatar())) {
             appUserInfo.setAvatar(getAvatar(appUserInfo.getSex()));
         }
+        //设置微信标识默认值 -- 手机号
+        if (StringUtils.isEmpty(appUserInfo.getOpenId()) && !StringUtils.isEmpty(appUserInfo.getPhoneNumber())){
+            appUserInfo.setOpenId(appUserInfo.getPhoneNumber());
+        }
     }
 
     private String getAvatar(String sex) {
@@ -226,7 +230,7 @@ public class AccountServiceImpl implements AccountService {
     public BaseResponse<AppUserInfoVo> saveOrUpdate(AppUserInfoDto appUserInfoDTO) {
         AppUserInfo appUserInfo = null;
         if ("0".equals(appUserInfoDTO.getUserType())) {
-            // 如果是通过手机号码登录的用户, 检查是否绑定过微信登录
+            /*// 如果是通过手机号码登录的用户, 检查是否绑定过微信登录
             AppUserInfo userInfo = appUserInfoMapper.findByPhoneNumberAndWechat(appUserInfoDTO.getPhoneNumber());
             if (Objects.nonNull(userInfo)) {
                 appUserInfo = userInfo;
@@ -236,6 +240,11 @@ public class AccountServiceImpl implements AccountService {
                 if (Objects.nonNull(info)) {
                     appUserInfo = info;
                 }
+            }*/
+            //查询是否存在 使用该手机的用户  手机或微信
+            AppUserInfo info = appUserInfoMapper.findUserByPhone(appUserInfoDTO.getPhoneNumber());
+            if (Objects.nonNull(info)) {
+                appUserInfo = info;
             }
 
         } else if ("1".equals(appUserInfoDTO.getUserType()) || "4".equals(appUserInfoDTO.getUserType())) {
