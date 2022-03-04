@@ -118,5 +118,8 @@ public interface AppUserInfoMapper {
 	AppUserInfo findById(@Param("userId") Long userId);
 
 
-
+	/**
+	 * 查询是否存在使用该手机的用户  手机或微信字段
+	 */
+	AppUserInfo findUserByPhoneOrOpenId(@Param("openId") String openId, @Param("phone") String phone);
 }
