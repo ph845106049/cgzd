@@ -2,6 +2,7 @@ package com.cgzd.domain.account.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.csp.sentinel.util.StringUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
@@ -224,6 +225,7 @@ public class AccountServiceImpl implements AccountService {
      */
     @Override
     public BaseResponse<AppUserInfoVo> saveOrUpdate(AppUserInfoDto appUserInfoDTO) {
+        log.info("更新或者保存用户信息,appUserInfoDTO:{}", JSON.toJSONString(appUserInfoDTO));
         AppUserInfo appUserInfo = null;
         if ("0".equals(appUserInfoDTO.getUserType())) {
             // 如果是通过手机号码登录的用户, 检查是否绑定过微信登录
@@ -240,7 +242,7 @@ public class AccountServiceImpl implements AccountService {
 
         } else if ("1".equals(appUserInfoDTO.getUserType()) || "4".equals(appUserInfoDTO.getUserType())) {
             // 如果是微信登录的用户, 通过openId查询 或 电话查询
-            appUserInfo = appUserInfoMapper.findUserByPhoneOrOpenId(appUserInfoDTO.getOpenId(),appUserInfoDTO.getPhoneNumber());
+            appUserInfo = appUserInfoMapper.findByOpenId(appUserInfoDTO.getOpenId());
 
         }
         log.info("account服务更新或者保存C端用户信息获取用户详情 Entity -> {}", appUserInfo);
@@ -325,7 +327,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public BaseResponse<AppUserInfoVo> bindPhoneNum(AppUserInfoDto dto) {
         // 先查询是否通过该手机号已经登录过, 存在直接修改; 不存在新增
-        AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
+        AppUserInfo appUserInfo = appUserInfoMapper.findUserByPhone(dto.getPhoneNumber());
         if (Objects.nonNull(appUserInfo)) {
             Long userId = appUserInfo.getUserId();
             appUserInfo.setUserId(uniqueService.getSnowKey());
