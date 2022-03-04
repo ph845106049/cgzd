@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @Slf4j
-@RequestMapping("/account/kts/h5/user")
+@RequestMapping("/kts/h5/user")
 public class UserH5Controller extends BaseController {
 
     @Autowired
