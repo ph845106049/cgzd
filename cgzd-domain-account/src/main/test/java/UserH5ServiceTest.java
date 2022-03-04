@@ -28,9 +28,9 @@ public class UserH5ServiceTest {
 
     @Test
     public void UserDetail() {
-        Long userId = 3l;
+        String uuid = "123";
         String source = "teacher";
 
-        log.info(JSONUtil.toJsonStr(BaseResponse.success(ktsH5UserService.userDetail(userId, source))));
+        log.info(JSONUtil.toJsonStr(BaseResponse.success(ktsH5UserService.userDetail(uuid, source))));
     }
 }

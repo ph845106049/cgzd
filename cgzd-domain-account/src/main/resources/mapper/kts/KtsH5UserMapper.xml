@@ -43,6 +43,12 @@
         <result column="supervise_duration" property="superviseDurationStr"/>
     </resultMap>
 
+
+    <!--获取source-->
+    <select id="userSource" resultType="java.lang.String">
+        select source from  kts_user_data where uuid=#{uuid}
+    </select>
+
     <!--通过userId、userSource获取用户详情-->
     <select id="userDetail" resultMap="Base_Map">
         select
@@ -89,9 +95,57 @@
         <if test="cardFlag==true">
             left join kts_user_cards kuc on kud.uuid=kuc.uuid
         </if>
-        where kud.user_id=#{userId}
-        and kud.source=#{userSource}
+        where kud.uuid=#{uuid}
     </select>
 
+    <!--更新用户信息-->
+    <update id="userDataEdit" parameterType="com.cgzd.common.account.dto.kts.h5.UserDataEditReq">
+        update kts_user_data
+        <set>
+            <if test="realname!=null"> realname=#{realname},</if>
+            <if test="sex!=null">sex=#{sex},</if>
+            <if test="age!=null">age=#{age},</if>
+            <if test="region_code!=null">region_code=#{region_code},</if>
+            <if test="address!=null">address=#{address},</if>
+            <if test="avatar!=null">avatar=#{avatar}</if>
+        </set>
+        where uuid=#{uuid}
+    </update>
+
+    <!--更新卡片信息-->
+    <update id="userCardEdit" parameterType="com.cgzd.common.account.dto.kts.h5.UserDataEditReq">
+        update kts_user_data
+        <set>
+
+            <if test="signature!=null">signature=#{signature},</if>
+            <if test="message!=null">message=#{message},</if>
+            <if test="contact!=null">contact=#{contact},</if>
+            <if test="summary!=null">summary=#{summary},</if>
+            <if test="education!=null">education=#{education},</if>
+            <if test="skillsStr!=null">skills=#{skillsStr},</if>
+            <if test="professionalTitleStr!=null">professional_title=#{professionalTitleStr},</if>
+            <if test="customProfessionalTitleStr!=null">custom_professional_title=#{customProfessionalTitleStr},</if>
+            <if test="naturalStr!=null">natural=#{naturalStr},</if>
+            <if test="trainStr!=null">train=#{trainStr},</if>
+            <if test="superviseDurationStr!=null">supervise_duration=#{superviseDurationStr}</if>
+            <if test="completeRate!=null">complete_rate=#{completeRate}</if>
+        </set>
+        where uuid=#{uuid}
+    </update>
+
+    <!--获取紧急联系人-->
+    <select id="queryEmergencyContact" resultType="com.cgzd.common.account.dto.kts.h5.UserEmergencyContact">
+        select
+            uuid,
+            realname,
+            phone,
+            age,
+            address,
+            note,
+            emergency_info emergencyInfoStr
+        from kts_user_emergency
+        where uuid=#{uuid}
+        order by created_at desc limit 1
+    </select>
 
 </mapper>
