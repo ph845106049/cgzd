@@ -499,7 +499,7 @@
         FROM app_user_info
         WHERE user_id = #{userId}
     </select>
-    <select id="findUserByPhone" resultType="com.cgzd.domain.account.entity.AppUserInfo">
+    <select id="findUserByPhoneOrOpenId" resultType="com.cgzd.domain.account.entity.AppUserInfo">
         select
         <include refid="Base_Column_List"/>
         from app_user_info where is_del = 0 and (phone_number = #{phone} or open_id = #{phone})
