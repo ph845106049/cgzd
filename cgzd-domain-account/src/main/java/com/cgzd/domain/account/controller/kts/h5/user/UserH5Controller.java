@@ -29,6 +29,7 @@ public class UserH5Controller extends BaseController {
         Long userId = Long.valueOf(getHeader(BaseController.USER_ID));
         String source = getHeader(BaseController.USER_SOURCE);
 
+        log.info("UserH5Controller-userDetail,prams[userId:{},source:{}]",userId,source);
         return BaseResponse.success(ktsH5UserService.userDetail(userId, source));
     }
 }
