@@ -161,7 +161,7 @@
             kts_users
         WHERE
             phone = #{phone}
-            AND STATUS = #{source}
+            AND STATUS = 1
     </select>
 
 </mapper>

@@ -646,7 +646,7 @@ public class AccountServiceImpl implements AccountService {
         log.info("查询用户信息 phone={},source={} ", phone,source);
         //通过查询 教育云用户表 获得用户信息
 //        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().phone(phone).status(true).build());
-        List<KtsUsers> userInfo = userDao.selectByPhoneAndStatus(Integer.valueOf(phone),Integer.valueOf(source));
+        List<KtsUsers> userInfo = userDao.selectByPhoneAndStatus(phone);
         log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),source)) {
