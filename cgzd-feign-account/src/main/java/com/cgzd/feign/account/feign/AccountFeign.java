@@ -180,4 +180,14 @@ public interface AccountFeign {
      */
     @GetMapping("/get/getCount/{userId}")
     BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId);
+
+
+    /**
+     * @description: 获取登录信息
+     * @author cgzd
+     * @date 2022/3/7 15:10
+     * @version 1.0
+     */
+    @PostMapping("/getKtsUserInfo/v1")
+    BaseResponse<AppUserInfoVo> getKtsUserInfo(@RequestBody AppUserInfoDto dto);
 }

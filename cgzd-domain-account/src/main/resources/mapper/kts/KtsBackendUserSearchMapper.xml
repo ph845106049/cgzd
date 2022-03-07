@@ -115,4 +115,20 @@
         </where>
     </select>
 
+    <select id="selectByPhone" resultType="com.cgzd.common.account.vo.AppUserInfoVo">
+        SELECT
+            b.uuid AS userDataUuid,
+            b.office_tree_path AS officeTreePath,
+            b.office_id AS officId
+        FROM
+            kts_users a,
+            kts_user_data b
+        WHERE
+            a.phone = #{phoneNumber}
+            AND b.source = #{source}
+            AND b.user_id = a.id
+            AND a.deleted_at IS NULL
+
+    </select>
+
 </mapper>

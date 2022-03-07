@@ -1,7 +1,9 @@
 package com.cgzd.domain.account.mapper.kts;
 
+import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
+import com.cgzd.common.account.vo.AppUserInfoVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -22,4 +24,12 @@ public interface KtsBackendUserSearchMapper {
     List<StudentSearchResultDto> searchUserDataWithUsers(StudentSearchParam studentSearchParam);
 
     List<StudentSearchResultDto> searchUserDataWithUsersAndHasDepts(StudentSearchParam studentSearchParam);
+
+    /**
+     * @description: 通过手机号查询header参数
+     * @author cgzd
+     * @date 2022/3/7 15:37
+     * @version 1.0
+     */
+    AppUserInfoVo selectByPhone(AppUserInfoDto dto);
 }

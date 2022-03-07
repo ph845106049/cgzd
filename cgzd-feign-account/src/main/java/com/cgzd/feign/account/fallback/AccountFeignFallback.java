@@ -142,6 +142,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
                 return null;
             }
 
+            @Override
+            public BaseResponse<AppUserInfoVo> getKtsUserInfo(AppUserInfoDto dto) {
+                return null;
+            }
+
         };
     }
 }
