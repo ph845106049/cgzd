@@ -118,6 +118,7 @@
     <select id="selectByPhone" resultType="com.cgzd.common.account.vo.AppUserInfoVo">
         SELECT
             b.uuid AS userDataUuid,
+            b.user_id AS userId,
             b.office_tree_path AS officeTreePath,
             b.office_id AS officId
         FROM
@@ -128,7 +129,6 @@
             AND b.source = #{source}
             AND b.user_id = a.id
             AND a.deleted_at IS NULL
-
     </select>
 
 </mapper>

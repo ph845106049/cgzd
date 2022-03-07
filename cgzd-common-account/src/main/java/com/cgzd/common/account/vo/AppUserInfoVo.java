@@ -78,13 +78,13 @@ public class AppUserInfoVo {
     private String loginIp;
 
     // 用户在kts_user_data表中的uuid字段
-    private Long userDataUuid;
+    private Integer userDataUuid;
 
     //用户所在kts_user_data 表中的office_tree_path
     private String officeTreePath;
 
     // kts_user_data表中的office_id
-    private int officId;
+    private Integer officId;
 
     // 最后登录时间
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
