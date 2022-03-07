@@ -75,7 +75,7 @@
         SELECT
         <include refid="Base_Column_List"/>
         FROM app_user_info
-        WHERE user_name = #{username}
+        WHERE (user_name = #{username} or phone_number = #{username})
         AND is_del = 0
     </select>
 
