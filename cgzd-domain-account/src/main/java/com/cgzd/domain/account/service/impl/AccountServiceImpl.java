@@ -318,7 +318,7 @@ public class AccountServiceImpl implements AccountService {
         AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
         if (Objects.nonNull(appUserInfo)) {
             Long userId = appUserInfo.getUserId();
-            appUserInfo.setUserId(uniqueService.getSnowKey());
+            appUserInfo.setUserId(userId);
             appUserInfo.setIsDel(true);
             appUserInfo.setUpdateUser(dto.getOpenId());
             appUserInfo.setUpdateTime(new Date());
