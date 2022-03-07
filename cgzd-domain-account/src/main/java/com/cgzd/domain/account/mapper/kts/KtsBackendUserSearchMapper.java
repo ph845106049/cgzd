@@ -34,5 +34,5 @@ public interface KtsBackendUserSearchMapper {
      */
     AppUserInfoVo selectByPhone(AppUserInfoDto dto);
 
-    List<KtsUsers> selectByPhoneAndStatus(@Param("phone") String phone, @Param("source")Integer source);
+    List<KtsUsers> selectByPhoneAndStatus(@Param("phone") Integer phone, @Param("source")Integer source);
 }
