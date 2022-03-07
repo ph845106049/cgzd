@@ -128,7 +128,7 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
             userDataEditReq.setSkillsStr(Objects.isNull(userDataEditReq.getSkills()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getSkills()));
             userDataEditReq.setProfessionalTitleStr(Objects.isNull(userDataEditReq.getProfessional_title()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getProfessional_title()));
             userDataEditReq.setCustomProfessionalTitleStr(Objects.isNull(userDataEditReq.getCustom_professional_title()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getCustom_professional_title()));
-            userDataEditReq.setTrainStr(Objects.isNull(userDataEditReq.getTrain()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getTrain()));
+            userDataEditReq.setTrainStr(Objects.isNull(userDataEditReq.getTrain()) ? "[]" : JSONUtil.toJsonStr(userDataEditReq.getTrain()));
             userDataEditReq.setSuperviseDurationStr(Objects.isNull(userDataEditReq.getSupervise_duration()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getSupervise_duration()));
 
             //-----------------计算资料完成率

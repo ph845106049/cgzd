@@ -114,7 +114,7 @@
 
     <!--更新卡片信息-->
     <update id="userCardEdit" parameterType="com.cgzd.common.account.dto.kts.h5.UserDataEditReq">
-        update kts_user_data
+        update kts_user_cards
         <set>
 
             <if test="signature!=null">signature=#{signature},</if>
@@ -125,9 +125,9 @@
             <if test="skillsStr!=null">skills=#{skillsStr},</if>
             <if test="professionalTitleStr!=null">professional_title=#{professionalTitleStr},</if>
             <if test="customProfessionalTitleStr!=null">custom_professional_title=#{customProfessionalTitleStr},</if>
-            <if test="naturalStr!=null">natural=#{naturalStr},</if>
+            <if test="naturalStr!=null">`natural`=#{naturalStr},</if>
             <if test="trainStr!=null">train=#{trainStr},</if>
-            <if test="superviseDurationStr!=null">supervise_duration=#{superviseDurationStr}</if>
+            <if test="superviseDurationStr!=null">supervise_duration=#{superviseDurationStr},</if>
             <if test="completeRate!=null">complete_rate=#{completeRate}</if>
         </set>
         where uuid=#{uuid}
