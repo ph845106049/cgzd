@@ -4,6 +4,7 @@ import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.domain.account.entity.kts.KtsUsers;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -32,4 +33,6 @@ public interface KtsBackendUserSearchMapper {
      * @version 1.0
      */
     AppUserInfoVo selectByPhone(AppUserInfoDto dto);
+
+    List<KtsUsers> selectByPhoneAndStatus(@Param("phone") String phone, @Param("source")Integer source);
 }

@@ -12,6 +12,7 @@ import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
+import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
 import com.cgzd.domain.account.entity.AppUserInfo;
@@ -638,12 +639,14 @@ public class AccountServiceImpl implements AccountService {
         BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
         return ktsUsersVO;
     }
-
+    @Resource
+    private KtsBackendUserSearchMapper userDao;
     @Override
     public KtsUsersVO getEduxlyPhoneInfo(String phone,String source) {
         log.info("查询用户信息 phone={} ", phone);
         //通过查询 教育云用户表 获得用户信息
-        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().phone(phone).status(true).build());
+//        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().phone(phone).status(true).build());
+        List<KtsUsers> userInfo = userDao.selectByPhoneAndStatus(phone,Integer.valueOf(source));
         log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),source)) {

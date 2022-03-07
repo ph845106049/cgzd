@@ -130,5 +130,38 @@
             AND b.user_id = a.id
             AND a.deleted_at IS NULL
     </select>
+    <select id="selectByPhoneAndStatus" resultType="com.cgzd.domain.account.entity.kts.KtsUsers">
+        SELECT
+            id,
+            username,
+            nickname,
+            avatar,
+            phone,
+            idcard,
+            phone_verified_at,
+            email,
+            email_verified_at,
+            PASSWORD,
+            STATUS,
+            is_admin,
+            created_ip,
+            created_by,
+            last_at,
+            last_ip,
+            last_api_source,
+            last_admin_source,
+            remember_token,
+            created_at,
+            updated_at,
+            deleted_at,
+            office_id,
+            office_tree_path,
+            platform
+        FROM
+            kts_users
+        WHERE
+            phone = #{phone}
+            AND STATUS = #{source}
+    </select>
 
 </mapper>
