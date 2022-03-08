@@ -508,4 +508,11 @@
 		where user_id = #{userId}
 		</update>
 
+    <select id="getUserByOpenId" resultType="com.cgzd.common.account.vo.AppUserInfoVo">
+        select
+        <include refid="Base_Column_List"/>
+        from app_user_info
+        where is_del = 0
+        and open_id like concat('%', #{openId}, '%')
+    </select>
 </mapper>

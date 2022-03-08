@@ -2,6 +2,7 @@ package com.cgzd.domain.account.mapper;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.vo.AppUserDictVo;
+import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -118,5 +119,5 @@ public interface AppUserInfoMapper {
 	AppUserInfo findById(@Param("userId") Long userId);
 
 
-
+    AppUserInfoVo getUserByOpenId(@Param("openId")String openId);
 }

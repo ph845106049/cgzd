@@ -173,5 +173,17 @@ public class AccountController extends BaseHeader {
         return accountService.byUserId(userId);
     }
 
+    /**
+     * @description: 通过opendId查询用户
+     * @author cgzd
+     * @date 2022/3/8 15:24
+     * @version 1.0
+     */
+    @GetMapping("/getUserByOpenId/v1")
+    public BaseResponse<AppUserInfoVo> getUserByOpenId(@PathVariable("openId") String openId) {
+        log.info("微信通过openID查询参数 -> {}",openId);
+        return accountService.getUserByOpenId(openId);
+    }
+
 
 }

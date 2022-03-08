@@ -198,4 +198,6 @@ public interface AccountService {
 	 * @return
 	 */
 	BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto);
+
+	BaseResponse<AppUserInfoVo> getUserByOpenId(String openId);
 }

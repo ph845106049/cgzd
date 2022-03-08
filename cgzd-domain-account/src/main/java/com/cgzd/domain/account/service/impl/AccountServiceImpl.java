@@ -590,4 +590,14 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.success(pageResult);
     }
 
+    @Override
+    public BaseResponse<AppUserInfoVo> getUserByOpenId(String openId) {
+        AppUserInfoVo appUserInfoVo = appUserInfoMapper.getUserByOpenId(openId);
+        if (Objects.isNull(appUserInfoVo)) {
+            log.info("用户信息不存在! openId {}", openId);
+            return BaseResponse.error(10001, "用户信息不存在");
+        }
+        return BaseResponse.success(appUserInfoVo);
+    }
+
 }

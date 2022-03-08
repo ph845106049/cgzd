@@ -145,4 +145,13 @@ public interface AccountFeign {
      */
     @PostMapping("/search/sysUser/v1")
     BaseResponse<PageResult<SysUserDictVo>> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto);
+
+    /**
+     * @description: 根据openid查询用户
+     * @author cgzd
+     * @date 2022/3/8 15:37
+     * @version 1.0
+     */
+    @GetMapping("/getUserByOpenId/v1")
+    BaseResponse<AppUserInfoVo> getUserByOpenId(@PathVariable("openId") String openId);
 }
