@@ -119,5 +119,6 @@ public interface AppUserInfoMapper {
 	AppUserInfo findById(@Param("userId") Long userId);
 
 
-    AppUserInfoVo getUserByOpenId(@Param("openId")String openId);
+    AppUserInfoVo getUserByOpenId(AppUserInfoDto dto);
+
 }

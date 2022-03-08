@@ -119,7 +119,7 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             }
 
             @Override
-            public BaseResponse<AppUserInfoVo> getUserByOpenId(String openId) {
+            public BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto dto) {
                 return null;
             }
 

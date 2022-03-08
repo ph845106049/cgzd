@@ -594,10 +594,10 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public BaseResponse<AppUserInfoVo> getUserByOpenId(String openId) {
-        AppUserInfoVo appUserInfoVo = appUserInfoMapper.getUserByOpenId(openId);
+    public BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto) {
+        AppUserInfoVo appUserInfoVo = appUserInfoMapper.getUserByOpenId(appUserInfoDto);
         if (Objects.isNull(appUserInfoVo)) {
-            log.info("用户信息不存在! openId {}", openId);
+            log.info("用户信息不存在 {}", JSONObject.toJSONString(appUserInfoDto));
             return BaseResponse.error(10001, "用户信息不存在");
         }
         return BaseResponse.success(appUserInfoVo);
@@ -645,5 +645,6 @@ public class AccountServiceImpl implements AccountService {
 
         return BaseResponse.error(CodeCons.ERROR_CODE, "用户绑定手机号码-手机号已未登录的用户更新失败!");
     }
+
 
 }

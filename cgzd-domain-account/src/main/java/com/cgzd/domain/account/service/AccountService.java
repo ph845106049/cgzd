@@ -199,7 +199,8 @@ public interface AccountService {
 	 */
 	BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto);
 
-	BaseResponse<AppUserInfoVo> getUserByOpenId(String openId);
+	BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto);
 
 	BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(AppUserInfoDto dto);
+
 }

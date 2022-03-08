@@ -153,7 +153,7 @@ public interface AccountFeign {
      * @version 1.0
      */
     @GetMapping("/getUserByOpenId/v1")
-    BaseResponse<AppUserInfoVo> getUserByOpenId(@PathVariable("openId") String openId);
+    BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto dto);
 
 
     /**

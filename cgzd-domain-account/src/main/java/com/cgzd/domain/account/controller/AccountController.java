@@ -179,11 +179,12 @@ public class AccountController extends BaseHeader {
      * @date 2022/3/8 15:24
      * @version 1.0
      */
-    @GetMapping("/getUserByOpenId/v1")
-    public BaseResponse<AppUserInfoVo> getUserByOpenId(@PathVariable("openId") String openId) {
-        log.info("微信通过openID查询参数 -> {}",openId);
-        return accountService.getUserByOpenId(openId);
+    @PostMapping("/getUserByOpenId/v1")
+    public BaseResponse<AppUserInfoVo> getUserByOpenId( AppUserInfoDto dto) {
+        log.info("微信通过openID查询参数 -> {}",JSONObject.toJSONString(dto));
+        return accountService.getUserByOpenId(dto);
     }
+
 
     /**
      * 微信扫码手机号码
