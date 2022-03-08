@@ -232,7 +232,13 @@ public class AccountServiceImpl implements AccountService {
             // 如果是微信登录的用户, 通过openId查询
             appUserInfo = appUserInfoMapper.findByOpenId(appUserInfoDTO.getOpenId());
 
+        }else if("5".equals(appUserInfoDTO.getUserType())){
+            appUserInfo = appUserInfoMapper.findByUnionId(appUserInfoDTO.getUnionId());
+            if(Objects.nonNull(appUserInfo)){
+                appUserInfo.setTencentOpenId(appUserInfoDTO.getTencentOpenId());
+            }
         }
+
         log.info("account服务更新或者保存C端用户信息获取用户详情 Entity -> {}", appUserInfo);
 
         if (Objects.nonNull(appUserInfo)) {

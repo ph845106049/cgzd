@@ -48,7 +48,7 @@ public class AppUserInfoDto implements Serializable {
     // 用户昵称
     private String nickName;
 
-    // 用户类型（0手机号登录用户 1微信登录用户 2用户名密码用户 3crm新增的用户）
+    // 用户类型（0手机号登录用户 1微信登录用户 2用户名密码用户 3crm新增的用户 5微信公众号）
     private String userType;
 
     // 用户邮箱
@@ -69,6 +69,12 @@ public class AppUserInfoDto implements Serializable {
     // 微信用户唯一标识(同一应用)
     private String openId;
     private String scanOpenId;
+    private String tencentOpenId;
+
+    //微信用户唯一标识(扫码)
+    private String scanOpenId;
+
+    //微信用户唯一标识(公众号)
     private String tencentOpenId;
 
     // 微信用户唯一标识(不同应用)

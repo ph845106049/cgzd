@@ -63,6 +63,12 @@ public class AppUserInfo implements Serializable {
     private String scanOpenId;
     private String tencentOpenId;
 
+    //微信用户唯一标识(扫码)
+    private String scanOpenId;
+
+    //微信用户唯一标识(公众号)
+    private String tencentOpenId;
+
     // 微信用户唯一标识(不同应用)
     private String unionId;
 
