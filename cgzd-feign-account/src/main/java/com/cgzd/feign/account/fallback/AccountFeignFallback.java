@@ -123,6 +123,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
                 return null;
             }
 
+            @Override
+            public BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(AppUserInfoDto dto) {
+                return null;
+            }
+
         };
     }
 }

@@ -185,5 +185,13 @@ public class AccountController extends BaseHeader {
         return accountService.getUserByOpenId(openId);
     }
 
+    /**
+     * 微信扫码手机号码
+     */
+    @PostMapping("/bindWechaTPhoneNum/v1")
+    public BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(@RequestBody AppUserInfoDto dto) {
+        log.info("account服务用户绑定手机号码 phoneNumber -> {}", JSONObject.toJSONString(dto));
+        return accountService.bindWechaTPhoneNum(dto);
+    }
 
 }

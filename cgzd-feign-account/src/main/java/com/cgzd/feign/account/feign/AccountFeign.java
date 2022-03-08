@@ -154,4 +154,11 @@ public interface AccountFeign {
      */
     @GetMapping("/getUserByOpenId/v1")
     BaseResponse<AppUserInfoVo> getUserByOpenId(@PathVariable("openId") String openId);
+
+
+    /**
+     * 微信扫码手机号码
+     */
+    @PostMapping("/bindWechaTPhoneNum/v1")
+    BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(@RequestBody AppUserInfoDto dto);
 }
