@@ -5,7 +5,7 @@ spring:
     nacos:
       # 注册中心
       discovery:
-        namespace: cdd8c9ef-5569-4e73-9aea-9ab4f83679e5
+        namespace: ${namespace}
         server-addr: ${server-addr}
 
       # 配置中心
