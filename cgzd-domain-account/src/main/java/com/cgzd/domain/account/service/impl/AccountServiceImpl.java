@@ -315,29 +315,17 @@ public class AccountServiceImpl implements AccountService {
         AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
         if (Objects.nonNull(appUserInfo)) {
             Long userId = appUserInfo.getUserId();
-            appUserInfo.setUserId(SnowflakeUtil.init(0L));
-            appUserInfo.setIsDel(true);
-            appUserInfo.setUpdateUser(dto.getOpenId());
-            appUserInfo.setUpdateTime(new Date());
-
-            int result = appUserInfoMapper.updateAppUserInfo(appUserInfo);
-            if (result > 0) {
-                // 通过openId绑定手机号
-                AppUserInfo tmp = new AppUserInfo();
-                tmp.setUserId(userId);
-                tmp.setOpenId(dto.getOpenId());
-                tmp.setPhoneNumber(dto.getPhoneNumber());
-                tmp.setUpdateUser(dto.getOpenId());
-                tmp.setUpdateTime(new Date());
-                appUserInfoMapper.updateAppUserPhoneNum(tmp);
-                AppUserInfoVo vo = new AppUserInfoVo();
-                BeanUtils.copyProperties(appUserInfo, vo);
-                return BaseResponse.success(vo);
-            }
-
-            return BaseResponse.error(CodeCons.ERROR_CODE, "用户绑定手机号码-手机号已登录的用户更新失败!");
+            // 通过openId绑定手机号
+            AppUserInfo tmp = new AppUserInfo();
+            tmp.setUserId(userId);
+            tmp.setOpenId(dto.getOpenId());
+            tmp.setUpdateUser(userId.toString());
+            tmp.setUpdateTime(new Date());
+            appUserInfoMapper.update(tmp);
+            AppUserInfoVo vo = new AppUserInfoVo();
+            BeanUtils.copyProperties(appUserInfo, vo);
+            return BaseResponse.success(vo);
         }
-
         // 该手机号没有登录过, 通过openId修改
         appUserInfo = new AppUserInfo();
         appUserInfo.setOpenId(dto.getOpenId());
