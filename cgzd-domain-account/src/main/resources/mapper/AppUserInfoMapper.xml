@@ -14,13 +14,8 @@
         <result property="avatar" column="avatar"/>
         <result property="password" column="password"/>
         <result property="openId" column="open_id"/>
-<<<<<<< Updated upstream
         <result property="scanOpenId" column="scan_open_id"/>
         <result property="tencentOpenId" column="tencent_open_id"/>
-=======
-        <result column="scan_open_id" jdbcType="VARCHAR" property="scanOpenId" />
-        <result column="tencent_open_id" jdbcType="VARCHAR" property="tencentOpenId" />
->>>>>>> Stashed changes
         <result property="unionId" column="union_id"/>
         <result property="province" column="province"/>
         <result property="city" column="city"/>
@@ -47,13 +42,8 @@
 		avatar AS avatar,
 		password AS password,
 		open_id AS openId,
-<<<<<<< Updated upstream
 		scan_open_id AS scanOpenId,
 		tencent_open_id AS tencentOpenId,
-=======
-        scan_open_id AS scanOpenId,
-        tencent_open_id AS tencentOpenId,
->>>>>>> Stashed changes
 		union_id AS unionId,
 		province AS province,
 		city AS city,

@@ -68,8 +68,6 @@ public class AppUserInfoDto implements Serializable {
 
     // 微信用户唯一标识(同一应用)
     private String openId;
-    private String scanOpenId;
-    private String tencentOpenId;
 
     //微信用户唯一标识(扫码)
     private String scanOpenId;
