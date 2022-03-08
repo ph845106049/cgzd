@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service.impl;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.ResultUtil;
+import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.unique.dto.UniqueKey;
 import com.cgzd.unique.feign.UniqueFeign;
 import org.springframework.stereotype.Service;
