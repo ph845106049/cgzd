@@ -612,7 +612,11 @@ public class AccountServiceImpl implements AccountService {
             // 通过openId绑定手机号
             AppUserInfo tmp = new AppUserInfo();
             tmp.setUserId(userId);
-            tmp.setOpenId(dto.getOpenId());
+            if (StringUtils.isNotBlank(appUserInfo.getOpenId())) {
+                tmp.setOpenId(appUserInfo.getOpenId()+","+dto.getOpenId());
+            }else {
+                tmp.setOpenId(dto.getOpenId());
+            }
             tmp.setUpdateUser(userId.toString());
             tmp.setUpdateTime(new Date());
             appUserInfoMapper.update(tmp);
