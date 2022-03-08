@@ -1,10 +1,14 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
+import com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentBaseParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentUpdateParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
@@ -34,11 +38,13 @@ import com.cgzd.domain.account.service.kts.backend.user.BackendParentService;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
+import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
@@ -324,11 +330,36 @@ public class BackendParentServiceImpl implements BackendParentService {
     /**
      * 搜索
      *
-     * @param studentSearchParam
+     * @param searchParam
      * @return
      */
     @Override
-    public BaseResponse<PageResult<StudentSearchResultDto>> search(ParentAddParam studentSearchParam) {
+    public BaseResponse<PageResult<ParentSearchResultDto>> search(ParentSearchParam searchParam) {
+        searchParam.setSource(KtsSourceEnum.PARENT.getName());
+        searchParam.genRegionTreePath();
+        // 关键字
+        String keyword = searchParam.getKeyword();
+
+        //学校
+        Integer schools = searchParam.getSchools();
+        Page<Object> page = PageHelper.startPage(searchParam.getPageNum(), searchParam.getPageSize());
+        List<PersonalSearchBaseResultDto> searchList=null;
+        // 区域查询、无参数查询, 只查询 user_data表
+        if (Commons.isAllEmpty(keyword, schools)) {
+            searchList = ktsBackendUserSearchMapper.searchBaseUserDataWithUsers(searchParam);
+        } else if (Commons.isAllNotEmpty(keyword, schools)) {
+
+            //都不为空 所有业务表均需要关联查询
+            // kts_has_depts  kts_depts  kts_user_data  kts_parent_children
+        } else if (Objects.nonNull(schools)) {
+            // 班级查询 user_data  kts_has_depts  kts_depts  kts_user_data  kts_parent_children
+        } else if (Objects.nonNull(keyword)) {
+            //关键字查询  user_data  users  parent_children
+        }
+
+        // 填充家长与学生关系
+        //填充 学生信息
+
         return null;
     }
 

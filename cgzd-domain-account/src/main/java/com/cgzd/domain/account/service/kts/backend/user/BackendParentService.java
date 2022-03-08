@@ -1,6 +1,8 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentUpdateParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
@@ -35,10 +37,10 @@ public interface BackendParentService {
 
     /**
      * 搜索
-     * @param studentSearchParam
+     * @param searchParam
      * @return
      */
-     BaseResponse<PageResult<StudentSearchResultDto>> search(@Valid ParentAddParam studentSearchParam) ;
+     BaseResponse<PageResult<ParentSearchResultDto>> search(@Valid ParentSearchParam searchParam) ;
 
     /**
      * 查询详情

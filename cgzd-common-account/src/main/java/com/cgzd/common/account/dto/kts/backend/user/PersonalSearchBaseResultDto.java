@@ -1,0 +1,24 @@
+package com.cgzd.common.account.dto.kts.backend.user;
+
+import lombok.Data;
+
+/**
+ * @author wangnan
+ * @create 2022/3/8
+ */
+@Data
+public class PersonalSearchBaseResultDto {
+    private Integer uuid;
+    // 真实姓名
+    private String readName;
+    //手机号
+    private String phone;
+    //身份证
+    private String idCard;
+    //所属区域
+    private String regionTreeName;
+    //备注
+    private String  remark;
+    //状态
+    private Integer status;
+}

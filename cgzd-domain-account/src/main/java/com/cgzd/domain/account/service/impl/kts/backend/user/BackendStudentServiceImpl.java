@@ -296,6 +296,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             searchDataList = ktsBackendUserSearchMapper.searchUserDataWithUsers(studentSearchParam);
         }
         if (CollectionUtils.isNotEmpty(searchDataList)) {
+            ktsDeptComponent.fillPersonalSchoolAboutName(searchDataList);
+            /*
             List<Integer> shcoolIds = searchDataList.stream().map(StudentSearchResultDto::getSchoolsId).filter(Objects::nonNull).distinct().collect(Collectors.toList());
             List<Integer> uuidList = searchDataList.stream().map(StudentSearchResultDto::getUuid).filter(Objects::nonNull).distinct().collect(Collectors.toList());
             //班级id、年级id  has_dept
@@ -335,7 +337,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
                     }
                 });
             }
-
+            */
         }
 
         PageResult pageResult = new PageResult();

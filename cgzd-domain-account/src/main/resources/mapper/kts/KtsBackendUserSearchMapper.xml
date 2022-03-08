@@ -3,16 +3,24 @@
 
 <mapper namespace="com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper">
 
-<resultMap id="StudentSearchDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto">
-    <result property="uuid" column="uuid"/>
-    <result property="readName" column="realname"/>
+
+    <resultMap id="PersonalSearchBaseResultDtoResult"   type="com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto">
+        <result property="uuid" column="uuid"/>
+        <result property="readName" column="realname"/>
+        <result property="regionTreeName" column="region_tree_name"/>
+        <result property="idCard" column="idcard" />
+        <result property="phone" column="phone"/> <!-- kts_users -->
+        <result property="status" column="status"/>
+    </resultMap>
+
+<resultMap id="StudentSearchDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
     <result property="studentNo" column="student_no"/>
-    <result property="regionTreeName" column="region_tree_name"/>
-    <result property="idCard" column="idcard"/>
-    <result property="phone" column="phone"/> <!-- kts_users -->
     <result property="schoolsId" column="office_id"/>
-    <result property="status" column="status"/>
 </resultMap>
+
+    <resultMap id="ParentSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
+
+    </resultMap>
 
     <sql id="userdata_search_column">
         kts_user_data.`uuid` as 'uuid',
@@ -130,6 +138,7 @@
             AND b.user_id = a.id
             AND a.deleted_at IS NULL
     </select>
+
     <select id="selectByPhoneAndStatus" resultType="com.cgzd.domain.account.entity.kts.KtsUsers">
         SELECT
             id,
@@ -164,4 +173,75 @@
             AND STATUS = 1
     </select>
 
+
+    <!-- 人员基本信息-->
+    <select id="searchBaseUserDataWithUsers"
+            resultMap="PersonalSearchBaseResultDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
+               from  kts_user_data , kts_users
+        <where>
+            and `source`=#{source}
+            <if test="schools !=null">
+                and kts_user_data.office_id=#{schools}
+            </if>
+            <if test="regionTreePath !=null and regionTreePath !=''">
+                and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+            <if test="keyword !=null and keyword !=''">
+                and (  kts_user_data.realname like concat(#{keyword},'%') or
+                kts_user_data.student_no like concat(#{keyword},'%') or
+                kts_users.phone like concat(#{keyword},'%')
+                )
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+        </where>
+    </select>
+
+    <!-- 查询家长列表-->
+    <select id="searchParentBaseDataWithUsers"
+            resultMap="PersonalSearchBaseResultDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchParam">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
+        from  kts_user_data , kts_users
+        <where>
+            and `source`=#{source}
+            <if test="schools !=null">
+                and kts_user_data.office_id=#{schools}
+            </if>
+            <if test="regionTreePath !=null and regionTreePath !=''">
+                and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+            <if test="keyword !=null and keyword !=''">
+                and (  kts_user_data.realname like concat(#{keyword},'%') or
+                kts_user_data.student_no like concat(#{keyword},'%') or
+                kts_users.phone like concat(#{keyword},'%')
+                )
+            </if>
+
+            <if test="classes!=null or grades!=null or schools!=null">
+               and exists (
+                SELECT 1  FROM  kts_user_data AS d   ,kts_parent_children ,
+                kts_has_depts, kts_has_depts
+                 WHERE  d.uuid=kts_parent_children.children_uuid
+                AND kts_user_data.`uuid`=kts_parent_children.parent_uuid
+                and     kts_has_depts.model_type='App\\Models\\User\\UserData'
+                and     kts_depts.id = kts_has_depts.dept_id
+                and
+                <choose>
+                    <when test="classes!=null">
+                        and kts_depts.`id`=#{classes}
+                    </when>
+                    <when test="grades!=null">
+                        and kts_depts.`id`=#{grades}
+                    </when>
+                </choose>
+                <if test="schools!=null">
+                    and kts_depts.office_id=#{schools}
+                </if>
+                )
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+        </where>
+    </select>
 </mapper>

@@ -45,7 +45,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 用户管理->学生观念里
+ * 用户管理->学生管理
  * @author wangnan
  * @create 2022/1/19
  */

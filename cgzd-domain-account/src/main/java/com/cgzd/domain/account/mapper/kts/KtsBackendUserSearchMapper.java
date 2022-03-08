@@ -1,6 +1,9 @@
 package com.cgzd.domain.account.mapper.kts;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
+import com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.vo.AppUserInfoVo;
@@ -35,4 +38,11 @@ public interface KtsBackendUserSearchMapper {
     AppUserInfoVo selectByPhone(AppUserInfoDto dto);
 
     List<KtsUsers> selectByPhoneAndStatus(@Param("phone") String phone);
+
+    /**
+     * 人员基本信息查询
+     * @param searchBaseParam
+     * @return
+     */
+    List<PersonalSearchBaseResultDto > searchBaseUserDataWithUsers(SearchBaseParam searchBaseParam);
 }

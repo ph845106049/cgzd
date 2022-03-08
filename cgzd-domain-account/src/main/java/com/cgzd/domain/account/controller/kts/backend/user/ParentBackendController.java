@@ -2,6 +2,8 @@ package com.cgzd.domain.account.controller.kts.backend.user;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentUpdateParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
@@ -28,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 用户管理->学生观念里
+ * 用户管理->家长管理
  * @author wangnan
  * @create 2022/1/19
  */
@@ -48,18 +50,18 @@ public class ParentBackendController {
 
     //搜索
     @PostMapping("/search")
-    public  BaseResponse<PageResult<StudentSearchVo>> query(@RequestBody @Valid ParentAddParam parentStudentInfo) {
-        BaseResponse<PageResult<StudentSearchResultDto>> searchResult = backendParentService.search(parentStudentInfo);
+    public  BaseResponse<PageResult<ParentSearchResultDto>> query(@RequestBody @Valid ParentSearchParam parentStudentInfo) {
+        BaseResponse<PageResult<ParentSearchResultDto>> searchResult = backendParentService.search(parentStudentInfo);
 
-        BaseResponse<PageResult<StudentSearchVo>> baseResponse = new BaseResponse();
+        BaseResponse<PageResult<ParentSearchResultDto>> baseResponse = new BaseResponse();
         baseResponse.setCode(searchResult.getCode());
         baseResponse.setFriendlyMsg(searchResult.getFriendlyMsg());
         baseResponse.setMsg(searchResult.getMsg());
-        PageResult<StudentSearchResultDto> data = searchResult.getData();
+        PageResult<ParentSearchResultDto> data = searchResult.getData();
         if (data != null) {
-            PageResult<StudentSearchVo> pageResult = new PageResult<>();
-            List<StudentSearchResultDto> pageDataList = data.getPageDataList();
-            List<StudentSearchVo> list = convertStudentSearchVo(pageDataList);
+            PageResult<ParentSearchResultDto> pageResult = new PageResult<>();
+            List<ParentSearchResultDto> pageDataList = data.getPageDataList();
+            List<ParentSearchResultDto> list =null ; //convertStudentSearchVo(pageDataList);
             pageResult.setTotal(data.getTotal());
             pageResult.setPageDataList(list);
 

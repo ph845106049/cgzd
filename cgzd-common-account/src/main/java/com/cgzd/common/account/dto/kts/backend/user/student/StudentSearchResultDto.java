@@ -1,24 +1,18 @@
 package com.cgzd.common.account.dto.kts.backend.user.student;
 
+import com.cgzd.common.account.dto.kts.backend.user.FillPersonalSchoolAboutName;
+import com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto;
 import lombok.Data;
 
 /**
+ * 学生
  * @author wangnan
  * @create 2022/2/10
  */
 @Data
-public class StudentSearchResultDto {
-    private Integer uuid;
-    // 真实姓名
-    private String readName;
-    //手机号
-    private String phone;
-    //身份证
-    private String idCard;
+public class StudentSearchResultDto  extends PersonalSearchBaseResultDto implements FillPersonalSchoolAboutName {
     //学号
     private String studentNo;
-    //所属区域
-    private String regionTreeName;
     //学校id
     private Integer schoolsId;
     //学校
@@ -27,8 +21,7 @@ public class StudentSearchResultDto {
     private String classesName;
     //年级
     private String gradesName;
-    //备注
+    //班级的备注
     private String  remark;
-    //状态
-    private Integer status;
+
 }

@@ -2,16 +2,21 @@ package com.cgzd.domain.account.component.kts;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
+import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
+import com.cgzd.common.account.dto.kts.backend.user.FillPersonalSchoolAboutName;
+import com.cgzd.domain.account.entity.kts.KtsHasDepts;
+import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import tk.mybatis.mapper.entity.Example;
 
-import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +35,11 @@ public class KtsDeptComponent {
     public static final String TYPE_GRADE="grade";
 
 
+
+    @Resource
+    private KtsHasDeptsMapper ktsHasDeptsMapper;
+    @Resource
+    private KtsOfficeComponent ktsOfficeComponent;
     public static class DeptInfoSearcher {
         private Map<String, Map<String, DeptInfoDto>> gradeWithClassMap = new LinkedHashMap<>();
         private Map<String, DeptInfoDto> gradeMap = new LinkedHashMap<>();
@@ -167,5 +177,70 @@ public class KtsDeptComponent {
             });
         }
         return deptInfoSearcher;
+    }
+
+    // 获得班级id、年级id
+    private List<KtsHasDepts> getDepListForClassWithGrade(Collection<Integer> uuidIds) {
+        Example example = new Example(KtsHasDepts.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andIn("modelId", uuidIds);
+        List<KtsHasDepts> ktsHasDepts = ktsHasDeptsMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(ktsHasDepts)) {
+            return new ArrayList<>();
+        }
+
+        return ktsHasDepts;
+    }
+
+    /**
+     * 填充学校相关信息
+     * 包括： 学校名称、年级名称、班级名称
+     * @param searchDataList
+     */
+    public void fillPersonalSchoolAboutName(List<? extends FillPersonalSchoolAboutName> searchDataList) {
+        if (CollectionUtils.isEmpty(searchDataList)) {
+            return;
+        }
+            List<Integer> shcoolIds = searchDataList.stream().map(FillPersonalSchoolAboutName::getSchoolsId).filter(Objects::nonNull).distinct().collect(Collectors.toList());
+            List<Integer> uuidList = searchDataList.stream().map(FillPersonalSchoolAboutName::getUuid).filter(Objects::nonNull).distinct().collect(Collectors.toList());
+            //班级id、年级id  has_dept
+            List<KtsHasDepts> depListForClassWithGrade = getDepListForClassWithGrade(uuidList);
+            if (CollectionUtils.isNotEmpty(depListForClassWithGrade)) {
+                List<Integer> deptIdList = depListForClassWithGrade.stream().map(KtsHasDepts::getDeptId).distinct().collect(Collectors.toList());
+                Map<Long, List<KtsHasDepts>> modelIdGroup = depListForClassWithGrade.stream().collect(Collectors.groupingBy(KtsHasDepts::getModelId));
+                Map<Integer, DeptInfoDto> deptInfoDtoMap = getDeptInfoMapByIds(deptIdList);
+                Map<Integer, OfficeInfoDto> officeInfoMap = ktsOfficeComponent.getOfficeInfoMapByIds(shcoolIds);
+                searchDataList.forEach(item -> {
+                    long uuid = item.getUuid().longValue();
+                    Integer schoolsId = item.getSchoolsId();
+                    List<KtsHasDepts> ktsHasDepts = modelIdGroup.get(uuid);
+                    if (CollectionUtils.isEmpty(ktsHasDepts)) {
+                        return;
+                    }
+                    for (KtsHasDepts ktsHasDept : ktsHasDepts) {
+                        Integer deptId = ktsHasDept.getDeptId();
+                        DeptInfoDto deptInfoDto = deptInfoDtoMap.get(deptId);
+                        if (deptInfoDto == null) {
+                            continue;
+                        }
+                        String type = deptInfoDto.getType();
+                        String deptName = deptInfoDto.getName();
+                        String remark = deptInfoDto.getNameAlias();
+                        if (KtsDeptComponent.TYPE_CLASS.equals(type)) {
+                            item.setClassesName(deptName);
+                            item.setRemark(remark);
+                        } else if (KtsDeptComponent.TYPE_GRADE.equals(type)) {
+                            item.setGradesName(deptName);
+                        }
+                        OfficeInfoDto officeInfoDto = officeInfoMap.get(schoolsId);
+                        if (Objects.nonNull(officeInfoDto)) {
+                            String name = officeInfoDto.getName();
+                            item.setSchoolsName(name);
+                        }
+                    }
+                });
+            }
+
+
     }
 }
