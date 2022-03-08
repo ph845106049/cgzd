@@ -1,4 +1,4 @@
-package com.cgzd.domain.account.mapper.integral;
+package com.cgzd.domain.account.mapper.primary.integral;
 
 import com.cgzd.common.account.dto.IntegralListQueryDTO;
 import com.cgzd.domain.account.entity.IntegralRecordDO;

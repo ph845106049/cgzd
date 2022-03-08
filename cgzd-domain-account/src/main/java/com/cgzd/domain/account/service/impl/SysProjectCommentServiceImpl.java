@@ -12,20 +12,20 @@ import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.ruoyi.StringUtils;
 import com.cgzd.dictionary.vo.warning.EarlyWarningWordHitVO;
 import com.cgzd.domain.account.constants.PageInfoCons;
-import com.cgzd.domain.account.mapper.AppUserInfoMapper;
-import com.cgzd.domain.account.mapper.SysProjectCommentMapper;
-import com.cgzd.domain.account.mapper.SysProjectCommentTagMapper;
+import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.primary.SysProjectCommentMapper;
+import com.cgzd.domain.account.mapper.primary.SysProjectCommentTagMapper;
 import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.entity.SysProjectCommentEntity;
 import com.cgzd.domain.account.service.SysProjectCommentService;
+import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.teaching.feign.TeachingProjectFeign;
 import com.cgzd.learning.feign.UserLessonRecordFeign;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
@@ -34,7 +34,6 @@ import java.util.stream.Collectors;
 import com.cgzd.knowledge.UpsFeign;
 import com.cgzd.feign.tag.feign.WarningFeign;
 import com.cgzd.knowledge.vo.UpsAppFeignVo;
-import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.teaching.vo.project.ProjectInfoVO;
 import org.springframework.transaction.annotation.Transactional;
 import com.cgzd.common.account.enums.SysProjectComment.AuditFlagEnum;
@@ -83,7 +82,8 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 
 	@Resource
     private Environment env;
-
+	@Resource
+	private UniqueService uniqueService;
 	private static final Integer ZERO = 0;
     private static final Integer COMMENT_NEED_MIN_SECOND = 600;//评价需要观看最低时长 单位秒
 	private static final Integer COMMENT_TARGET_TYPE = 3; //评价点赞类型
@@ -106,7 +106,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		SysProjectCommentEntity projectCommentEntity = new SysProjectCommentEntity();
 
 		projectCommentEntity.setUserId(userId);
-		String id = String.valueOf(SnowflakeUtil.init(ZERO));
+		String id = String.valueOf(uniqueService.getSnowKey());
 		projectCommentEntity.setId(id);
 		projectCommentEntity.setProjectId(projectCommentDto.getProjectId());
 		projectCommentEntity.setProjectName(projectCommentDto.getProjectName());
@@ -148,7 +148,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 			SysProjectCommentTagEntity tagEntity = new SysProjectCommentTagEntity();
 			tagEntity.setProjectCommentId(id);
 			tagEntity.setCommentTagId(tagId);
-			tagEntity.setId(String.valueOf(SnowflakeUtil.init(ZERO)));
+			tagEntity.setId(String.valueOf(uniqueService.getSnowKey()));
 			tagList.add(tagEntity);
 		});
 

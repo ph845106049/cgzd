@@ -7,13 +7,13 @@ import com.cgzd.common.account.vo.SysStudentTagItemVo;
 import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.dictionary.vo.tag.TagListVO;
-import com.cgzd.domain.account.mapper.SysStudentTagMapper;
+import com.cgzd.domain.account.mapper.primary.SysStudentTagMapper;
 import com.cgzd.domain.account.entity.SysStudentTag;
 import com.cgzd.domain.account.service.SysStudentService;
 import com.cgzd.domain.account.service.SysStudentTagService;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.exception.CgzdBaseException;
-import com.cgzd.common.util.SnowflakeUtil;
+import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.feign.tag.feign.TagFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -43,7 +43,8 @@ public class SysStudentTagServiceImpl implements SysStudentTagService {
 
     @Resource
     private TagFeign tagFeign;
-
+    @Resource
+    private UniqueService uniqueService;
     @Override
     public void create(SysStudentTagDto dto) {
         // 校验学员是否存在
@@ -132,7 +133,7 @@ public class SysStudentTagServiceImpl implements SysStudentTagService {
 
     private SysStudentTag convertToInsertObj(SysStudentTagDto dto) {
         LocalDateTime now = LocalDateTime.now();
-        return SysStudentTag.builder().id(SnowflakeUtil.init(0))
+        return SysStudentTag.builder().id(uniqueService.getSnowKey())
                 .studentId(dto.getStudentId())
                 .tagId(dto.getTagId())
                 .createUser(RequestInfoUtil.getUserIdOrDefault())

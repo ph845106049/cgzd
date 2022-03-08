@@ -14,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author zxz
@@ -173,5 +174,17 @@ public class AccountController extends BaseHeader {
         return accountService.byUserId(userId);
     }
 
+
+    /**
+     * @Description 根据用户Id查询数据库中是否存在该用户
+     * @param: userId
+     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
+     * @Author: hongyu.guo
+     * @Date: 2022/2/23 10:04
+     */
+    @GetMapping("/get/getCount/{userId}")
+    public BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId){
+        return accountService.getCountByUserId(userId);
+    }
 
 }
