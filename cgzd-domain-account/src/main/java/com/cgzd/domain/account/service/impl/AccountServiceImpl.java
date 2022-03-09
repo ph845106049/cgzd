@@ -235,7 +235,10 @@ public class AccountServiceImpl implements AccountService {
         }else if("5".equals(appUserInfoDTO.getUserType())){
             appUserInfo = appUserInfoMapper.findByUnionId(appUserInfoDTO.getUnionId());
             if(Objects.nonNull(appUserInfo)){
+
                 appUserInfo.setTencentOpenId(appUserInfoDTO.getTencentOpenId());
+                appUserInfoDTO.setUsername(appUserInfo.getUsername());
+                appUserInfoDTO.setUpdateUser(appUserInfo.getUpdateUser());
             }
         }
 
