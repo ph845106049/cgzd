@@ -46,7 +46,18 @@ public class KtsUserServiceImpl implements KtsUserService {
         KtsUsers ktsUsers = searchResult.get(0);
         return ktsUsers;
     }
-
+    @Override
+    public List<KtsUsers> getUserByIds(Collection<Integer> userIds) {
+        Example example = new Example(KtsUsers.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andIn("id", userIds);
+        PageHelper.startPage(1, 1);
+        List<KtsUsers> searchResult = ktsUsersMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return new ArrayList<>();
+        }
+        return searchResult;
+    }
     @Override
     public List<KtsUsers> getUsersListByPhone(Collection<String> phones) {
         Example example = new Example(KtsUsers.class);

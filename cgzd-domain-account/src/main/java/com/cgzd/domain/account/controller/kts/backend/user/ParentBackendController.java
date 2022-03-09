@@ -70,31 +70,7 @@ public class ParentBackendController {
         return baseResponse;
     }
 
-    private List<StudentSearchVo> convertStudentSearchVo(List<StudentSearchResultDto> studentSearchResultDtoList) {
-        if (CollectionUtil.isEmpty(studentSearchResultDtoList)) {
-            return new ArrayList<>();
-        }
-        int size = studentSearchResultDtoList.size();
-        List<StudentSearchVo> list = new ArrayList<>(size);
 
-        studentSearchResultDtoList.forEach(studentDto->{
-            StudentSearchVo vo = new StudentSearchVo();
-            vo.setUuid(studentDto.getUuid());
-            vo.setReadName(studentDto.getReadName());
-            vo.setPhone(studentDto.getPhone());
-            vo.setIdCard(studentDto.getIdCard());
-            vo.setStudentNo(studentDto.getStudentNo());
-            vo.setRegionTreeName(studentDto.getGradesName());
-            vo.setSchoolsName(studentDto.getSchoolsName());
-            vo.setClassesName(studentDto.getClassesName());
-            vo.setGradesName(studentDto.getGradesName());
-            vo.setRemark(studentDto.getRemark());
-            vo.setStatus(studentDto.getStatus());
-            list.add(vo);
-
-        });
-        return list;
-    }
 
     //查询
     @GetMapping("/get/detail/byUuid")

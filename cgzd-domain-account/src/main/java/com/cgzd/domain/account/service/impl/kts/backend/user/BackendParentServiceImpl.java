@@ -58,6 +58,7 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -101,6 +102,7 @@ public class BackendParentServiceImpl implements BackendParentService {
     private KtsUserDataService userDataService;
     @Resource
     private BackendStudentService backendStudentService;
+
 
 
     /**
@@ -350,7 +352,7 @@ public class BackendParentServiceImpl implements BackendParentService {
 
         //学校
         Integer schools = searchParam.getSchools();
-        Page<Object> page = PageHelper.startPage(searchParam.getPageNum(), searchParam.getPageSize());
+        Page<Object> page = PageHelper.startPage(searchParam.getPageNum(), searchParam.getPageSize(),"uuid desc");
         List<PersonalSearchBaseResultDto> searchList=new ArrayList<>();
         // 区域查询、无参数查询, 只查询 user_data表
         if (Commons.isAllEmpty(keyword, schools)) {
@@ -380,33 +382,54 @@ public class BackendParentServiceImpl implements BackendParentService {
         List<Integer> parentIdList = searchList.stream().map(PersonalSearchBaseResultDto::getUuid).collect(Collectors.toList());
         List<ParentSearchResultDto> parentList = new ArrayList<>(size);
         LinkedHashMap<Integer, KtsParentChildren> relationByParentUuids = getRelationByParentUuids(parentIdList);
+        Map<Integer, StudentSearchResultDto> studentsMap = new HashMap<>();
+
+        // 根据关系数据，批量获得学生信息
         if (MapUtils.isNotEmpty(relationByParentUuids)) {
             List<Integer> uuidListOfStudent = relationByParentUuids.values().stream().map(KtsParentChildren::getChildrenUuid).collect(Collectors.toList());
-            getStudentsByStuUUid(uuidListOfStudent);
+            studentsMap = getStudentsByStuUUid(uuidListOfStudent);
         }
+
         for (PersonalSearchBaseResultDto personalSearchBaseResultDto : searchList) {
             Integer uuid = personalSearchBaseResultDto.getUuid();
             KtsParentChildren ktsParentChildren = relationByParentUuids.get(uuid);
-           // ParentSearchResultDto parentSearchResultDto = createParentSearchResultDto(personalSearchBaseResultDto, null);
-            //parentList.add(parentSearchResultDto);
+            StudentSearchResultDto  student=null;
+            String relation="";
+            if (ktsParentChildren != null) {
+                Integer childrenUuid = ktsParentChildren.getChildrenUuid();
+                 student = studentsMap.get(childrenUuid);
+                 relation = ktsParentChildren.getType();
+            }
+            ParentSearchResultDto parentSearchResultDto = createParentSearchResultDto(personalSearchBaseResultDto, student,relation);
+            parentList.add(parentSearchResultDto);
         }
+
         PageResult<ParentSearchResultDto> result = new PageResult<>();
         result.setTotal(page.getTotal());
 
         result.setPageDataList(parentList);
         return BaseResponse.success(result);
-        // 填充家长与学生关系
-        //填充 学生信息
+
     }
 
+    /**
+     * 获得学生信息
+     * @param uuidListOfStudent
+     * @return
+     */
     private Map<Integer, StudentSearchResultDto> getStudentsByStuUUid(List<Integer> uuidListOfStudent) {
-        return null;
+        List<StudentSearchResultDto> studentList = backendStudentService.getStudentListByUuids(uuidListOfStudent);
+        if (CollectionUtils.isEmpty(studentList)) {
+            return new HashMap<>();
+        }
+        Map<Integer, StudentSearchResultDto> studentsMap = studentList.stream().collect(Collectors.toMap(StudentSearchResultDto::getUuid, Function.identity(), (o, n) -> o));
+        return studentsMap;
     }
 
-    private ParentSearchResultDto createParentSearchResultDto(PersonalSearchBaseResultDto personalSearchBaseResultDto, StudentSearchResultDto studentSearchResultDto){
+    private ParentSearchResultDto createParentSearchResultDto(PersonalSearchBaseResultDto personalSearchBaseResultDto, StudentSearchResultDto studentSearchResultDto,String relation){
         ParentSearchResultDto parentSearchResultDto = new ParentSearchResultDto();
         parentSearchResultDto.setStudentInfo(studentSearchResultDto);
-        parentSearchResultDto.setRelation("关系");
+        parentSearchResultDto.setRelation(relation);
         parentSearchResultDto.setUuid(personalSearchBaseResultDto.getUuid());
         parentSearchResultDto.setReadName(personalSearchBaseResultDto.getReadName());
         parentSearchResultDto.setPhone(personalSearchBaseResultDto.getPhone());

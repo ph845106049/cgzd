@@ -274,10 +274,23 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     }
 
     public List<StudentSearchResultDto> getStudentListByUUids(Collection<Integer> uuidList){
-//        getUserById()
+        ktsUserService.getUserByIds(uuidList);
 //        ktsUserDataMapper
         return null;
     }
+
+    public List<StudentSearchResultDto>  getStudentListByUuids(Collection<Integer> uuids){
+        StudentSearchParam searchParam = new StudentSearchParam();
+        searchParam.setSource(KtsSourceEnum.STUDENT.getName());
+        searchParam.setUuids(uuids);
+        searchParam.setPageSize(uuids.size());
+        List<StudentSearchResultDto> studentSearchResultDtos = ktsBackendUserSearchMapper.searchUserDataWithUsersAndHasDepts(searchParam);
+        if (CollectionUtils.isNotEmpty(studentSearchResultDtos)) {
+            ktsDeptComponent.fillPersonalSchoolAboutName(studentSearchResultDtos);
+        }
+        return studentSearchResultDtos;
+    }
+
     /**
      * 搜索
      *
@@ -434,6 +447,10 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         return ktsUsers;
     }
 
+    private  List<KtsUsers> getUserListByIds(Collection<Integer> userIdList) {
+        List<KtsUsers> ktsUsers = ktsUserService.getUserByIds(userIdList);
+        return ktsUsers;
+    }
     //获得userData信息
     private KtsUserData getUserDataByUuid(Integer userDataId) {
         KtsUserData ktsUserData = userDataService.getUserDataByUuid(userDataId);

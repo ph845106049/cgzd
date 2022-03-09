@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.Setter;
 
 import javax.validation.constraints.Null;
+import java.util.Collection;
 import java.util.List;
 import java.util.StringJoiner;
 
@@ -16,6 +17,7 @@ import java.util.StringJoiner;
  */
 @Data
 public class SearchBaseParam extends PageBaseParam {
+    private Collection<Integer> uuids;
     private  List<Integer>  regionList;
     private String keyword;
     //学校

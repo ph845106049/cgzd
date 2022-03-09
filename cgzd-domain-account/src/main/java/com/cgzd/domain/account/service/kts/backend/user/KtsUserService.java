@@ -16,6 +16,8 @@ import java.util.List;
 public interface KtsUserService {
 
     KtsUsers getUserById(Integer userId);
+
+    List<KtsUsers> getUserByIds(Collection<Integer> userIds);
     List<KtsUsers> getUsersListByPhone(Collection<String> phones);
 
     KtsUsers getUsersByPhone(String phone);

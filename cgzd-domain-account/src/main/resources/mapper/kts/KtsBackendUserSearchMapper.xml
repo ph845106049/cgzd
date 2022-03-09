@@ -118,6 +118,12 @@
                and  kts_has_depts.model_type='App\\Models\\User\\UserData'
                 and  kts_has_depts.dept_id= #{classes}
             </if>
+            <if test="uuids!=null and uuids.size()>0">
+               and  `kts_user_data`.`uuid` in
+                <foreach collection="uuids" item="uuid" open="(" separator="," close=")">
+                    #{uuid}
+                </foreach>
+            </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
             and  `kts_user_data`.`uuid` = `kts_has_depts`.`model_id`
         </where>

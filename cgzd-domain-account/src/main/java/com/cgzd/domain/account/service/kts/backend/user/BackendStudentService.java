@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import javax.validation.Valid;
 import java.io.OutputStream;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -79,4 +80,11 @@ public interface BackendStudentService {
      * @return
      */
     void downloadImportErrorInfoExcel(OutputStream outputStream,String downloadKey, Integer userId) throws Exception;
+
+    /**
+     * 根据uuid集合，批量获得学生信息
+     * @param uuids
+     * @return
+     */
+    List<StudentSearchResultDto>  getStudentListByUuids(Collection<Integer> uuids);
 }
