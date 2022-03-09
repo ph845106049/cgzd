@@ -203,7 +203,7 @@
             resultMap="PersonalSearchBaseResultDtoResult"
             parameterType="com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchParam">
         select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
-        from  kts_user_data , kts_users
+        from  kts_user_data , kts_users ,kts_parent_children
         <where>
             and `source`=#{source}
             <if test="schools !=null">
@@ -214,34 +214,44 @@
             </if>
             <if test="keyword !=null and keyword !=''">
                 and (  kts_user_data.realname like concat(#{keyword},'%') or
-                kts_user_data.student_no like concat(#{keyword},'%') or
                 kts_users.phone like concat(#{keyword},'%')
                 )
             </if>
 
             <if test="classes!=null or grades!=null or schools!=null">
                and exists (
-                SELECT 1  FROM  kts_user_data AS d   ,kts_parent_children ,
-                kts_has_depts, kts_has_depts
-                 WHERE  d.uuid=kts_parent_children.children_uuid
-                AND kts_user_data.`uuid`=kts_parent_children.parent_uuid
-                and     kts_has_depts.model_type='App\\Models\\User\\UserData'
-                and     kts_depts.id = kts_has_depts.dept_id
-                and
+                SELECT 1  FROM
+                        kts_user_data AS stu ,
+                        kts_users as u,
+                        kts_parent_children  as child_parent,
+                        kts_has_depts as stu_dpt,
+                        kts_depts as dpt
+                 WHERE
+                 stu.user_id=u.id
+                 and stu.uuid=kts_parent_children.children_uuid
+                and     stu_dpt.model_type='App\\Models\\User\\UserData'
+                and     dpt.id = stu_dpt.dept_id
+                AND     kts_parent_children.children_uuid=stu.uuid
+                <if test="keyword !=null and keyword !=''">
+                    and (  stu.realname like concat(#{keyword},'%') or
+                    u.phone like concat(#{keyword},'%')
+                    )
+                </if>
                 <choose>
                     <when test="classes!=null">
-                        and kts_depts.`id`=#{classes}
+                        and dpt.`id`=#{classes}
                     </when>
                     <when test="grades!=null">
-                        and kts_depts.`id`=#{grades}
+                        and dpt.`id`=#{grades}
                     </when>
                 </choose>
                 <if test="schools!=null">
-                    and kts_depts.office_id=#{schools}
+                    and dpt.office_id=#{schools}
                 </if>
                 )
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
+            and    kts_parent_children.parent_uuid=`kts_user_data`.`uuid`
         </where>
     </select>
 </mapper>

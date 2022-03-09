@@ -43,7 +43,9 @@ import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections.map.LinkedMap;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -53,9 +55,15 @@ import org.springframework.validation.annotation.Validated;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -343,26 +351,71 @@ public class BackendParentServiceImpl implements BackendParentService {
         //学校
         Integer schools = searchParam.getSchools();
         Page<Object> page = PageHelper.startPage(searchParam.getPageNum(), searchParam.getPageSize());
-        List<PersonalSearchBaseResultDto> searchList=null;
+        List<PersonalSearchBaseResultDto> searchList=new ArrayList<>();
         // 区域查询、无参数查询, 只查询 user_data表
         if (Commons.isAllEmpty(keyword, schools)) {
             searchList = ktsBackendUserSearchMapper.searchBaseUserDataWithUsers(searchParam);
-        } else if (Commons.isAllNotEmpty(keyword, schools)) {
-
+        }else{
+            searchList=ktsBackendUserSearchMapper.searchParentBaseDataWithUsers(searchParam);
+        }
+        /*
+        else if (Commons.isAllNotEmpty(keyword, schools)) {
+            searchList=ktsBackendUserSearchMapper.searchParentBaseDataWithUsers(searchParam);
             //都不为空 所有业务表均需要关联查询
             // kts_has_depts  kts_depts  kts_user_data  kts_parent_children
         } else if (Objects.nonNull(schools)) {
             // 班级查询 user_data  kts_has_depts  kts_depts  kts_user_data  kts_parent_children
+            searchList=ktsBackendUserSearchMapper.searchParentBaseDataWithUsers(searchParam);
         } else if (Objects.nonNull(keyword)) {
             //关键字查询  user_data  users  parent_children
+            searchList=ktsBackendUserSearchMapper.searchParentBaseDataWithUsers(searchParam);
         }
+        */
 
+        if (CollectionUtils.isEmpty(searchList)) {
+            PageResult<ParentSearchResultDto>  emptyResult = new PageResult<>();
+            return BaseResponse.success(emptyResult);
+        }
+        int size = searchList.size();
+        List<Integer> parentIdList = searchList.stream().map(PersonalSearchBaseResultDto::getUuid).collect(Collectors.toList());
+        List<ParentSearchResultDto> parentList = new ArrayList<>(size);
+        LinkedHashMap<Integer, KtsParentChildren> relationByParentUuids = getRelationByParentUuids(parentIdList);
+        if (MapUtils.isNotEmpty(relationByParentUuids)) {
+            List<Integer> uuidListOfStudent = relationByParentUuids.values().stream().map(KtsParentChildren::getChildrenUuid).collect(Collectors.toList());
+            getStudentsByStuUUid(uuidListOfStudent);
+        }
+        for (PersonalSearchBaseResultDto personalSearchBaseResultDto : searchList) {
+            Integer uuid = personalSearchBaseResultDto.getUuid();
+            KtsParentChildren ktsParentChildren = relationByParentUuids.get(uuid);
+           // ParentSearchResultDto parentSearchResultDto = createParentSearchResultDto(personalSearchBaseResultDto, null);
+            //parentList.add(parentSearchResultDto);
+        }
+        PageResult<ParentSearchResultDto> result = new PageResult<>();
+        result.setTotal(page.getTotal());
+
+        result.setPageDataList(parentList);
+        return BaseResponse.success(result);
         // 填充家长与学生关系
         //填充 学生信息
+    }
 
+    private Map<Integer, StudentSearchResultDto> getStudentsByStuUUid(List<Integer> uuidListOfStudent) {
         return null;
     }
 
+    private ParentSearchResultDto createParentSearchResultDto(PersonalSearchBaseResultDto personalSearchBaseResultDto, StudentSearchResultDto studentSearchResultDto){
+        ParentSearchResultDto parentSearchResultDto = new ParentSearchResultDto();
+        parentSearchResultDto.setStudentInfo(studentSearchResultDto);
+        parentSearchResultDto.setRelation("关系");
+        parentSearchResultDto.setUuid(personalSearchBaseResultDto.getUuid());
+        parentSearchResultDto.setReadName(personalSearchBaseResultDto.getReadName());
+        parentSearchResultDto.setPhone(personalSearchBaseResultDto.getPhone());
+        parentSearchResultDto.setIdCard(personalSearchBaseResultDto.getIdCard());
+        parentSearchResultDto.setRegionTreeName(personalSearchBaseResultDto.getRegionTreeName());
+        parentSearchResultDto.setRemark(personalSearchBaseResultDto.getRemark());
+        parentSearchResultDto.setStatus(personalSearchBaseResultDto.getStatus());
+        return parentSearchResultDto;
+    }
 
     /**
      * 构建家长详情实体数据
@@ -455,7 +508,6 @@ public class BackendParentServiceImpl implements BackendParentService {
      * @return
      */
     private KtsParentChildren getRelationByParentUuid(Integer parentUuid) {
-
         Example example = new Example(KtsParentChildren.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("parentUuid", parentUuid);
@@ -466,6 +518,23 @@ public class BackendParentServiceImpl implements BackendParentService {
         }
         KtsParentChildren ktsParentChildren = ktsParentChildrenList.get(0);
         return ktsParentChildren;
+    }
+
+    /**
+     * 根据家长角色的uud集合批量获得 家长与学生的关联关系
+     * @param parentUuids
+     * @return key: 家长uuid
+     */
+    private LinkedHashMap<Integer,KtsParentChildren> getRelationByParentUuids(Collection<Integer> parentUuids) {
+        Example example = new Example(KtsParentChildren.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andIn("parentUuid", parentUuids);
+        List<KtsParentChildren> ktsParentChildrenList = ktsParentChildrenMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(ktsParentChildrenList)) {
+            return new LinkedHashMap<>();
+        }
+        LinkedHashMap linkedHashMap = ktsParentChildrenList.stream().collect(Collectors.toMap(KtsParentChildren::getParentUuid, Function.identity(), (o, n) -> o, LinkedHashMap::new));
+        return linkedHashMap;
     }
 
     private BaseResponse<Boolean> checkPhone(ParentUpdateParam updateParam) {

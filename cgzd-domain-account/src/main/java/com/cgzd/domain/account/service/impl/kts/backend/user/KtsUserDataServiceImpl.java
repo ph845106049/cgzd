@@ -12,7 +12,6 @@ import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.PageHelper;
-import com.ruoyi.common.core.utils.bean.BeanUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -40,7 +39,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     private KtsUserDataMapper ktsUserDataMapper;
 
     @Override
-    public List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByIdCard(Collection<Integer> uuids) {
+    public List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids) {
          final String methodName = "教育心理云-通过uuid批量获得用户基本信息";
         if (CollectionUtils.isEmpty(uuids)) {
                log.warn("[{}] [结束] [参数为空]", methodName);
@@ -54,10 +53,10 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
                log.warn("[{}] [结束] [userData数据为空] [uuids:{}]", methodName, JSONUtil.toJsonStr(uuids));
             return new ArrayList<>();
         }
-        List<Integer> userIdList = ktsUserData.stream().map(KtsUserData::getUserId).collect(Collectors.toList());
-        Map<Integer, KtsUserData> userDataMapByUserId = ktsUserData.stream().collect(Collectors.toMap(KtsUserData::getUserId, Function.identity(), (o, n) -> o));
+        List<Integer> userIdList = ktsUserData.stream().map(KtsUserData::getUserId).distinct().collect(Collectors.toList());
+       // Map<Integer, KtsUserData> userDataMapByUserId = ktsUserData.stream().collect(Collectors.toMap(KtsUserData::getUserId, Function.identity(), (o, n) -> o));
         Map<Integer, KtsUsers> UserMap =new HashMap<>();
-        List<KtsUsers> ktsUsers = getUserListByIdCard(userIdList);
+        List<KtsUsers> ktsUsers = getUserListByIds(userIdList);
         if (CollectionUtils.isEmpty(ktsUsers)) {
             log.warn("[{}] [结束] [users数据为空] [userIdList:{}] [uuids:{}]", methodName, JSONUtil.toJsonStr(userIdList), JSONUtil.toJsonStr(uuids));
             return new ArrayList<>();
@@ -66,9 +65,9 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         List<KtsUserDataBaseInfoVo> dataBaseInfoList = new ArrayList<>(uuidSize);
         for (KtsUserData ktsUserDataItem : ktsUserData) {
             Integer userId = ktsUserDataItem.getUserId();
-            KtsUserData ktsUserDataValue = userDataMapByUserId.get(userId);
+//            KtsUserData ktsUserDataValue = userDataMapByUserId.get(userId);
             KtsUsers ktsUsersValue = UserMap.get(userId);
-            KtsUserDataBaseInfoVo baseInfoVo =createKtsUserDataBaseInfoVo(ktsUsersValue,ktsUserDataValue);
+            KtsUserDataBaseInfoVo baseInfoVo =createKtsUserDataBaseInfoVo(ktsUsersValue,ktsUserDataItem);
             dataBaseInfoList.add(baseInfoVo);
         }
 
@@ -128,9 +127,9 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     }
 
     private KtsUserDataBaseInfoVo createKtsUserDataBaseInfoVo(KtsUsers ktsUsers,KtsUserData ktsUserData){
-        Integer userId = ktsUserData.getUserId();
+        Integer uuid = ktsUserData.getUuid();
         KtsUserDataBaseInfoVo baseInfoVo = new KtsUserDataBaseInfoVo();
-        baseInfoVo.setUuid(userId);
+        baseInfoVo.setUuid(uuid);
         if (ktsUsers != null) {
             String nickname = ktsUsers.getNickname();
             baseInfoVo.setNickName(nickname);
@@ -160,7 +159,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         }
         return searchResult;
     }
-    private List<KtsUsers> getUserListByIdCard(Collection<Integer> ids) {
+    private List<KtsUsers> getUserListByIds(Collection<Integer> ids) {
         Example example = new Example(KtsUsers.class);
         Example.Criteria criteria = example.createCriteria();
             criteria.andIn("id", ids);

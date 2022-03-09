@@ -13,7 +13,7 @@ import java.util.List;
  */
 public interface KtsUserDataService {
 
-    List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByIdCard(Collection<Integer> uuids);
+    List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids);
 
     KtsUserData getUserDataByUuid(Integer userDataId);
     KtsUserDataBaseInfoVo getUserDataByUserId(Integer userId,String source);

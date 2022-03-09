@@ -12,6 +12,7 @@ import com.cgzd.common.account.vo.kts.userdata.ParentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendParentService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
@@ -51,6 +52,7 @@ public class ParentBackendController {
     //搜索
     @PostMapping("/search")
     public  BaseResponse<PageResult<ParentSearchResultDto>> query(@RequestBody @Valid ParentSearchParam parentStudentInfo) {
+
         BaseResponse<PageResult<ParentSearchResultDto>> searchResult = backendParentService.search(parentStudentInfo);
 
         BaseResponse<PageResult<ParentSearchResultDto>> baseResponse = new BaseResponse();
@@ -61,10 +63,8 @@ public class ParentBackendController {
         if (data != null) {
             PageResult<ParentSearchResultDto> pageResult = new PageResult<>();
             List<ParentSearchResultDto> pageDataList = data.getPageDataList();
-            List<ParentSearchResultDto> list =null ; //convertStudentSearchVo(pageDataList);
             pageResult.setTotal(data.getTotal());
-            pageResult.setPageDataList(list);
-
+            pageResult.setPageDataList(pageDataList);
             baseResponse.setData(pageResult);
         }
         return baseResponse;

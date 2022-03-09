@@ -45,4 +45,11 @@ public interface KtsBackendUserSearchMapper {
      * @return
      */
     List<PersonalSearchBaseResultDto > searchBaseUserDataWithUsers(SearchBaseParam searchBaseParam);
+
+    /**
+     * 家长列表查询
+     * @param searchBaseParam
+     * @return
+     */
+    List<PersonalSearchBaseResultDto >    searchParentBaseDataWithUsers(SearchBaseParam searchBaseParam);
 }

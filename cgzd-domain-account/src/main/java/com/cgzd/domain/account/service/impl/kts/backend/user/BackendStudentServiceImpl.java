@@ -273,6 +273,11 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         ktsUserData.setRegionTreeName("北京市|市辖区|东城区");
     }
 
+    public List<StudentSearchResultDto> getStudentListByUUids(Collection<Integer> uuidList){
+//        getUserById()
+//        ktsUserDataMapper
+        return null;
+    }
     /**
      * 搜索
      *

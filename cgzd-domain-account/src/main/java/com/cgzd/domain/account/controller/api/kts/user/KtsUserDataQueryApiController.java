@@ -38,7 +38,7 @@ public class KtsUserDataQueryApiController {
                 JSONUtil.toJsonStr(uuids), queryUuidsParam.size(),
                 JSONUtil.toJsonStr(queryUuidsParam));
         try {
-            List<KtsUserDataBaseInfoVo> userDataBaseInfoListByIdCard =  userDataBaseInfoListByIdCard = userDataService.getUserDataBaseInfoListByIdCard(queryUuidsParam);
+            List<KtsUserDataBaseInfoVo> userDataBaseInfoListByIdCard =  userDataBaseInfoListByIdCard = userDataService.getUserDataBaseInfoListByUuids(queryUuidsParam);
             return BaseResponse.success(userDataBaseInfoListByIdCard);
         } catch (Exception e) {
             String errorMsg = format("[%s] [异常] [uuids:%s]", methodName,JSONUtil.toJsonStr(uuids));
