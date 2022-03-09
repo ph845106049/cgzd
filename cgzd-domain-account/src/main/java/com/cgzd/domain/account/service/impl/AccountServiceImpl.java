@@ -9,6 +9,7 @@ import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
+import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.mapper.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.SysUserInfoDao;
 import com.cgzd.domain.account.entity.AppUserInfo;
@@ -603,6 +604,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    @LogPrint
     public BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto) {
         AppUserInfoVo appUserInfoVo = appUserInfoMapper.getUserByOpenId(appUserInfoDto);
         if (Objects.isNull(appUserInfoVo)) {
@@ -631,6 +633,8 @@ public class AccountServiceImpl implements AccountService {
         // 该手机号没有登录过, 通过openId修改
         appUserInfo = new AppUserInfo();
         appUserInfo.setUserId(uniqueService.getSnowKey());
+        appUserInfo.setUsername(dto.getOpenId());
+        appUserInfo.setPassword(dto.getOpenId());
         appUserInfo.setOpenId(dto.getOpenId());
         appUserInfo.setScanOpenId(dto.getScanOpenId());
         appUserInfo.setPhoneNumber(dto.getPhoneNumber());

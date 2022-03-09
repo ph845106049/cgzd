@@ -152,8 +152,8 @@ public interface AccountFeign {
      * @date 2022/3/8 15:37
      * @version 1.0
      */
-    @GetMapping("/getUserByOpenId/v1")
-    BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto dto);
+    @PostMapping("/getUserByOpenId/v1")
+    BaseResponse<AppUserInfoVo> getUserByOpenId(@RequestBody AppUserInfoDto dto);
 
 
     /**
