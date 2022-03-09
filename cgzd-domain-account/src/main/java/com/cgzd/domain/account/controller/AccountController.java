@@ -180,7 +180,7 @@ public class AccountController extends BaseHeader {
      * @version 1.0
      */
     @PostMapping("/getUserByOpenId/v1")
-    public BaseResponse<AppUserInfoVo> getUserByOpenId( AppUserInfoDto dto) {
+    public BaseResponse<AppUserInfoVo> getUserByOpenId(@RequestBody AppUserInfoDto dto) {
         log.info("微信通过openID查询参数 -> {}",JSONObject.toJSONString(dto));
         return accountService.getUserByOpenId(dto);
     }

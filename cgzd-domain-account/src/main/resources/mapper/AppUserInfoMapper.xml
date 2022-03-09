@@ -550,7 +550,7 @@
         from app_user_info
         where is_del = 0
         <if test="openId != null">
-            and open_id = #{openId},
+            and open_id = #{openId}
         </if>
         <if test="scanOpenId != null">
             and scan_open_id = #{scanOpenId}
