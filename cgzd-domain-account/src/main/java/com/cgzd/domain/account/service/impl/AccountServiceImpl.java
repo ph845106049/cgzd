@@ -632,6 +632,7 @@ public class AccountServiceImpl implements AccountService {
         }
         // 该手机号没有登录过, 通过openId修改
         appUserInfo = new AppUserInfo();
+        BeanUtils.copyProperties(dto,appUserInfo);
         appUserInfo.setUserId(uniqueService.getSnowKey());
         appUserInfo.setUsername(dto.getOpenId());
         appUserInfo.setPassword(dto.getOpenId());
