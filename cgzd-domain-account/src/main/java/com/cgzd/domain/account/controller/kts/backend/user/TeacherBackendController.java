@@ -1,10 +1,34 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam;
+import com.cgzd.common.account.dto.paging.PageResult;
+import com.cgzd.common.account.enums.kts.KtsSourceEnum;
+import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
+import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
+import com.cgzd.common.account.vo.kts.userdata.TeacherDetailVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.kts.backend.user.BackendTeacherService;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
+import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import javax.validation.Valid;
+import java.util.Collection;
+import java.util.List;
 
 /**
  * @author dlkang
@@ -16,6 +40,54 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping( "/account/kts/backend/user/teacher")
 public class TeacherBackendController {
 
-    @Autowired
+    @Resource
     private BackendTeacherService backendTeacherService;
+    @Resource
+    private KtsUserDataService userDataService;
+    private final static  Collection<String> TEACHER_AND_PRINCIPAL= Lists.newArrayList(KtsSourceEnum.TEACHER.getName(),KtsSourceEnum.PRINCIPAL.getName());
+    //添加
+    @PostMapping("/add")
+    public BaseResponse<Boolean> add(@RequestBody @Validated TeacherAddParam studentAddParam) {
+        BaseResponse<Boolean> baseResponse = backendTeacherService.add(studentAddParam);
+        return baseResponse;
+    }
+    //查询
+    @GetMapping("/get/detail/byUuid")
+    public BaseResponse<TeacherDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
+        BaseResponse<TeacherDetailVo> baseResponse = backendTeacherService.getDetail(uuid);
+        return baseResponse;
+    }
+    //搜索
+    @PostMapping("/search")
+    public  BaseResponse<PageResult<TeacherDetailVo>> query(@RequestBody @Valid TeacherSearchParam teacherSearchParam) {
+        BaseResponse<PageResult<TeacherDetailVo>> searchResult = backendTeacherService.query(teacherSearchParam);
+
+        BaseResponse<PageResult<TeacherDetailVo>> baseResponse = new BaseResponse();
+        baseResponse.setCode(searchResult.getCode());
+        baseResponse.setFriendlyMsg(searchResult.getFriendlyMsg());
+        baseResponse.setMsg(searchResult.getMsg());
+        PageResult<TeacherDetailVo> data = searchResult.getData();
+        if (data != null) {
+            PageResult<TeacherDetailVo> pageResult = new PageResult<>();
+            List<TeacherDetailVo> pageDataList = data.getList();
+            pageResult.setTotal(data.getTotal());
+            pageResult.setList(pageDataList);
+            baseResponse.setData(pageResult);
+        }
+        return baseResponse;
+    }
+
+    //批量设置状态-激活
+    @PutMapping("/edit/status/enabled/batch")
+    public BaseResponse<Boolean> batchEditStatusEnabled(@RequestBody Collection<Integer> uuids) {
+        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,true,TEACHER_AND_PRINCIPAL);
+        return baseResponse;
+    }
+
+    //批量设置状态批量-冻结
+    @PutMapping("/edit/status/disabled/batch")
+    public BaseResponse<Boolean> batchEditStatusDisabled(@RequestBody Collection<Integer> uuids) {
+        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,false,TEACHER_AND_PRINCIPAL);
+        return baseResponse;
+    }
 }

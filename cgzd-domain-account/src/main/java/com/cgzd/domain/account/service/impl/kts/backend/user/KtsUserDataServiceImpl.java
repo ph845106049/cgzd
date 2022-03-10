@@ -134,8 +134,21 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         return self.batchEditStatus(Lists.newArrayList(uuid), status,source);
     }
 
+    /**
+     * 批量设置状态
+     *
+     * @param uuids
+     * @param status
+     * @param sources 身份
+     * @return
+     */
     @Override
-    public BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,String source) {
+    public BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status, String source) {
+        return self.batchEditStatus(uuids,status,Lists.newArrayList(source));
+    }
+
+    @Override
+    public BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,Collection<String> sources) {
         if (CollectionUtils.isEmpty(uuids)) {
             return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), "批量修改教育心理云用户状态，参数uuid集合为空");
         }
@@ -147,7 +160,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         Example example = new Example(KtsUserData.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andIn("uuid",uuids);
-        criteria.andEqualTo("source",source);
+        criteria.andIn("source",sources);
         KtsUserData update = new KtsUserData();
         update.setStatus(status);
         EntityUtil.setEntityUpdateDate(update);

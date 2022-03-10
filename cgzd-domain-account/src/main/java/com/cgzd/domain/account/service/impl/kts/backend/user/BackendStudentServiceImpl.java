@@ -280,7 +280,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         searchParam.setSource(KtsSourceEnum.STUDENT.getName());
         searchParam.setUuids(uuids);
         searchParam.setPageSize(uuids.size());
-        List<StudentSearchResultDto> studentSearchResultDtos = ktsBackendUserSearchMapper.searchUserDataWithUsersAndHasDepts(searchParam);
+        List<StudentSearchResultDto> studentSearchResultDtos = ktsBackendUserSearchMapper.searchStudentUserDataWithUsersAndHasDepts(searchParam);
         if (CollectionUtils.isNotEmpty(studentSearchResultDtos)) {
             ktsDeptComponent.fillPersonalSchoolAboutName(studentSearchResultDtos);
         }
@@ -305,53 +305,12 @@ public class BackendStudentServiceImpl implements BackendStudentService {
 
         // 班级id 不为空,
         if (Objects.nonNull(classes)) {
-            searchDataList = ktsBackendUserSearchMapper.searchUserDataWithUsersAndHasDepts(studentSearchParam);
+            searchDataList = ktsBackendUserSearchMapper.searchStudentUserDataWithUsersAndHasDepts(studentSearchParam);
         } else {
-            searchDataList = ktsBackendUserSearchMapper.searchUserDataWithUsers(studentSearchParam);
+            searchDataList = ktsBackendUserSearchMapper.searchStudentUserDataWithUsers(studentSearchParam);
         }
         if (CollectionUtils.isNotEmpty(searchDataList)) {
             ktsDeptComponent.fillPersonalSchoolAboutName(searchDataList);
-            /*
-            List<Integer> shcoolIds = searchDataList.stream().map(StudentSearchResultDto::getSchoolsId).filter(Objects::nonNull).distinct().collect(Collectors.toList());
-            List<Integer> uuidList = searchDataList.stream().map(StudentSearchResultDto::getUuid).filter(Objects::nonNull).distinct().collect(Collectors.toList());
-            //班级id、年级id  has_dept
-            List<KtsHasDepts> depListForClassWithGrade = getDepListForClassWithGrade(uuidList);
-            if (CollectionUtils.isNotEmpty(depListForClassWithGrade)) {
-                List<Integer> deptIdList = depListForClassWithGrade.stream().map(KtsHasDepts::getDeptId).distinct().collect(Collectors.toList());
-                Map<Long, List<KtsHasDepts>> modelIdGroup = depListForClassWithGrade.stream().collect(Collectors.groupingBy(KtsHasDepts::getModelId));
-                Map<Integer, DeptInfoDto> deptInfoDtoMap = ktsDeptComponent.getDeptInfoMapByIds(deptIdList);
-                Map<Integer, OfficeInfoDto> officeInfoMap = ktsOfficeComponent.getOfficeInfoMapByIds(shcoolIds);
-                searchDataList.forEach(item -> {
-                    long uuid = item.getUuid().longValue();
-                    Integer schoolsId = item.getSchoolsId();
-                    List<KtsHasDepts> ktsHasDepts = modelIdGroup.get(uuid);
-                    if (CollectionUtils.isEmpty(ktsHasDepts)) {
-                        return;
-                    }
-                    for (KtsHasDepts ktsHasDept : ktsHasDepts) {
-                        Integer deptId = ktsHasDept.getDeptId();
-                        DeptInfoDto deptInfoDto = deptInfoDtoMap.get(deptId);
-                        if (deptInfoDto == null) {
-                            continue;
-                        }
-                        String type = deptInfoDto.getType();
-                        String deptName = deptInfoDto.getName();
-                        String remark = deptInfoDto.getNameAlias();
-                        if (KtsDeptComponent.TYPE_CLASS.equals(type)) {
-                            item.setClassesName(deptName);
-                            item.setRemark(remark);
-                        } else if (KtsDeptComponent.TYPE_GRADE.equals(type)) {
-                            item.setGradesName(deptName);
-                        }
-                        OfficeInfoDto officeInfoDto = officeInfoMap.get(schoolsId);
-                        if (Objects.nonNull(officeInfoDto)) {
-                            String name = officeInfoDto.getName();
-                            item.setSchoolsName(name);
-                        }
-                    }
-                });
-            }
-            */
         }
 
         PageResult pageResult = new PageResult();
@@ -413,8 +372,6 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             schoolDto.setGrades(ktsUserEdu.getGradeId());
             studentDetailVo.setOfficeGradeClass(schoolDto);
         }
-
-
         String regionTreePath = ktsUserData.getRegionTreePath();
         if (StringUtils.isNotBlank(regionTreePath)) {
             List<Integer> regionCodes = Arrays.stream(regionTreePath.split(",")).map(NumberUtils::toInt).collect(Collectors.toList());
@@ -447,6 +404,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         List<KtsUsers> ktsUsers = ktsUserService.getUserByIds(userIdList);
         return ktsUsers;
     }
+
     //获得userData信息
     private KtsUserData getUserDataByUuid(Integer userDataId) {
         KtsUserData ktsUserData = userDataService.getUserDataByUuid(userDataId);

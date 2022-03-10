@@ -31,7 +31,16 @@ public interface KtsUserDataService {
      * 批量设置状态
      * @param uuids
      * @param status
-     * @param source 身份
+     * @param sources 身份
+     * @return
+     */
+    BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,Collection<String> sources);
+
+    /**
+     *
+     * @param uuids
+     * @param status
+     * @param source
      * @return
      */
     BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,String source);

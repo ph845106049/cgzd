@@ -2,6 +2,7 @@ package com.cgzd.common.account.dto.kts.backend.user;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.cgzd.common.account.dto.paging.PageBaseParam;
+import com.google.common.collect.Lists;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.Setter;
@@ -29,8 +30,8 @@ public class SearchBaseParam extends PageBaseParam {
     @Null(message = "前端不能设置regionTreePath参数")
     @Setter(AccessLevel.PRIVATE)
     private String regionTreePath;
-    @Null(message = "前端不能设置source参数")
-    private String source;
+    @Null(message = "前端不能设置sources参数")
+    private Collection<String> sources;
 
     /**
      * 构建区域TreePath
@@ -46,5 +47,9 @@ public class SearchBaseParam extends PageBaseParam {
             return regionTreePath;
         }
         return regionTreePath;
+    }
+
+    public void setSource(String source) {
+        this.sources = Lists.newArrayList(source);
     }
 }

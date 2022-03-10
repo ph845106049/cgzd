@@ -3,9 +3,10 @@ package com.cgzd.domain.account.mapper.kts;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam;
-import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchResultDto;
 import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import org.apache.ibatis.annotations.Mapper;
@@ -25,9 +26,9 @@ public interface KtsBackendUserSearchMapper {
      * @param studentSearchParam
      * @return
      */
-    List<StudentSearchResultDto> searchUserDataWithUsers(StudentSearchParam studentSearchParam);
+    List<StudentSearchResultDto> searchStudentUserDataWithUsers(StudentSearchParam studentSearchParam);
 
-    List<StudentSearchResultDto> searchUserDataWithUsersAndHasDepts(StudentSearchParam studentSearchParam);
+    List<StudentSearchResultDto> searchStudentUserDataWithUsersAndHasDepts(StudentSearchParam studentSearchParam);
 
     /**
      * @description: 通过手机号查询header参数
@@ -41,15 +42,21 @@ public interface KtsBackendUserSearchMapper {
 
     /**
      * 人员基本信息查询
+     *
      * @param searchBaseParam
      * @return
      */
-    List<PersonalSearchBaseResultDto > searchBaseUserDataWithUsers(SearchBaseParam searchBaseParam);
+    List<PersonalSearchBaseResultDto> searchBaseUserDataWithUsers(SearchBaseParam searchBaseParam);
 
     /**
      * 家长列表查询
+     *
      * @param searchBaseParam
      * @return
      */
-    List<PersonalSearchBaseResultDto >    searchParentBaseDataWithUsers(SearchBaseParam searchBaseParam);
+    List<PersonalSearchBaseResultDto> searchParentBaseDataWithUsers(SearchBaseParam searchBaseParam);
+
+    List<TeacherSearchResultDto> searchTeacherUserDataWithUsers(TeacherSearchParam studentSearchParam);
+
+    List<TeacherSearchResultDto> searchTeacherUserDataWithUsersAndHasDepts(TeacherSearchParam studentSearchParam);
 }

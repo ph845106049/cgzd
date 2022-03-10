@@ -1,5 +1,6 @@
 package com.cgzd.common.account.dto.kts.backend.user.teacher;
 
+import com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam;
 import lombok.Data;
 
 /**
@@ -8,25 +9,6 @@ import lombok.Data;
  * @description
  */
 @Data
-public class TeacherSearchParam {
-    /**
-     * 所属区域
-     */
-    private String region;
-    /**
-     * 学校
-     */
-    private Integer school;
-    /**
-     * 年级
-     */
-    private Integer grade;
-    /**
-     * 班级
-     */
-    private Integer classes;
-    /**
-     * 关键词 名称/手机号
-     */
-    private String keyword;
+public class TeacherSearchParam extends SearchBaseParam {
+
 }

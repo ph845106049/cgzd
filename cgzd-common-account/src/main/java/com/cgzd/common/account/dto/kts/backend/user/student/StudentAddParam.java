@@ -44,4 +44,5 @@ public class StudentAddParam {
     private List<Integer>  regionCodes;
     // 头像
     private String avatar;
+
 }

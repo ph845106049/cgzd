@@ -17,7 +17,10 @@
     <result property="studentNo" column="student_no"/>
     <result property="schoolsId" column="office_id"/>
 </resultMap>
-
+    <resultMap id="TeacherSearchDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
+        <result property="schoolsId" column="office_id"/>
+        <result property="identity" column="source"/>
+    </resultMap>
     <resultMap id="ParentSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
 
     </resultMap>
@@ -30,7 +33,8 @@
         kts_user_data.`idcard` as "idcard",
         kts_user_data.`office_id` as "office_id",
         kts_user_data.`status` as "status",
-        kts_user_data.created_at as "createTime"
+        kts_user_data.created_at as "createTime",
+        kts_user_data.source as "source"
     </sql>
 
     <sql id="users_search_column">
@@ -49,36 +53,13 @@
 
     </sql>
 
-    <!--
-        school、keyword 不为空
-
-        school 不为空，user_data office_id字段
-        regionTreePath 不为空   user_data.region_tree_path
-        keyword 不为空 user_data和 users
-        classes 班级id不为空时，查询需要判断has_dept
-    -->
-
-<!--    <select id="searchUserData"-->
-<!--           resultMap="StudentSearchDto"-->
-<!--            parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">-->
-<!--        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>  from  kts_user_data-->
-<!--        <where>-->
-<!--            and `source`=#{source}-->
-<!--            <if test="schools !=null">-->
-<!--                and office_id=#{schools}-->
-<!--            </if>-->
-<!--            <if test="regionTreePath!=null and regionTreePath!=''">-->
-<!--                and region_tree_path like concat(#{regionTreePath},'%')-->
-<!--            </if>-->
-<!--        </where>-->
-<!--    </select>-->
-
-    <select id="searchUserDataWithUsers"
-            resultMap="StudentSearchDtoResult"
-            parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
+    <sql id="searchUserDataWithUsersSql">
         select <include refid="userdata_search_column"/>, <include refid="users_search_column"/> from  kts_user_data , kts_users
         <where>
-            and `source`=#{source}
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
             <if test="schools !=null">
                 and kts_user_data.office_id=#{schools}
             </if>
@@ -86,22 +67,29 @@
                 and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
             </if>
             <if test="keyword !=null and keyword !=''">
-              and (  kts_user_data.realname like concat(#{keyword},'%') or
+                and (  kts_user_data.realname like concat(#{keyword},'%') or
                 kts_user_data.student_no like concat(#{keyword},'%') or
                 kts_users.phone like concat(#{keyword},'%')
-              )
+                )
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
-    </where>
-    </select>
-
-    <select id="searchUserDataWithUsersAndHasDepts"
+        </where>
+    </sql>
+    
+    <select id="searchStudentUserDataWithUsers"
             resultMap="StudentSearchDtoResult"
             parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
+       <include refid="searchUserDataWithUsersSql"/>
+    </select>
+
+    <sql id="searchUserDataWithUsersAndHasDepts">
         select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
-               from  kts_user_data , kts_users, kts_has_depts
+        from  kts_user_data , kts_users, kts_has_depts
         <where>
-            and `source`=#{source}
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
             <if test="schools !=null">
                 and office_id=#{schools}
             </if>
@@ -116,11 +104,11 @@
             </if>
 
             <if test="classes !=null">
-               and  kts_has_depts.model_type='App\\Models\\User\\UserData'
+                and  kts_has_depts.model_type='App\\Models\\User\\UserData'
                 and  kts_has_depts.dept_id= #{classes}
             </if>
             <if test="uuids!=null and uuids.size()>0">
-               and  `kts_user_data`.`uuid` in
+                and  `kts_user_data`.`uuid` in
                 <foreach collection="uuids" item="uuid" open="(" separator="," close=")">
                     #{uuid}
                 </foreach>
@@ -128,6 +116,12 @@
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
             and  `kts_user_data`.`uuid` = `kts_has_depts`.`model_id`
         </where>
+    </sql>
+
+    <select id="searchStudentUserDataWithUsersAndHasDepts"
+            resultMap="StudentSearchDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
+        <include refid="searchUserDataWithUsersAndHasDepts"/>
     </select>
 
     <select id="selectByPhone" resultType="com.cgzd.common.account.vo.AppUserInfoVo">
@@ -188,7 +182,10 @@
         select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
                from  kts_user_data , kts_users
         <where>
-            and `source`=#{source}
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
             <if test="schools !=null">
                 and kts_user_data.office_id=#{schools}
             </if>
@@ -212,7 +209,10 @@
         select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
         from  kts_user_data , kts_users ,kts_parent_children
         <where>
-            and `source`=#{source}
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
             <if test="schools !=null">
                 and kts_user_data.office_id=#{schools}
             </if>
@@ -260,5 +260,18 @@
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
             and    kts_parent_children.parent_uuid=`kts_user_data`.`uuid`
         </where>
+    </select>
+
+
+    <select id="searchTeacherUserDataWithUsers"
+            resultMap="TeacherSearchDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
+        <include refid="searchUserDataWithUsersSql"/>
+    </select>
+
+    <select id="searchTeacherUserDataWithUsersAndHasDepts"
+            resultMap="TeacherSearchDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
+        <include refid="searchUserDataWithUsersAndHasDepts"/>
     </select>
 </mapper>

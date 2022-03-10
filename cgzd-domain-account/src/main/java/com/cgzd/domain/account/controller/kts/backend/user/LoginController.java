@@ -25,10 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RefreshScope
 public class LoginController {
 
-
     @Autowired
     private LoginService loginService;
-
 
     /**
      * @description: 获取登录信息
