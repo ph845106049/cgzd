@@ -624,11 +624,11 @@ public class AccountServiceImpl implements AccountService {
             AppUserInfo tmp = new AppUserInfo();
 //            tmp.setUpdateUser(userId.toString());
 //            tmp.setUpdateTime(new Date());
-            BeanUtils.copyProperties(tmp, dto);
+            BeanUtils.copyProperties(dto, tmp);
             tmp.setUserId(userId);
             appUserInfoMapper.update(tmp);
             AppUserInfoVo vo = new AppUserInfoVo();
-            BeanUtils.copyProperties(tmp, vo);
+            BeanUtils.copyProperties(vo, tmp);
             return BaseResponse.success(vo);
         }
         // 该手机号没有登录过, 通过openId修改
