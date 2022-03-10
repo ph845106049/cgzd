@@ -2,6 +2,7 @@ package com.cgzd.domain.account.mapper.primary;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.vo.AppUserDictVo;
+import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -118,5 +119,19 @@ public interface AppUserInfoMapper {
 	AppUserInfo findById(@Param("userId") Long userId);
 
 
+    AppUserInfoVo getUserByOpenId(AppUserInfoDto dto);
+
+	/**
+	 * 查询是否存在使用该手机的用户  手机或微信字段
+	 */
+	AppUserInfo findUserByPhone(@Param("phone") String phone);
+
+	/**
+	 * 根据unionId获取C端用户对象
+	 *
+	 * @param unionId
+	 * @return
+	 */
+	AppUserInfo findByUnionId(@Param("unionId") String unionId);
 
 }

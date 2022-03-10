@@ -1,6 +1,8 @@
 package com.cgzd.common.account.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -16,7 +18,9 @@ import java.util.Date;
  * @Copyright <成功之道>
  */
 @Data
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class AppUserInfoDto implements Serializable {
 
 	private static final long serialVersionUID = 8447232546380445739L;
@@ -48,7 +52,7 @@ public class AppUserInfoDto implements Serializable {
     // 用户昵称
     private String nickName;
 
-    // 用户类型（0手机号登录用户 1微信登录用户 2用户名密码用户 3crm新增的用户）
+    // 用户类型（0手机号登录用户 1微信登录用户 2用户名密码用户 3crm新增的用户 5微信公众号）
     private String userType;
 
     // 用户邮箱
@@ -69,6 +73,12 @@ public class AppUserInfoDto implements Serializable {
     // 微信用户唯一标识(同一应用)
     private String openId;
 
+    //微信用户唯一标识(扫码)
+    private String scanOpenId;
+
+    //微信用户唯一标识(公众号)
+    private String tencentOpenId;
+
     // 微信用户唯一标识(不同应用)
     private String unionId;
 
@@ -84,6 +94,7 @@ public class AppUserInfoDto implements Serializable {
     // 删除标志（0代表存在 1代表删除）
     private Boolean isDel;
 
+    private String wechatCode;
     // 备注
     private String remark;
 

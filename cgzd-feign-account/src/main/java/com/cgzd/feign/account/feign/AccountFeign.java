@@ -156,4 +156,20 @@ public interface AccountFeign {
      */
     @GetMapping("/get/getCount/{userId}")
     BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId);
+
+    /**
+     * @description: 根据openid查询用户
+     * @author cgzd
+     * @date 2022/3/8 15:37
+     * @version 1.0
+     */
+    @PostMapping("/getUserByOpenId/v1")
+    BaseResponse<AppUserInfoVo> getUserByOpenId(@RequestBody AppUserInfoDto dto);
+
+
+    /**
+     * 微信扫码手机号码
+     */
+    @PostMapping("/bindWechaTPhoneNum/v1")
+    BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(@RequestBody AppUserInfoDto dto);
 }
