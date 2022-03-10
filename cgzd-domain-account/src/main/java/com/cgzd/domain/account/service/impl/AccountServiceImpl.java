@@ -10,8 +10,6 @@ import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
 import com.cgzd.common.util.log.LogPrint;
-import com.cgzd.domain.account.mapper.AppUserInfoMapper;
-import com.cgzd.domain.account.mapper.SysUserInfoDao;
 import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
 import com.cgzd.domain.account.entity.AppUserInfo;
@@ -84,8 +82,6 @@ public class AccountServiceImpl implements AccountService {
     @Value("${avatar.default.unKnowAvatar}")
     private String unKnowAvatar;
 
-    @Resource
-    private UniqueService uniqueService;
 
     /**
      * 查询用户信息
