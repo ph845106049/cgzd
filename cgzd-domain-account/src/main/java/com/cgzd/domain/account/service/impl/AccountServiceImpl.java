@@ -622,10 +622,10 @@ public class AccountServiceImpl implements AccountService {
             Long userId = appUserInfo.getUserId();
             // 通过openId绑定手机号
             AppUserInfo tmp = new AppUserInfo();
-//            tmp.setUserId(userId);
 //            tmp.setUpdateUser(userId.toString());
 //            tmp.setUpdateTime(new Date());
             BeanUtils.copyProperties(tmp, dto);
+            tmp.setUserId(userId);
             appUserInfoMapper.update(tmp);
             AppUserInfoVo vo = new AppUserInfoVo();
             BeanUtils.copyProperties(appUserInfo, vo);
