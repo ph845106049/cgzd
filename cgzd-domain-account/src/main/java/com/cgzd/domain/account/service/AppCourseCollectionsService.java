@@ -4,7 +4,7 @@ import com.cgzd.common.account.dto.AppCourseCollectionDto;
 import com.cgzd.common.account.vo.AppCollectionStatusVo;
 import com.cgzd.common.account.vo.AppCourseCollectionVo;
 import com.cgzd.common.account.vo.CollectionCommonVo;
-import com.cgzd.common.pojo.system.questions.vo.SysQuestionBankVo;
+import com.cgzd.examination.pojo.vo.system.SysQuestionBankVo;
 import com.github.pagehelper.PageInfo;
 
 /**
