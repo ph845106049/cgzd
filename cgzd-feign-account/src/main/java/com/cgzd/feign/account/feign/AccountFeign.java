@@ -163,12 +163,6 @@ public interface AccountFeign {
     @PostMapping("/bindWechaTPhoneNum/v1")
     BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(@RequestBody AppUserInfoDto dto);
     
-     * @Description 根据用户Id查询数据库中是否存在改用户
-     * @param: userId
-     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
-     * @Author: hongyu.guo
-     * @Date: 2022/2/23 10:12
-     */
     @GetMapping("/get/getCount/{userId}")
     BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId);
 }
