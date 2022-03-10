@@ -9,13 +9,13 @@ import com.cgzd.common.account.vo.CollectionCommonVo;
 import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.common.pojo.system.questions.vo.SysQuestionBankVo;
 import com.cgzd.domain.account.convert.AppCourseCollectionsConvert;
 import com.cgzd.domain.account.mapper.primary.AppCourseCollectionsMapper;
 import com.cgzd.domain.account.entity.AppCourseCollection;
 import com.cgzd.domain.account.service.AppCourseCollectionsService;
 import com.cgzd.domain.account.service.UniqueService;
-import com.cgzd.knowledge.KnowledgeFeign;
-import com.cgzd.knowledge.vo.SysQuestionBankVo;
+import knowledge.SysQuestionFeign;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +41,7 @@ public class AppCourseCollectionsServiceImpl implements AppCourseCollectionsServ
 
     private final AppCourseCollectionsMapper collectionsMapper;
 
-    private final KnowledgeFeign knowledgeFeign;
+    private final SysQuestionFeign sysQuestionFeign;
 
     private final AppCourseCollectionsConvert collectionsConvert;
     @Resource
@@ -129,7 +129,7 @@ public class AppCourseCollectionsServiceImpl implements AppCourseCollectionsServ
         if (count > 0) {
             throw new CgzdBaseException(CodeConsEnum.ERROR_CODE.getCode(), "该练习题已删除");
         }
-        BaseResponse<List<SysQuestionBankVo>> response = knowledgeFeign.selectListByTitleId(Arrays.asList(courseCollection.getQuestionId()));
+        BaseResponse<List<SysQuestionBankVo>> response = sysQuestionFeign.selectListByTitleId(Arrays.asList(courseCollection.getQuestionId()));
         return response.getData().get(0);
     }
 
