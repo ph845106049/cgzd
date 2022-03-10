@@ -148,12 +148,21 @@ public interface AccountFeign {
     BaseResponse<PageResult<SysUserDictVo>> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto);
 
     /**
-     * @Description 根据用户Id查询数据库中是否存在改用户
-     * @param: userId
-     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
-     * @Author: hongyu.guo
-     * @Date: 2022/2/23 10:12
+     * @description: 根据openid查询用户
+     * @author cgzd
+     * @date 2022/3/8 15:37
+     * @version 1.0
      */
+    @PostMapping("/getUserByOpenId/v1")
+    BaseResponse<AppUserInfoVo> getUserByOpenId(@RequestBody AppUserInfoDto dto);
+
+
+    /**
+     * 微信扫码手机号码
+     */
+    @PostMapping("/bindWechaTPhoneNum/v1")
+    BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(@RequestBody AppUserInfoDto dto);
+    
     @GetMapping("/get/getCount/{userId}")
     BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId);
 }

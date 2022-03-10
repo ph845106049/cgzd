@@ -200,6 +200,10 @@ public interface AccountService {
 	 */
 	BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto);
 
+	BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto);
+
+	BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(AppUserInfoDto dto);
+
 	/**
 	 * @Description 根据用户Id查询数据库中是否存在该用户
 	 * @param: userId
@@ -208,4 +212,5 @@ public interface AccountService {
 	 * @Date: 2022/2/23 10:05
 	 */
 	BaseResponse<Map<String,Integer>> getCountByUserId(Long userId);
+
 }

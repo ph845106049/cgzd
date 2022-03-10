@@ -9,6 +9,7 @@ import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
+import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
 import com.cgzd.domain.account.entity.AppUserInfo;
@@ -62,6 +63,7 @@ public class AccountServiceImpl implements AccountService {
 
     private final SysUserAgentService sysUserAgentService;
 
+    private final UniqueService uniqueService;
     /**
      * 默认用户头像 - 男
      */
@@ -80,8 +82,6 @@ public class AccountServiceImpl implements AccountService {
     @Value("${avatar.default.unKnowAvatar}")
     private String unKnowAvatar;
 
-    @Resource
-    private UniqueService uniqueService;
 
     /**
      * 查询用户信息
@@ -232,7 +232,16 @@ public class AccountServiceImpl implements AccountService {
             // 如果是微信登录的用户, 通过openId查询
             appUserInfo = appUserInfoMapper.findByOpenId(appUserInfoDTO.getOpenId());
 
+        }else if("5".equals(appUserInfoDTO.getUserType())){
+            appUserInfo = appUserInfoMapper.findByUnionId(appUserInfoDTO.getUnionId());
+            if(Objects.nonNull(appUserInfo)){
+
+                appUserInfo.setTencentOpenId(appUserInfoDTO.getTencentOpenId());
+                appUserInfoDTO.setUsername(appUserInfo.getUsername());
+                appUserInfoDTO.setUpdateUser(appUserInfo.getUpdateUser());
+            }
         }
+
         log.info("account服务更新或者保存C端用户信息获取用户详情 Entity -> {}", appUserInfo);
 
         if (Objects.nonNull(appUserInfo)) {
@@ -593,6 +602,63 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.success(pageResult);
     }
 
+
+    @Override
+    @LogPrint
+    public BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto) {
+        AppUserInfoVo appUserInfoVo = appUserInfoMapper.getUserByOpenId(appUserInfoDto);
+        if (Objects.isNull(appUserInfoVo)) {
+            log.info("用户信息不存在 {}", JSONObject.toJSONString(appUserInfoDto));
+            return BaseResponse.error(10001, "用户信息不存在");
+        }
+        return BaseResponse.success(appUserInfoVo);
+    }
+
+    @Override
+    public BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(AppUserInfoDto dto) {
+        // 先查询是否通过该手机号已经登录过, 存在直接修改; 不存在新增
+        AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
+        if (Objects.nonNull(appUserInfo)) {
+            Long userId = appUserInfo.getUserId();
+            // 通过openId绑定手机号
+            AppUserInfo tmp = new AppUserInfo();
+//            tmp.setUpdateUser(userId.toString());
+//            tmp.setUpdateTime(new Date());
+            BeanUtils.copyProperties(dto, tmp);
+            tmp.setUserId(userId);
+            appUserInfoMapper.update(tmp);
+            AppUserInfoVo vo = new AppUserInfoVo();
+            BeanUtils.copyProperties(vo, tmp);
+            return BaseResponse.success(vo);
+        }
+        // 该手机号没有登录过, 通过openId修改
+        appUserInfo = new AppUserInfo();
+        BeanUtils.copyProperties(dto,appUserInfo);
+        appUserInfo.setUserId(uniqueService.getSnowKey());
+        appUserInfo.setUsername(dto.getOpenId());
+        appUserInfo.setPassword(dto.getOpenId());
+        appUserInfo.setOpenId(dto.getOpenId());
+        appUserInfo.setScanOpenId(dto.getScanOpenId());
+        appUserInfo.setPhoneNumber(dto.getPhoneNumber());
+        appUserInfo.setUpdateUser(dto.getOpenId());
+        appUserInfo.setUpdateTime(new Date());
+        log.info("登录完成后绑定手机号码实体对象: {}", appUserInfo);
+
+        int result = appUserInfoMapper.insertUserInfo(appUserInfo);
+        if (result > 0) {
+            AppUserInfoVo vo = new AppUserInfoVo();
+            BeanUtils.copyProperties(appUserInfo, vo);
+            // TODO 绑定手机号后同步crm，待优化 - wuhaoran
+            AppUserInfo user = appUserInfoMapper.findByOpenId(dto.getOpenId());
+            this.synMarketRelation(user.getUserId(), user.getPhoneNumber());
+            return BaseResponse.success(vo);
+        }
+
+        return BaseResponse.error(CodeCons.ERROR_CODE, "用户绑定手机号码-手机号已未登录的用户更新失败!");
+    }
+
+
+
     /**
      * @Description 根据用户Id查询数据库中是否存在该用户
      * @param: userId
@@ -607,4 +673,5 @@ public class AccountServiceImpl implements AccountService {
         map.put("count",count);
         return BaseResponse.success(map);
     }
+
 }
