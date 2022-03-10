@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
  * @ClassName: UniqueServiceImpl
  * @description: TODO
  * @date 2022/3/8 16:38
+ * 主键获取
  */
 @Service
 public class UniqueServiceImpl implements UniqueService {

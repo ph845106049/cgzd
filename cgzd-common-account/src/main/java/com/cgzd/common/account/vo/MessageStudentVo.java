@@ -29,6 +29,16 @@ public class MessageStudentVo implements Serializable {
     private String fullName;
 
     /**
+     * 学员昵称
+     */
+    private String nickName;
+
+    /**
+     * 学员姓名(昵称)
+     */
+    private String jointName;
+
+    /**
      * 手机号码
      */
     private String phone;

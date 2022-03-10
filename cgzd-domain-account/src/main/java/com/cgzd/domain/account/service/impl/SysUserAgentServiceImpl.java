@@ -3,7 +3,6 @@ package com.cgzd.domain.account.service.impl;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.SysUserAgentChangePasswordDto;
 import com.cgzd.common.account.dto.SysUserAgentDto;
-import com.cgzd.common.account.vo.SysUserAgentItemVo;
 import com.cgzd.common.account.vo.SysUserAgentVo;
 import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.base.RequestInfoUtil;
@@ -12,12 +11,12 @@ import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.RedisService;
-import com.cgzd.common.util.SnowflakeUtil;
 import com.cgzd.common.util.ruoyi.RuoYiSecurityUtils;
-import com.cgzd.domain.account.mapper.SysUserAgentMapper;
+import com.cgzd.domain.account.mapper.primary.SysUserAgentMapper;
 import com.cgzd.domain.account.entity.SysUserAgent;
 import com.cgzd.domain.account.service.CommonMqService;
 import com.cgzd.domain.account.service.SysUserAgentService;
+import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.message.dto.sms.SmsCodeDTO;
 
 import com.cgzd.message.feign.MessageFeign;
@@ -73,7 +72,8 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
 
     @Resource
     private CommonMqService commonMqService;
-
+    @Resource
+    private UniqueService uniqueService;
     @Override
     public SysUserAgentVo getSysUserAgentById(Long id) {
         SysUserAgent sysUserAgent = sysUserAgentMapper.selectById(id);
@@ -252,7 +252,7 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         SysUserAgent sysUserAgent = new SysUserAgent();
         BeanUtils.copyProperties(dto, sysUserAgent);
         LocalDateTime now = LocalDateTime.now();
-        sysUserAgent.setUserId(SnowflakeUtil.init(0));
+        sysUserAgent.setUserId(uniqueService.getSnowKey());
         sysUserAgent.setStatus(Boolean.TRUE);
         sysUserAgent.setIsDel(Boolean.FALSE);
         sysUserAgent.setCreateUser(RequestInfoUtil.getUserIdOrDefault());
