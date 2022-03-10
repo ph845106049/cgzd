@@ -1,18 +1,24 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
+import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.account.vo.kts.userdata.TeacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendTeacherService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
+import com.cgzd.domain.account.util.DateUtil;
+import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,13 +27,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.net.URLEncoder;
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -89,5 +100,31 @@ public class TeacherBackendController {
     public BaseResponse<Boolean> batchEditStatusDisabled(@RequestBody Collection<Integer> uuids) {
         BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,false,TEACHER_AND_PRINCIPAL);
         return baseResponse;
+    }
+
+    // 批量导入
+    @PostMapping("/import/excel")
+    public BaseResponse<ImportResultData> batchCreateForImportExcel(@RequestBody @Valid List<TeacherExcelImportParam> importParams,
+                                                                    @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId) {
+        BaseResponse<ImportResultData> importResultDataBaseResponse = backendTeacherService.batchCreateForImportExcel(importParams,backendLoginUserId);
+        return importResultDataBaseResponse;
+    }
+
+    @GetMapping("/download/import-errorInfo")
+    public void batchCreateForImportExcel(@RequestParam("downloadKey") String downloadKey,
+                                          @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId, HttpServletResponse httpResource) {
+
+        BaseResponse<ImportResultData> importResultDataBaseResponse = null;
+        try {
+            String fileName =String.format("学生批量导入错误信息-%s.%s", DateUtil.parseDateToStr(new Date(),DateUtil.DATE_TIME_FORMAT_YYYYMMDDHHMISSSSS), ExportExcelUtils.EXCEL_TYPE_NAME);
+            httpResource.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            // 下载文件的默认名称
+            httpResource.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "utf-8"));
+
+            ServletOutputStream outputStream = httpResource.getOutputStream();
+          //  backendTeacherService.downloadImportErrorInfoExcel(outputStream,downloadKey,backendLoginUserId);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

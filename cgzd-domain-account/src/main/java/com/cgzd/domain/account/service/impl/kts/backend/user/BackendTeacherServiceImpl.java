@@ -4,12 +4,14 @@ import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
+import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.TeacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.RedisComponent;
@@ -167,6 +169,18 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         pageResult.setTotal(page.getTotal());
 
         return BaseResponse.success(pageResult);
+    }
+
+    /**
+     * 批量导入
+     *
+     * @param importParams
+     * @param backendLoginUserId
+     * @return
+     */
+    @Override
+    public BaseResponse<ImportResultData> batchCreateForImportExcel(List<TeacherExcelImportParam> importParams, Integer backendLoginUserId) {
+        return null;
     }
 
     private Integer createUser(TeacherAddParam teacherAddParam) {

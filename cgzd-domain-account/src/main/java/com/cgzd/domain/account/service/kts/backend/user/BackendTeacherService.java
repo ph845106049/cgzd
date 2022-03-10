@@ -1,16 +1,22 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
+import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.TeacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.constants.HeaderParamName;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.validation.Valid;
+import java.util.List;
 
 /**
  * @author dlkang
@@ -46,4 +52,12 @@ public interface BackendTeacherService {
      * @return
      */
     BaseResponse<PageResult<TeacherDetailVo>> query(@RequestBody @Valid TeacherSearchParam studentSearchParam);
+
+    /**
+     * 批量导入
+     * @param importParams
+     * @param backendLoginUserId
+     * @return
+     */
+    BaseResponse<ImportResultData> batchCreateForImportExcel(@Valid List<TeacherExcelImportParam> importParams, Integer backendLoginUserId);
 }

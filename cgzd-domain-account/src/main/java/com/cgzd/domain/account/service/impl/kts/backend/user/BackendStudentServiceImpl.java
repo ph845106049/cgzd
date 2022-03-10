@@ -295,7 +295,6 @@ public class BackendStudentServiceImpl implements BackendStudentService {
      */
     @Override
     public BaseResponse<PageResult<StudentSearchResultDto>> search(StudentSearchParam studentSearchParam) {
-
         Integer classes = studentSearchParam.getClasses();
         Integer pageNum = studentSearchParam.getPageNum();
         Integer pageSize = studentSearchParam.getPageSize();
