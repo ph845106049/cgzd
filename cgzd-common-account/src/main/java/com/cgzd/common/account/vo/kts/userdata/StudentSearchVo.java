@@ -2,6 +2,8 @@ package com.cgzd.common.account.vo.kts.userdata;
 
 import lombok.Data;
 
+import java.util.Date;
+
 /**
  * @author wangnan
  * @create 2022/2/10
@@ -29,4 +31,6 @@ public class StudentSearchVo {
     private String  remark;
     //状态
     private Integer status;
+    //创建时间
+    private Date createTime;
 }

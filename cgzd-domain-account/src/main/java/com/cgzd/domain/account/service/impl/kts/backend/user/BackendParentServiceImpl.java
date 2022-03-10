@@ -1,6 +1,5 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
@@ -43,14 +42,11 @@ import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections.map.LinkedMap;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import tk.mybatis.mapper.entity.Example;
 
@@ -63,7 +59,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -102,7 +97,7 @@ public class BackendParentServiceImpl implements BackendParentService {
     private KtsUserDataService userDataService;
     @Resource
     private BackendStudentService backendStudentService;
-
+    private final static  KtsSourceEnum PARENT_SOURCE=KtsSourceEnum.PARENT;
 
 
     /**
@@ -407,7 +402,7 @@ public class BackendParentServiceImpl implements BackendParentService {
         PageResult<ParentSearchResultDto> result = new PageResult<>();
         result.setTotal(page.getTotal());
 
-        result.setPageDataList(parentList);
+        result.setList(parentList);
         return BaseResponse.success(result);
 
     }
@@ -437,6 +432,7 @@ public class BackendParentServiceImpl implements BackendParentService {
         parentSearchResultDto.setRegionTreeName(personalSearchBaseResultDto.getRegionTreeName());
         parentSearchResultDto.setRemark(personalSearchBaseResultDto.getRemark());
         parentSearchResultDto.setStatus(personalSearchBaseResultDto.getStatus());
+        parentSearchResultDto.setCreateTime(personalSearchBaseResultDto.getCreateTime());
         return parentSearchResultDto;
     }
 
@@ -636,24 +632,15 @@ public class BackendParentServiceImpl implements BackendParentService {
     }
 
     /**
-     * 设置状态-激活
+     * 批量设置-用户状态
      *
-     * @param uuid
+     * @param uuids
+     * @param state
      * @return
      */
     @Override
-    public BaseResponse<Boolean> editStatusEnabled(Integer uuid) {
-        return userDataService.editStatus(uuid, true);
+    public BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean state) {
+        return userDataService.batchEditStatus(uuids, state,PARENT_SOURCE.getName());
     }
 
-    /**
-     * 设置状态-冻结
-     *
-     * @param uuid
-     * @return
-     */
-    @Override
-    public BaseResponse<Boolean> editStatusDisabled(Integer uuid) {
-        return userDataService.editStatus(uuid, false);
-    }
 }

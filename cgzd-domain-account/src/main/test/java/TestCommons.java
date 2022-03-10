@@ -1,4 +1,5 @@
 
+import java.util.Collection;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import java.util.Date;import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.UUID;
@@ -6,6 +7,7 @@ import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.client.utils.JSONUtils;
+import com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
@@ -115,5 +117,19 @@ public class TestCommons {
             e.printStackTrace();
         }
 
+    }
+
+    @Test
+    public void testSearchBaseParam(){
+        SearchBaseParam searchBaseParam = new SearchBaseParam();
+        searchBaseParam.setRegionList(Lists.newArrayList());
+        searchBaseParam.setKeyword("");
+        searchBaseParam.setSchools(0);
+        searchBaseParam.setGrades(0);
+        searchBaseParam.setClasses(0);
+        searchBaseParam.setSource("");
+        searchBaseParam.setPageNum(0);
+        searchBaseParam.setPageSize(0);
+        System.out.println(JSONUtil.toJsonStr(searchBaseParam));
     }
 }

@@ -12,6 +12,7 @@ import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.PageHelper;
+import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -37,7 +38,8 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     private KtsUsersMapper ktsUsersMapper;
     @Resource
     private KtsUserDataMapper ktsUserDataMapper;
-
+    @Resource
+    private KtsUserDataService self;
     @Override
     public List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids) {
          final String methodName = "教育心理云-通过uuid批量获得用户基本信息";
@@ -90,6 +92,21 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     }
 
     /**
+     * 批量获得userData
+     * @param userDataIds
+     * @return
+     */
+    private  List<KtsUserData> getUserDataListByUuids(Collection<Integer> userDataIds) {
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andIn("uuid", userDataIds);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        return searchResult;
+    }
+    /**
      * 根据userId查询userData数据
      * **/
     @Override
@@ -112,17 +129,30 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     }
 
     @Override
-    public BaseResponse<Boolean> editStatus(Integer uuid, boolean status) {
-        KtsUserData ktsUserData = getUserDataByUuid(uuid);
-        if (ktsUserData == null) {
-            String warnMsg = String.format("%s用户信息不存在", uuid);
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+    public BaseResponse<Boolean> editStatus(Integer uuid, boolean status,String source) {
+
+        return self.batchEditStatus(Lists.newArrayList(uuid), status,source);
+    }
+
+    @Override
+    public BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,String source) {
+        if (CollectionUtils.isEmpty(uuids)) {
+            return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), "批量修改教育心理云用户状态，参数uuid集合为空");
         }
+//        List<KtsUserData> ktsUserDatas = getUserDataListByUuids(uuids);
+//        if (CollectionUtils.isEmpty(ktsUserDatas) ) {
+//            String warnMsg = String.format("%s用户信息不存在", JSONUtil.toJsonStr(uuids));
+//            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+//        }
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andIn("uuid",uuids);
+        criteria.andEqualTo("source",source);
         KtsUserData update = new KtsUserData();
-        update.setUuid(uuid);
         update.setStatus(status);
         EntityUtil.setEntityUpdateDate(update);
-        int i = ktsUserDataMapper.updateByPrimaryKeySelective(update);
+
+        int i = ktsUserDataMapper.updateByExampleSelective(update, example);
         return BaseResponse.success(true);
     }
 
@@ -140,6 +170,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         baseInfoVo.setOfficeTreePath(ktsUserData.getOfficeTreePath());
         return baseInfoVo;
     }
+
     private List<KtsUserData> getUserDataListByIdCard(UserDataBaseInfoSearchDto searchDto) {
         Example example = new Example(KtsUserData.class);
         Example.Criteria criteria = example.createCriteria();

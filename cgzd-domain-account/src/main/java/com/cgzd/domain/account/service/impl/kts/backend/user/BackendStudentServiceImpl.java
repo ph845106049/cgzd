@@ -7,7 +7,6 @@ import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.Enum.dictionary.GenderTypeEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
-import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
@@ -49,12 +48,10 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -63,7 +60,6 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
@@ -102,7 +98,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     private BackendStudentService self;
     private LinkedHashMap<String, Function<ImportErrorRecord<StudentExcelImportParam>,String>> downloadExcelFieldLinkedMapping = new LinkedHashMap<>();
     private List<String> downloadExcelTitleNameList = new ArrayList<>();
-
+    private final static  KtsSourceEnum STUDENT_SOURCE=KtsSourceEnum.STUDENT;
     @Data
     private static class ImportErrorRecord<E> {
         private E target;
@@ -359,7 +355,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         }
 
         PageResult pageResult = new PageResult();
-        pageResult.setPageDataList(searchDataList);
+        pageResult.setList(searchDataList);
         pageResult.setTotal(page.getTotal());
 
         return BaseResponse.success(pageResult);
@@ -591,7 +587,6 @@ public class BackendStudentServiceImpl implements BackendStudentService {
 
     public BaseResponse<Boolean> checkEditDetail(StudentUpdateParam studentUpdateParam) {
         //todo: 合法性检查  手机号是否已存在
-
         return BaseResponse.success(true);
     }
 
@@ -603,7 +598,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
      */
     @Override
     public BaseResponse<Boolean> editStatusEnabled(Integer uuid) {
-        return userDataService.editStatus(uuid, true);
+        return userDataService.editStatus(uuid, true,STUDENT_SOURCE.getName());
     }
 
     /**
@@ -614,10 +609,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
      */
     @Override
     public BaseResponse<Boolean> editStatusDisabled(Integer uuid) {
-        return userDataService.editStatus(uuid, false);
-
+        return userDataService.editStatus(uuid, false,STUDENT_SOURCE.getName());
     }
-
 
     /**
      * 核实待导入数据的有效性

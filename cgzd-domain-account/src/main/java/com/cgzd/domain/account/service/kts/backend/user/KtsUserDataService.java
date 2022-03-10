@@ -18,5 +18,21 @@ public interface KtsUserDataService {
     KtsUserData getUserDataByUuid(Integer userDataId);
     KtsUserDataBaseInfoVo getUserDataByUserId(Integer userId,String source);
 
-    BaseResponse<Boolean> editStatus(Integer uuid, boolean status);
+    /**
+     * 设置状态
+     * @param uuid
+     * @param status
+     * @param source 身份
+     * @return
+     */
+    BaseResponse<Boolean> editStatus(Integer uuid, boolean status,String source);
+
+    /**
+     * 批量设置状态
+     * @param uuids
+     * @param status
+     * @param source 身份
+     * @return
+     */
+    BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,String source);
 }

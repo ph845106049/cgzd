@@ -1,28 +1,24 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
+import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -31,18 +27,16 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.resource.HttpResource;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 用户管理->学生管理
@@ -55,7 +49,9 @@ import java.util.concurrent.TimeUnit;
 public class StudentBackendController {
     @Resource
     private BackendStudentService backendStudentService;
-
+    @Resource
+    private KtsUserDataService userDataService;
+    private final static  KtsSourceEnum STUDENT_SOURCE=KtsSourceEnum.STUDENT;
     //添加
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Valid StudentAddParam studentAddParam) {
@@ -75,10 +71,10 @@ public class StudentBackendController {
         PageResult<StudentSearchResultDto> data = searchResult.getData();
         if (data != null) {
             PageResult<StudentSearchVo> pageResult = new PageResult<>();
-            List<StudentSearchResultDto> pageDataList = data.getPageDataList();
+            List<StudentSearchResultDto> pageDataList = data.getList();
             List<StudentSearchVo> list = convertStudentSearchVo(pageDataList);
             pageResult.setTotal(data.getTotal());
-            pageResult.setPageDataList(list);
+            pageResult.setList(list);
 
             baseResponse.setData(pageResult);
         }
@@ -105,6 +101,7 @@ public class StudentBackendController {
             vo.setGradesName(studentDto.getGradesName());
             vo.setRemark(studentDto.getRemark());
             vo.setStatus(studentDto.getStatus());
+            vo.setCreateTime(studentDto.getCreateTime());
             list.add(vo);
 
         });
@@ -135,6 +132,20 @@ public class StudentBackendController {
     @PutMapping("/edit/status/disabled")
     public BaseResponse<Boolean> editStatusDisabled(@Param("uuid") Integer uuid) {
         BaseResponse<Boolean> baseResponse = backendStudentService.editStatusDisabled(uuid);
+        return baseResponse;
+    }
+
+    //批量设置状态-激活
+    @PutMapping("/edit/status/enabled/batch")
+    public BaseResponse<Boolean> batchEditStatusEnabled(@RequestBody  Collection<Integer> uuids) {
+        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,true,STUDENT_SOURCE.getName());
+        return baseResponse;
+    }
+
+    //批量设置状态批量-冻结
+    @PutMapping("/edit/status/disabled/batch")
+    public BaseResponse<Boolean> batchEditStatusDisabled(@RequestBody Collection<Integer> uuids) {
+        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,false,STUDENT_SOURCE.getName());
         return baseResponse;
     }
 

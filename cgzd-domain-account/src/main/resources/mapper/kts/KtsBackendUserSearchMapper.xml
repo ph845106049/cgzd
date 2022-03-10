@@ -23,26 +23,27 @@
     </resultMap>
 
     <sql id="userdata_search_column">
-        kts_user_data.`uuid` as 'uuid',
-        kts_user_data.`realname` as 'realname',
-        kts_user_data.`student_no` as 'student_no',
-        kts_user_data.`region_tree_name` as 'region_tree_name',
-        kts_user_data.`idcard` as 'idcard',
-        kts_user_data.`office_id` as 'office_id',
-        kts_user_data.`status` as 'status'
+        kts_user_data.`uuid` as "uuid",
+        kts_user_data.`realname` as "realname",
+        kts_user_data.`student_no` as "student_no",
+        kts_user_data.`region_tree_name` as "region_tree_name",
+        kts_user_data.`idcard` as "idcard",
+        kts_user_data.`office_id` as "office_id",
+        kts_user_data.`status` as "status",
+        kts_user_data.created_at as "createTime"
     </sql>
 
     <sql id="users_search_column">
-        kts_users.`phone` as 'phone'
+        kts_users.`phone` as "phone"
     </sql>
 
     <sql id="student_search_non_condation_column">
-        kts_user_data.`uuid` as 'uuid',
-        kts_user_data.`realname` as 'realname',
-        kts_user_data.`student_no` as 'student_no',
-        kts_user_data.`region_tree_name` as 'region_tree_name',
-        kts_user_data.`idcard` as 'idcard',
-        kts_user_data.`status` as 'status',
+        kts_user_data.`uuid` as "uuid",
+        kts_user_data.`realname` as "realname",
+        kts_user_data.`student_no` as "student_no",
+        kts_user_data.`region_tree_name` as "region_tree_name",
+        kts_user_data.`idcard` as "idcard",
+        kts_user_data.`status` as "status",
 
         kts_users.`phone` as 'phone'
 

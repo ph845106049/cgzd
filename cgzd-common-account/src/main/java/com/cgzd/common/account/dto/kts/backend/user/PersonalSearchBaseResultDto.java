@@ -2,6 +2,8 @@ package com.cgzd.common.account.dto.kts.backend.user;
 
 import lombok.Data;
 
+import java.util.Date;
+
 /**
  * @author wangnan
  * @create 2022/3/8
@@ -21,4 +23,6 @@ public class PersonalSearchBaseResultDto {
     private String  remark;
     //状态
     private Integer status;
+    //创建时间
+    private Date createTime;
 }

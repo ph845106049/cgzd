@@ -32,6 +32,10 @@ public class SearchBaseParam extends PageBaseParam {
     @Null(message = "前端不能设置source参数")
     private String source;
 
+    /**
+     * 构建区域TreePath
+     * @return
+     */
     public String genRegionTreePath() {
         if (CollectionUtil.isNotEmpty(regionList)) {
             StringJoiner stringJoiner = new StringJoiner(",", ",", "");

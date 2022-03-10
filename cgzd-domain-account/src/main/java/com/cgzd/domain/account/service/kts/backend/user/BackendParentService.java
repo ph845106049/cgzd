@@ -19,6 +19,7 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import java.io.OutputStream;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -56,19 +57,13 @@ public interface BackendParentService {
      */
      BaseResponse<Boolean> editDetail(@Valid ParentUpdateParam updateParam) ;
 
-    /**
-     * 设置状态-激活
-     * @param uuid
-     * @return
-     */
-     BaseResponse<Boolean> editStatusEnabled(@NotNull(message = "家长管理置状态-激活,uuid不能为空") Integer uuid) ;
 
     /**
-     * 设置状态-冻结
-     * @param uuid
+     * 批量设置-激活状态
+     * @param uuids
+     * @param  state
      * @return
      */
-     BaseResponse<Boolean> editStatusDisabled(@NotNull(message = "家长管理置状态-冻结,uuid不能为空")  Integer uuid) ;
-
+     BaseResponse<Boolean> batchEditStatus(@NotNull(message = "家长管理置状态活,uuids不能为空") Collection<Integer> uuids,boolean state) ;
 
 }

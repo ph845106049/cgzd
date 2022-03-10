@@ -11,6 +11,6 @@ import java.util.List;
 @Data
 public class PageResult<T> {
 
-    private List<T> pageDataList;
+    private List<T> list;
     private Long total;
 }
