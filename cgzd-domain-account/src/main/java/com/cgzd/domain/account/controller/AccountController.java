@@ -175,6 +175,27 @@ public class AccountController extends BaseHeader {
         return accountService.byUserId(userId);
     }
 
+    /**
+     * @description: 通过opendId查询用户
+     * @author cgzd
+     * @date 2022/3/8 15:24
+     * @version 1.0
+     */
+    @PostMapping("/getUserByOpenId/v1")
+    public BaseResponse<AppUserInfoVo> getUserByOpenId(@RequestBody AppUserInfoDto dto) {
+        log.info("微信通过openID查询参数 -> {}",JSONObject.toJSONString(dto));
+        return accountService.getUserByOpenId(dto);
+    }
+
+
+    /**
+     * 微信扫码手机号码
+     */
+    @PostMapping("/bindWechaTPhoneNum/v1")
+    public BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(@RequestBody AppUserInfoDto dto) {
+        log.info("account服务用户绑定手机号码 phoneNumber -> {}", JSONObject.toJSONString(dto));
+        return accountService.bindWechaTPhoneNum(dto);
+    }
 
     /**
      * @Description 根据用户Id查询数据库中是否存在该用户

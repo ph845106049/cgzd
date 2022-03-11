@@ -226,4 +226,9 @@ public interface AccountService {
 	 * @Date: 2022/2/23 10:05
 	 */
 	BaseResponse<Map<String,Integer>> getCountByUserId(Long userId);
+
+	BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto);
+
+	BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(AppUserInfoDto dto);
+
 }

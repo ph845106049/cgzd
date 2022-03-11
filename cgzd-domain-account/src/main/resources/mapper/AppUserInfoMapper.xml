@@ -14,6 +14,8 @@
         <result property="avatar" column="avatar"/>
         <result property="password" column="password"/>
         <result property="openId" column="open_id"/>
+        <result property="scanOpenId" column="scan_open_id"/>
+        <result property="tencentOpenId" column="tencent_open_id"/>
         <result property="unionId" column="union_id"/>
         <result property="province" column="province"/>
         <result property="city" column="city"/>
@@ -40,6 +42,8 @@
 		avatar AS avatar,
 		password AS password,
 		open_id AS openId,
+		scan_open_id AS scanOpenId,
+		tencent_open_id AS tencentOpenId,
 		union_id AS unionId,
 		province AS province,
 		city AS city,
@@ -134,6 +138,12 @@
             <if test="openId != null">
                 open_id,
             </if>
+            <if test="scanOpenId != null">
+                scan_open_id,
+            </if>
+            <if test="tencentOpenId != null">
+                tencent_open_id,
+            </if>
             <if test="unionId != null">
                 union_id,
             </if>
@@ -207,6 +217,12 @@
             </if>
             <if test="openId != null">
                 #{openId},
+            </if>
+            <if test="scanOpenId != null">
+                #{scanOpenId},
+            </if>
+            <if test="tencentOpenId != null">
+                #{tencentOpenId},
             </if>
             <if test="unionId != null">
                 #{unionId},
@@ -285,6 +301,12 @@
             </if>
             <if test="openId != null">
                 open_id = #{openId},
+            </if>
+            <if test="scanOpenId != null">
+                scan_open_id = #{scanOpenId},
+            </if>
+            <if test="tencentOpenId != null">
+                tencent_open_id = #{tencentOpenId},
             </if>
             <if test="unionId != null">
                 union_id = #{unionId},
@@ -367,6 +389,12 @@
             </if>
             <if test="openId != null">
                 open_id = #{openId},
+            </if>
+            <if test="scanOpenId != null">
+                scan_open_id = #{scanOpenId},
+            </if>
+            <if test="tencentOpenId != null">
+                tencent_open_id = #{tencentOpenId},
             </if>
             <if test="unionId != null">
                 union_id = #{unionId},
@@ -505,6 +533,14 @@
         from app_user_info where is_del = 0 and phone_number = #{phone}
     </select>
 
+    <select id="findByUnionId" resultType="com.cgzd.domain.account.entity.AppUserInfo">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM app_user_info
+        WHERE union_id = #{unionId}
+        AND is_del = 0
+    </select>
+
     <update id="updateLogout">
 		update app_user_info
 		set status = 1,
@@ -512,5 +548,21 @@
 			update_time = NOW()
 		where user_id = #{userId}
 		</update>
+
+    <select id="getUserByOpenId" resultType="com.cgzd.common.account.vo.AppUserInfoVo">
+        select
+        <include refid="Base_Column_List"/>
+        from app_user_info
+        where is_del = 0
+        <if test="openId != null">
+            and open_id = #{openId}
+        </if>
+        <if test="scanOpenId != null">
+            and scan_open_id = #{scanOpenId}
+        </if>
+        <if test="tencentOpenId != null">
+            and tencent_open_id = #{tencentOpenId}
+        </if>
+    </select>
 
 </mapper>
