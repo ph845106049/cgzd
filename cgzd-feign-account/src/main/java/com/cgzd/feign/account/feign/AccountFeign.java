@@ -191,6 +191,8 @@ public interface AccountFeign {
     @PostMapping("/getKtsUserInfo/v1")
     BaseResponse<AppUserInfoVo> getKtsUserInfo(@RequestBody AppUserInfoDto dto);
     /**
+=======
+>>>>>>> 3908397226834f9af8da961a3dc040669f59a995
      * @description: 根据openid查询用户
      * @author cgzd
      * @date 2022/3/8 15:37

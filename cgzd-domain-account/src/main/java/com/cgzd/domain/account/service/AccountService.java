@@ -4,11 +4,16 @@ import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
-import com.cgzd.common.account.vo.*;
+import com.cgzd.common.account.vo.AppUserBaseVo;
+import com.cgzd.common.account.vo.AppUserDictVo;
+import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.KtsUsersVO;
+import com.cgzd.common.account.vo.PageResult;
+import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
+import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysUserInfo;
-import com.cgzd.domain.account.entity.kts.KtsUsers;
 
 import java.util.List;
 import java.util.Map;
@@ -230,5 +235,6 @@ public interface AccountService {
 	BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto);
 
 	BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(AppUserInfoDto dto);
+
 
 }

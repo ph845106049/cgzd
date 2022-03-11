@@ -4,27 +4,34 @@ import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.csp.sentinel.util.StringUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
-import com.cgzd.common.account.vo.*;
+import com.cgzd.common.account.vo.AppUserBaseVo;
+import com.cgzd.common.account.vo.AppUserDictVo;
+import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.KtsUsersVO;
+import com.cgzd.common.account.vo.PageResult;
+import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
+import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
-import com.cgzd.domain.account.entity.kts.KtsUserData;
-import com.cgzd.domain.account.entity.kts.KtsUsers;
-import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
-import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
-import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
-import com.cgzd.common.util.log.LogPrint;
-import com.cgzd.domain.account.entity.AppUserInfo;
-import com.cgzd.domain.account.entity.SysUserInfo;
-import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
-import com.cgzd.domain.account.service.AccountService;
-import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.BeanCopierUtil;
 import com.cgzd.common.util.CodeCons;
+import com.cgzd.common.util.log.LogPrint;
+import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.domain.account.entity.SysUserInfo;
+import com.cgzd.domain.account.entity.kts.KtsUserData;
+import com.cgzd.domain.account.entity.kts.KtsUsers;
+import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
+import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
+import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
+import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
+import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.feign.market.feign.MarketFeign;
@@ -42,7 +49,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -683,13 +697,8 @@ public class AccountServiceImpl implements AccountService {
      * @Author: hongyu.guo
      * @Date: 2022/2/23 10:05
      */
-    @Override
-    public BaseResponse<Map<String,Integer>> getCountByUserId(Long userId) {
-        int count  = sysUserInfoDao.getCountByUserId(userId);
-        HashMap<String,Integer> map = Maps.newHashMap();
-        map.put("count",count);
-        return BaseResponse.success(map);
-    }
+
+
     @Override
     @LogPrint
     public BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto) {
@@ -709,12 +718,13 @@ public class AccountServiceImpl implements AccountService {
             Long userId = appUserInfo.getUserId();
             // 通过openId绑定手机号
             AppUserInfo tmp = new AppUserInfo();
+//            tmp.setUpdateUser(userId.toString());
+//            tmp.setUpdateTime(new Date());
+            BeanUtils.copyProperties(dto, tmp);
             tmp.setUserId(userId);
-            tmp.setUpdateUser(userId.toString());
-            tmp.setUpdateTime(new Date());
             appUserInfoMapper.update(tmp);
             AppUserInfoVo vo = new AppUserInfoVo();
-            BeanUtils.copyProperties(appUserInfo, vo);
+            BeanUtils.copyProperties(vo, tmp);
             return BaseResponse.success(vo);
         }
         // 该手机号没有登录过, 通过openId修改
@@ -743,5 +753,21 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.error(CodeCons.ERROR_CODE, "用户绑定手机号码-手机号已未登录的用户更新失败!");
     }
 
+
+
+    /**
+     * @Description 根据用户Id查询数据库中是否存在该用户
+     * @param: userId
+     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
+     * @Author: hongyu.guo
+     * @Date: 2022/2/23 10:05
+     */
+    @Override
+    public BaseResponse<Map<String,Integer>> getCountByUserId(Long userId) {
+        int count  = sysUserInfoDao.getCountByUserId(userId);
+        HashMap<String,Integer> map = Maps.newHashMap();
+        map.put("count",count);
+        return BaseResponse.success(map);
+    }
 
 }
