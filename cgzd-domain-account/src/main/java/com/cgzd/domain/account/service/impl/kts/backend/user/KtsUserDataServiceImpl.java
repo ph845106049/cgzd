@@ -1,0 +1,218 @@
+package com.cgzd.domain.account.service.impl.kts.backend.user;
+
+import cn.hutool.json.JSONUtil;
+import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.account.dto.kts.UserDataBaseInfoSearchDto;
+import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.entity.kts.KtsUserData;
+import com.cgzd.domain.account.entity.kts.KtsUsers;
+import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
+import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
+import com.cgzd.domain.account.util.EntityUtil;
+import com.github.pagehelper.PageHelper;
+import com.google.common.collect.Lists;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.stereotype.Service;
+import tk.mybatis.mapper.entity.Example;
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * @author wangnan
+ * @create 2022/2/14
+ */
+@Slf4j
+@Service
+public class KtsUserDataServiceImpl implements KtsUserDataService {
+    @Resource
+    private KtsUsersMapper ktsUsersMapper;
+    @Resource
+    private KtsUserDataMapper ktsUserDataMapper;
+    @Resource
+    private KtsUserDataService self;
+    @Override
+    public List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids) {
+         final String methodName = "教育心理云-通过uuid批量获得用户基本信息";
+        if (CollectionUtils.isEmpty(uuids)) {
+               log.warn("[{}] [结束] [参数为空]", methodName);
+            return new ArrayList<>();
+        }
+        int uuidSize = uuids.size();
+        UserDataBaseInfoSearchDto searchDto = new UserDataBaseInfoSearchDto();
+        searchDto.setUuids(uuids);
+        List<KtsUserData> ktsUserData = getUserDataListByIdCard(searchDto);
+        if (CollectionUtils.isEmpty(ktsUserData)) {
+               log.warn("[{}] [结束] [userData数据为空] [uuids:{}]", methodName, JSONUtil.toJsonStr(uuids));
+            return new ArrayList<>();
+        }
+        List<Integer> userIdList = ktsUserData.stream().map(KtsUserData::getUserId).distinct().collect(Collectors.toList());
+       // Map<Integer, KtsUserData> userDataMapByUserId = ktsUserData.stream().collect(Collectors.toMap(KtsUserData::getUserId, Function.identity(), (o, n) -> o));
+        Map<Integer, KtsUsers> UserMap =new HashMap<>();
+        List<KtsUsers> ktsUsers = getUserListByIds(userIdList);
+        if (CollectionUtils.isEmpty(ktsUsers)) {
+            log.warn("[{}] [结束] [users数据为空] [userIdList:{}] [uuids:{}]", methodName, JSONUtil.toJsonStr(userIdList), JSONUtil.toJsonStr(uuids));
+            return new ArrayList<>();
+        }
+        UserMap=  ktsUsers.stream().collect(Collectors.toMap(KtsUsers::getId, Function.identity(), (o, n) -> o));
+        List<KtsUserDataBaseInfoVo> dataBaseInfoList = new ArrayList<>(uuidSize);
+        for (KtsUserData ktsUserDataItem : ktsUserData) {
+            Integer userId = ktsUserDataItem.getUserId();
+//            KtsUserData ktsUserDataValue = userDataMapByUserId.get(userId);
+            KtsUsers ktsUsersValue = UserMap.get(userId);
+            KtsUserDataBaseInfoVo baseInfoVo =createKtsUserDataBaseInfoVo(ktsUsersValue,ktsUserDataItem);
+            dataBaseInfoList.add(baseInfoVo);
+        }
+
+        return dataBaseInfoList;
+    }
+
+
+    @Override
+    public KtsUserData getUserDataByUuid(Integer userDataId) {
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("uuid", userDataId);
+        PageHelper.startPage(1, 1);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUserData ktsUserData = searchResult.get(0);
+        return ktsUserData;
+    }
+
+    /**
+     * 批量获得userData
+     * @param userDataIds
+     * @return
+     */
+    private  List<KtsUserData> getUserDataListByUuids(Collection<Integer> userDataIds) {
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andIn("uuid", userDataIds);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        return searchResult;
+    }
+    /**
+     * 根据userId查询userData数据
+     * **/
+    @Override
+    public KtsUserDataBaseInfoVo getUserDataByUserId(Integer userId,String source) {
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("userId", userId);
+        criteria.andEqualTo("status", 1);
+        criteria.andEqualTo("source",source);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUserDataBaseInfoVo userDataBaseInfoVo=new KtsUserDataBaseInfoVo();
+        KtsUserData ktsUserData = searchResult.get(0);
+        userDataBaseInfoVo.setUuid(ktsUserData.getUuid());
+        userDataBaseInfoVo.setNickName(ktsUserData.getNickname());
+        userDataBaseInfoVo.setRealName(ktsUserData.getRealname());
+        return userDataBaseInfoVo;
+    }
+
+    @Override
+    public BaseResponse<Boolean> editStatus(Integer uuid, boolean status,String source) {
+
+        return self.batchEditStatus(Lists.newArrayList(uuid), status,source);
+    }
+
+    /**
+     * 批量设置状态
+     *
+     * @param uuids
+     * @param status
+     * @param sources 身份
+     * @return
+     */
+    @Override
+    public BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status, String source) {
+        return self.batchEditStatus(uuids,status,Lists.newArrayList(source));
+    }
+
+    @Override
+    public BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,Collection<String> sources) {
+        if (CollectionUtils.isEmpty(uuids)) {
+            return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), "批量修改教育心理云用户状态，参数uuid集合为空");
+        }
+//        List<KtsUserData> ktsUserDatas = getUserDataListByUuids(uuids);
+//        if (CollectionUtils.isEmpty(ktsUserDatas) ) {
+//            String warnMsg = String.format("%s用户信息不存在", JSONUtil.toJsonStr(uuids));
+//            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+//        }
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andIn("uuid",uuids);
+        criteria.andIn("source",sources);
+        KtsUserData update = new KtsUserData();
+        update.setStatus(status);
+        EntityUtil.setEntityUpdateDate(update);
+
+        int i = ktsUserDataMapper.updateByExampleSelective(update, example);
+        return BaseResponse.success(true);
+    }
+
+    private KtsUserDataBaseInfoVo createKtsUserDataBaseInfoVo(KtsUsers ktsUsers,KtsUserData ktsUserData){
+        Integer uuid = ktsUserData.getUuid();
+        KtsUserDataBaseInfoVo baseInfoVo = new KtsUserDataBaseInfoVo();
+        baseInfoVo.setUuid(uuid);
+        if (ktsUsers != null) {
+            String nickname = ktsUsers.getNickname();
+            baseInfoVo.setNickName(nickname);
+        }
+        baseInfoVo.setRealName(ktsUserData.getRealname());
+        baseInfoVo.setAvatar(ktsUserData.getAvatar());
+        baseInfoVo.setOfficeId(ktsUserData.getOfficeId());
+        baseInfoVo.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+        return baseInfoVo;
+    }
+
+    private List<KtsUserData> getUserDataListByIdCard(UserDataBaseInfoSearchDto searchDto) {
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        Collection<String> idCards = searchDto.getIdCards();
+        Collection<Integer> uuids = searchDto.getUuids();
+        if (CollectionUtils.isNotEmpty(idCards)) {
+            criteria.andIn("idcard", idCards);
+        }
+
+        if (CollectionUtils.isNotEmpty(uuids)) {
+            criteria.andIn("uuid", uuids);
+        }
+        criteria.andIsNull("deletedAt");
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return new ArrayList<>();
+        }
+        return searchResult;
+    }
+    private List<KtsUsers> getUserListByIds(Collection<Integer> ids) {
+        Example example = new Example(KtsUsers.class);
+        Example.Criteria criteria = example.createCriteria();
+            criteria.andIn("id", ids);
+
+        criteria.andIsNull("deletedAt");
+        List<KtsUsers> searchResult = ktsUsersMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return new ArrayList<>();
+        }
+        return searchResult;
+    }
+}

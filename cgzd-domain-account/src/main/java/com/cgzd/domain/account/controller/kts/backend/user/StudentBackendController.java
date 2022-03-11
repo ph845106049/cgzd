@@ -1,0 +1,177 @@
+package com.cgzd.domain.account.controller.kts.backend.user;
+
+import cn.hutool.core.collection.CollectionUtil;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
+import com.cgzd.common.account.dto.paging.PageResult;
+import com.cgzd.common.account.enums.kts.KtsSourceEnum;
+import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
+import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
+import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.constants.HeaderParamName;
+import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
+import com.cgzd.domain.account.util.DateUtil;
+import com.cgzd.domain.account.util.excel.ExportExcelUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 用户管理->学生管理
+ * @author wangnan
+ * @create 2022/1/19
+ */
+@Slf4j
+@RestController
+@RequestMapping("/account/kts/backend/user/student")
+public class StudentBackendController {
+    @Resource
+    private BackendStudentService backendStudentService;
+    @Resource
+    private KtsUserDataService userDataService;
+    private final static  KtsSourceEnum STUDENT_SOURCE=KtsSourceEnum.STUDENT;
+    //添加
+    @PostMapping("/add")
+    public BaseResponse<Boolean> add(@RequestBody @Valid StudentAddParam studentAddParam) {
+        BaseResponse<Boolean> baseResponse = backendStudentService.add(studentAddParam);
+        return baseResponse;
+    }
+
+    //搜索
+    @PostMapping("/search")
+    public  BaseResponse<PageResult<StudentSearchVo>> query(@RequestBody @Valid StudentSearchParam studentSearchParam) {
+        BaseResponse<PageResult<StudentSearchResultDto>> searchResult = backendStudentService.search(studentSearchParam);
+
+        BaseResponse<PageResult<StudentSearchVo>> baseResponse = new BaseResponse();
+        baseResponse.setCode(searchResult.getCode());
+        baseResponse.setFriendlyMsg(searchResult.getFriendlyMsg());
+        baseResponse.setMsg(searchResult.getMsg());
+        PageResult<StudentSearchResultDto> data = searchResult.getData();
+        if (data != null) {
+            PageResult<StudentSearchVo> pageResult = new PageResult<>();
+            List<StudentSearchResultDto> pageDataList = data.getList();
+            List<StudentSearchVo> list = convertStudentSearchVo(pageDataList);
+            pageResult.setTotal(data.getTotal());
+            pageResult.setList(list);
+
+            baseResponse.setData(pageResult);
+        }
+        return baseResponse;
+    }
+
+    private List<StudentSearchVo> convertStudentSearchVo(List<StudentSearchResultDto> studentSearchResultDtoList) {
+        if (CollectionUtil.isEmpty(studentSearchResultDtoList)) {
+            return new ArrayList<>();
+        }
+        int size = studentSearchResultDtoList.size();
+        List<StudentSearchVo> list = new ArrayList<>(size);
+
+        studentSearchResultDtoList.forEach(studentDto->{
+            StudentSearchVo vo = new StudentSearchVo();
+            vo.setUuid(studentDto.getUuid());
+            vo.setReadName(studentDto.getReadName());
+            vo.setPhone(studentDto.getPhone());
+            vo.setIdCard(studentDto.getIdCard());
+            vo.setStudentNo(studentDto.getStudentNo());
+            vo.setRegionTreeName(studentDto.getGradesName());
+            vo.setSchoolsName(studentDto.getSchoolsName());
+            vo.setClassesName(studentDto.getClassesName());
+            vo.setGradesName(studentDto.getGradesName());
+            vo.setRemark(studentDto.getRemark());
+            vo.setStatus(studentDto.getStatus());
+            vo.setCreateTime(studentDto.getCreateTime());
+            list.add(vo);
+
+        });
+        return list;
+    }
+    //查询
+    @GetMapping("/get/detail/byUuid")
+    public BaseResponse<StudentDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
+        BaseResponse<StudentDetailVo> baseResponse = backendStudentService.getDetail(uuid);
+        return baseResponse;
+    }
+
+    //修改
+    @PutMapping("/edit/detail")
+    public BaseResponse<Boolean> editDetail(@RequestBody @Valid StudentUpdateParam studentUpdateParam) {
+        BaseResponse<Boolean> baseResponse = backendStudentService.editDetail(studentUpdateParam);
+        return baseResponse;
+    }
+
+    //设置状态-激活
+    @PutMapping("/edit/status/enabled")
+    public BaseResponse<Boolean> editStatusEnabled(@Param("uuid") Integer uuid) {
+        BaseResponse<Boolean> baseResponse = backendStudentService.editStatusEnabled(uuid);
+        return baseResponse;
+    }
+
+    //设置状态太-冻结
+    @PutMapping("/edit/status/disabled")
+    public BaseResponse<Boolean> editStatusDisabled(@Param("uuid") Integer uuid) {
+        BaseResponse<Boolean> baseResponse = backendStudentService.editStatusDisabled(uuid);
+        return baseResponse;
+    }
+
+    //批量设置状态-激活
+    @PutMapping("/edit/status/enabled/batch")
+    public BaseResponse<Boolean> batchEditStatusEnabled(@RequestBody  Collection<Integer> uuids) {
+        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,true,STUDENT_SOURCE.getName());
+        return baseResponse;
+    }
+
+    //批量设置状态批量-冻结
+    @PutMapping("/edit/status/disabled/batch")
+    public BaseResponse<Boolean> batchEditStatusDisabled(@RequestBody Collection<Integer> uuids) {
+        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,false,STUDENT_SOURCE.getName());
+        return baseResponse;
+    }
+
+    // 批量导入
+    @PostMapping("/import/excel")
+    public BaseResponse<ImportResultData> batchCreateForImportExcel(@RequestBody @Valid List<StudentExcelImportParam> importParams,
+                                                                    @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId) {
+        BaseResponse<ImportResultData> importResultDataBaseResponse = backendStudentService.batchCreateForImportExcel(importParams,backendLoginUserId);
+        return importResultDataBaseResponse;
+    }
+
+    @GetMapping("/download/import-errorInfo")
+    public void batchCreateForImportExcel(@RequestParam("downloadKey") String downloadKey,
+                                                                    @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId, HttpServletResponse httpResource) {
+
+        BaseResponse<ImportResultData> importResultDataBaseResponse = null;
+        try {
+            String fileName =String.format("学生批量导入错误信息-%s.%s", DateUtil.parseDateToStr(new Date(),DateUtil.DATE_TIME_FORMAT_YYYYMMDDHHMISSSSS),ExportExcelUtils.EXCEL_TYPE_NAME);
+            httpResource.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            // 下载文件的默认名称
+            httpResource.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "utf-8"));
+
+            ServletOutputStream outputStream = httpResource.getOutputStream();
+             backendStudentService.downloadImportErrorInfoExcel(outputStream,downloadKey,backendLoginUserId);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

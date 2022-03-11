@@ -2,23 +2,36 @@ package com.cgzd.domain.account.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.csp.sentinel.util.StringUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
-import com.cgzd.common.account.vo.*;
+import com.cgzd.common.account.vo.AppUserBaseVo;
+import com.cgzd.common.account.vo.AppUserDictVo;
+import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.KtsUsersVO;
+import com.cgzd.common.account.vo.PageResult;
+import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
+import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
-import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
-import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
-import com.cgzd.common.util.log.LogPrint;
-import com.cgzd.domain.account.entity.AppUserInfo;
-import com.cgzd.domain.account.entity.SysUserInfo;
-import com.cgzd.domain.account.service.AccountService;
-import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.BeanCopierUtil;
 import com.cgzd.common.util.CodeCons;
+import com.cgzd.common.util.log.LogPrint;
+import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.domain.account.entity.SysUserInfo;
+import com.cgzd.domain.account.entity.kts.KtsUserData;
+import com.cgzd.domain.account.entity.kts.KtsUsers;
+import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
+import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
+import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
+import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
+import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.feign.market.feign.MarketFeign;
@@ -36,7 +49,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -62,6 +82,12 @@ public class AccountServiceImpl implements AccountService {
     private final MarketFeign marketFeign;
 
     private final SysUserAgentService sysUserAgentService;
+
+    @Resource
+    private KtsUsersMapper ktsUsersMapper;
+
+    @Resource
+    private KtsUserDataMapper ktsUserDataMapper;
 
     private final UniqueService uniqueService;
     /**
@@ -214,6 +240,7 @@ public class AccountServiceImpl implements AccountService {
      */
     @Override
     public BaseResponse<AppUserInfoVo> saveOrUpdate(AppUserInfoDto appUserInfoDTO) {
+        log.info("更新或者保存用户信息,appUserInfoDTO:{}", JSON.toJSONString(appUserInfoDTO));
         AppUserInfo appUserInfo = null;
         if ("0".equals(appUserInfoDTO.getUserType())) {
             // 如果是通过手机号码登录的用户, 检查是否绑定过微信登录
@@ -229,7 +256,7 @@ public class AccountServiceImpl implements AccountService {
             }
 
         } else if ("1".equals(appUserInfoDTO.getUserType()) || "4".equals(appUserInfoDTO.getUserType())) {
-            // 如果是微信登录的用户, 通过openId查询
+            // 如果是微信登录的用户, 通过openId查询 或 电话查询
             appUserInfo = appUserInfoMapper.findByOpenId(appUserInfoDTO.getOpenId());
 
         }else if("5".equals(appUserInfoDTO.getUserType())){
@@ -324,7 +351,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public BaseResponse<AppUserInfoVo> bindPhoneNum(AppUserInfoDto dto) {
         // 先查询是否通过该手机号已经登录过, 存在直接修改; 不存在新增
-        AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
+        AppUserInfo appUserInfo = appUserInfoMapper.findUserByPhone(dto.getPhoneNumber());
         if (Objects.nonNull(appUserInfo)) {
             Long userId = appUserInfo.getUserId();
             // 通过openId绑定手机号
@@ -579,6 +606,67 @@ public class AccountServiceImpl implements AccountService {
 
 
     @Override
+    public KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto) {
+        log.info("查询用户信息 sysUserInfoDTO={} ", dto);
+        //通过查询 教育云用户表 获得用户信息
+        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getUserName()).status(true).build());
+        log.info("查询用户信息结果 userInfo={}", userInfo);
+        KtsUsersVO ktsUsersVO = new KtsUsersVO();
+        //校验来源
+        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),dto.getSource())) {
+            return ktsUsersVO;
+        }
+
+        BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
+        return ktsUsersVO;
+    }
+
+
+    //校验该用户的来源是否存在
+    private boolean checkSource(Integer userId, String source) {
+        //校验用户来源类型是否存在
+        KtsUserData ktsUserData = new KtsUserData();
+        ktsUserData.setUserId(userId);
+        ktsUserData.setSource(source);
+        ktsUserData.setState(true);
+        List<KtsUserData> userSourceList = ktsUserDataMapper.select(ktsUserData);
+
+        return CollectionUtils.isEmpty(userSourceList);
+    }
+
+
+    @Override
+    public KtsUsersVO getEduxlyIdcardUserInfo(SysUserInfoDto dto) {
+        log.info("查询用户信息 sysUserInfoDTO={} ", dto);
+        //通过查询 教育云用户表 获得用户信息
+        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().status(true).idcard(dto.getUserName()).build());
+        log.info("查询用户信息结果 userInfo={}", userInfo);
+        KtsUsersVO ktsUsersVO = new KtsUsersVO();
+        //校验来源
+        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),dto.getSource())) {
+            return ktsUsersVO;
+        }
+
+        BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
+        return ktsUsersVO;
+    }
+    @Resource
+    private KtsBackendUserSearchMapper userDao;
+    @Override
+    public KtsUsersVO getEduxlyPhoneInfo(String phone,String source) {
+        log.info("查询用户信息 phone={},source={} ", phone,source);
+        //通过查询 教育云用户表 获得用户信息
+//        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().phone(phone).status(true).build());
+        List<KtsUsers> userInfo = userDao.selectByPhoneAndStatus(phone);
+        log.info("查询用户信息结果 userInfo={}", userInfo);
+        KtsUsersVO ktsUsersVO = new KtsUsersVO();
+        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),source)) {
+            return ktsUsersVO;
+        }
+
+        BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
+        return ktsUsersVO;
+   }
     public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto) {
         AppUserInfoVo appUserInfoVo = registerAppUserInfo(dto);
         return BaseResponse.success(appUserInfoVo);
@@ -609,13 +697,8 @@ public class AccountServiceImpl implements AccountService {
      * @Author: hongyu.guo
      * @Date: 2022/2/23 10:05
      */
-    @Override
-    public BaseResponse<Map<String,Integer>> getCountByUserId(Long userId) {
-        int count  = sysUserInfoDao.getCountByUserId(userId);
-        HashMap<String,Integer> map = Maps.newHashMap();
-        map.put("count",count);
-        return BaseResponse.success(map);
-    }
+
+
     @Override
     @LogPrint
     public BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto) {
@@ -635,12 +718,13 @@ public class AccountServiceImpl implements AccountService {
             Long userId = appUserInfo.getUserId();
             // 通过openId绑定手机号
             AppUserInfo tmp = new AppUserInfo();
+//            tmp.setUpdateUser(userId.toString());
+//            tmp.setUpdateTime(new Date());
+            BeanUtils.copyProperties(dto, tmp);
             tmp.setUserId(userId);
-            tmp.setUpdateUser(userId.toString());
-            tmp.setUpdateTime(new Date());
             appUserInfoMapper.update(tmp);
             AppUserInfoVo vo = new AppUserInfoVo();
-            BeanUtils.copyProperties(appUserInfo, vo);
+            BeanUtils.copyProperties(vo, tmp);
             return BaseResponse.success(vo);
         }
         // 该手机号没有登录过, 通过openId修改
@@ -669,5 +753,21 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.error(CodeCons.ERROR_CODE, "用户绑定手机号码-手机号已未登录的用户更新失败!");
     }
 
+
+
+    /**
+     * @Description 根据用户Id查询数据库中是否存在该用户
+     * @param: userId
+     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
+     * @Author: hongyu.guo
+     * @Date: 2022/2/23 10:05
+     */
+    @Override
+    public BaseResponse<Map<String,Integer>> getCountByUserId(Long userId) {
+        int count  = sysUserInfoDao.getCountByUserId(userId);
+        HashMap<String,Integer> map = Maps.newHashMap();
+        map.put("count",count);
+        return BaseResponse.success(map);
+    }
 
 }

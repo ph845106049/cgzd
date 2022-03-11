@@ -140,7 +140,31 @@ public interface AccountFeign {
 
 
     /**
-     * 根据条件查询sysUser
+     * 教育云身份证登录 根据用户名获取 教育云pc用户登录信息
+     * @param dto
+     * @return
+     */
+    @PostMapping("/get/EduxlysysUser/v1")
+    BaseResponse<KtsUsersVO> getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto);
+
+    /**
+     * 教育云身份证登录
+     * @param dto
+     * @return
+     */
+    @PostMapping("/get/getEduxlyIdcardUserInfo/v1")
+    BaseResponse<KtsUsersVO> getEduxlyIdcardUserInfo(@RequestBody SysUserInfoDto dto);
+
+
+    /**
+     * 教育云 手机号验证码登录
+     * @param phone
+     * @return
+     */
+    @GetMapping("/get/getEduxlyPhoneInfo/v1")
+    BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(@RequestParam(value = "phone") String phone, @RequestParam(value = "source") String source);
+
+     /** 根据条件查询sysUser
      * @param searchParamDto
      * @return
      */
@@ -157,7 +181,18 @@ public interface AccountFeign {
     @GetMapping("/get/getCount/{userId}")
     BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId);
 
+
     /**
+     * @description: 获取登录信息
+     * @author cgzd
+     * @date 2022/3/7 15:10
+     * @version 1.0
+     */
+    @PostMapping("/getKtsUserInfo/v1")
+    BaseResponse<AppUserInfoVo> getKtsUserInfo(@RequestBody AppUserInfoDto dto);
+    /**
+=======
+>>>>>>> 3908397226834f9af8da961a3dc040669f59a995
      * @description: 根据openid查询用户
      * @author cgzd
      * @date 2022/3/8 15:37

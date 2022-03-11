@@ -1,0 +1,207 @@
+package com.cgzd.domain.account.service.impl.kts.h5.user;
+
+import cn.hutool.json.JSONUtil;
+import com.alibaba.druid.util.StringUtils;
+import com.cgzd.common.account.dto.kts.h5.*;
+import com.cgzd.common.account.enums.kts.CommonErrorEnum;
+import com.cgzd.common.account.enums.kts.KtsSourceEnum;
+import com.cgzd.common.exception.CgzdBaseException;
+import com.cgzd.domain.account.config.datesource.KtsTransactional;
+import com.cgzd.domain.account.mapper.kts.KtsH5UserMapper;
+import com.cgzd.domain.account.service.kts.h5.user.KtsH5UserService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Objects;
+
+/**
+ * @author dlkang
+ * @create 2022/3/3 14:42
+ * @description
+ */
+@Service
+@Slf4j
+public class KtsH5UserServiceImpl implements KtsH5UserService {
+
+
+    @Autowired
+    private KtsH5UserMapper ktsH5UserMapper;
+
+    /**
+     * 通过userId、userSource获取用户详情
+     *
+     * @param uuid       uuid
+     * @param userSource 用户类型
+     * @return
+     */
+    @Override
+    public UserDetailCard userDetail(String uuid, String userSource) {
+
+        //咨询师，心理老师，督导关联查询名片表数据
+        boolean cardFlag = hasCard(userSource);
+
+        UserDetailCard userDetailCard = ktsH5UserMapper.userDetail(uuid, cardFlag);
+
+        if (Objects.isNull(userDetailCard)) {
+            log.error("KtsH5UserServiceImpl-userDetail,params[uuid:{},userSource:{}]未查询到数据", uuid, userSource);
+            throw new CgzdBaseException(CommonErrorEnum.USER_NOT_FOUND.getCode(), CommonErrorEnum.USER_NOT_FOUND.getMsg());
+        }
+        userDetailCard.setHas_card(cardFlag);
+
+        //对象转换
+        extractUserDetailObj(userDetailCard);
+
+        return userDetailCard;
+    }
+
+    /**
+     * 是否存在名片
+     *
+     * @param userSource
+     * @return
+     */
+    private boolean hasCard(String userSource) {
+        boolean cardFlag = userSource.equals(KtsSourceEnum.CONSULTANT.getName())
+                || userSource.equals(KtsSourceEnum.PSY_TEACHER.getName())
+                || userSource.equals(KtsSourceEnum.SUPERVISE.getName());
+        return cardFlag;
+    }
+
+    /**
+     * 通过uuid获取用户详情
+     *
+     * @param uuid uuid
+     * @return
+     */
+    @Override
+    public UserDetailCard userDetail(String uuid) {
+
+        UserDetailCard userDetailCard = ktsH5UserMapper.userDetail(uuid, true);
+        if (Objects.isNull(userDetailCard)) {
+            log.error("KtsH5UserServiceImpl-userDetail,params[uuid:{}]未查询到数据", uuid);
+            throw new CgzdBaseException(CommonErrorEnum.USER_NOT_FOUND.getCode(), CommonErrorEnum.USER_NOT_FOUND.getMsg());
+        }
+        userDetailCard.setHas_card(userDetailCard.getSource().equals(KtsSourceEnum.CONSULTANT.getName())
+                || userDetailCard.getSource().equals(KtsSourceEnum.PSY_TEACHER.getName())
+                || userDetailCard.getSource().equals(KtsSourceEnum.SUPERVISE.getName()));
+        //对象转换
+        extractUserDetailObj(userDetailCard);
+
+        return userDetailCard;
+    }
+
+    /**
+     * 对象转换,前端需要对象
+     *
+     * @param userDetailCard
+     */
+    private void extractUserDetailObj(UserDetailCard userDetailCard) {
+        userDetailCard.setSupervise_duration(StringUtils.isEmpty(userDetailCard.getSuperviseDurationStr()) ? null : JSONUtil.toBean(userDetailCard.getSuperviseDurationStr(), UserCardSuperviseDuration.class));
+        userDetailCard.setTrain(StringUtils.isEmpty(userDetailCard.getTrainStr()) ? null : JSONUtil.toList(userDetailCard.getTrainStr(), UserCardTrain.class));
+        userDetailCard.setNatural(StringUtils.isEmpty(userDetailCard.getNaturalStr()) ? null : JSONUtil.toList(userDetailCard.getNaturalStr(), String.class));
+        userDetailCard.setSkill_labels(StringUtils.isEmpty(userDetailCard.getSkillLabelsStr()) ? null : JSONUtil.toList(userDetailCard.getSkillLabelsStr(), String.class));
+        userDetailCard.setSkills(StringUtils.isEmpty(userDetailCard.getSkillsStr()) ? null : JSONUtil.toList(userDetailCard.getSkillsStr(), String.class));
+        userDetailCard.setCustom_professional_title(StringUtils.isEmpty(userDetailCard.getCustomProfessionalTitleStr()) ? null : JSONUtil.toList(userDetailCard.getCustomProfessionalTitleStr(), String.class));
+        userDetailCard.setProfessional_title(StringUtils.isEmpty(userDetailCard.getProfessionalTitleStr()) ? null : JSONUtil.toList(userDetailCard.getProfessionalTitleStr(), String.class));
+    }
+
+
+    /**
+     * 用户信息修改
+     *
+     * @param userDataEditReq
+     */
+    @KtsTransactional
+    @Override
+    public void userEdit(UserDataEditReq userDataEditReq) {
+
+
+        //更新用户信息
+        ktsH5UserMapper.userDataEdit(userDataEditReq);
+
+        String source = ktsH5UserMapper.userSource(userDataEditReq.getUuid());
+        if (hasCard(source)) {
+            //更新卡片信息
+            userDataEditReq.setNaturalStr(Objects.isNull(userDataEditReq.getNatural()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getNatural()));
+            userDataEditReq.setSkillsStr(Objects.isNull(userDataEditReq.getSkills()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getSkills()));
+            userDataEditReq.setProfessionalTitleStr(Objects.isNull(userDataEditReq.getProfessional_title()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getProfessional_title()));
+            userDataEditReq.setCustomProfessionalTitleStr(Objects.isNull(userDataEditReq.getCustom_professional_title()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getCustom_professional_title()));
+            userDataEditReq.setTrainStr(Objects.isNull(userDataEditReq.getTrain()) ? "[]" : JSONUtil.toJsonStr(userDataEditReq.getTrain()));
+            userDataEditReq.setSuperviseDurationStr(Objects.isNull(userDataEditReq.getSupervise_duration()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getSupervise_duration()));
+
+            //-----------------计算资料完成率
+            //需要填写总数
+            userDataEditReq.setCompleteRate(conculateCompleteRate(userDataEditReq, source));
+
+            ktsH5UserMapper.userCardEdit(userDataEditReq);
+        }
+
+    }
+
+    /**
+     * 咨询师计算资料填写完成率
+     *
+     * @param userDataEditReq
+     * @param source
+     * @return
+     */
+    private int conculateCompleteRate(UserDataEditReq userDataEditReq, String source) {
+        int totalCount = 5;
+        int fullCount = 0;
+        if (!StringUtils.isEmpty(userDataEditReq.getRealname())) {
+            fullCount++;
+        }
+        if (!StringUtils.isEmpty(userDataEditReq.getProfessionalTitleStr())) {
+            fullCount++;
+        }
+        if (!StringUtils.isEmpty(userDataEditReq.getSummary())) {
+            fullCount++;
+        }
+        if (!StringUtils.isEmpty(userDataEditReq.getSkillsStr())) {
+            fullCount++;
+        }
+        if (source.equals(KtsSourceEnum.SUPERVISE.getName())) {
+            //督导
+            if (!StringUtils.isEmpty(userDataEditReq.getSuperviseDurationStr())) {
+                fullCount++;
+            }
+        } else {
+            if (!StringUtils.isEmpty(userDataEditReq.getMessage())) {
+                fullCount++;
+            }
+        }
+
+        return Math.round(fullCount / totalCount) * 100;
+    }
+
+
+    /**
+     * 获取紧急联系人
+     * 紧急联系人表存在多条记录，根据创建时间倒叙查询第一条记录
+     *
+     * @param uuid
+     * @return
+     */
+    @Override
+    public UserEmergencyContact queryEmergencyContact(String uuid) {
+
+        UserEmergencyContact userEmergencyContact = ktsH5UserMapper.queryEmergencyContact(uuid);
+
+        if (!Objects.isNull(userEmergencyContact) && !StringUtils.isEmpty(userEmergencyContact.getEmergencyInfoStr())) {
+            if (userEmergencyContact.getEmergencyInfoStr().startsWith("{")) {
+                userEmergencyContact.setEmergency_info(
+                        new ArrayList<UserEmergencyInfo>() {{
+                            add(JSONUtil.toBean(userEmergencyContact.getEmergencyInfoStr(), UserEmergencyInfo.class));
+                        }}
+                );
+            }
+            if (userEmergencyContact.getEmergencyInfoStr().startsWith("[")) {
+                userEmergencyContact.setEmergency_info(JSONUtil.toList(userEmergencyContact.getEmergencyInfoStr(), UserEmergencyInfo.class));
+            }
+        }
+
+        return userEmergencyContact;
+    }
+}

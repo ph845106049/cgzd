@@ -2,6 +2,7 @@ package com.cgzd.domain.account.controller;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
+import com.cgzd.common.account.vo.KtsUsersVO;
 import com.cgzd.common.account.vo.PageResult;
 import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserInfoResultVo;
@@ -12,7 +13,12 @@ import com.cgzd.domain.account.entity.SysUserInfo;
 import com.cgzd.domain.account.service.AccountService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -102,10 +108,34 @@ public class SysUserController {
 
 
     /**
-     * 根据条件查询sysUser
-     * @param searchParamDto
+     * pc 查询sysUser
      * @return
      */
+    @PostMapping("/get/EduxlysysUser/v1")
+    public BaseResponse<KtsUsersVO> getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto){
+        return BaseResponse.success(accountService.getEduxlySysUserInfo(dto));
+    }
+
+    /**
+     * 根据身份证获取 教育云用户登录信息
+     * @param dto
+     * @return
+     */
+    @PostMapping("/get/getEduxlyIdcardUserInfo/v1")
+    public BaseResponse<KtsUsersVO> getEduxlyIdcardUserInfo(@RequestBody SysUserInfoDto dto){
+        return BaseResponse.success(accountService.getEduxlyIdcardUserInfo(dto));
+    }
+
+    /**
+     * 根据手机号获取用户信息
+     *
+     * @return 返回用户信息
+     */
+    @GetMapping("/get/getEduxlyPhoneInfo/v1")
+    public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(@RequestParam(value = "phone") String phone, @RequestParam(value = "source") String source) {
+        return BaseResponse.success(accountService.getEduxlyPhoneInfo(phone,source));
+    }
+
     @PostMapping("/search/sysUser/v1")
     public  BaseResponse<PageResult<SysUserDictVo>> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto){
         BaseResponse<PageResult<SysUserDictVo>> sysUserDictVoPageResult = accountService.searchSysUser(searchParamDto);
