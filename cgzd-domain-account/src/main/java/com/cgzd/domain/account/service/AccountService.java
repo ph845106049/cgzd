@@ -201,7 +201,6 @@ public interface AccountService {
 
 	/**
 	 * 根据条件查询sysUser
-	 * @param searchParamDto
 	 * @return
 	 */
 	KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto);
