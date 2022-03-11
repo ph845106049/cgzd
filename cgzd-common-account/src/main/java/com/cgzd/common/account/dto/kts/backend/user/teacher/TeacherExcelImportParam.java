@@ -5,6 +5,7 @@ import lombok.Data;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import java.util.Collection;
 
 /**
  * @author wangnan
@@ -30,4 +31,6 @@ public class TeacherExcelImportParam {
     @Valid
     @NotNull(message = "所属学校/班级/年级信息不能为空")
     private SchoolDto officeGradeClass;
+    @NotNull(message = "区域不能为空")
+    private Collection<Integer> region;
 }

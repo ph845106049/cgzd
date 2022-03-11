@@ -14,6 +14,7 @@ import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.account.vo.kts.userdata.TeacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendTeacherService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
@@ -36,6 +37,9 @@ import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import java.net.URLEncoder;
 import java.util.Collection;
 import java.util.Date;
@@ -48,6 +52,7 @@ import java.util.List;
  */
 @RestController
 @Slf4j
+@Validated
 @RequestMapping( "/account/kts/backend/user/teacher")
 public class TeacherBackendController {
 
@@ -55,6 +60,8 @@ public class TeacherBackendController {
     private BackendTeacherService backendTeacherService;
     @Resource
     private KtsUserDataService userDataService;
+    @Resource
+    private ImportTemplateProperties importTemplateProperties;
     private final static  Collection<String> TEACHER_AND_PRINCIPAL= Lists.newArrayList(KtsSourceEnum.TEACHER.getName(),KtsSourceEnum.PRINCIPAL.getName());
     //添加
     @PostMapping("/add")
@@ -104,7 +111,7 @@ public class TeacherBackendController {
 
     // 批量导入
     @PostMapping("/import/excel")
-    public BaseResponse<ImportResultData> batchCreateForImportExcel(@RequestBody @Valid List<TeacherExcelImportParam> importParams,
+    public BaseResponse<ImportResultData> batchCreateForImportExcel(@RequestBody  @Size(min = 1,message = "批量导入信息不能为空") List<TeacherExcelImportParam> importParams,
                                                                     @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId) {
         BaseResponse<ImportResultData> importResultDataBaseResponse = backendTeacherService.batchCreateForImportExcel(importParams,backendLoginUserId);
         return importResultDataBaseResponse;
@@ -116,7 +123,7 @@ public class TeacherBackendController {
 
         BaseResponse<ImportResultData> importResultDataBaseResponse = null;
         try {
-            String fileName =String.format("学生批量导入错误信息-%s.%s", DateUtil.parseDateToStr(new Date(),DateUtil.DATE_TIME_FORMAT_YYYYMMDDHHMISSSSS), ExportExcelUtils.EXCEL_TYPE_NAME);
+            String fileName =String.format("老师批量导入错误信息-%s.%s", DateUtil.parseDateToStr(new Date(),DateUtil.DATE_TIME_FORMAT_YYYYMMDDHHMISSSSS), ExportExcelUtils.EXCEL_TYPE_NAME);
             httpResource.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
             // 下载文件的默认名称
             httpResource.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "utf-8"));
@@ -126,5 +133,14 @@ public class TeacherBackendController {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    /**
+     * 下载导入模板
+     * @return
+     */
+    @GetMapping("/download/import-template")
+    public  BaseResponse<String> downloadImportTemplate(){
+        return BaseResponse.success(importTemplateProperties.getTeacherUrl());
     }
 }
