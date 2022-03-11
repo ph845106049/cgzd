@@ -610,8 +610,8 @@ public class AccountServiceImpl implements AccountService {
         log.info("查询用户信息 sysUserInfoDTO={} ", dto);
         //通过查询 教育云用户表 获得用户信息
         if (StringUtils.isNotBlank(dto.getPhoneNum())) {
-            List<KtsUsers> select = ktsUsersMapper.select(KtsUsers.builder().username(dto.getPhoneNum()).status(true).build());
-            if (CollectionUtils.isEmpty(select)) {
+            List<KtsUsers> select = ktsUsersMapper.select(KtsUsers.builder().phone(dto.getPhoneNum()).status(true).build());
+            if (!CollectionUtils.isEmpty(select)) {
                 dto.setUserName(select.get(0).getUsername());
             }
         }
