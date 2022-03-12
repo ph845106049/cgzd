@@ -5,7 +5,9 @@ import lombok.Data;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * @author wangnan
@@ -27,10 +29,12 @@ public class TeacherExcelImportParam {
     private String idCard;
     //生日
     private String birthday;
-
+    @NotNull(message = "身份不能为空")
+    private String identity;
     @Valid
     @NotNull(message = "所属学校/班级/年级信息不能为空")
     private SchoolDto officeGradeClass;
     @NotNull(message = "区域不能为空")
-    private Collection<Integer> region;
+    @Size(min = 3,max = 3,message = "区域信息层级不正确")
+    private List<Integer> region;
 }

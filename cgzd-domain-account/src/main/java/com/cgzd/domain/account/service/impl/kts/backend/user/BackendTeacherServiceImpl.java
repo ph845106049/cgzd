@@ -1,11 +1,13 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
+import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.Enum.dictionary.GenderTypeEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherBaseParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchResultDto;
@@ -13,12 +15,14 @@ import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
+import com.cgzd.common.account.util.kts.TeacherUtil;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.TeacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.RedisComponent;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
+import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsHasDepts;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
@@ -34,6 +38,8 @@ import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.GenderUtil;
+import com.cgzd.domain.account.util.excel.ExcelData;
+import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -42,21 +48,26 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.math.NumberUtils;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 import tk.mybatis.mapper.entity.Example;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.io.OutputStream;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -65,6 +76,7 @@ import java.util.stream.Collectors;
  * @create 2022/3/2 18:33
  * @description
  */
+@Validated
 @Service
 @Slf4j
 public class BackendTeacherServiceImpl implements BackendTeacherService {
@@ -88,8 +100,34 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
     private KtsUserService ktsUserService;
     @Resource
     private KtsUserDataService userDataService;
-    @Resource
+    @Resource @Lazy
     private BackendTeacherService self;
+    private LinkedHashMap<String, Function<ImportErrorRecord<TeacherExcelImportParam>,String>> downloadExcelFieldLinkedMapping = new LinkedHashMap<>();
+
+    private  final Map<String, String> identityMap = new LinkedHashMap<>();
+    private List<String> downloadExcelTitleNameList = new ArrayList<>();
+    private final String EXCEL_DOWNLOAD_TITLE_TEACHER_NAME = "姓名";
+    private final String EXCEL_DOWNLOAD_TITLE_GENDER = "性别";
+    private final String EXCEL_DOWNLOAD_TITLE_PHONE = "手机号";
+    private final String EXCEL_DOWNLOAD_TITLE_ID_CARD = "身份证号";
+    private final String EXCEL_DOWNLOAD_TITLE_BIRTHDAY = "出生日期";
+    private final String EXCEL_DOWNLOAD_TITLE_IDENTITY = "身份";
+    private final String EXCEL_DOWNLOAD_TITLE_ERROR_INFO = "错误信息";
+
+    @PostConstruct
+    public void init(){
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_TEACHER_NAME,(t)->t.getTarget().getRealName());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_GENDER,(t)->t.getTarget().getGender());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_PHONE,(t)->t.getTarget().getPhone());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_ID_CARD,(t)->t.getTarget().getIdCard());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_BIRTHDAY,(t)->t.getTarget().getBirthday());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_IDENTITY,(t)->t.getTarget().getIdentity());
+        downloadExcelFieldLinkedMapping.put(EXCEL_DOWNLOAD_TITLE_ERROR_INFO,(t)->t.getErrorInfo());
+        downloadExcelTitleNameList = downloadExcelFieldLinkedMapping.keySet().stream().collect(Collectors.toList());
+
+        identityMap.put("老师",KtsSourceEnum.TEACHER.getName());
+        identityMap.put("校长",KtsSourceEnum.PRINCIPAL.getName());
+    }
 
     @Data
     private static class ImportErrorRecord<E> {
@@ -109,6 +147,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         }
     }
     @Override
+    @KtsTransactional
     public BaseResponse<Boolean> add(TeacherAddParam teacherAddParam) {
         //todo: 业务合法性检查，例如 手机号是否已存在
         SchoolDto officeGradeClass = teacherAddParam.getOfficeGradeClass();
@@ -152,6 +191,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
      * @return
      */
     @Override
+    @KtsTransactional
     public BaseResponse<Boolean> editDetail(TeacherUpdateParam teacherUpdateParam) {
         //todo: 合法性检查  手机号是否已存在
         BaseResponse<Boolean> checkRes = checkEditDetail(teacherUpdateParam);
@@ -180,7 +220,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         Integer classes = teacherSearchParam.getClasses();
         Integer pageNum = teacherSearchParam.getPageNum();
         Integer pageSize = teacherSearchParam.getPageSize();
-        teacherSearchParam.setSource(KtsSourceEnum.STUDENT.getName());
+        teacherSearchParam.setSources(TeacherUtil.getIdentityRange());
         Page<TeacherSearchResultDto> page = PageHelper.startPage(pageNum, pageSize);
         List<TeacherSearchResultDto> searchDataList = new ArrayList<>();
 
@@ -242,10 +282,10 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         for (int i = 0; i < validList.size(); i++) {
             TeacherExcelImportParam teacherExcelImportParam = validList.get(i);
             SchoolDto officeGradeClass = teacherExcelImportParam.getOfficeGradeClass();
-            TeacherAddParam addParam = convertStudentAddParam(teacherExcelImportParam,officeGradeClass);
+            TeacherAddParam addParam = convertTeacherAddParam(teacherExcelImportParam,officeGradeClass);
             self.add(addParam);
         }
-
+        //包含错误信息
         if (dataCheckInfo.isContainErrorRecord()) {
             List<ImportErrorRecord<TeacherExcelImportParam>> mergeErrorRecordList = new ArrayList<>(200);
             mergeErrorRecordList.addAll(importFieldErrorRecords);
@@ -254,6 +294,44 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         }
 
         return BaseResponse.success(importResultData);
+    }
+
+    /**
+     * 下载批量导入错误信息
+     *
+     * @param outputStream
+     * @param downloadKey
+     * @param userId
+     * @throws Exception
+     */
+    @Override
+    public void downloadImportErrorInfoExcel(OutputStream outputStream, String downloadKey, Integer userId) throws Exception {
+
+        Set<String> titles = downloadExcelFieldLinkedMapping.keySet();
+        ExcelData data = new ExcelData();
+        data.setTitles(downloadExcelTitleNameList);
+        data.setName("错误信息");
+
+        String keyStringValue = redisComponent.getKeyStringValue(downloadKey);
+        if (StringUtils.isNotBlank(keyStringValue)) {
+            List<ImportErrorRecord<TeacherExcelImportParam>> errorRecordList=     JSONUtil.toBean(keyStringValue, new TypeReference<List< ImportErrorRecord<TeacherExcelImportParam>>>() {
+            },false);
+            if(CollectionUtils.isNotEmpty(errorRecordList)){
+                List<List<Object>> rows = new ArrayList<>(100);
+                data.setRows(rows);
+                for ( ImportErrorRecord<TeacherExcelImportParam> record : errorRecordList) {
+                    List cellData = new ArrayList<>(10);
+                    titles.forEach(title -> {
+                        Function< ImportErrorRecord<TeacherExcelImportParam>, String> fn = downloadExcelFieldLinkedMapping.get(title);
+                        String filedName = fn.apply(record);
+                        cellData.add(filedName);
+                    });
+                    rows.add(cellData);
+                }
+
+            }
+        }
+        ExportExcelUtils.exportExcel(data, outputStream);
     }
 
     private Integer createUser(TeacherAddParam teacherAddParam) {
@@ -296,14 +374,14 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         return uuid;
     }
 
-    private void fillOfficeInfo(KtsUserData ktsUserData, TeacherAddParam teacherAddParam) {
+    private void fillOfficeInfo(KtsUserData ktsUserData, TeacherBaseParam teacherAddParam) {
         Integer schools = teacherAddParam.getOfficeGradeClass().getSchools();
         ktsUserData.setOfficeId(schools);
         //todo: 依赖组织架构
         ktsUserData.setOfficeTreePath(",27,41,");
     }
 
-    private void fillRegionInfo(KtsUserData ktsUserData, TeacherAddParam teacherAddParam) {
+    private void fillRegionInfo(KtsUserData ktsUserData, TeacherBaseParam teacherAddParam) {
         List<Integer> regionCodes = teacherAddParam.getRegionCodes();
         if (CollectionUtils.isEmpty(regionCodes)) {
             return;
@@ -360,7 +438,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         if (CollectionUtils.isEmpty(searchResult)) {
             return null;
         }
-        KtsUserEdu ktsUserEdu = searchResult.get(0);
+        KtsUserEdu  ktsUserEdu = searchResult.get(0);
         return ktsUserEdu;
     }
 
@@ -372,7 +450,6 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         teacherDetailVo.setPhone(ktsUsers.getPhone());
         teacherDetailVo.setIdCard(ktsUserData.getIdcard());
         teacherDetailVo.setBirthday(ktsUserData.getBirthday());
-        teacherDetailVo.setStudentNo(ktsUserData.getStudentNo());
         if (ktsUserEdu != null) {
             // 学校、年级、班级
             SchoolDto schoolDto = new SchoolDto();
@@ -497,17 +574,19 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         List<TeacherExcelImportParam> passList = new ArrayList<>(importParams.size());
         List<ImportErrorRecord<TeacherExcelImportParam>> errorRecordList = new ArrayList<>(100);
         Set<String> phoneRepeatSet = new HashSet<>();
-        Set<String> studentNoRepeatSet = new HashSet<>();
         Set<String> idCardRepeatSet = new HashSet<>();
        CheckInfo<TeacherExcelImportParam> checkInfo = new CheckInfo();
         for (int i = 0; i < importParams.size(); i++) {
             int index = i + 1;
             TeacherExcelImportParam importParam = importParams.get(i);
+            String identity = importParam.getIdentity();
             SchoolDto officeGradeClass = importParam.getOfficeGradeClass();
             String realName = StringUtils.trim(importParam.getRealName());
             String phone = StringUtils.trim(importParam.getPhone());
             String idCard = StringUtils.trim(importParam.getIdCard());
             Integer schoolsId = officeGradeClass.getSchools();
+            List<Integer> region = importParam.getRegion();
+            
             String prefixText = ""; //String.format("第%s行", index);
             StringJoiner errorMsg = new StringJoiner(";", "", ";");
             boolean isWarn = false;
@@ -518,8 +597,8 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
             }
 
             //手机号检查
-            if(StringUtils.isNotBlank(phone)){
-                if ( phoneRepeatSet.contains(phone)) {
+            if (StringUtils.isNotBlank(phone)) {
+                if (phoneRepeatSet.contains(phone)) {
                     isWarn = true;
                     errorMsg.add(String.format("excel中手机号重复"));
                 } else if (phone.length() != 11) {
@@ -551,6 +630,34 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
                 checkInfo.setFailMsg(failMsg);
                 break;
             }
+            if (StringUtils.isEmpty(identity)) {
+                checkInfo.setFail(true);
+                String failMsg = prefixText.concat("身份为空");
+                checkInfo.setFailMsg(failMsg);
+                break;
+            }
+            if (!identityMap.containsKey(identity)) {
+                checkInfo.setFail(true);
+                String warnMsg = String.format("无效身份信息。身份信息只能是:%s",StringUtils.join(identityMap.keySet(),"、"));
+                String failMsg = prefixText.concat(warnMsg);
+                checkInfo.setFailMsg(failMsg);
+                break;
+            }
+        //区域信息验证
+            if (CollectionUtils.isEmpty(region)) {
+                checkInfo.setFail(true);
+                String warnMsg = String.format("区域信息不能为空");
+                String failMsg = prefixText.concat(warnMsg);
+                checkInfo.setFailMsg(failMsg);
+                break;
+            }
+            if (region.size() != 3) {
+                checkInfo.setFail(true);
+                String warnMsg = String.format("区域信息层级不正确");
+                String failMsg = prefixText.concat(warnMsg);
+                checkInfo.setFailMsg(failMsg);
+                break;
+            }
             if (isWarn) {
                ImportErrorRecord errorRecord = new ImportErrorRecord();
                 errorRecord.setTarget(importParam);
@@ -577,7 +684,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         List< TeacherExcelImportParam> validList = new ArrayList<>(passList.size());
         List< ImportErrorRecord< TeacherExcelImportParam>> errorRecordList = new ArrayList<>(100);
         //班级、年级所搜器
-        KtsDeptComponent.DeptInfoSearcher searcherGraderWithClass = ktsDeptComponent.genDeptInfoSearcherGraderWithClassBySchoolId(officeId);
+        //KtsDeptComponent.DeptInfoSearcher searcherGraderWithClass = ktsDeptComponent.genDeptInfoSearcherGraderWithClassBySchoolId(officeId);
         //核实手机号 和证件号
         List<String> idCardCollect = passList.stream().map( TeacherExcelImportParam::getIdCard).collect(Collectors.toList());
 
@@ -633,18 +740,18 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         return checkInfo;
     }
 
-    private TeacherAddParam convertStudentAddParam(TeacherExcelImportParam teacherExcelImportParam,SchoolDto schoolDto) {
-        SchoolDto officeGradeClass = teacherExcelImportParam.getOfficeGradeClass();
+    private TeacherAddParam convertTeacherAddParam(TeacherExcelImportParam importParam, SchoolDto schoolDto) {
+        SchoolDto officeGradeClass = importParam.getOfficeGradeClass();
         Integer schoolsId = officeGradeClass.getSchools();
 
-        String realName = teacherExcelImportParam.getRealName();
-        String gender = teacherExcelImportParam.getGender();
-        String phone = teacherExcelImportParam.getPhone();
+        String realName = importParam.getRealName();
+        String gender = importParam.getGender();
+        String phone = importParam.getPhone();
         GenderTypeEnum genderTypeEnum = GenderUtil.getGenderByChineseName(gender, true);
-        String birthdayParam = teacherExcelImportParam.getBirthday();
+        String birthdayParam = importParam.getBirthday();
         Date birthdayDate = DateUtil.parseStrToDate(birthdayParam, DateUtil.DATE_FORMAT_YYYYMMDD);;
-        String idCard = teacherExcelImportParam.getIdCard();
-
+        String idCard = importParam.getIdCard();
+        List<Integer> region =importParam.getRegion();
 //        SchoolDto schoolDto = new SchoolDto();
 //        schoolDto.setSchools(schoolsId);
 //        schoolDto.setClasses(classesId);
@@ -655,11 +762,10 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         addParam.setIdCard(idCard);
         addParam.setBirthday(birthdayDate);
         addParam.setGender(genderTypeEnum.getCode());
-        if (StringUtils.isNotBlank(phone)) {
-            addParam.setPhone(phone);
-        }
+        addParam.setPhone(phone);
         addParam.setOfficeGradeClass(schoolDto);
         addParam.setAvatar("");
+        addParam.setRegionCodes(region);
 
         return addParam;
     }

@@ -4,11 +4,14 @@ import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
+import com.cgzd.common.account.util.kts.TeacherUtil;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
@@ -55,26 +58,26 @@ import java.util.List;
 @Validated
 @RequestMapping( "/account/kts/backend/user/teacher")
 public class TeacherBackendController {
-
     @Resource
     private BackendTeacherService backendTeacherService;
     @Resource
     private KtsUserDataService userDataService;
     @Resource
     private ImportTemplateProperties importTemplateProperties;
-    private final static  Collection<String> TEACHER_AND_PRINCIPAL= Lists.newArrayList(KtsSourceEnum.TEACHER.getName(),KtsSourceEnum.PRINCIPAL.getName());
     //添加
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Validated TeacherAddParam studentAddParam) {
         BaseResponse<Boolean> baseResponse = backendTeacherService.add(studentAddParam);
         return baseResponse;
     }
+
     //查询
     @GetMapping("/get/detail/byUuid")
     public BaseResponse<TeacherDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
         BaseResponse<TeacherDetailVo> baseResponse = backendTeacherService.getDetail(uuid);
         return baseResponse;
     }
+
     //搜索
     @PostMapping("/search")
     public  BaseResponse<PageResult<TeacherDetailVo>> query(@RequestBody @Valid TeacherSearchParam teacherSearchParam) {
@@ -95,17 +98,28 @@ public class TeacherBackendController {
         return baseResponse;
     }
 
+    /**
+     * 编辑
+     * @param teacherUpdateParam
+     * @return
+     */
+    @PutMapping("/edit/detail")
+    public BaseResponse<Boolean> editDetail(@RequestBody @Valid TeacherUpdateParam teacherUpdateParam) {
+        BaseResponse<Boolean> baseResponse = backendTeacherService.editDetail(teacherUpdateParam);
+        return baseResponse;
+    }
+
     //批量设置状态-激活
     @PutMapping("/edit/status/enabled/batch")
     public BaseResponse<Boolean> batchEditStatusEnabled(@RequestBody Collection<Integer> uuids) {
-        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,true,TEACHER_AND_PRINCIPAL);
+        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,true,TeacherUtil.getIdentityRange());
         return baseResponse;
     }
 
     //批量设置状态批量-冻结
     @PutMapping("/edit/status/disabled/batch")
     public BaseResponse<Boolean> batchEditStatusDisabled(@RequestBody Collection<Integer> uuids) {
-        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,false,TEACHER_AND_PRINCIPAL);
+        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,false,TeacherUtil.getIdentityRange());
         return baseResponse;
     }
 
@@ -129,7 +143,7 @@ public class TeacherBackendController {
             httpResource.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "utf-8"));
 
             ServletOutputStream outputStream = httpResource.getOutputStream();
-          //  backendTeacherService.downloadImportErrorInfoExcel(outputStream,downloadKey,backendLoginUserId);
+            backendTeacherService.downloadImportErrorInfoExcel(outputStream,downloadKey,backendLoginUserId);
         } catch (Exception e) {
             e.printStackTrace();
         }
