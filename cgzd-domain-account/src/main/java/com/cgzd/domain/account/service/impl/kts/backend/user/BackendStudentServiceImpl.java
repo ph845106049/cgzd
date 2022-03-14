@@ -39,6 +39,7 @@ import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.GenderUtil;
 import com.cgzd.domain.account.util.excel.ExcelData;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
+import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
@@ -372,10 +373,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             studentDetailVo.setOfficeGradeClass(schoolDto);
         }
         String regionTreePath = ktsUserData.getRegionTreePath();
-        if (StringUtils.isNotBlank(regionTreePath)) {
-            List<Integer> regionCodes = Arrays.stream(regionTreePath.split(",")).map(NumberUtils::toInt).collect(Collectors.toList());
-            studentDetailVo.setRegionCodes(regionCodes);
-        }
+        KtsUserDataUtil.convertRegionTreePathToList(regionTreePath, studentDetailVo::setRegionCodes);
+
         studentDetailVo.setAvatar(ktsUserData.getAvatar());
         return studentDetailVo;
     }
@@ -876,7 +875,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
 
     private String saveErrorRecordInfoToRedis(List<ImportErrorRecord<StudentExcelImportParam>> importErrorRecords, Integer userId) {
         String recordJson = JSONUtil.toJsonStr(importErrorRecords);
-        String key = String.format("%s-%s-%s", System.currentTimeMillis(), UUID.randomUUID(true).toString(), userId);
+        String key = String.format("student-%s-%s-%s", System.currentTimeMillis(), UUID.randomUUID(true).toString(), userId);
         //后面优化到set中
         redisComponent.setKeyStringValue(key, recordJson, 1, TimeUnit.HOURS);
         return key;
