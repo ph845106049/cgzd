@@ -1,8 +1,11 @@
 package com.cgzd.domain.account.mapper.kts;
 
 import com.cgzd.common.account.dto.kts.backend.KtsSupportsDto;
+import com.cgzd.common.account.dto.kts.backend.KtsSupportsFeignBatchDto;
 import com.cgzd.domain.account.entity.kts.KtsSupports;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * <p>
@@ -63,4 +66,6 @@ public interface KtsSupportsMapper {
      * @param id id
      */
     int deleteById(Integer id);
+
+    List<KtsSupports> hasSupportBatch(KtsSupportsFeignBatchDto dto);
 }

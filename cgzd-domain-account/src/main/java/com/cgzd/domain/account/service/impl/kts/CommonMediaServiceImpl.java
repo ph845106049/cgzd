@@ -33,7 +33,7 @@ public class CommonMediaServiceImpl implements CommonMediaService {
 
     @Override
     public KtsMediaVo getSingleMedia(Long fileId) {
-        return ResultUtil.feignResult(ktsMediaFeign::getKtsMediaById, fileId);
+        return ResultUtil.feignResult(ktsMediaFeign::getKtsMediaById, fileId, "查询媒体文件");
     }
 
     /**
@@ -53,7 +53,7 @@ public class CommonMediaServiceImpl implements CommonMediaService {
         if (CollectionUtils.isEmpty(fileIds)) {
             return Collections.emptyList();
         }
-        List<KtsMediaItemVo> medias = ResultUtil.feignResult(ktsMediaFeign::getKtsMediaByIds, new ArrayList<>(fileIds));
+        List<KtsMediaItemVo> medias = ResultUtil.feignResult(ktsMediaFeign::getKtsMediaByIds, new ArrayList<>(fileIds), "批量查询媒体文件");
         if (CollectionUtils.isEmpty(medias)) {
             return Collections.emptyList();
         }
@@ -87,7 +87,7 @@ public class CommonMediaServiceImpl implements CommonMediaService {
     }
 
     private List<KtsMimeTypeImgVo> getMimeTypeImgs() {
-        List<KtsMimeTypeImgVo> mimeTypeImgVos = ResultUtil.feignResult(ktsMediaFeign::getAllMimeTypeImgs);
+        List<KtsMimeTypeImgVo> mimeTypeImgVos = ResultUtil.feignResult(ktsMediaFeign::getAllMimeTypeImgs, "获取所有文件对应的小图标");
         if (CollectionUtils.isEmpty(mimeTypeImgVos)) {
             throw new CgzdBaseException(CodeCons.ERROR_CODE, "未查询到媒体文件小图标映射");
         }

@@ -1,6 +1,8 @@
 package com.cgzd.feign.account.fallback.kts;
 
 import com.cgzd.common.account.dto.kts.backend.KtsCollectionsDto;
+import com.cgzd.common.account.dto.kts.backend.KtsCollectionsFeignBatchDto;
+import com.cgzd.common.account.vo.kts.user.KtsCollectionsFeignItemVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.feign.kts.KtsCollectsFeign;
 import feign.hystrix.FallbackFactory;
@@ -8,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
+import java.util.List;
 
 
 /**
@@ -23,6 +26,11 @@ public class KtsCollectsFeignFallback implements FallbackFactory<KtsCollectsFeig
         return new KtsCollectsFeign() {
             @Override
             public BaseResponse<Boolean> checkIfCollect(KtsCollectionsDto dto) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<List<KtsCollectionsFeignItemVo>> searchUserCollect(KtsCollectionsFeignBatchDto dto) {
                 return null;
             }
         };

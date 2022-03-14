@@ -1,14 +1,18 @@
 package com.cgzd.domain.account.service.impl.kts;
 
 import com.cgzd.common.account.dto.kts.backend.KtsCollectionsDto;
+import com.cgzd.common.account.dto.kts.backend.KtsCollectionsFeignBatchDto;
 import com.cgzd.common.account.dto.kts.backend.KtsCollectionsSearchDto;
 import com.cgzd.common.account.enums.kts.TargetTypeEnum;
+import com.cgzd.common.account.vo.kts.user.KtsCollectionsFeignItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsCollectionsItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsCollectionsVo;
+import com.cgzd.common.account.vo.kts.user.KtsUserDownloadsFeignItemVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.ResultUtil;
 import com.cgzd.domain.account.entity.kts.KtsCollections;
+import com.cgzd.domain.account.entity.kts.KtsUserDownloads;
 import com.cgzd.domain.account.mapper.kts.KtsCollectionsMapper;
 import com.cgzd.domain.account.service.kts.KtsCollectionsService;
 import com.cgzd.domain.account.service.kts.KtsCommonMqService;
@@ -114,6 +118,19 @@ public class KtsCollectionsServiceImpl implements KtsCollectionsService {
     }
 
     @Override
+    public List<KtsCollectionsFeignItemVo> searchUserCollect(KtsCollectionsFeignBatchDto dto) {
+        List<KtsCollections> result =  ktsCollectionsMapper.hasCollectBatch(dto);
+        if (CollectionUtils.isEmpty(result)) {
+            return Collections.emptyList();
+        }
+        return result.stream().map(s -> {
+            KtsCollectionsFeignItemVo vo = new KtsCollectionsFeignItemVo();
+            BeanUtils.copyProperties(s, vo);
+            return vo;
+        }).collect(Collectors.toList());
+    }
+
+    @Override
     public PageInfo<KtsCollectionsItemVo> myCollection(KtsCollectionsSearchDto dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize(), dto.getOrderBy());
         List<KtsCollections> result = ktsCollectionsMapper.selectList(dto);
@@ -124,7 +141,7 @@ public class KtsCollectionsServiceImpl implements KtsCollectionsService {
         listMap.forEach((k, v) -> {
             if (TargetTypeEnum.ARTICLE.getCode().equals(k)) {
                 List<Integer> articleIds = v.stream().map(KtsCollections::getTargetId).collect(Collectors.toList());
-                List<KtsArticlesH5Vo> articles = ResultUtil.feignResult(ktsArticlesFeign::getByArticleIds, articleIds);
+                List<KtsArticlesH5Vo> articles = ResultUtil.feignResult(ktsArticlesFeign::getByArticleIds, articleIds, "批量查询文章信息");
                 if (!CollectionUtils.isEmpty(articles)) {
 
                 }

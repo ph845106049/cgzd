@@ -128,4 +128,12 @@
         where uuid = #{uuid} and target_type = #{targetType} and target_id = #{targetId}
     </select>
 
+    <select id="hasSupportBatch" resultType="com.cgzd.domain.account.entity.kts.KtsSupports">
+        select
+        <include refid="base_column_list"/>
+        from kts_supports
+        where uuid = #{uuid} and target_type = #{targetType} and target_id in
+        <foreach collection="targetIds" item="targetId" open="(" close=")" separator=",">#{targetId}</foreach>
+    </select>
+
 </mapper>

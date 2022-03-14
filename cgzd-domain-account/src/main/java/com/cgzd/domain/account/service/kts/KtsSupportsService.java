@@ -1,8 +1,13 @@
 package com.cgzd.domain.account.service.kts;
 
 
+import com.cgzd.common.account.dto.kts.backend.KtsCollectionsFeignBatchDto;
 import com.cgzd.common.account.dto.kts.backend.KtsSupportsDto;
+import com.cgzd.common.account.dto.kts.backend.KtsSupportsFeignBatchDto;
+import com.cgzd.common.account.vo.kts.user.KtsSupportsFeignItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsSupportsVo;
+
+import java.util.List;
 
 /**
  * <p>
@@ -35,4 +40,6 @@ public interface KtsSupportsService {
      * 查询用户是否点赞
      */
     Boolean checkIfSupport(KtsSupportsDto dto);
+
+    List<KtsSupportsFeignItemVo> searchUserSupport(KtsSupportsFeignBatchDto dto);
 }

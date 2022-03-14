@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.mapper.kts;
 
 import com.cgzd.common.account.dto.kts.backend.KtsCollectionsDto;
+import com.cgzd.common.account.dto.kts.backend.KtsCollectionsFeignBatchDto;
 import com.cgzd.common.account.dto.kts.backend.KtsCollectionsSearchDto;
 import com.cgzd.domain.account.entity.kts.KtsCollections;
 import org.apache.ibatis.annotations.Mapper;
@@ -58,6 +59,8 @@ public interface KtsCollectionsMapper {
      * 查询是否收藏过
      */
     KtsCollections hasCollect(KtsCollectionsDto dto);
+
+    List<KtsCollections> hasCollectBatch(KtsCollectionsFeignBatchDto dto);
 
     /**
      * 删除收藏

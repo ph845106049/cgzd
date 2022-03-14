@@ -1,7 +1,9 @@
 package com.cgzd.domain.account.service.impl.kts;
 
 import com.cgzd.common.account.dto.kts.backend.KtsSupportsDto;
+import com.cgzd.common.account.dto.kts.backend.KtsSupportsFeignBatchDto;
 import com.cgzd.common.account.enums.kts.TargetTypeEnum;
+import com.cgzd.common.account.vo.kts.user.KtsSupportsFeignItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsSupportsVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.CodeCons;
@@ -10,11 +12,15 @@ import com.cgzd.domain.account.mapper.kts.KtsSupportsMapper;
 import com.cgzd.domain.account.service.kts.KtsCommonMqService;
 import com.cgzd.domain.account.service.kts.KtsSupportsService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -97,6 +103,19 @@ public class KtsSupportsServiceImpl implements KtsSupportsService {
         // 查询是否点赞过
         KtsSupports support = ktsSupportsMapper.hasSupport(dto);
         return support == null ? Boolean.FALSE : Boolean.TRUE;
+    }
+
+    @Override
+    public List<KtsSupportsFeignItemVo> searchUserSupport(KtsSupportsFeignBatchDto dto) {
+        List<KtsSupports> result =  ktsSupportsMapper.hasSupportBatch(dto);
+        if (CollectionUtils.isEmpty(result)) {
+            return Collections.emptyList();
+        }
+        return result.stream().map(s -> {
+            KtsSupportsFeignItemVo vo = new KtsSupportsFeignItemVo();
+            BeanUtils.copyProperties(s, vo);
+            return vo;
+        }).collect(Collectors.toList());
     }
 
     private KtsSupportsVo convertToVo(KtsSupports ktsSupports) {

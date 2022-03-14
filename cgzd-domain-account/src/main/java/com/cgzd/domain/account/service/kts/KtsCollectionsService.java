@@ -2,10 +2,14 @@ package com.cgzd.domain.account.service.kts;
 
 
 import com.cgzd.common.account.dto.kts.backend.KtsCollectionsDto;
+import com.cgzd.common.account.dto.kts.backend.KtsCollectionsFeignBatchDto;
 import com.cgzd.common.account.dto.kts.backend.KtsCollectionsSearchDto;
+import com.cgzd.common.account.vo.kts.user.KtsCollectionsFeignItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsCollectionsItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsCollectionsVo;
 import com.github.pagehelper.PageInfo;
+
+import java.util.List;
 
 /**
  * <p>
@@ -41,6 +45,8 @@ public interface KtsCollectionsService {
      * 查询用户是否收藏
      */
     Boolean checkIfCollect(KtsCollectionsDto dto);
+
+    List<KtsCollectionsFeignItemVo> searchUserCollect(KtsCollectionsFeignBatchDto dto);
 
     /**
      * 我的收藏

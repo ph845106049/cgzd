@@ -139,6 +139,14 @@
         where uuid = #{uuid} and target_type = #{targetType} and target_id = #{targetId}
     </select>
 
+    <select id="hasCollectBatch" resultMap="baseResultMap">
+        select
+        <include refid="base_column_list"/>
+        from kts_collections
+        where uuid = #{uuid} and target_type = #{targetType} and target_id in
+        <foreach collection="targetIds" item="targetId" open="(" close=")" separator=",">#{targetId}</foreach>
+    </select>
+
     <select id="selectList" resultMap="baseResultMap">
         select kc.`id`,
         kc.`uuid`,

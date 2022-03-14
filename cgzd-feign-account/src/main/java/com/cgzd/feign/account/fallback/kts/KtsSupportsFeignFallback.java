@@ -1,6 +1,8 @@
 package com.cgzd.feign.account.fallback.kts;
 
 import com.cgzd.common.account.dto.kts.backend.KtsSupportsDto;
+import com.cgzd.common.account.dto.kts.backend.KtsSupportsFeignBatchDto;
+import com.cgzd.common.account.vo.kts.user.KtsSupportsFeignItemVo;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.feign.kts.KtsSupportsFeign;
@@ -27,6 +29,11 @@ public class KtsSupportsFeignFallback implements FallbackFactory<KtsSupportsFeig
         return new KtsSupportsFeign() {
             @Override
             public BaseResponse<Boolean> checkIfSupport( KtsSupportsDto dto) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<List<KtsSupportsFeignItemVo>> searchUserSupport(KtsSupportsFeignBatchDto dto) {
                 return null;
             }
         };
