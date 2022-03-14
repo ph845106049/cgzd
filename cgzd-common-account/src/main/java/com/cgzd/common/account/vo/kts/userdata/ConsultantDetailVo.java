@@ -9,32 +9,48 @@ import java.util.List;
 
 /**
  * 心理咨询师详情
+ *
  * @author wangnan
  * @create 2022/1/19
  */
 @Data
 public class ConsultantDetailVo {
 
-    private  Integer uuid;
+    private Integer uuid;
     // 姓名
     private String realName;
     //性别
-    private Integer  gender;
+    private Integer gender;
     //手机号
     private String phone;
     //身份证号
-    private  String idCard;
+    private String idCard;
     //生日
-    @JsonFormat(pattern="yyyy-MM-dd",timezone = "GMT+8")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private Date birthday;
-    //机构名称
-    private String orgName;
-    //擅长领域: 职场提升,亲子关系
-    private List<String> skills;
-    //所属区域  [110000,110100,110101]  北京市|市辖区|东城区
-    private List<Integer>  regionCodes;
+    //区域
+    private List<Integer> regionCodes;
     // 头像
     private String avatar;
+
+    //后台登录名
+    private String loginName;
+    //机构Id
+    private Integer orgId;
+
+    //专业职称 用户填写的内容
+    private List<String> professionalTitles;
+
+    //擅长领域
+    private List<String > skillCodes;
+    //咨询寄语
+    private String message;
+    // 个人简介
+    private String summary;
+    // 上传的资质图片URL地址
+    private List<String> naturals;
+    // 教育背景
+    private String education = "";
     //受训背景
-    private  List<ConsultantTrainingBackgroundDto> tbackground;
+    private List<ConsultantTrainingBackgroundDto> trainingBackgrounds;
 }

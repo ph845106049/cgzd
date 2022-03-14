@@ -19,6 +19,6 @@ import java.lang.annotation.Target;
 @Transactional(value = "transactionManagerKts",rollbackFor = Exception.class)
 public @interface KtsTransactional {
 
-    @AliasFor(annotation =Transactional.class )
+    @AliasFor(annotation =Transactional.class ,attribute = "timeout")
     int timeout() default TransactionDefinition.TIMEOUT_DEFAULT;
 }

@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static java.lang.String.format;
@@ -50,6 +51,7 @@ public class KtsDictionaryComponent {
         log.info("[{}] [完成] [nameList:{}] [codes:{}]", methodName,JSONUtil.toJsonStr(idList),JSONUtil.toJsonStr(codes));
         return idList;
     }
+
     public List<KtsDictsItemVo> getKtsDictsItemListByCodes(Collection<String> codes) {
         final String methodName = "根据codes批量获得group为tag的字典列表";
         if (CollectionUtils.isEmpty(codes)) {
@@ -60,6 +62,19 @@ public class KtsDictionaryComponent {
             log.info("[{}] [请求参数] [codes:{}]", methodName, JSONUtil.toJsonStr(codes));
             BaseResponse<List<KtsDictsItemVo>> res = ktsDictsFeign.getDictsByGroup("tag", null);
             log.info("[{}] [完成] [返回结果:{}] [codes:{}]", methodName, JSONUtil.toJsonStr(res), JSONUtil.toJsonStr(codes));
+            List<KtsDictsItemVo> data = res.getData();
+            if (CollectionUtils.isEmpty(data)) {
+                return new ArrayList<>();
+            }
+            Set<String> codeSet = codes.stream().collect(Collectors.toSet());
+            List<KtsDictsItemVo>  voList = new ArrayList<>(codes.size());
+            for (KtsDictsItemVo datum : data) {
+                String code = datum.getCode();
+                if (codeSet.contains(code)) {
+                    voList.add(datum);
+                }
+            }
+            return voList;
         } catch (Exception e) {
             String errorMsg = format("[%s] [异常] [codes:%s]", methodName, JSONUtil.toJsonStr(codes));
             log.error(errorMsg, e);

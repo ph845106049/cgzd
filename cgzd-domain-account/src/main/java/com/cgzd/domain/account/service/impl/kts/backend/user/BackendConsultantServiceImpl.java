@@ -1,6 +1,8 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
 import cn.hutool.json.JSONUtil;
+import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.account.dto.kts.backend.user.TrainingBackgroundDo;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
@@ -29,25 +31,26 @@ import com.cgzd.domain.account.service.kts.backend.user.BackendConsultantService
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
 import lombok.Data;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
+import tk.mybatis.mapper.entity.Example;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 咨询师后台管理
@@ -87,6 +90,25 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
         private String errorInfo;
     }
 
+    private  List<KtsHasDicts> getHashDictsListByUUid(Integer uuid){
+        Example example = new Example(KtsHasDicts.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("modelId", uuid);
+        criteria.andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
+        List<KtsHasDicts> ktsHasDicts = ktsHasDictsMapper.selectByExample(criteria);
+        return ktsHasDicts;
+    }
+    private KtsUserCards getUserCardByUuid(Integer uuid){
+        Example example = new Example(KtsUserCards.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("uuid", uuid);
+        List<KtsUserCards> ktsUserCards = ktsUserCardsMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(ktsUserCards)) {
+            return null;
+        }
+        KtsUserCards userCards = ktsUserCards.get(0);
+        return userCards;
+    }
     @Data
     private static class CheckInfo<E> {
         private List<ImportErrorRecord<E>> errorRecordList = new ArrayList<>();
@@ -106,9 +128,8 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
      * @return
      */
     @Override
-    @KtsTransactional(timeout = 1)
+    @KtsTransactional
     public BaseResponse<Boolean> add(ConsultantAddParam consultantAddParam) {
-
         //todo: 业务合法性检查，例如 手机号是否已存在
         Integer userId = createUser(consultantAddParam);
         Integer userDataId = createUserDataForConsultant(consultantAddParam, userId);
@@ -116,7 +137,6 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
         createHasDicts(consultantAddParam,userDataId);
         //创建咨询师名片
         createUserCards(consultantAddParam,userDataId);
-
         return BaseResponse.success(true);
     }
 
@@ -125,7 +145,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
      * @param consultantAddParam
      * @param userDataId
      */
-    private void createHasDicts(ConsultantAddParam consultantAddParam,Integer userDataId){
+    private void createHasDicts(ConsultantAddParam consultantAddParam, Integer userDataId) {
         LinkedHashSet<String> skills = consultantAddParam.getSkills();
         List<Integer> dictIdList = ktsDictionaryComponent.getIdListByCodes(skills);
         for (Integer dictId : dictIdList) {
@@ -135,8 +155,24 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
             ktsHasDicts.setModelId(userDataId);
             int i = ktsHasDictsMapper.insertSelective(ktsHasDicts);
         }
-
     }
+
+    private List<TrainingBackgroundDo> convertTrainingBackgroundDto( List<ConsultantTrainingBackgroundDto> dtos){
+        if (CollectionUtils.isEmpty(dtos)) {
+            return new ArrayList<>();
+        }
+        List<TrainingBackgroundDo> dos = new ArrayList<>(dtos.size());
+        for (ConsultantTrainingBackgroundDto dto : dtos) {
+            TrainingBackgroundDo trainingBackgroundDo = new TrainingBackgroundDo();
+            trainingBackgroundDo.setStart_at(dto.getStartDate());
+            trainingBackgroundDo.setEnd_at(dto.getEndDate());
+            trainingBackgroundDo.setOrgname(dto.getOrgName());
+            trainingBackgroundDo.setTitle(dto.getTitleName());
+            dos.add(trainingBackgroundDo);
+        }
+        return dos;
+    }
+
     /**
      * 创建咨询师的名片信息
      * @param consultantAddParam
@@ -157,6 +193,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
         LinkedHashSet<String> professionalTitles = consultantAddParam.getProfessionalTitles();
         //受训背景
         List<ConsultantTrainingBackgroundDto> trainingBackgrounds = consultantAddParam.getTrainingBackgrounds();
+        List<TrainingBackgroundDo> trainingBackgroundDoList = convertTrainingBackgroundDto(trainingBackgrounds);
         String professionalTitlesJson = JSONUtil.toJsonStr(professionalTitles);
         //专业技能 对应字典表的code值
         LinkedHashSet<String> skills = consultantAddParam.getSkills();
@@ -193,7 +230,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
         ktsUserCards.setCompleteRate(100);
         ktsUserCards.setViewNum(0);
         //受训背景
-        ktsUserCards.setTrain(JSONUtil.toJsonStr(trainingBackgrounds));
+        ktsUserCards.setTrain(JSONUtil.toJsonStr(trainingBackgroundDoList));
         EntityUtil.setEntityUpdateDate(ktsUserCards);
 
         int i = ktsUserCardsMapper.insertSelective(ktsUserCards);
@@ -202,11 +239,67 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     /**
      * 获得详情
      *
-     * @param uuid
+     * @param consultantUuid
      */
     @Override
-    public BaseResponse<ConsultantDetailVo> getDetail(Integer uuid) {
-        return null;
+    public BaseResponse<ConsultantDetailVo> getDetail(Integer consultantUuid) {
+        final String methodName = "根据咨询师的uuid查询详情";
+        log.info("[{}] [请求参数] [consultantUuid:{}]", methodName, consultantUuid);
+        KtsUserData ktsUserData = userDataService.getUserDataByUuid(consultantUuid);
+        if (Objects.isNull(ktsUserData)) {
+            String warnMsg = "未找到uuid数据";
+            log.warn("[{}] [结束] [{}] [consultantUuid:{}]", methodName, warnMsg, consultantUuid);
+            return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), warnMsg);
+        }
+        Integer userId = ktsUserData.getUserId();
+        Integer uuid = ktsUserData.getUuid();
+        KtsUsers ktsUsers = ktsUserService.getUserById(userId);
+        if (Objects.isNull(ktsUsers)) {
+            String warnMsg = "未找到users信息";
+            log.warn("[{}] [结束] [{}] [consultantUuid:{}]", methodName, warnMsg, consultantUuid);
+            return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), warnMsg);
+        }
+        String regionTreePath = ktsUserData.getRegionTreePath();
+        ConsultantDetailVo detailVo = new ConsultantDetailVo();
+        detailVo.setUuid(uuid);
+        detailVo.setRealName(ktsUserData.getNickname());
+        detailVo.setGender(ktsUserData.getSex().intValue());
+        detailVo.setPhone(ktsUsers.getPhone());
+        detailVo.setIdCard(ktsUserData.getIdcard());
+        detailVo.setBirthday(ktsUserData.getBirthday());
+        detailVo.setAvatar(ktsUserData.getAvatar());
+        detailVo.setLoginName(ktsUsers.getUsername());
+        KtsUserDataUtil.convertRegionTreePathToList(regionTreePath,detailVo::setRegionCodes);
+        //通过userCard获得
+        KtsUserCards userCard = getUserCardByUuid(uuid);
+        if (userCard != null) {
+            String professionalTitle = userCard.getProfessionalTitle();
+            List<String> professionalTitles = JSONUtil.toList(professionalTitle, String.class);
+            String skills = userCard.getSkills();
+            List<String>  skillCodes=JSONUtil.toList(skills, String.class);
+            String natural = userCard.getNatural();
+            List<String> naturals =JSONUtil.toList(natural, String.class);
+            String train = userCard.getTrain();
+            List<TrainingBackgroundDo> trainingBackgroundsDos=JSONUtil.toList(train, TrainingBackgroundDo.class);
+            List<ConsultantTrainingBackgroundDto> trainingBackgrounds =trainingBackgroundsDos.stream().map(item->{
+                ConsultantTrainingBackgroundDto dto = new ConsultantTrainingBackgroundDto();
+                dto.setStartDate(item.getStart_at());
+                dto.setEndDate(item.getEnd_at());
+                dto.setOrgName(item.getOrgname());
+                dto.setTitleName(item.getTitle());
+                return dto;
+            }).collect(Collectors.toList());
+            detailVo.setOrgId(userCard.getOrgId());
+            detailVo.setProfessionalTitles(professionalTitles);
+            detailVo.setSkillCodes(skillCodes);
+            detailVo.setMessage(userCard.getMessage());
+            detailVo.setSummary(userCard.getSummary());
+            detailVo.setNaturals(naturals);
+            detailVo.setEducation(userCard.getEducation());
+            detailVo.setTrainingBackgrounds(trainingBackgrounds);
+        }
+
+        return BaseResponse.success(detailVo);
     }
 
     /**
@@ -259,11 +352,15 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     private Integer createUser(ConsultantAddParam ConsultantAddParam) {
         KtsUsers ktsUsers = new KtsUsers();
         ktsUsers.setPhone(ConsultantAddParam.getPhone());
+        ktsUsers.setUsername(ConsultantAddParam.getLoginName());
+        //todo: admin 加密串，暂时写死 后面了解具体加密算法后更新
+        ktsUsers.setPassword("$2y$10$6KdBNAwIKax52mRE4ThTyOxCDA.QKcbrjO/p.dtfNMuKaBsiSOcaS");
         EntityUtil.setEntityCreateUpdateDate(ktsUsers);
         int i = ktsUsersMapper.insertSelective(ktsUsers);
         Integer id = ktsUsers.getId();
         return id;
     }
+
     /**
      * 创建学生用户信息
      *

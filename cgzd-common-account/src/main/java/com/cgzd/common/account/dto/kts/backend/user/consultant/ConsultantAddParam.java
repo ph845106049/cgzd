@@ -22,8 +22,10 @@ public class ConsultantAddParam extends ConsultantBaseParam {
     private String password;
     @NotNull(message = "机构不能为空")
     private  Integer orgId;
+
     @NotNull(message = "专业职称不能为空")
     @Size(min = 1,message = "专业职称至少填写一个")
+    //专业职称 用户填写的内容
     private LinkedHashSet<String> professionalTitles;
     @NotNull(message = "擅长领域不能为空")
     @Size(min = 1,message = "擅长领域至少填写一个")

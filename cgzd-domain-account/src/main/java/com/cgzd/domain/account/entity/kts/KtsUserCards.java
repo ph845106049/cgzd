@@ -136,7 +136,7 @@ public class KtsUserCards   implements IEntityCreateUpdateDate{
      *
      * @mbg.generated Mon Mar 14 16:56:51 CST 2022
      */
-    @Column(name="natural")
+    @Column(name="`natural`")
     private String natural;
 
     /**
