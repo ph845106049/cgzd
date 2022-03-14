@@ -620,7 +620,7 @@ public class AccountServiceImpl implements AccountService {
         }
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         //校验来源
-        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),dto.getSource())) {
+        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),"sysAdmin")) {
             return ktsUsersVO;
         }
 
