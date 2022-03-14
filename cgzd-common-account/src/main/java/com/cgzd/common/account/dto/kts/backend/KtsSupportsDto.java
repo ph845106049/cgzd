@@ -4,6 +4,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 /**
@@ -33,7 +34,7 @@ public class KtsSupportsDto {
     /**
     * 对象ID
     */
-    @NotEmpty(message = "点赞对象id不能为空")
+    @NotNull(message = "点赞对象id不能为空")
     private Integer targetId;
 
     /**
