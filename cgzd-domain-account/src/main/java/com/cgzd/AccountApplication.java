@@ -14,7 +14,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
  * @Description <请输入一句话描述该类功能>
  * @Copyright <成功之道>
  */
-@SpringBootApplication
+@SpringBootApplication(proxyBeanMethods = false)
 @EnableDiscoveryClient
 @EnableFeignClients
 public class AccountApplication {

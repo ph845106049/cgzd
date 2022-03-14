@@ -253,6 +253,7 @@ public class KtsUserData implements IEntityCreateUpdateDate, KtsRegionComponent.
     @Column(name="identity")
  
     private String identity;
+
     @Override
     public void setCreateTime(Date createTime) {
         this.createdAt=createTime;
@@ -272,4 +273,5 @@ public class KtsUserData implements IEntityCreateUpdateDate, KtsRegionComponent.
     public Date getUpdateTime() {
         return updatedAt;
     }
+
 }

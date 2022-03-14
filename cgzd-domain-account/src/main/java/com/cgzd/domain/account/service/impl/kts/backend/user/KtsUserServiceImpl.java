@@ -48,10 +48,13 @@ public class KtsUserServiceImpl implements KtsUserService {
     }
     @Override
     public List<KtsUsers> getUserByIds(Collection<Integer> userIds) {
+        if (CollectionUtils.isEmpty(userIds)) {
+            return new ArrayList<>();
+        }
         Example example = new Example(KtsUsers.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andIn("id", userIds);
-        PageHelper.startPage(1, 1);
+        //PageHelper.startPage(1, 1);
         List<KtsUsers> searchResult = ktsUsersMapper.selectByExample(example);
         if (CollectionUtils.isEmpty(searchResult)) {
             return new ArrayList<>();
@@ -60,6 +63,9 @@ public class KtsUserServiceImpl implements KtsUserService {
     }
     @Override
     public List<KtsUsers> getUsersListByPhone(Collection<String> phones) {
+        if (CollectionUtils.isEmpty(phones)) {
+            return new ArrayList<>();
+        }
         Example example = new Example(KtsUsers.class);
         Example.Criteria criteria = example.createCriteria();
         criteria

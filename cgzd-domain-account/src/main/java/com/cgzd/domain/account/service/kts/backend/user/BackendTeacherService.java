@@ -29,7 +29,7 @@ import java.util.List;
 public interface BackendTeacherService {
 
     /**
-     * 添加教室
+     * 添加老师
      * @param studentAddParam
      * @return
      */

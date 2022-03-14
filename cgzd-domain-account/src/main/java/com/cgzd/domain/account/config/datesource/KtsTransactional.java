@@ -1,5 +1,7 @@
 package com.cgzd.domain.account.config.datesource;
 
+import org.springframework.core.annotation.AliasFor;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.annotation.ElementType;
@@ -17,5 +19,6 @@ import java.lang.annotation.Target;
 @Transactional(value = "transactionManagerKts",rollbackFor = Exception.class)
 public @interface KtsTransactional {
 
-
+    @AliasFor(annotation =Transactional.class )
+    int timeout() default TransactionDefinition.TIMEOUT_DEFAULT;
 }
