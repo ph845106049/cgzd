@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.cgzd.domain.account.mapper.kts.KtsUserDownloadsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="baseResultMap" type="com.cgzd.domain.account.entity.kts.KtsUserDownloads">
+        <id column="id" property="id"/>
+        <result column="uuid" property="uuid"/>
+        <result column="media_id" property="mediaId"/>
+        <result column="media_title" property="mediaTitle"/>
+        <result column="media_url" property="mediaUrl"/>
+        <result column="media_type" property="mediaType"/>
+        <result column="target_type" property="targetType"/>
+        <result column="target_id" property="targetId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="base_column_list">
+        `id`,
+    `uuid`,
+    `media_id`,
+    `media_title`,
+    `media_url`,
+    `media_type`,
+    `target_type`,
+    `target_id`,
+    `created_at`,
+    `updated_at`
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO kts_user_downloads (`id`,
+                                        `uuid`,
+                                        `media_id`,
+                                        `media_title`,
+                                        `media_url`,
+                                        `media_type`,
+                                        `target_type`,
+                                        `target_id`,
+                                        `created_at`,
+                                        `updated_at`)
+        VALUES (#{id},
+                #{uuid},
+                #{mediaId},
+                #{mediaTitle},
+                #{mediaUrl},
+                #{mediaType},
+                #{targetType},
+                #{targetId},
+                #{createdAt},
+                #{updatedAt})
+    </insert>
+
+    <insert id="insertSelective">
+        INSERT INTO kts_user_downloads
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            <if test="uuid != null">
+                `uuid`,
+            </if>
+            <if test="mediaId != null">
+                `media_id`,
+            </if>
+            <if test="mediaTitle != null">
+                `media_title`,
+            </if>
+            <if test="mediaUrl != null">
+                `media_url`,
+            </if>
+            <if test="mediaType != null">
+                `media_type`,
+            </if>
+            <if test="targetType != null">
+                `target_type`,
+            </if>
+            <if test="targetId != null">
+                `target_id`,
+            </if>
+            <if test="createdAt != null">
+                `created_at`,
+            </if>
+            <if test="updatedAt != null">
+                `updated_at`
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <if test="uuid != null">
+                #{uuid},
+            </if>
+            <if test="mediaId != null">
+                #{mediaId},
+            </if>
+            <if test="mediaTitle != null">
+                #{mediaTitle},
+            </if>
+            <if test="mediaUrl != null">
+                #{mediaUrl},
+            </if>
+            <if test="mediaType != null">
+                #{mediaType},
+            </if>
+            <if test="targetType != null">
+                #{targetType},
+            </if>
+            <if test="targetId != null">
+                #{targetId},
+            </if>
+            <if test="createdAt != null">
+                #{createdAt},
+            </if>
+            <if test="updatedAt != null">
+                #{updatedAt}
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateById">
+        update kts_user_downloads
+        <set>
+            <trim suffixOverrides=",">
+                <if test="id != null">
+                    `id` = #{id},
+                </if>
+                <if test="uuid != null">
+                    `uuid` = #{uuid},
+                </if>
+                <if test="mediaId != null">
+                    `media_id` = #{mediaId},
+                </if>
+                <if test="mediaTitle != null">
+                    `media_title` = #{mediaTitle},
+                </if>
+                <if test="mediaUrl != null">
+                    `media_url` = #{mediaUrl},
+                </if>
+                <if test="mediaType != null">
+                    `media_type` = #{mediaType},
+                </if>
+                <if test="targetType != null">
+                    `target_type` = #{targetType},
+                </if>
+                <if test="targetId != null">
+                    `target_id` = #{targetId},
+                </if>
+                <if test="createdAt != null">
+                    `created_at` = #{createdAt},
+                </if>
+                <if test="updatedAt != null">
+                    `updated_at` = #{updatedAt},
+                </if>
+            </trim>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="count" resultType="java.lang.Integer">
+        select count(id)
+        from kts_user_downloads
+        where id = #{id}
+    </select>
+
+    <select id="selectById" resultMap="baseResultMap">
+        select
+        <include refid="base_column_list"/>
+        from kts_user_downloads
+        where id = #{id}
+    </select>
+
+</mapper>
