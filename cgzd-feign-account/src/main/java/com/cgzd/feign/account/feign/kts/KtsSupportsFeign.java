@@ -20,5 +20,5 @@ public interface KtsSupportsFeign {
      * 查询用户是否点赞
      */
     @PostMapping("/checkIfSupport/v1")
-    BaseResponse<Boolean> checkIfSupport(@RequestBody @Valid KtsSupportsDto dto);
+    BaseResponse<Boolean> checkIfSupport(@RequestBody KtsSupportsDto dto);
 }

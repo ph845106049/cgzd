@@ -22,7 +22,7 @@ public class KtsCollectsFeignFallback implements FallbackFactory<KtsCollectsFeig
         log.error("查询用户收藏信息失败", throwable);
         return new KtsCollectsFeign() {
             @Override
-            public BaseResponse<Boolean> checkIfCollect(@Valid KtsCollectionsDto dto) {
+            public BaseResponse<Boolean> checkIfCollect(KtsCollectionsDto dto) {
                 return null;
             }
         };

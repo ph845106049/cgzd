@@ -22,7 +22,7 @@ public interface KtsDownloadFeign {
      * 查询用户是否下载
      */
     @PostMapping("/checkIfDownload/v1")
-    BaseResponse<Boolean> checkIfDownload(@RequestBody @Valid KtsUserDownloadsDto dto);
+    BaseResponse<Boolean> checkIfDownload(@RequestBody KtsUserDownloadsDto dto);
 
     /**
      * 批量查询用户下载记录

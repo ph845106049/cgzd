@@ -25,7 +25,7 @@ public class KtsDownloadFeignFallback implements FallbackFactory<KtsDownloadFeig
         log.error("查询用户下载信息失败", throwable);
         return new KtsDownloadFeign() {
             @Override
-            public BaseResponse<Boolean> checkIfDownload(@Valid KtsUserDownloadsDto dto) {
+            public BaseResponse<Boolean> checkIfDownload( KtsUserDownloadsDto dto) {
                 return null;
             }
 

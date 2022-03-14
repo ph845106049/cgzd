@@ -19,5 +19,5 @@ public interface KtsCollectsFeign {
      * 查询用户是否收藏
      */
     @PostMapping("/checkIfCollect/v1")
-    BaseResponse<Boolean> checkIfCollect(@RequestBody @Valid KtsCollectionsDto dto);
+    BaseResponse<Boolean> checkIfCollect(@RequestBody KtsCollectionsDto dto);
 }

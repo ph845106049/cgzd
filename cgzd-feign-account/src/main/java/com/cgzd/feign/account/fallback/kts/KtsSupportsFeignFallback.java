@@ -26,7 +26,7 @@ public class KtsSupportsFeignFallback implements FallbackFactory<KtsSupportsFeig
         log.error("查询用户点赞信息失败", throwable);
         return new KtsSupportsFeign() {
             @Override
-            public BaseResponse<Boolean> checkIfSupport(@Valid KtsSupportsDto dto) {
+            public BaseResponse<Boolean> checkIfSupport( KtsSupportsDto dto) {
                 return null;
             }
         };
