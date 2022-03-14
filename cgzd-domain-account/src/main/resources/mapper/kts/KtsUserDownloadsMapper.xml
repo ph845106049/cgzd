@@ -159,6 +159,11 @@
         </set>
         where id = #{id}
     </update>
+    <delete id="deleteById">
+        delete
+        from kts_user_downloads
+        where id = #{id}
+    </delete>
 
     <select id="count" resultType="java.lang.Integer">
         select count(id)
@@ -171,6 +176,30 @@
         <include refid="base_column_list"/>
         from kts_user_downloads
         where id = #{id}
+    </select>
+
+    <select id="hasDownload" resultMap="baseResultMap">
+        select
+        <include refid="base_column_list"/>
+        from kts_user_downloads
+        where uuid = #{uuid} and target_type = #{targetType} and target_id = #{targetId} and media_id = #{mediaId}
+    </select>
+
+    <select id="hasDownloadBatch" resultType="com.cgzd.domain.account.entity.kts.KtsUserDownloads">
+        select
+        <include refid="base_column_list"/>
+        from kts_user_downloads
+        where uuid = #{uuid} and target_type = #{targetType} and target_id = #{targetId} and media_id in
+        <foreach collection="mediaIds" item="mediaId" open="(" close=")" separator=",">#{mediaId}</foreach>
+    </select>
+
+    <select id="selectList" resultType="com.cgzd.domain.account.entity.kts.KtsUserDownloads">
+        select
+        <include refid="base_column_list"/>
+        from kts_user_downloads where true
+        <if test="uuid != null">
+            and uuid = #{uuid}
+        </if>
     </select>
 
 </mapper>

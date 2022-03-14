@@ -3,6 +3,8 @@ package com.cgzd.common.account.dto.kts.backend;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 /**
@@ -18,51 +20,27 @@ import java.time.LocalDateTime;
 public class KtsUserDownloadsDto {
     private static final long serialVersionUID = 1L;
 
-    private Integer id;
-
     /**
-    * 用户ID
+    * 用户ID(后台赋值)
     */
     private Integer uuid;
 
     /**
     * 附件id
     */
+    @NotNull(message = "媒体文件id不能为空")
     private Integer mediaId;
 
     /**
-    * 附件名字
+    * 所属对象类型 TargetTypeEnum.java
     */
-    private String mediaTitle;
-
-    /**
-    * 下载地址
-    */
-    private String mediaUrl;
-
-    /**
-    * 附件后缀
-    */
-    private String mediaType;
-
-    /**
-    * 所属对象类型
-    */
+    @NotEmpty(message = "媒体文件所属对象类型不能为空")
     private String targetType;
 
     /**
     * 所属对象ID
     */
+    @NotNull(message = "媒体文件所属对象id不能为空")
     private Integer targetId;
-
-    /**
-    * 创建时间
-    */
-    private LocalDateTime createdAt;
-
-    /**
-    * 最近一次修改时间
-    */
-    private LocalDateTime updatedAt;
 
 }

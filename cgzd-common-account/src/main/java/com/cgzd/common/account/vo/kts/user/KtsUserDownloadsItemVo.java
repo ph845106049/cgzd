@@ -1,5 +1,6 @@
 package com.cgzd.common.account.vo.kts.user;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -21,48 +22,51 @@ public class KtsUserDownloadsItemVo {
     private Integer id;
 
     /**
-    * 用户ID
-    */
-    private Integer uuid;
-
-    /**
     * 附件id
     */
+    @JsonProperty("media_id")
     private Integer mediaId;
 
     /**
     * 附件名字
     */
+    @JsonProperty("media_title")
     private String mediaTitle;
 
     /**
     * 下载地址
     */
+    @JsonProperty("media_url")
     private String mediaUrl;
 
     /**
     * 附件后缀
     */
+    @JsonProperty("media_type")
     private String mediaType;
+
+    /**
+     * 文件对应图标
+     */
+    @JsonProperty("mime_type_img")
+    private String mimeTypeImg;
 
     /**
     * 所属对象类型
     */
+    @JsonProperty("target_type")
     private String targetType;
 
     /**
     * 所属对象ID
     */
+    @JsonProperty("target_id")
     private Integer targetId;
 
     /**
-    * 创建时间
-    */
-    private LocalDateTime createdAt;
-
-    /**
-    * 最近一次修改时间
-    */
-    private LocalDateTime updatedAt;
+     * 是否删除
+     */
+    @JsonProperty("is_del")
+    private Boolean isDel = false;
 
 }

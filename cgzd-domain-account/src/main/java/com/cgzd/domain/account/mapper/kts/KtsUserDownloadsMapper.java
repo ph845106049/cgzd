@@ -1,7 +1,12 @@
 package com.cgzd.domain.account.mapper.kts;
 
+import com.cgzd.common.account.dto.kts.backend.KtsUserDownloadsBatchDto;
+import com.cgzd.common.account.dto.kts.backend.KtsUserDownloadsDto;
+import com.cgzd.common.account.dto.kts.backend.KtsUserDownloadsSearchDto;
 import com.cgzd.domain.account.entity.kts.KtsUserDownloads;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * <p>
@@ -49,5 +54,19 @@ public interface KtsUserDownloadsMapper {
      */
     KtsUserDownloads selectById(Integer id);
 
+    /**
+     * 用户是否下载过
+     * @param dto
+     * @return
+     */
+    KtsUserDownloads hasDownload(KtsUserDownloadsDto dto);
 
+    List<KtsUserDownloads> hasDownloadBatch(KtsUserDownloadsBatchDto dto);
+
+    /**
+     * 根据id删除用户下载记录
+     */
+    int deleteById(Integer id);
+
+    List<KtsUserDownloads> selectList(KtsUserDownloadsSearchDto dto);
 }
