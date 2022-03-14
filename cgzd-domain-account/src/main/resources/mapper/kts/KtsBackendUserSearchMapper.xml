@@ -91,7 +91,7 @@
                 #{source}
             </foreach>
             <if test="schools !=null">
-                and office_id=#{schools}
+                and kts_user_data.office_id=#{schools}
             </if>
             <if test="regionTreePath !=null and regionTreePath !=''">
                 and region_tree_path like concat(#{regionTreePath},'%')

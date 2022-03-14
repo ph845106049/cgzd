@@ -1,9 +1,14 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherUpdateParam;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
+import org.springframework.web.bind.annotation.RequestBody;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import java.util.Collection;
 import java.util.List;
 
@@ -44,4 +49,6 @@ public interface KtsUserDataService {
      * @return
      */
     BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,String source);
+
+
 }

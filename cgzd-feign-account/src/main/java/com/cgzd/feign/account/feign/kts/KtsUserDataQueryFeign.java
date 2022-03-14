@@ -2,7 +2,7 @@ package com.cgzd.feign.account.feign.kts;
 
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.feign.account.fallback.KtsUserDataQueryFeignFallback;
+import com.cgzd.feign.account.fallback.kts.KtsUserDataQueryFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;

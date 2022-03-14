@@ -12,6 +12,7 @@ import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
@@ -51,7 +52,10 @@ public class StudentBackendController {
     private BackendStudentService backendStudentService;
     @Resource
     private KtsUserDataService userDataService;
+    @Resource
+    private ImportTemplateProperties importTemplateProperties;
     private final static  KtsSourceEnum STUDENT_SOURCE=KtsSourceEnum.STUDENT;
+
     //添加
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Valid StudentAddParam studentAddParam) {
@@ -173,5 +177,14 @@ public class StudentBackendController {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    /**
+     * 下载导入模板
+     * @return
+     */
+    @GetMapping("/download/import-template")
+    public  BaseResponse<String> downloadImportTemplate(){
+        return BaseResponse.success(importTemplateProperties.getStudentUrl());
     }
 }

@@ -39,6 +39,7 @@ import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
@@ -59,6 +60,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -469,11 +471,7 @@ public class BackendParentServiceImpl implements BackendParentService {
         parentDetailVo.setStudentInfo(parentStudentInfoVo);
 
         String regionTreePath = parentUserData.getRegionTreePath();
-        if (StringUtils.isNotBlank(regionTreePath)) {
-            List<Integer> regionCodes = Arrays.stream(regionTreePath.split(",")).map(NumberUtils::toInt).collect(Collectors.toList());
-            parentDetailVo.setRegionCodes(regionCodes);
-        }
-
+        KtsUserDataUtil.convertRegionTreePathToList(regionTreePath, parentDetailVo::setRegionCodes);
         return parentDetailVo;
     }
 

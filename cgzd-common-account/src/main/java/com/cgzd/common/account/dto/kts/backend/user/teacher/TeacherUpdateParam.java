@@ -10,7 +10,7 @@ import javax.validation.constraints.NotNull;
  * @create 2022/1/19
  */
 @Data
-public class TeacherUpdateParam extends TeacherAddParam {
+public class TeacherUpdateParam extends TeacherBaseParam {
     @NotNull(message = "uuid不能为空")
     private Integer uuid;
 

@@ -27,9 +27,6 @@ public class TeacherDetailVo {
     //生日
     @JsonFormat(pattern="yyyy-MM-dd",timezone = "GMT+8")
     private Date birthday;
-    //学号
-    // @JsonProperty("student_no")
-    private String  studentNo;
     // 机构信息 学校、班级、年级
     private SchoolDto officeGradeClass;
     //所属区域  [110000,110100,110101]  北京市|市辖区|东城区

@@ -1,4 +1,4 @@
-package com.cgzd.feign.account.fallback;
+package com.cgzd.feign.account.fallback.kts;
 
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
