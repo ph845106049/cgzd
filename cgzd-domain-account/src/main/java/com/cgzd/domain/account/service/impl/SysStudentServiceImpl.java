@@ -551,7 +551,13 @@ public class SysStudentServiceImpl implements SysStudentService {
             return Collections.emptyList();
         }
         // 查询顾问信息
-        List<CounselorInfoVo> counselorInfoVos = ResultUtil.feignResult(marketFeign::getCounselorInfos, userIds, "查询顾问信息");
+        List<CounselorInfoVo> counselorInfoVos = null;
+        try {
+            //这里进行异常捕获是为了在查询不到顾问的情况下，界面也能正常显示，不提示错误信息
+            counselorInfoVos = ResultUtil.feignResult(marketFeign::getCounselorInfos, userIds, "查询顾问信息");
+        } catch (Exception e) {
+            log.info("调用market服务异常");
+        }
         if (CollectionUtils.isEmpty(counselorInfoVos)) {
             return Collections.emptyList();
         }
