@@ -21,6 +21,7 @@ public class SearchBaseParam extends PageBaseParam {
     private Collection<Integer> uuids;
     private  List<Integer>  regionList;
     private String keyword;
+
     //学校
     private Integer schools;
     //年级

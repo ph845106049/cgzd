@@ -3,6 +3,7 @@ package com.cgzd.domain.account.controller.kts.backend.user;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.util.kts.ConsultantUtil;
@@ -68,17 +69,17 @@ public class ConsultantBackendController {
 
     //搜索
     @PostMapping("/search")
-    public  BaseResponse<PageResult<ConsultantDetailVo>> query(@RequestBody @Valid ConsultantSearchParam consultantsearchparam) {
-        BaseResponse<PageResult<ConsultantDetailVo>> searchResult = backendConsultantService.query(consultantsearchparam);
+    public  BaseResponse<PageResult<ConsultantSearchResultDto>> query(@RequestBody @Valid ConsultantSearchParam consultantsearchparam) {
+        BaseResponse<PageResult<ConsultantSearchResultDto>> searchResult = backendConsultantService.query(consultantsearchparam);
 
-        BaseResponse<PageResult<ConsultantDetailVo>> baseResponse = new BaseResponse();
+        BaseResponse<PageResult<ConsultantSearchResultDto>> baseResponse = new BaseResponse();
         baseResponse.setCode(searchResult.getCode());
         baseResponse.setFriendlyMsg(searchResult.getFriendlyMsg());
         baseResponse.setMsg(searchResult.getMsg());
-        PageResult<ConsultantDetailVo> data = searchResult.getData();
+        PageResult<ConsultantSearchResultDto> data = searchResult.getData();
         if (data != null) {
-            PageResult<ConsultantDetailVo> pageResult = new PageResult<>();
-            List<ConsultantDetailVo> pageDataList = data.getList();
+            PageResult<ConsultantSearchResultDto> pageResult = new PageResult<>();
+            List<ConsultantSearchResultDto> pageDataList = data.getList();
             pageResult.setTotal(data.getTotal());
             pageResult.setList(pageDataList);
             baseResponse.setData(pageResult);
@@ -144,5 +145,16 @@ public class ConsultantBackendController {
     @GetMapping("/download/import-template")
     public  BaseResponse<String> downloadImportTemplate(){
         return BaseResponse.success(importTemplateProperties.getConsultantUrl());
+    }
+
+    /**
+     * 密码重置
+     * @param uuid
+     * @return
+     */
+    @PutMapping("/reset-password")
+    public BaseResponse<Boolean> resetPassword(@RequestParam("uuid") Integer uuid){
+        BaseResponse<Boolean> baseResponse = backendConsultantService.resetPassword(uuid);
+        return baseResponse;
     }
 }

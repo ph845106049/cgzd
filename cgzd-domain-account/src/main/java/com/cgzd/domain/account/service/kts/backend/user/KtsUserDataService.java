@@ -21,6 +21,7 @@ public interface KtsUserDataService {
     List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids);
 
     KtsUserData getUserDataByUuid(Integer userDataId);
+
     KtsUserDataBaseInfoVo getUserDataByUserId(Integer userId,String source);
 
     /**

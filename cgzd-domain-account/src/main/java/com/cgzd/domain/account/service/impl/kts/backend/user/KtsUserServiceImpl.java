@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
+import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
@@ -46,6 +47,19 @@ public class KtsUserServiceImpl implements KtsUserService {
         KtsUsers ktsUsers = searchResult.get(0);
         return ktsUsers;
     }
+
+    private  KtsUsers getUserByUserName(String userName){
+        Example example = new Example(KtsUsers.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("username", userName);
+        PageHelper.startPage(1, 1);
+        List<KtsUsers> searchResult = ktsUsersMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUsers ktsUsers = searchResult.get(0);
+        return ktsUsers;
+    }
     @Override
     public List<KtsUsers> getUserByIds(Collection<Integer> userIds) {
         if (CollectionUtils.isEmpty(userIds)) {
@@ -61,6 +75,7 @@ public class KtsUserServiceImpl implements KtsUserService {
         }
         return searchResult;
     }
+
     @Override
     public List<KtsUsers> getUsersListByPhone(Collection<String> phones) {
         if (CollectionUtils.isEmpty(phones)) {
@@ -107,6 +122,39 @@ public class KtsUserServiceImpl implements KtsUserService {
         int i = ktsUsersMapper.updateByPrimaryKeySelective(updateData);
         return i;
     }
+
+    @Override
+    public  BaseResponse<Boolean> updateUserNameByUserId(Integer userId, String userName) {
+        final String methodName = "通过用户id更新登录名";
+        if (!ObjectUtils.allNotNull(userId,userName)) {
+            String warnMsg = "存在空值参数";
+            log.warn("[{}] [结束] [{}] [userId:{}] [userName:{}]", methodName,userId,userName);
+            throw new NullPointerException(String.format("%s userId:%s userName:%s",warnMsg,userId,userName));
+        }
+        //
+        KtsUsers ktsUsers = getUserByUserName(userName);
+        if (ktsUsers != null){
+            String username = ktsUsers.getUsername();
+            Integer id = ktsUsers.getId();
+            if (!id.equals(userId)) {
+                String warnMag = "用户名已存在";
+                   log.warn("[{}] [结束] [{}] [userId:{}] [userName:{}]", methodName,warnMag,userId,userName);
+                return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(),warnMag);
+            }
+
+            log.warn("[{}] [结束] [名称没有发生改变] [[originalUserId:{}] [[originalUserName:{}] [userId:{}] [userName:{}]", methodName,id,username,userId,userName);
+            return BaseResponse.success(Boolean.TRUE);
+        }
+
+        KtsUsers updateData = new KtsUsers();
+        updateData.setId(userId);
+        updateData.setUsername(userName);
+        EntityUtil.setEntityUpdateDate(updateData);
+        int i = ktsUsersMapper.updateByPrimaryKeySelective(updateData);
+           log.info("[{}] [完成] [state:{}] [更新参数:{}] [userId:{}] [userName:{}]", methodName,i, JSONUtil.toJsonStr(updateData),userId,userName);
+        return BaseResponse.success(Boolean.TRUE);
+    }
+
 
 
 }

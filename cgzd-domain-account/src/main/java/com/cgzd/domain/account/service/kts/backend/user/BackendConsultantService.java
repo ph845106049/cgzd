@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service.kts.backend.user;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.vo.kts.userdata.ConsultantDetailVo;
@@ -10,7 +11,6 @@ import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -36,7 +36,7 @@ public interface BackendConsultantService {
      * 获得详情
      * @param uuid
      */
-    BaseResponse<ConsultantDetailVo> getDetail(@RequestParam("uuid") Integer uuid);
+    BaseResponse<ConsultantDetailVo> getDetail(Integer uuid);
 
     /**
      * 编辑
@@ -48,10 +48,10 @@ public interface BackendConsultantService {
 
     /**
      * 搜索
-     * @param studentSearchParam
+     * @param consultantSearchParam
      * @return
      */
-    BaseResponse<PageResult<ConsultantDetailVo>> query(@RequestBody @Valid ConsultantSearchParam studentSearchParam);
+    BaseResponse<PageResult<ConsultantSearchResultDto>> query(@RequestBody @Valid ConsultantSearchParam consultantSearchParam);
 
     /**
      * 批量导入
@@ -69,5 +69,12 @@ public interface BackendConsultantService {
      * @throws Exception
      */
     void downloadImportErrorInfoExcel(OutputStream outputStream, String downloadKey, Integer userId) throws Exception;
+
+    /**
+     * 重置密码
+     * @param uuid
+     * @return
+     */
+    BaseResponse<Boolean> resetPassword(Integer uuid);
 
 }

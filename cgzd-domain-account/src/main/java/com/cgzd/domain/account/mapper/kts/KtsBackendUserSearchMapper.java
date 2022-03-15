@@ -3,6 +3,8 @@ package com.cgzd.domain.account.mapper.kts;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam;
@@ -56,7 +58,15 @@ public interface KtsBackendUserSearchMapper {
      */
     List<PersonalSearchBaseResultDto> searchParentBaseDataWithUsers(SearchBaseParam searchBaseParam);
 
-    List<TeacherSearchResultDto> searchTeacherUserDataWithUsers(TeacherSearchParam studentSearchParam);
+    List<TeacherSearchResultDto> searchTeacherUserDataWithUsers(TeacherSearchParam teacherSearchParam);
 
-    List<TeacherSearchResultDto> searchTeacherUserDataWithUsersAndHasDepts(TeacherSearchParam studentSearchParam);
+    List<TeacherSearchResultDto> searchTeacherUserDataWithUsersAndHasDepts(TeacherSearchParam teacherSearchParam);
+
+    /**
+     * 咨询师列表查询
+     * @param consultantSearchParam
+     * @return
+     */
+    List<ConsultantSearchResultDto> searchConsultantUserDataWithUsers(ConsultantSearchParam consultantSearchParam);
+
 }

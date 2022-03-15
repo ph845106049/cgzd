@@ -6,7 +6,7 @@
 
     <resultMap id="PersonalSearchBaseResultDtoResult"   type="com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto">
         <result property="uuid" column="uuid"/>
-        <result property="readName" column="realname"/>
+        <result property="realName" column="realname"/>
         <result property="regionTreeName" column="region_tree_name"/>
         <result property="idCard" column="idcard" />
         <result property="phone" column="phone"/> <!-- kts_users -->
@@ -25,6 +25,11 @@
 
     </resultMap>
 
+    <resultMap id="ConsultantSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
+        <result column="loginName" property="loginName"/>
+    </resultMap>
+
+
     <sql id="userdata_search_column">
         kts_user_data.`uuid` as "uuid",
         kts_user_data.`realname` as "realname",
@@ -38,7 +43,8 @@
     </sql>
 
     <sql id="users_search_column">
-        kts_users.`phone` as "phone"
+        kts_users.`phone` as "phone",
+        kts_users.`username` as "loginName"
     </sql>
 
     <sql id="student_search_non_condation_column">
@@ -202,6 +208,7 @@
         </where>
     </select>
 
+
     <!-- 查询家长列表-->
     <select id="searchParentBaseDataWithUsers"
             resultMap="PersonalSearchBaseResultDtoResult"
@@ -262,7 +269,6 @@
         </where>
     </select>
 
-
     <select id="searchTeacherUserDataWithUsers"
             resultMap="TeacherSearchDtoResult"
             parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
@@ -273,5 +279,45 @@
             resultMap="TeacherSearchDtoResult"
             parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
         <include refid="searchUserDataWithUsersAndHasDepts"/>
+    </select>
+
+    <!-- 咨询师-->
+    <select id="searchConsultantUserDataWithUsers"
+            resultMap="ConsultantSearchResultDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
+        from  kts_user_data , kts_users
+        <where>
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
+
+            <if test="orgId!=null">
+                and exists (
+                select
+                *
+                from
+                `kts_user_cards`
+                where
+                `kts_user_data`.`uuid` = `kts_user_cards`.`uuid`
+                and `org_id` = #{orgId}
+                )
+            </if>
+            <if test="regionTreePath !=null and regionTreePath !=''">
+                and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+
+            <if test="status!=null">
+                and `status`=#{status}
+            </if>
+            <if test="phone!=null">
+                and `phone`=#{phone}
+            </if>
+            <if test="realName !=null and realName !=''">
+                and   kts_user_data.realname like concat(#{realName},'%')
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+        </where>
     </select>
 </mapper>

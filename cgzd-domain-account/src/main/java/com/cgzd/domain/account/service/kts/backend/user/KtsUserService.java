@@ -24,4 +24,5 @@ public interface KtsUserService {
 
     int updateUserPhoneByUserId(Integer userId,String phone);
 
+    BaseResponse<Boolean> updateUserNameByUserId(Integer userId,String userName);
 }

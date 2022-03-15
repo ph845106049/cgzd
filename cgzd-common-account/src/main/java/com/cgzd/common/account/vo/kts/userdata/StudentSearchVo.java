@@ -12,7 +12,7 @@ import java.util.Date;
 public class StudentSearchVo {
     private Integer uuid;
     // 真实姓名
-    private String readName;
+    private String realName;
     //手机号
     private String phone;
     //身份证

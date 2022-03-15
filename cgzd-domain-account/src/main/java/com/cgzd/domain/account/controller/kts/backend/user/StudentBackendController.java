@@ -95,7 +95,7 @@ public class StudentBackendController {
         studentSearchResultDtoList.forEach(studentDto->{
             StudentSearchVo vo = new StudentSearchVo();
             vo.setUuid(studentDto.getUuid());
-            vo.setReadName(studentDto.getReadName());
+            vo.setRealName(studentDto.getRealName());
             vo.setPhone(studentDto.getPhone());
             vo.setIdCard(studentDto.getIdCard());
             vo.setStudentNo(studentDto.getStudentNo());

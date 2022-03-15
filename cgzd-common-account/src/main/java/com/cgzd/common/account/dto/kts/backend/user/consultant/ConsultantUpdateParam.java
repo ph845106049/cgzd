@@ -14,7 +14,7 @@ import java.util.Set;
  * @create 2022/1/19
  */
 @Data
-public class ConsultantUpdateParam extends ConsultantAddParam {
+public class ConsultantUpdateParam extends ConsultantInfoParam {
     @NotNull(message = "uuid不能为空")
     private Integer uuid;
 }

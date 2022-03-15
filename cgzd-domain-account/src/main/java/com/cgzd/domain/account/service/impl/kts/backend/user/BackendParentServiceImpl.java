@@ -428,7 +428,7 @@ public class BackendParentServiceImpl implements BackendParentService {
         parentSearchResultDto.setStudentInfo(studentSearchResultDto);
         parentSearchResultDto.setRelation(relation);
         parentSearchResultDto.setUuid(personalSearchBaseResultDto.getUuid());
-        parentSearchResultDto.setReadName(personalSearchBaseResultDto.getReadName());
+        parentSearchResultDto.setRealName(personalSearchBaseResultDto.getRealName());
         parentSearchResultDto.setPhone(personalSearchBaseResultDto.getPhone());
         parentSearchResultDto.setIdCard(personalSearchBaseResultDto.getIdCard());
         parentSearchResultDto.setRegionTreeName(personalSearchBaseResultDto.getRegionTreeName());
