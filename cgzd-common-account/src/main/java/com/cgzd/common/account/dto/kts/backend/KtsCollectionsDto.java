@@ -26,15 +26,15 @@ public class KtsCollectionsDto {
     private Integer uuid;
 
     /**
-    * 对象类型 article:文章 question：问答 quesmeditation：冥想
+    * 对象类型 article:文章 question：问答 meditation：冥想
     */
-    @NotEmpty(message = "点赞对象不能为空")
+    @NotEmpty(message = "收藏对象类型不能为空")
     private String targetType;
 
     /**
     * 对象ID
     */
-    @NotNull(message = "点赞对象id不能为空")
+    @NotNull(message = "收藏对象id不能为空")
     private Integer targetId;
 
     /**

@@ -149,6 +149,7 @@ public class KtsUserDownloadsServiceImpl implements KtsUserDownloadsService {
 
     private KtsUserDownloads transferToInsertObj(KtsUserDownloadsDto dto, KtsMediaVo media) {
         KtsUserDownloads downloads = new KtsUserDownloads();
+        downloads.setUuid(dto.getUuid());
         downloads.setMediaId(dto.getMediaId());
         downloads.setTargetId(dto.getTargetId());
         downloads.setTargetType(dto.getTargetType());

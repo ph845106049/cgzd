@@ -56,9 +56,6 @@
     <insert id="insertSelective">
         INSERT INTO kts_user_downloads
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="id != null">
-                `id`,
-            </if>
             <if test="uuid != null">
                 `uuid`,
             </if>
@@ -88,9 +85,6 @@
             </if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="id != null">
-                #{id},
-            </if>
             <if test="uuid != null">
                 #{uuid},
             </if>

@@ -28,7 +28,7 @@ public class KtsSupportsDto {
     /**
     * 对象类型 article:文章 answer：问答 comment：评论
     */
-    @NotEmpty(message = "点赞对象不能为空")
+    @NotEmpty(message = "点赞对象类型不能为空")
     private String targetType;
 
     /**

@@ -75,7 +75,7 @@ public class KtsUserDownloadsController {
     }
 
     /**
-     * 根据id删除用户下载
+     * 根据id删除用户下载记录
      *
      * @param id id
      * @return success or error
