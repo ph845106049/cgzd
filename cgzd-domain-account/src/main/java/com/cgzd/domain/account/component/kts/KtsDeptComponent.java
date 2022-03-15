@@ -1,11 +1,17 @@
 package com.cgzd.domain.account.component.kts;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
 import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.FillPersonalSchoolAboutName;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.dictionary.vo.kts.KtsDictsItemVo;
+import com.cgzd.domain.account.entity.kts.KtsDepts;
 import com.cgzd.domain.account.entity.kts.KtsHasDepts;
+import com.cgzd.domain.account.mapper.kts.KtsDeptsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
+import com.cgzd.feign.kts.feign.KtsDictsFeign;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -24,6 +30,8 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static java.lang.String.format;
+
 /**
  * @author wangnan
  * @create 2022/2/11
@@ -38,6 +46,9 @@ public class KtsDeptComponent {
 
     @Resource
     private KtsHasDeptsMapper ktsHasDeptsMapper;
+    @Resource
+    private KtsDeptsMapper ktsDeptsMapper;
+
     @Resource
     private KtsOfficeComponent ktsOfficeComponent;
     public static class DeptInfoSearcher {
@@ -107,29 +118,56 @@ public class KtsDeptComponent {
         }
     }
 
-
-
     public List<DeptInfoDto> getDeptInfoByIds(Collection<Integer> deptIds) {
+         final String methodName = "根据id批量获年级班级信息";
         if (CollectionUtil.isEmpty(deptIds)) {
+               log.warn("[{}] [结束] [参数为空]", methodName);
             return new ArrayList<>();
         }
-        List<Integer> ids = deptIds.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
-        //todo: 模拟数据
-        List<DeptInfoDto> infoDtos = new ArrayList<>();
-        for (int i = 0; i < ids.size(); i++) {
-            int id = ids.get(i);
-            DeptInfoDto deptInfoDto = new DeptInfoDto();
-            deptInfoDto.setId(id);
-            deptInfoDto.setName(String.format("dept-name-mock-%s",id));
-            deptInfoDto.setNameAlias(String.format("dept-nameAlias-mock-%s",id));
-            deptInfoDto.setType(TYPE_CLASS);
-            if (i % 2 == 0) {
-                deptInfoDto.setType(TYPE_GRADE);
+        try {
+            List<Integer> ids = deptIds.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
+            Example example = new Example(KtsDepts.class);
+            Example.Criteria criteria = example.createCriteria();
+            criteria.andIn("id",ids);
+            List<KtsDepts> ktsDepts = ktsDeptsMapper.selectByExample(example);
+            if (CollectionUtils.isEmpty(ktsDepts)) {
+                log.warn("[{}] [结束] [查询结果为空]  [deptIds:{}]",
+                        methodName,  JSONUtil.toJsonStr(deptIds));
+                return new ArrayList<>();
             }
-            infoDtos.add(deptInfoDto);
+            List<DeptInfoDto> infoDtos = new ArrayList<>(ktsDepts.size());
+            ktsDepts.forEach(item->{
+                DeptInfoDto deptInfoDto = new DeptInfoDto();
+                deptInfoDto.setId(item.getId());
+                deptInfoDto.setName(item.getName());
+                deptInfoDto.setType(item.getType());
+                //todo:待接口完善
+                deptInfoDto.setNameAlias(item.getNameAlias());
+                infoDtos.add(deptInfoDto);
+            });
+               log.info("[{}] [完成] [deptIds:{}] [infoDtos:{}]", methodName,deptIds,JSONUtil.toJsonStr(infoDtos));
+            return infoDtos;
+        } catch (Exception e) {
+            String errorMsg = format("[%s] [异常] [deptIds:%s]", methodName,JSONUtil.toJsonStr(deptIds));
+            log.error(errorMsg, e);
         }
 
-        return infoDtos;
+        //todo: 模拟数据
+//        List<DeptInfoDto> infoDtos = new ArrayList<>();
+//        for (int i = 0; i < ids.size(); i++) {
+//            int id = ids.get(i);
+//            DeptInfoDto deptInfoDto = new DeptInfoDto();
+//            deptInfoDto.setId(id);
+//            deptInfoDto.setName(format("dept-name-mock-%s",id));
+//            deptInfoDto.setNameAlias(format("dept-nameAlias-mock-%s",id));
+//            deptInfoDto.setType(TYPE_CLASS);
+//            if (i % 2 == 0) {
+//                deptInfoDto.setType(TYPE_GRADE);
+//            }
+//            infoDtos.add(deptInfoDto);
+//        }
+
+        return new ArrayList<>();
     }
 
     public  Map<Integer, DeptInfoDto> getDeptInfoMapByIds(Collection<Integer> deptIds) {
@@ -141,14 +179,14 @@ public class KtsDeptComponent {
         List<DeptInfoDto> classList=new ArrayList<>(10);
         DeptInfoDto mockGrader = new DeptInfoDto();
         mockGrader.setId(gradeId);
-        mockGrader.setName(String.format("mock-%s",gradeName));
+        mockGrader.setName(format("mock-%s",gradeName));
         mockGrader.setType(TYPE_GRADE);
         mockGrader.setNameAlias("");
         mockGrader.setChilder(classList);
         for (int i = 0; i < 10; i++) {
             DeptInfoDto classes = new DeptInfoDto();
             classes.setId(gradeId+i);
-            classes.setName(String.format("mock-%s班",classes.getId()));
+            classes.setName(format("mock-%s班",classes.getId()));
             classes.setType(TYPE_CLASS);
             classes.setNameAlias("");
             classList.add(classes);

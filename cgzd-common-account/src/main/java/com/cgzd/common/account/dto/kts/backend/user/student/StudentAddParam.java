@@ -36,8 +36,6 @@ public class StudentAddParam {
     private String  studentNo;
     @Valid
     @NotNull(message = "所属学校/班级/年级信息不能为空")
-    // 机构信息 学校、班级、年级
-    //@JsonProperty("office_grade_class")
     private SchoolDto officeGradeClass;
     //所属区域  [110000,110100,110101]  北京市|市辖区|东城区
 //    @JsonProperty("region_code")

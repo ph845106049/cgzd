@@ -5,6 +5,8 @@ import com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam;
@@ -68,5 +70,8 @@ public interface KtsBackendUserSearchMapper {
      * @return
      */
     List<ConsultantSearchResultDto> searchConsultantUserDataWithUsers(ConsultantSearchParam consultantSearchParam);
+
+    List<PsyteacherSearchResultDto> searchPsyteacherUserDataWithUsersAndHasDepts(PsyteacherSearchParam searchParam);
+    List<PsyteacherSearchResultDto> searchPsyteacherUserDataWithUsers(PsyteacherSearchParam psyteacherSearchParam);
 
 }

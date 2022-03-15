@@ -29,6 +29,8 @@
         <result column="loginName" property="loginName"/>
     </resultMap>
 
+    <resultMap id="PsyteacherSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
+    </resultMap>
 
     <sql id="userdata_search_column">
         kts_user_data.`uuid` as "uuid",
@@ -320,4 +322,63 @@
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
         </where>
     </select>
+
+
+    <select id="searchPsyteacherUserDataWithUsersAndHasDepts"
+            resultMap="PsyteacherSearchResultDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
+        from  kts_user_data , kts_users, kts_has_depts
+        <where>
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
+            <if test="schools !=null">
+                and kts_user_data.office_id=#{schools}
+            </if>
+            <if test="regionTreePath !=null and regionTreePath !=''">
+                and region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+            <if test="realName !=null and realName !=''">
+                and   kts_user_data.realname like concat(#{realName},'%')
+            </if>
+
+            <if test="classes !=null">
+                and  kts_has_depts.model_type='App\\Models\\User\\UserData'
+                and  kts_has_depts.dept_id= #{classes}
+            </if>
+            <if test="uuids!=null and uuids.size()>0">
+                and  `kts_user_data`.`uuid` in
+                <foreach collection="uuids" item="uuid" open="(" separator="," close=")">
+                    #{uuid}
+                </foreach>
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+            and  `kts_user_data`.`uuid` = `kts_has_depts`.`model_id`
+        </where>
+    </select>
+
+    <select id="searchPsyteacherUserDataWithUsers"
+            resultMap="PsyteacherSearchResultDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/> from  kts_user_data , kts_users
+        <where>
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
+            <if test="schools !=null">
+                and kts_user_data.office_id=#{schools}
+            </if>
+            <if test="regionTreePath !=null and regionTreePath !=''">
+                and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+            <if test="realName !=null and realName !=''">
+                and   kts_user_data.realname like concat(#{realName},'%')
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+        </where>
+    </select>
+
 </mapper>

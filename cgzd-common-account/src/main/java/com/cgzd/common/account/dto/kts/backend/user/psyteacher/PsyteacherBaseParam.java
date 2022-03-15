@@ -1,16 +1,15 @@
 package com.cgzd.common.account.dto.kts.backend.user.psyteacher;
 
-import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
 
 /**
+ * 心理老师
  * @author wangnan
  * @create 2022/1/19
  */
@@ -31,12 +30,6 @@ public class PsyteacherBaseParam {
     //生日
     @JsonFormat(pattern="yyyy-MM-dd",timezone = "GMT+8")
     private Date birthday;
-
-    @Valid
-    @NotNull(message = "所属学校/班级/年级信息不能为空")
-    // 机构信息 学校、班级、年级
-    //@JsonProperty("office_grade_class")
-    private SchoolDto officeGradeClass;
 
     @NotNull(message = "所属区域不能为空")
     @Size(message = "所属区域信息不确认" ,min = 3,max = 3)
