@@ -11,7 +11,7 @@
         <result property="idCard" column="idcard" />
         <result property="phone" column="phone"/> <!-- kts_users -->
         <result property="status" column="status"/>
-        <result property="gender" column="gender"/>
+
     </resultMap>
 
 <resultMap id="StudentSearchDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
@@ -28,6 +28,7 @@
 
     <resultMap id="ConsultantSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
         <result column="loginName" property="loginName"/>
+        <result property="gender" column="gender"/>
     </resultMap>
 
     <resultMap id="PsyteacherSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
