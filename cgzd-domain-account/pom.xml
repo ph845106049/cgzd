@@ -207,11 +207,11 @@
             <version>1.18.22</version>
             <scope>provided</scope>
         </dependency>
-<!--        <dependency>-->
-<!--            <groupId>com.cgzd</groupId>-->
-<!--            <artifactId>cgzd-ruoyi-api-system-transition</artifactId>-->
-<!--            <version>3.1.0-SNAPSHOT</version>-->
-<!--        </dependency>-->
+        <!--        <dependency>-->
+        <!--            <groupId>com.cgzd</groupId>-->
+        <!--            <artifactId>cgzd-ruoyi-api-system-transition</artifactId>-->
+        <!--            <version>3.1.0-SNAPSHOT</version>-->
+        <!--        </dependency>-->
 
         <dependency>
             <groupId>com.cgzd</groupId>
@@ -222,7 +222,7 @@
         <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-feign-dictionary</artifactId>
-          <version>KTS-1.0-SNAPSHOT</version>
+            <version>KTS-1.0-SNAPSHOT</version>
         </dependency>
 
         <dependency>
@@ -236,12 +236,18 @@
             <artifactId>cgzd-feign-resources</artifactId>
             <version>KTS-1.0-SNAPSHOT</version>
         </dependency>
+
         <dependency>
             <artifactId>cgzd-ruoyi-api-system-transition</artifactId>
             <groupId>com.cgzd</groupId>
             <version>3.1.0-SNAPSHOT</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.assess</groupId>
+            <artifactId>cgzd-feign-assess</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
     </dependencies>
 
     <build>

@@ -1,9 +1,16 @@
 package com.cgzd.common.account.vo.kts.user;
 
+import com.cgzd.common.assess.pojo.vo.question.AppQuestionListVO;
+import com.cgzd.knowledge.vo.kts.KtsArticlesH5FeignVo;
+import com.cgzd.knowledge.vo.kts.KtsMeditationH5FeignVo;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
 
 /**
  * <p>
@@ -18,36 +25,34 @@ import java.time.LocalDateTime;
 public class KtsCollectionsItemVo {
     private static final long serialVersionUID = 1L;
 
-    private Integer id;
-
     /**
-    * 业务用户ID
-    */
-    private Integer uuid;
-
-    /**
-    * 收藏对象
-    */
+     * 收藏对象
+     */
     private String targetType;
 
     /**
-    * 收藏对象ID
-    */
-    private Integer targetId;
+     * 对象ID
+     */
+    private Integer id;
 
     /**
-    * 创建时间
-    */
-    private LocalDateTime createdAt;
+     * 其他字段  当 type 为article 时 存 宝典ID
+     */
+    private Integer sourceId;
 
     /**
-    * 最近一次修改时间
-    */
-    private LocalDateTime updatedAt;
+     * 文章字段
+     */
+    private KtsArticlesH5FeignVo articles;
 
     /**
-    * 其他字段  当 type 为article 时 存 宝典ID
-    */
-    private Integer otherId;
+     * 冥想字段
+     */
+    private KtsMeditationH5FeignVo meditation;
+
+    /**
+     * 问题字段
+     */
+    private AppQuestionListVO question;
 
 }

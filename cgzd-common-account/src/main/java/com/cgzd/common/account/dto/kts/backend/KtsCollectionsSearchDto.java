@@ -25,19 +25,9 @@ public class KtsCollectionsSearchDto {
     private Integer uuid;
 
     /**
-    * 对象类型 article:文章 question：问答 quesmeditation：冥想
+    * 对象类型 article:文章 question：问答 meditation：冥想
     */
     private String targetType;
-
-    /**
-    * 对象ID
-    */
-    private Integer targetId;
-
-    /**
-    * 宝典id（如果点赞的文章，传当前文章所在的宝典id）
-    */
-    private Integer sourceId;
 
     @NotNull(message = "当前页不能为空")
     private int pageNum;

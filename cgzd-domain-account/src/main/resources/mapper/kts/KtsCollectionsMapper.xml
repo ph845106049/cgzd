@@ -163,9 +163,6 @@
         <if test="targetType != null">
             and kc.target_type = #{targetType}
         </if>
-        <if test="targetId != null">
-            and kc.target_id = #{targetId}
-        </if>
     </select>
 
 </mapper>
