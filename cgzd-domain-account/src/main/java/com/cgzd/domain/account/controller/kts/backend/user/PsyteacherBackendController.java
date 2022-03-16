@@ -5,14 +5,19 @@ import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantExcelIm
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantUpdateParam;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.util.kts.ConsultantUtil;
 import com.cgzd.common.account.vo.kts.userdata.ConsultantDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
+import com.cgzd.common.account.vo.kts.userdata.PsyteacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
-import com.cgzd.domain.account.service.kts.backend.user.BackendConsultantService;
+import com.cgzd.domain.account.service.kts.backend.user.BackendPsyteacherService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
@@ -48,38 +53,37 @@ import java.util.List;
 @RequestMapping( "/account/kts/backend/user/psyteacher")
 public class PsyteacherBackendController {
     @Resource
-    private BackendConsultantService backendConsultantService;
+    private BackendPsyteacherService backendPsyteacherService;
     @Resource
     private KtsUserDataService userDataService;
-    @Resource
-    private ImportTemplateProperties importTemplateProperties;
+
     //添加
     @PostMapping("/add")
-    public BaseResponse<Boolean> add(@RequestBody @Validated ConsultantAddParam consultantAddParam) {
-        BaseResponse<Boolean> baseResponse = backendConsultantService.add(consultantAddParam);
+    public BaseResponse<Boolean> add(@RequestBody @Validated PsyteacherAddParam psyteacherAddParam) {
+        BaseResponse<Boolean> baseResponse = backendPsyteacherService.add(psyteacherAddParam);
         return baseResponse;
     }
 
     //查询
     @GetMapping("/get/detail/byUuid")
-    public BaseResponse<ConsultantDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
-        BaseResponse<ConsultantDetailVo> baseResponse = backendConsultantService.getDetail(uuid);
+    public BaseResponse<PsyteacherDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
+        BaseResponse<PsyteacherDetailVo> baseResponse = backendPsyteacherService.getDetail(uuid);
         return baseResponse;
     }
 
     //搜索
     @PostMapping("/search")
-    public  BaseResponse<PageResult<ConsultantSearchResultDto>> query(@RequestBody @Valid ConsultantSearchParam consultantsearchparam) {
-        BaseResponse<PageResult<ConsultantSearchResultDto>> searchResult = backendConsultantService.query(consultantsearchparam);
+    public  BaseResponse<PageResult<PsyteacherSearchResultDto>> query(@RequestBody @Valid PsyteacherSearchParam psyteacherSearchParam) {
+        BaseResponse<PageResult<PsyteacherSearchResultDto>> searchResult = backendPsyteacherService.query(psyteacherSearchParam);
 
-        BaseResponse<PageResult<ConsultantSearchResultDto>> baseResponse = new BaseResponse();
+        BaseResponse<PageResult<PsyteacherSearchResultDto>> baseResponse = new BaseResponse();
         baseResponse.setCode(searchResult.getCode());
         baseResponse.setFriendlyMsg(searchResult.getFriendlyMsg());
         baseResponse.setMsg(searchResult.getMsg());
-        PageResult<ConsultantSearchResultDto> data = searchResult.getData();
+        PageResult<PsyteacherSearchResultDto> data = searchResult.getData();
         if (data != null) {
-            PageResult<ConsultantSearchResultDto> pageResult = new PageResult<>();
-            List<ConsultantSearchResultDto> pageDataList = data.getList();
+            PageResult<PsyteacherSearchResultDto> pageResult = new PageResult<>();
+            List<PsyteacherSearchResultDto> pageDataList = data.getList();
             pageResult.setTotal(data.getTotal());
             pageResult.setList(pageDataList);
             baseResponse.setData(pageResult);
@@ -89,12 +93,12 @@ public class PsyteacherBackendController {
 
     /**
      * 编辑
-     * @param consultantUpdateParam
+     * @param psyteacherUpdateParam
      * @return
      */
     @PutMapping("/edit/detail")
-    public BaseResponse<Boolean> editDetail(@RequestBody @Valid ConsultantUpdateParam consultantUpdateParam) {
-        BaseResponse<Boolean> baseResponse = backendConsultantService.editDetail(consultantUpdateParam);
+    public BaseResponse<Boolean> editDetail(@RequestBody @Valid PsyteacherUpdateParam psyteacherUpdateParam) {
+        BaseResponse<Boolean> baseResponse = backendPsyteacherService.editDetail(psyteacherUpdateParam);
         return baseResponse;
     }
 
@@ -112,49 +116,4 @@ public class PsyteacherBackendController {
         return baseResponse;
     }
 
-    // 批量导入
-    @PostMapping("/import/excel")
-    public BaseResponse<ImportResultData> batchCreateForImportExcel(@RequestBody  @Size(min = 1,message = "咨询师批量导入信息不能为空") List<ConsultantExcelImportParam> importParams,
-                                                                    @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId) {
-        BaseResponse<ImportResultData> importResultDataBaseResponse = backendConsultantService.batchCreateForImportExcel(importParams,backendLoginUserId);
-        return importResultDataBaseResponse;
-    }
-
-    @GetMapping("/download/import-errorInfo")
-    public void batchCreateForImportExcel(@RequestParam("downloadKey") String downloadKey,
-                                          @RequestHeader(HeaderParamName.USER_ID) Integer backendLoginUserId, HttpServletResponse httpResource) {
-
-        BaseResponse<ImportResultData> importResultDataBaseResponse = null;
-        try {
-            String fileName =String.format("老师批量导入错误信息-%s.%s", DateUtil.parseDateToStr(new Date(),DateUtil.DATE_TIME_FORMAT_YYYYMMDDHHMISSSSS), ExportExcelUtils.EXCEL_TYPE_NAME);
-            httpResource.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            // 下载文件的默认名称
-            httpResource.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "utf-8"));
-
-            ServletOutputStream outputStream = httpResource.getOutputStream();
-            backendConsultantService.downloadImportErrorInfoExcel(outputStream,downloadKey,backendLoginUserId);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    /**
-     * 下载导入模板
-     * @return
-     */
-    @GetMapping("/download/import-template")
-    public  BaseResponse<String> downloadImportTemplate(){
-        return BaseResponse.success(importTemplateProperties.getConsultantUrl());
-    }
-
-    /**
-     * 密码重置
-     * @param uuid
-     * @return
-     */
-    @PutMapping("/reset-password")
-    public BaseResponse<Boolean> resetPassword(@RequestParam("uuid") Integer uuid){
-        BaseResponse<Boolean> baseResponse = backendConsultantService.resetPassword(uuid);
-        return baseResponse;
-    }
 }

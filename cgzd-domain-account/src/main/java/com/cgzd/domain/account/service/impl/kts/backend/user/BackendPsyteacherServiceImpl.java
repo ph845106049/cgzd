@@ -89,43 +89,22 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     private KtsUserDataMapper ktsUserDataMapper;
     @Resource
     private KtsUsersMapper ktsUsersMapper;
-
-    @Resource
-    private RedisComponent redisComponent;
     @Resource
     private KtsUserService ktsUserService;
     @Resource
     private KtsUserDataService userDataService;
-    @Resource @Lazy
-    private BackendConsultantService self;
     @Resource
     private KtsUserCardsMapper ktsUserCardsMapper;
     @Resource
     private KtsHasDictsMapper ktsHasDictsMapper;
     @Resource
     private KtsDictionaryComponent ktsDictionaryComponent;
-    @Resource
-    private KtsOrgComponent ktsOrgComponent;
+
     @Resource
     private KtsDeptComponent ktsDeptComponent;
     @Resource
     private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
-    private LinkedHashMap<String, Function<ImportErrorRecord<ConsultantExcelImportParam>,String>> downloadExcelFieldLinkedMapping = new LinkedHashMap<>();
-    private List<String> downloadExcelTitleNameList = new ArrayList<>();
-    @Data
-    private static class ImportErrorRecord<E> {
-        private E target;
-        private String errorInfo;
-    }
 
-    private  List<KtsHasDicts> getHashDictsListByUUid(Integer uuid){
-        Example example = new Example(KtsHasDicts.class);
-        Example.Criteria criteria = example.createCriteria();
-        criteria.andEqualTo("modelId", uuid);
-        criteria.andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
-        List<KtsHasDicts> ktsHasDicts = ktsHasDictsMapper.selectByExample(criteria);
-        return ktsHasDicts;
-    }
     private List<KtsUserCards> getUserCardListByUuid(Collection<Integer> uuids){
         Example example = new Example(KtsUserCards.class);
         Example.Criteria criteria = example.createCriteria();
@@ -136,17 +115,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         }
         return ktsUserCards;
     }
-    @Data
-    private static class CheckInfo<E> {
-        private List<ImportErrorRecord<E>> errorRecordList = new ArrayList<>();
-        private List<PsyteacherExcelImportParam> validList;
-        private boolean isFail;
-        private String failMsg;
 
-        public boolean isContainErrorRecord() {
-            return CollectionUtils.isNotEmpty(errorRecordList);
-        }
-    }
 
     /**
      * 添加咨询师
@@ -436,71 +405,6 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         });
     }
 
-    /**
-     * 批量导入
-     *
-     * @param importParams
-     * @param userId
-     * @return
-     */
-    @Override
-    public BaseResponse<ImportResultData> batchCreateForImportExcel(List<PsyteacherExcelImportParam> importParams, Integer userId) {
-        ImportResultData importResultData = new ImportResultData();
-        KtsUsers ktsUsers = getUserById(userId.intValue());
-
-        if (CollectionUtils.isEmpty(importParams)) {
-            String warnMsg = "参数数据为空";
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
-        }
-        //检查字段
-        CheckInfo<PsyteacherExcelImportParam> filedCheckInfo = checkImportExcelField(importParams);
-        List<ImportErrorRecord<PsyteacherExcelImportParam>> importFieldErrorRecords = filedCheckInfo.getErrorRecordList();
-        if (filedCheckInfo.isFail()) {
-            String failMsg = filedCheckInfo.getFailMsg();
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), failMsg);
-        }
-        //处理数据
-        List<PsyteacherExcelImportParam> passList = filedCheckInfo.getValidList();
-        //全都没有通过字段信息检查
-        if (CollectionUtils.isEmpty(passList)) {
-            progressSaveErrorRecordInfo(filedCheckInfo.getErrorRecordList(), importResultData, userId);
-            return BaseResponse.success(importResultData);
-        }
-        //验证待导入的数据有效性
-        CheckInfo<PsyteacherExcelImportParam> dataCheckInfo = checkImportExcelData(passList);
-        List<PsyteacherExcelImportParam> validList = dataCheckInfo.getValidList();
-        List<ImportErrorRecord<PsyteacherExcelImportParam>> importDataErrorRecords = dataCheckInfo.getErrorRecordList();
-        for (int i = 0; i < validList.size(); i++) {
-            PsyteacherExcelImportParam consultantExcelImportParam = validList.get(i);
-            //todo: 导入数据处理
-           // self.add(addParam);
-        }
-
-        if (dataCheckInfo.isContainErrorRecord()) {
-            List<ImportErrorRecord<PsyteacherExcelImportParam>> mergeErrorRecordList = new ArrayList<>(200);
-            mergeErrorRecordList.addAll(importFieldErrorRecords);
-            mergeErrorRecordList.addAll(importDataErrorRecords);
-            progressSaveErrorRecordInfo(mergeErrorRecordList, importResultData, userId);
-        }
-
-        return BaseResponse.success(importResultData);
-    }
-
-    /**
-     * 下载批量导入错误信息
-     *
-     * @param outputStream
-     * @param downloadKey
-     * @param userId
-     * @throws Exception
-     */
-    @Override
-    public void downloadImportErrorInfoExcel(OutputStream outputStream, String downloadKey, Integer userId) throws Exception {
-
-    }
-
-
-
     private Integer createUser(PsyteacherAddParam ConsultantAddParam) {
         KtsUsers ktsUsers = new KtsUsers();
         ktsUsers.setPhone(ConsultantAddParam.getPhone());
@@ -560,118 +464,5 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     private KtsUsers getUserById(Integer userId) {
         KtsUsers ktsUsers = ktsUserService.getUserById(userId);
         return ktsUsers;
-    }
-    /**
-     * 检查导入数据的字段
-     *
-     * @param importParams
-     * @return
-     */
-    private CheckInfo<PsyteacherExcelImportParam> checkImportExcelField(List<PsyteacherExcelImportParam> importParams) {
-        List<PsyteacherExcelImportParam> passList = new ArrayList<>(importParams.size());
-        List<ImportErrorRecord<PsyteacherExcelImportParam>> errorRecordList = new ArrayList<>(100);
-        Set<String> phoneRepeatSet = new HashSet<>();
-        CheckInfo<PsyteacherExcelImportParam> checkInfo = new CheckInfo();
-        for (int i = 0; i < importParams.size(); i++) {
-            int index = i + 1;
-            PsyteacherExcelImportParam importParam = importParams.get(i);
-            String realName = StringUtils.trim(importParam.getRealName());
-            String phone = StringUtils.trim(importParam.getPhone());
-            String prefixText = ""; //String.format("第%s行", index);
-            StringJoiner errorMsg = new StringJoiner(";", "", ";");
-            boolean isWarn = false;
-            //学生姓名检查
-            if (StringUtils.isEmpty(realName)) {
-                isWarn = true;
-                errorMsg.add(String.format("学生姓名不能为空"));
-            }
-
-            //手机号检查
-            if(StringUtils.isNotBlank(phone)){
-                if ( phoneRepeatSet.contains(phone)) {
-                    isWarn = true;
-                    errorMsg.add(String.format("excel中手机号重复"));
-                } else if (phone.length() != 11) {
-                    isWarn = true;
-                    errorMsg.add(String.format("手机号格式不正确"));
-                } else {
-                    phoneRepeatSet.add(phone);
-                }
-            }
-            if (isWarn) {
-                ImportErrorRecord errorRecord = new ImportErrorRecord();
-                errorRecord.setTarget(importParam);
-                errorRecord.setErrorInfo(errorMsg.toString());
-                errorRecordList.add(errorRecord);
-            } else {
-                passList.add(importParam);
-            }
-        }
-
-        checkInfo.setErrorRecordList(errorRecordList);
-        checkInfo.setValidList(passList);
-        return checkInfo;
-    }
-
-    private void progressSaveErrorRecordInfo(List<ImportErrorRecord<PsyteacherExcelImportParam>> importErrorRecords,
-                                             ImportResultData importResultData, Integer userId) {
-        //保存错误信息到redis中
-        List<String> errorRecordList = importErrorRecords.stream().map(ImportErrorRecord::getErrorInfo).collect(Collectors.toList());
-        importResultData.setErrorRecordList(errorRecordList);
-        String recordStoreKey = saveErrorRecordInfoToRedis(importErrorRecords, userId);
-        importResultData.setDownloadErrorInfoKey(recordStoreKey);
-    }
-    private String saveErrorRecordInfoToRedis(List<ImportErrorRecord<PsyteacherExcelImportParam>> importErrorRecords, Integer userId) {
-        String recordJson = JSONUtil.toJsonStr(importErrorRecords);
-        String key = String.format("student-%s-%s-%s", System.currentTimeMillis(), UUID.randomUUID(true).toString(), userId);
-        //后面优化到set中
-        redisComponent.setKeyStringValue(key, recordJson, 1, TimeUnit.HOURS);
-        return key;
-    }
-    /**
-     * 核实待导入数据的有效性
-     *
-     * @param passList
-     * @return
-     */
-    private CheckInfo<PsyteacherExcelImportParam> checkImportExcelData(List<PsyteacherExcelImportParam> passList) {
-
-        CheckInfo<PsyteacherExcelImportParam> checkInfo = new CheckInfo();
-        List<PsyteacherExcelImportParam> validList = new ArrayList<>(passList.size());
-        List<ImportErrorRecord<PsyteacherExcelImportParam>> errorRecordList = new ArrayList<>(100);
-        List<String> phoneCollect = passList.stream().map(PsyteacherExcelImportParam::getPhone).filter(StringUtils::isNotEmpty).collect(Collectors.toList());
-
-        Set<String> existPhoneSet = new HashSet<>();
-
-        if (CollectionUtils.isNotEmpty(phoneCollect)) {
-            List<KtsUsers> usersListForPhone =   ktsUserService.getUsersListByPhone(phoneCollect);
-            existPhoneSet = usersListForPhone.stream().map(KtsUsers::getPhone).collect(Collectors.toSet());
-        }
-
-        for (int i = 0; i < passList.size(); i++) {
-            StringJoiner errorMsg = new StringJoiner(";");
-            boolean isWarn = false;
-            PsyteacherExcelImportParam consultantExcelImportParam = passList.get(i);
-            String phone = consultantExcelImportParam.getPhone();
-
-            //手机号验证  增加手机号为空判断
-            if (existPhoneSet.contains(phone)) {
-                errorMsg.add(String.format("手机号[%s]已存在", phone));
-                isWarn = true;
-            }
-            //排除不符合条件的数据
-            if (isWarn) {
-                ImportErrorRecord errorRecord = new ImportErrorRecord();
-                errorRecord.setTarget(consultantExcelImportParam);
-                errorRecord.setErrorInfo(errorMsg.toString());
-                errorRecordList.add(errorRecord);
-            } else {
-                validList.add(consultantExcelImportParam);
-            }
-        }
-
-        checkInfo.setErrorRecordList(errorRecordList);
-        checkInfo.setValidList(validList);
-        return checkInfo;
     }
 }

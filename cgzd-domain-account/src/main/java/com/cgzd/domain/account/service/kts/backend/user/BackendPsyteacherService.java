@@ -53,20 +53,4 @@ public interface BackendPsyteacherService {
      */
     BaseResponse<PageResult<PsyteacherSearchResultDto>> query(@RequestBody @Valid PsyteacherSearchParam PsyteacherSearchParam);
 
-    /**
-     * 批量导入
-     * @param importParams
-     * @param backendLoginUserId
-     * @return
-     */
-    BaseResponse<ImportResultData> batchCreateForImportExcel(@Valid @Size(min = 1,message = "咨询师批量导入信息至少包含一条数据") List<PsyteacherExcelImportParam> importParams, Integer backendLoginUserId);
-
-    /**
-     * 下载批量导入错误信息
-     * @param outputStream
-     * @param downloadKey
-     * @param userId
-     * @throws Exception
-     */
-    void downloadImportErrorInfoExcel(OutputStream outputStream, String downloadKey, Integer userId) throws Exception;
 }

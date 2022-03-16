@@ -11,6 +11,7 @@
         <result property="idCard" column="idcard" />
         <result property="phone" column="phone"/> <!-- kts_users -->
         <result property="status" column="status"/>
+        <result property="gender" column="gender"/>
     </resultMap>
 
 <resultMap id="StudentSearchDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
@@ -41,7 +42,8 @@
         kts_user_data.`office_id` as "office_id",
         kts_user_data.`status` as "status",
         kts_user_data.created_at as "createTime",
-        kts_user_data.source as "source"
+        kts_user_data.source as "source",
+        kts_user_data.sex as "gender"
     </sql>
 
     <sql id="users_search_column">
@@ -273,13 +275,13 @@
 
     <select id="searchTeacherUserDataWithUsers"
             resultMap="TeacherSearchDtoResult"
-            parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam">
         <include refid="searchUserDataWithUsersSql"/>
     </select>
 
     <select id="searchTeacherUserDataWithUsersAndHasDepts"
             resultMap="TeacherSearchDtoResult"
-            parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam">
         <include refid="searchUserDataWithUsersAndHasDepts"/>
     </select>
 

@@ -15,6 +15,8 @@ public class PersonalSearchBaseResultDto {
     private String realName;
     //手机号
     private String phone;
+    //性别
+    private Integer  gender;
     //身份证
     private String idCard;
     //所属区域
