@@ -11,8 +11,9 @@ import java.util.Date;
  */
 @Data
 public class TrainingBackgroundDto {
-
+    //开始时间
     private Date startDate;
+    //结束时间
     private Date endDate;
     //培训机构
     private String  orgName;

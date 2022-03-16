@@ -19,4 +19,5 @@ public class ConsultantSearchParam extends SearchBaseParam {
     //机构id
     private Integer orgId;
 
+
 }

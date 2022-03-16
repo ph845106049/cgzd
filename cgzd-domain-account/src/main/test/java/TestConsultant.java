@@ -1,4 +1,6 @@
 
+import java.util.Collection;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
 import com.cgzd.domain.account.util.kts.BCryptUtils;
 import com.google.common.collect.Lists;
@@ -62,7 +64,24 @@ public class TestConsultant {
 
          out.println(JSONUtil.toJsonStr(consultantAddParam));
     }
+    @Test
+    public void testSearchParam(){
+        ConsultantSearchParam param = new ConsultantSearchParam();
+        param.setStatus(0);
+        param.setRealName("");
+        param.setPhone("");
+        param.setOrgId(0);
+        param.setSource("");
+        param.setRegionList(Lists.newArrayList());
+        param.setKeyword("");
+        param.setSchools(0);
+        param.setGrades(0);
+        param.setClasses(0);
+        param.setPageNum(0);
+        param.setPageSize(0);
 
+
+    }
     @Test
     public void test(){
         boolean admin = BCryptUtils.checkpw("admin", "$2y$10$6KdBNAwIKax52mRE4ThTyOxCDA.QKcbrjO/p.dtfNMuKaBsiSOcaS");
