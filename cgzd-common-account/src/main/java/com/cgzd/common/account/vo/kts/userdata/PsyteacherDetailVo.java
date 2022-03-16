@@ -1,6 +1,8 @@
 package com.cgzd.common.account.vo.kts.userdata;
 
+import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherTrainingBackgroundDto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
@@ -35,9 +37,9 @@ public class PsyteacherDetailVo {
 
     //后台登录名
     private String loginName;
-    //机构Id
-    private Integer orgId;
 
+    //学校班级年级
+    private SchoolDto officeGradeClass;
     //专业职称 用户填写的内容
     private List<String> professionalTitles;
 
@@ -52,5 +54,5 @@ public class PsyteacherDetailVo {
     // 教育背景
     private String education = "";
     //受训背景
-    private List<ConsultantTrainingBackgroundDto> trainingBackgrounds;
+    private List<PsyteacherTrainingBackgroundDto> trainingBackgrounds;
 }

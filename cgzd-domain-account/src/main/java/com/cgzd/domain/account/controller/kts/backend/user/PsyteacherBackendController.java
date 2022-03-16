@@ -11,6 +11,7 @@ import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchR
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.util.kts.ConsultantUtil;
+import com.cgzd.common.account.util.kts.PsyTeacherUtil;
 import com.cgzd.common.account.vo.kts.userdata.ConsultantDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.PsyteacherDetailVo;
@@ -105,14 +106,14 @@ public class PsyteacherBackendController {
     //批量设置状态-激活
     @PutMapping("/edit/status/enabled/batch")
     public BaseResponse<Boolean> batchEditStatusEnabled(@RequestBody Collection<Integer> uuids) {
-        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,true,ConsultantUtil.getIdentityRange());
+        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,true, PsyTeacherUtil.getIdentityRange());
         return baseResponse;
     }
 
     //批量设置状态批量-冻结
     @PutMapping("/edit/status/disabled/batch")
     public BaseResponse<Boolean> batchEditStatusDisabled(@RequestBody Collection<Integer> uuids) {
-        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,false,ConsultantUtil.getIdentityRange());
+        BaseResponse<Boolean> baseResponse = userDataService.batchEditStatus(uuids,false,PsyTeacherUtil.getIdentityRange());
         return baseResponse;
     }
 

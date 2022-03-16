@@ -13,7 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
- * 添加心理老师
+ * 心理老师
  * @author wangnan
  * @create 2022/1/19
  */
@@ -46,6 +46,6 @@ public class PsyteacherInfoParam extends PsyteacherBaseParam {
     // 教育背景
     private String education="";
     //受训背景
-    private List<ConsultantTrainingBackgroundDto> trainingBackgrounds;
+    private List<PsyteacherTrainingBackgroundDto> trainingBackgrounds;
 
 }
