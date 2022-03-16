@@ -8,6 +8,7 @@ import com.cgzd.common.account.vo.kts.user.KtsCollectionsFeignItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsCollectionsItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsCollectionsVo;
 import com.cgzd.common.account.vo.kts.user.KtsUserDownloadsFeignItemVo;
+import com.cgzd.common.assess.pojo.vo.question.AppQuestionListVO;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.ResultUtil;
@@ -16,8 +17,12 @@ import com.cgzd.domain.account.entity.kts.KtsUserDownloads;
 import com.cgzd.domain.account.mapper.kts.KtsCollectionsMapper;
 import com.cgzd.domain.account.service.kts.KtsCollectionsService;
 import com.cgzd.domain.account.service.kts.KtsCommonMqService;
+import com.cgzd.feign.assess.feign.QuestionFeign;
 import com.cgzd.knowledge.KtsArticlesFeign;
+import com.cgzd.knowledge.KtsMeditationFeign;
+import com.cgzd.knowledge.vo.kts.KtsArticlesH5FeignVo;
 import com.cgzd.knowledge.vo.kts.KtsArticlesH5Vo;
+import com.cgzd.knowledge.vo.kts.KtsMeditationH5FeignVo;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -58,6 +63,11 @@ public class KtsCollectionsServiceImpl implements KtsCollectionsService {
     @Resource
     private KtsArticlesFeign ktsArticlesFeign;
 
+    @Resource
+    private KtsMeditationFeign ktsMeditationFeign;
+    @Resource
+    private QuestionFeign questionFeign;
+
     @Override
     public KtsCollectionsVo getKtsCollectionsById(Integer id) {
         KtsCollections ktsCollections = ktsCollectionsMapper.selectById(id);
@@ -78,7 +88,7 @@ public class KtsCollectionsServiceImpl implements KtsCollectionsService {
         KtsCollections ktsCollections = transferToInsertObj(dto);
         // 插入
         if (ktsCollectionsMapper.insertSelective(ktsCollections) <= ROWS_ZERO) {
-            throw new CgzdBaseException(CodeCons.ERROR_CODE,"收藏失败");
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "收藏失败");
         }
         // 发送收藏消息，统计收藏数
         KtsCommonMqService.Msg msg = KtsCommonMqService.Msg.builder().method(1).targetId(dto.getTargetId())
@@ -99,7 +109,7 @@ public class KtsCollectionsServiceImpl implements KtsCollectionsService {
         }
         // 删除
         if (ktsCollectionsMapper.deleteById(collect.getId()) <= ROWS_ZERO) {
-            throw new CgzdBaseException(CodeCons.ERROR_CODE,"取消收藏失败");
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "取消收藏失败");
         }
         // 发送取消收藏消息，统计收藏数
         KtsCommonMqService.Msg msg = KtsCommonMqService.Msg.builder().method(2).targetId(dto.getTargetId())
@@ -119,7 +129,7 @@ public class KtsCollectionsServiceImpl implements KtsCollectionsService {
 
     @Override
     public List<KtsCollectionsFeignItemVo> searchUserCollect(KtsCollectionsFeignBatchDto dto) {
-        List<KtsCollections> result =  ktsCollectionsMapper.hasCollectBatch(dto);
+        List<KtsCollections> result = ktsCollectionsMapper.hasCollectBatch(dto);
         if (CollectionUtils.isEmpty(result)) {
             return Collections.emptyList();
         }
@@ -137,17 +147,71 @@ public class KtsCollectionsServiceImpl implements KtsCollectionsService {
         if (CollectionUtils.isEmpty(result)) {
             return new PageInfo<>(Collections.emptyList());
         }
-        Map<String, List<KtsCollections>> listMap = result.stream().collect(Collectors.groupingBy(KtsCollections::getTargetType));
-        listMap.forEach((k, v) -> {
-            if (TargetTypeEnum.ARTICLE.getCode().equals(k)) {
-                List<Integer> articleIds = v.stream().map(KtsCollections::getTargetId).collect(Collectors.toList());
-                List<KtsArticlesH5Vo> articles = ResultUtil.feignResult(ktsArticlesFeign::getByArticleIds, articleIds, "批量查询文章信息");
-                if (!CollectionUtils.isEmpty(articles)) {
+        List<KtsCollectionsItemVo> vos = null;
+        if (TargetTypeEnum.ARTICLE.getCode().equals(dto.getTargetType())) {
+            vos = convertToArticleVo(result);
+        }
+        if (TargetTypeEnum.MEDITATION.getCode().equals(dto.getTargetType())) {
+            vos = convertToMeditationVo(result);
+        }
+        if (TargetTypeEnum.QUESTION.getCode().equals(dto.getTargetType())) {
+            vos = convertToQuestionVo(result);
+        }
+        if (vos == null) {
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "未识别的收藏类型");
+        }
+        PageInfo<KtsCollectionsItemVo> page = new PageInfo<>(vos);
+        BeanUtils.copyProperties(result, page, "list");
+        return page;
+    }
 
-                }
-            }
-        });
-        return null;
+    private List<KtsCollectionsItemVo> convertToArticleVo(List<KtsCollections> result) {
+        List<Integer> ids = result.stream().map(KtsCollections::getTargetId).collect(Collectors.toList());
+        List<KtsArticlesH5FeignVo> articles = ResultUtil.feignResult(ktsArticlesFeign::getByArticleIds, ids, "批量查询文章信息");
+        if (CollectionUtils.isEmpty(articles)) {
+            articles = Collections.emptyList();
+        }
+        Map<Integer, KtsArticlesH5FeignVo> articleMap = articles.stream().collect(Collectors.toMap(KtsArticlesH5FeignVo::getId, s -> s));
+        return result.stream().map(s -> {
+            KtsCollectionsItemVo vo = new KtsCollectionsItemVo();
+            vo.setId(s.getTargetId());
+            vo.setTargetType(s.getTargetType());
+            vo.setSourceId(s.getOtherId());
+            vo.setArticles(articleMap.get(s.getTargetId()));
+            return vo;
+        }).collect(Collectors.toList());
+    }
+
+    private List<KtsCollectionsItemVo> convertToMeditationVo(List<KtsCollections> result) {
+        List<Integer> ids = result.stream().map(KtsCollections::getTargetId).collect(Collectors.toList());
+        List<KtsMeditationH5FeignVo> meditations = ResultUtil.feignResult(ktsMeditationFeign::getByMeditationIds, ids, "批量查询冥想信息");
+        if (CollectionUtils.isEmpty(meditations)) {
+            meditations = Collections.emptyList();
+        }
+        Map<Integer, KtsMeditationH5FeignVo> meditationMap = meditations.stream().collect(Collectors.toMap(KtsMeditationH5FeignVo::getId, s -> s));
+       return result.stream().map(s -> {
+            KtsCollectionsItemVo vo = new KtsCollectionsItemVo();
+            vo.setId(s.getTargetId());
+            vo.setTargetType(s.getTargetType());
+            vo.setMeditation(meditationMap.get(s.getTargetId()));
+            return vo;
+        }).collect(Collectors.toList());
+    }
+
+    private List<KtsCollectionsItemVo> convertToQuestionVo(List<KtsCollections> result) {
+        List<Integer> ids = result.stream().map(KtsCollections::getTargetId).collect(Collectors.toList());
+        List<AppQuestionListVO> questions = ResultUtil.feignResult(questionFeign::selectListByIds, ids, "批量查询问题信息");
+        if (CollectionUtils.isEmpty(questions)) {
+            questions = Collections.emptyList();
+        }
+        Map<Integer, AppQuestionListVO> questionMap = questions.stream().collect(Collectors.toMap(AppQuestionListVO::getId, s -> s));
+       return result.stream().map(s -> {
+            KtsCollectionsItemVo vo = new KtsCollectionsItemVo();
+            vo.setId(s.getTargetId());
+            vo.setTargetType(s.getTargetType());
+            vo.setQuestion(questionMap.get(s.getTargetId()));
+            return vo;
+        }).collect(Collectors.toList());
     }
 
     private KtsCollectionsVo convertToVo(KtsCollections ktsCollections) {
