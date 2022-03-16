@@ -34,13 +34,13 @@ public enum KksGenderEnum {
     }
     public static KksGenderEnum getById(Integer code){
         if (Objects.isNull(code)) {
-            return null;
+            return UNKNOWN;
         }
         for (KksGenderEnum gender : values()) {
             if (gender.getCode().equals(code)) {
                 return gender;
             }
         }
-        return null;
+        return UNKNOWN;
     }
 }

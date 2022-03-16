@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.base;
 
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -24,5 +25,12 @@ public class BaseController {
         return null != request ? request.getHeader(key) : null;
     }
 
+    protected Integer getHeaderForUserDataUUId() {
+        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        String header = request.getHeader(USRE_DATA_UUID);
+        int uuid = NumberUtils.toInt(header);
+        return uuid;
+
+    }
 
 }
