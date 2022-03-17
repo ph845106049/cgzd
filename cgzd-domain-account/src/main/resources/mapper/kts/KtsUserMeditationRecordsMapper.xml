@@ -142,7 +142,7 @@
     </select>
 
     <select id="sumListenTime" resultType="java.lang.Integer">
-        select sum(listen_time) from kts_user_meditation_records where uuid = #{userId} and target_type = #{targetType}
+        select sum(listen_time) from kts_user_meditation_records where uuid = #{uuid} and target_type = #{targetType}
     </select>
 
 </mapper>

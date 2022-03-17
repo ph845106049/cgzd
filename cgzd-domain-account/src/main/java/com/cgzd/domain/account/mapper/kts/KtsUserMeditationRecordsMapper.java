@@ -59,5 +59,5 @@ public interface KtsUserMeditationRecordsMapper {
 
     int deleteById(Integer id);
 
-    Integer sumListenTime(@Param("uuid") Integer uuid, @Param("code") String code);
+    Integer sumListenTime(@Param("uuid") Integer uuid, @Param("targetType") String targetType);
 }

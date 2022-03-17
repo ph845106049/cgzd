@@ -125,13 +125,14 @@ public class KtsUserMeditationRecordsServiceImpl implements KtsUserMeditationRec
         Integer count = ktsUserMeditationRecordsMapper.count(uuid, TargetTypeEnum.MEDITATION.getCode());
         // 统计用户播放总时长
         Integer sum = ktsUserMeditationRecordsMapper.sumListenTime(uuid, TargetTypeEnum.MEDITATION.getCode());
+        sum = sum == null ? 0 : sum;
         // 查询用户信息
         KtsUserData user = userDataService.getUserDataByUuid(uuid);
         if (user == null) {
             throw new CgzdBaseException(CodeCons.ERROR_CODE,"用户不存在");
         }
         KtsUserMeditationRecordsSumVo vo = new KtsUserMeditationRecordsSumVo();
-        String avatar = StringUtils.isEmpty(user.getAvatar()) ? defaultAvatar : vo.getAvatar();
+        String avatar = StringUtils.isEmpty(user.getAvatar()) ? defaultAvatar : user.getAvatar();
         vo.setUuid(uuid).setRealName(user.getRealname()).setAvatar(avatar).setNum(count).setLongTime(sum);
         return vo;
     }
