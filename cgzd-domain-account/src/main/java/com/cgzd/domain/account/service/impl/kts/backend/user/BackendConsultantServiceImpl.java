@@ -25,6 +25,7 @@ import com.cgzd.domain.account.component.RedisComponent;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsDictionaryComponent;
 import com.cgzd.domain.account.component.kts.KtsOrgComponent;
+import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsHasDicts;
 import com.cgzd.domain.account.entity.kts.KtsUserCards;
@@ -103,6 +104,8 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     private KtsOrgComponent ktsOrgComponent;
     @Resource
     private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
+    @Resource
+    private KtsRegionComponent ktsRegionComponent;
     private LinkedHashMap<String, Function<ImportErrorRecord<ConsultantExcelImportParam>,String>> downloadExcelFieldLinkedMapping = new LinkedHashMap<>();
     private List<String> downloadExcelTitleNameList = new ArrayList<>();
     @Data
@@ -562,11 +565,10 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
             return;
         }
         String regionTreeName = StringUtils.join(regionCodes, ",");
-        Integer firstCode = regionCodes.get(0);
-        ktsUserData.setRegionCode(firstCode);
+        Integer lastCode = regionCodes.get(regionCodes.size()-1);
+        ktsUserData.setRegionCode(lastCode);
         ktsUserData.setRegionTreePath(regionTreeName);
-        //todo: 依赖字典服务 根据code获得信息即可，取数据的tree_name字段
-        ktsUserData.setRegionTreeName("北京市|市辖区|东城区");
+        ktsRegionComponent.fillRegionName(lastCode,ktsUserData);
     }
     private KtsUsers getUserById(Integer userId) {
         KtsUsers ktsUsers = ktsUserService.getUserById(userId);
