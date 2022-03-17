@@ -10,11 +10,15 @@ import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.mapper.kts.KtsH5UserMapper;
 import com.cgzd.domain.account.service.kts.h5.user.KtsH5UserService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * @author dlkang
@@ -91,7 +95,14 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
 
         return userDetailCard;
     }
-
+    private void setter(Supplier<? extends Collection> getter, Consumer<String> setter){
+        String defValue = "[]";
+        Collection collection = getter.get();
+        setter.accept(defValue);
+        if (CollectionUtils.isNotEmpty(collection)) {
+            setter.accept(JSONUtil.toJsonStr(collection));
+        }
+    }
     /**
      * 对象转换,前端需要对象
      *

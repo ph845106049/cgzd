@@ -102,6 +102,7 @@
     <update id="userDataEdit" parameterType="com.cgzd.common.account.dto.kts.h5.UserDataEditReq">
         update kts_user_data
         <set>
+            uuid=#{uuid},
             <if test="realname!=null"> realname=#{realname},</if>
             <if test="sex!=null">sex=#{sex},</if>
             <if test="age!=null">age=#{age},</if>
