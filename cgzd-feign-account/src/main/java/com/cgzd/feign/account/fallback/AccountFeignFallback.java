@@ -120,6 +120,14 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             }
 
             @Override
+            public BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto dto) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(AppUserInfoDto dto) {
+                 return null;
+            }
             public BaseResponse<Map<String, Integer>> getCountByUserId(Long userId) {
                 return null;
             }

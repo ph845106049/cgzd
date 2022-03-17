@@ -2,6 +2,7 @@ package com.cgzd.domain.account.mapper.primary;
 
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
+import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.common.account.vo.SysUserDictVo;
 import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.domain.account.entity.SysUserInfo;
