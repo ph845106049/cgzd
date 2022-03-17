@@ -710,7 +710,7 @@ public class AccountServiceImpl implements AccountService {
         AppUserInfo appUserInfo = new AppUserInfo();
         BeanUtils.copyProperties(appUserInfoDto,appUserInfo);
         appUserInfo.setUserId(appUserInfoVo.getUserId());
-        appUserInfoMapper.updateAppUserInfo(appUserInfo);
+        appUserInfoMapper.updateAppUserInfoByUserId(appUserInfo);
         return BaseResponse.success(appUserInfoVo);
     }
 

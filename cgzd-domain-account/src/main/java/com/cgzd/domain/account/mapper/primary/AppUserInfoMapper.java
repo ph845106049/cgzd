@@ -136,4 +136,5 @@ public interface AppUserInfoMapper {
 	 */
 	AppUserInfo findByUnionId(@Param("unionId") String unionId);
 
+	int updateAppUserInfoByUserId(AppUserInfo appUserInfo);
 }
