@@ -554,14 +554,8 @@
         <include refid="Base_Column_List"/>
         from app_user_info
         where is_del = 0
-        <if test="openId != null">
-            and open_id = #{openId}
-        </if>
-        <if test="scanOpenId != null">
-            and scan_open_id = #{scanOpenId}
-        </if>
-        <if test="tencentOpenId != null">
-            and tencent_open_id = #{tencentOpenId}
+        <if test="unionId != null">
+            and union_id = #{unionId}
         </if>
     </select>
 

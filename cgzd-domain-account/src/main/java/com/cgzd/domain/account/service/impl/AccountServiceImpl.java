@@ -41,6 +41,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -706,6 +707,10 @@ public class AccountServiceImpl implements AccountService {
             log.info("用户信息不存在 {}", JSONObject.toJSONString(appUserInfoDto));
             return BaseResponse.error(10001, "用户信息不存在");
         }
+        AppUserInfo appUserInfo = new AppUserInfo();
+        BeanUtils.copyProperties(appUserInfoDto,appUserInfo);
+        appUserInfo.setUserId(appUserInfoVo.getUserId());
+        appUserInfoMapper.updateAppUserInfo(appUserInfo);
         return BaseResponse.success(appUserInfoVo);
     }
 
