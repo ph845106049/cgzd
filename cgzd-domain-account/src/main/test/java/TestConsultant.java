@@ -56,7 +56,6 @@ public class TestConsultant {
         consultantAddParam.setRealName("001");
         consultantAddParam.setGender(1);
         consultantAddParam.setPhone("123121");
-        consultantAddParam.setIdCard("1789765");
         consultantAddParam.setBirthday(new Date());
         consultantAddParam.setRegionCodes(Lists.newArrayList(110000,110100,110105));
         consultantAddParam.setAvatar("");

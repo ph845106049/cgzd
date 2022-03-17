@@ -25,9 +25,7 @@ public class ConsultantBaseParam {
     //手机号
     @NotNull(message = "手机号不能为空")
     private String phone;
-    //身份证号
-    @NotNull(message = "身份证号不能为空")
-    private  String idCard;
+
     //生日
     @JsonFormat(pattern="yyyy-MM-dd",timezone = "GMT+8")
     private Date birthday;
