@@ -7,7 +7,7 @@ import com.cgzd.common.account.vo.CollectionCommonVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.AppCourseCollectionsService;
-import com.cgzd.knowledge.vo.SysQuestionBankVo;
+import com.cgzd.examination.pojo.vo.system.SysQuestionBankVo;
 import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
