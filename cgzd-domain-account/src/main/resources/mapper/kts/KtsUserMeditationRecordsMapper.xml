@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.cgzd.domain.account.mapper.kts.KtsUserMeditationRecordsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="baseResultMap" type="com.cgzd.domain.account.entity.kts.KtsUserMeditationRecords">
+        <id column="id" property="id"/>
+        <result column="uuid" property="uuid"/>
+        <result column="target_type" property="targetType"/>
+        <result column="target_id" property="targetId"/>
+        <result column="listen_time" property="listenTime"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="base_column_list">
+        `id`,
+    `uuid`,
+    `target_type`,
+    `target_id`,
+    `listen_time`,
+    `created_at`,
+    `updated_at`
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO kts_user_meditation_records (`id`,
+                                                 `uuid`,
+                                                 `target_type`,
+                                                 `target_id`,
+                                                 `listen_time`,
+                                                 `created_at`,
+                                                 `updated_at`)
+        VALUES (#{id},
+                #{uuid},
+                #{targetType},
+                #{targetId},
+                #{listenTime},
+                #{createdAt},
+                #{updatedAt})
+    </insert>
+
+    <insert id="insertSelective">
+        INSERT INTO kts_user_meditation_records
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="uuid != null">
+                `uuid`,
+            </if>
+            <if test="targetType != null">
+                `target_type`,
+            </if>
+            <if test="targetId != null">
+                `target_id`,
+            </if>
+            <if test="listenTime != null">
+                `listen_time`,
+            </if>
+            <if test="createdAt != null">
+                `created_at`,
+            </if>
+            <if test="updatedAt != null">
+                `updated_at`
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="uuid != null">
+                #{uuid},
+            </if>
+            <if test="targetType != null">
+                #{targetType},
+            </if>
+            <if test="targetId != null">
+                #{targetId},
+            </if>
+            <if test="listenTime != null">
+                #{listenTime},
+            </if>
+            <if test="createdAt != null">
+                #{createdAt},
+            </if>
+            <if test="updatedAt != null">
+                #{updatedAt}
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateById">
+        update kts_user_meditation_records
+        <set>
+            <trim suffixOverrides=",">
+                <if test="uuid != null">
+                    `uuid` = #{uuid},
+                </if>
+                <if test="targetType != null">
+                    `target_type` = #{targetType},
+                </if>
+                <if test="targetId != null">
+                    `target_id` = #{targetId},
+                </if>
+                <if test="listenTime != null">
+                    `listen_time` = #{listenTime},
+                </if>
+                <if test="createdAt != null">
+                    `created_at` = #{createdAt},
+                </if>
+                <if test="updatedAt != null">
+                    `updated_at` = #{updatedAt},
+                </if>
+            </trim>
+        </set>
+        where id = #{id}
+    </update>
+    <delete id="deleteById">
+        delete from kts_user_meditation_records where id = #{id}
+    </delete>
+
+    <select id="count" resultType="java.lang.Integer">
+        select count(id)
+        from kts_user_meditation_records
+        where uuid = #{uuid} and target_type = #{targetType}
+    </select>
+
+    <select id="selectById" resultMap="baseResultMap">
+        select
+        <include refid="base_column_list"/>
+        from kts_user_meditation_records
+        where id = #{id}
+    </select>
+
+    <select id="selectList" resultMap="baseResultMap">
+        select * from kts_user_meditation_records
+        where true
+        <if test="uuid != null">
+            and uuid = #{uuid}
+        </if>
+    </select>
+
+    <select id="selectByUserIdAndTargetId"
+            resultType="com.cgzd.domain.account.entity.kts.KtsUserMeditationRecords">
+        select * from kts_user_meditation_records where uuid = #{userId} and target_type = #{targetType} and target_id = #{targetId}
+    </select>
+
+    <select id="sumListenTime" resultType="java.lang.Integer">
+        select sum(listen_time) from kts_user_meditation_records where uuid = #{userId} and target_type = #{targetType}
+    </select>
+
+</mapper>
