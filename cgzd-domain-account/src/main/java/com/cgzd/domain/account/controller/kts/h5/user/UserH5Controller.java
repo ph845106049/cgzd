@@ -58,6 +58,9 @@ public class UserH5Controller extends BaseController {
      */
     @PostMapping("/edit")
     public BaseResponse userEdit(@RequestBody UserDataEditReq userDataEditReq) {
+         final String methodName = "H5-修改用户信息";
+        String header = getHeader(BaseController.USRE_DATA_UUID);
+           log.info("[{}] [请求参数] [headerUserDataUUID:{}] [userDataEditReq]", methodName,header,JSONUtil.toJsonStr(userDataEditReq));
         log.info("UserH5Controller-userEdit,prams[userDataEditReq:{}]", JSONUtil.toJsonStr(userDataEditReq));
 
         userDataEditReq.setUuid(getHeader(BaseController.USRE_DATA_UUID));
