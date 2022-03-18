@@ -200,8 +200,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         //todo: 依赖组织架构 通过学校id获得对应的教育局id(pid)
         ktsUserEdu.setBureauId(27);
         ktsUserEdu.setSchoolId(schoolDto.getSchools());
-        ktsUserEdu.setGradeId(schoolDto.getGrades());
-        ktsUserEdu.setClassId(schoolDto.getClasses());
+        ktsUserEdu.setGradeId(schoolDto.getGrades() == null ? 0 : schoolDto.getGrades());
+        ktsUserEdu.setClassId(schoolDto.getClasses() == null ? 0 : schoolDto.getClasses());
         EntityUtil.setEntityCreateUpdateDate(ktsUserEdu);
         int i = ktsUserEduMapper.insertSelective(ktsUserEdu);
     }
@@ -494,8 +494,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         Integer uuid = studentUpdateParam.getUuid();
         SchoolDto officeGradeClass = studentUpdateParam.getOfficeGradeClass();
         Integer schools = officeGradeClass.getSchools();
-        Integer grades = officeGradeClass.getGrades();
-        Integer classes = officeGradeClass.getClasses();
+        Integer grades = officeGradeClass.getGrades() == null ? 0 : officeGradeClass.getGrades();
+        Integer classes = officeGradeClass.getClasses() == null ? 0 : officeGradeClass.getClasses();
 
         Example example = new Example(KtsUserEdu.class);
         Example.Criteria criteria = example.createCriteria();
