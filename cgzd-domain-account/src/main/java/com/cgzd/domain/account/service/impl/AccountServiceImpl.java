@@ -611,7 +611,12 @@ public class AccountServiceImpl implements AccountService {
             log.info("用户信息不存在 {}", JSONObject.toJSONString(appUserInfoDto));
             return BaseResponse.error(10001, "用户信息不存在");
         }
+        AppUserInfo appUserInfo = new AppUserInfo();
+        BeanUtils.copyProperties(appUserInfoDto,appUserInfo);
+        appUserInfo.setUserId(appUserInfoVo.getUserId());
+        appUserInfoMapper.updateAppUserInfoByUserId(appUserInfo);
         return BaseResponse.success(appUserInfoVo);
+
     }
 
     @Override
