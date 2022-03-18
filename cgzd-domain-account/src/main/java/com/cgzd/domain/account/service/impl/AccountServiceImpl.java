@@ -628,7 +628,6 @@ public class AccountServiceImpl implements AccountService {
         KtsUserData ktsUserData = new KtsUserData();
         ktsUserData.setUserId(userId);
         ktsUserData.setSource(source);
-        ktsUserData.setState(true);
         List<KtsUserData> userSourceList = ktsUserDataMapper.select(ktsUserData);
 
         return CollectionUtils.isEmpty(userSourceList);
