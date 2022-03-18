@@ -67,6 +67,6 @@ public class KtsUserDownloadsItemVo {
      * 是否删除
      */
     @JsonProperty("is_del")
-    private Boolean isDel = false;
+    private Boolean isDel = true;
 
 }

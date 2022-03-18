@@ -74,7 +74,7 @@ public class KtsUserDownloadsServiceImpl implements KtsUserDownloadsService {
             // 设置小图标地址
             vo.setMimeTypeImg(commonMediaService.getMimeTypeImg(s.getMediaType()));
             // 如果附件存在，则设置未删除
-            Optional.ofNullable(mediaMap.get(s.getMediaId().longValue())).ifPresent(m -> vo.setIsDel(Boolean.TRUE));
+            Optional.ofNullable(mediaMap.get(s.getMediaId().longValue())).ifPresent(m -> vo.setIsDel(Boolean.FALSE));
             return vo;
         }).collect(Collectors.toList());
 
