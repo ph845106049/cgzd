@@ -640,8 +640,8 @@ public class AccountServiceImpl implements AccountService {
         appUserInfo = new AppUserInfo();
         BeanUtils.copyProperties(dto,appUserInfo);
         appUserInfo.setUserId(uniqueService.getSnowKey());
-        appUserInfo.setUsername(dto.getOpenId());
-        appUserInfo.setPassword(dto.getOpenId());
+        appUserInfo.setUsername(dto.getUnionId());
+        appUserInfo.setPassword(dto.getUnionId());
         appUserInfo.setOpenId(dto.getOpenId());
         appUserInfo.setScanOpenId(dto.getScanOpenId());
         appUserInfo.setPhoneNumber(dto.getPhoneNumber());
