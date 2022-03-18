@@ -7,13 +7,11 @@ import com.cgzd.common.account.enums.kts.TargetTypeEnum;
 import com.cgzd.common.account.vo.kts.user.KtsCollectionsFeignItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsCollectionsItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsCollectionsVo;
-import com.cgzd.common.account.vo.kts.user.KtsUserDownloadsFeignItemVo;
 import com.cgzd.common.assess.pojo.vo.question.AppQuestionListVO;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.ResultUtil;
 import com.cgzd.domain.account.entity.kts.KtsCollections;
-import com.cgzd.domain.account.entity.kts.KtsUserDownloads;
 import com.cgzd.domain.account.mapper.kts.KtsCollectionsMapper;
 import com.cgzd.domain.account.service.kts.KtsCollectionsService;
 import com.cgzd.domain.account.service.kts.KtsCommonMqService;
@@ -21,7 +19,6 @@ import com.cgzd.feign.assess.feign.QuestionFeign;
 import com.cgzd.knowledge.KtsArticlesFeign;
 import com.cgzd.knowledge.KtsMeditationFeign;
 import com.cgzd.knowledge.vo.kts.KtsArticlesH5FeignVo;
-import com.cgzd.knowledge.vo.kts.KtsArticlesH5Vo;
 import com.cgzd.knowledge.vo.kts.KtsMeditationH5FeignVo;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
@@ -226,6 +223,7 @@ public class KtsCollectionsServiceImpl implements KtsCollectionsService {
         LocalDateTime now = LocalDateTime.now();
         ktsCollections.setCreatedAt(now);
         ktsCollections.setUpdatedAt(now);
+        ktsCollections.setOtherId(dto.getSourceId());
         return ktsCollections;
     }
 }

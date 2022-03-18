@@ -30,10 +30,10 @@ public class KtsCollectionsSearchDto {
     private String targetType;
 
     @NotNull(message = "当前页不能为空")
-    private int pageNum;
+    private Integer pageNum;
 
     @NotNull(message = "每页条数不能为空")
-    private int pageSize;
+    private Integer pageSize;
 
     /**
      * 排序（后台赋值）
