@@ -95,6 +95,9 @@ public class AppUserInfoDto implements Serializable {
     private Boolean isDel;
 
     private String wechatCode;
+
+    // 微信登录类型：1:微信登录；2:扫码登录；3:公众号登录
+    private String wechatType;
     // 备注
     private String remark;
 
