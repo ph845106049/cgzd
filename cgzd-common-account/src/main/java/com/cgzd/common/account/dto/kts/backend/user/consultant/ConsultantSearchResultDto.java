@@ -2,8 +2,10 @@ package com.cgzd.common.account.dto.kts.backend.user.consultant;
 
 import com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -19,4 +21,7 @@ public class ConsultantSearchResultDto extends PersonalSearchBaseResultDto {
     private String orgName;
     //擅长领域
     List<String> skillNames;
+    //生日
+    @JsonFormat(pattern="yyyy-MM-dd",timezone = "GMT+8")
+    private Date birthday;
 }

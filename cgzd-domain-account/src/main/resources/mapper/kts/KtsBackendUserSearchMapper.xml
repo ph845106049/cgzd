@@ -29,6 +29,7 @@
     <resultMap id="ConsultantSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
         <result column="loginName" property="loginName"/>
         <result property="gender" column="gender"/>
+        <result property="birthday" column="birthday">
     </resultMap>
 
     <resultMap id="PsyteacherSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
@@ -44,7 +45,8 @@
         kts_user_data.`status` as "status",
         kts_user_data.created_at as "createTime",
         kts_user_data.source as "source",
-        kts_user_data.sex as "gender"
+        kts_user_data.sex as "gender",
+        kts_user_data.birthday as "birthday"
     </sql>
 
     <sql id="users_search_column">
