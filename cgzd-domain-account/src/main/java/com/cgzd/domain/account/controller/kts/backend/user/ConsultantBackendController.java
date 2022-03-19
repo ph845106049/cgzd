@@ -1,5 +1,8 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
+import cn.hutool.json.JSONUtil;
+import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
@@ -10,6 +13,8 @@ import com.cgzd.common.account.util.kts.ConsultantUtil;
 import com.cgzd.common.account.vo.kts.userdata.ConsultantDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.base.BaseController;
+import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendConsultantService;
@@ -26,7 +31,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
+import static  com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent.DataBorderEnum;
 import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
@@ -46,13 +51,16 @@ import java.util.List;
 @Slf4j
 @Validated
 @RequestMapping( "/account/kts/backend/user/consultant")
-public class ConsultantBackendController {
+public class ConsultantBackendController  extends BackendBaseController {
     @Resource
     private BackendConsultantService backendConsultantService;
     @Resource
     private KtsUserDataService userDataService;
     @Resource
     private ImportTemplateProperties importTemplateProperties;
+    @Resource
+    private KtsBackendDataBorderForRoleComponent pathForRoleComponent;
+
     //添加
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Validated ConsultantAddParam consultantAddParam) {
@@ -70,8 +78,20 @@ public class ConsultantBackendController {
     //搜索
     @PostMapping("/search")
     public  BaseResponse<PageResult<ConsultantSearchResultDto>> query(@RequestBody @Valid ConsultantSearchParam consultantsearchparam) {
-        BaseResponse<PageResult<ConsultantSearchResultDto>> searchResult = backendConsultantService.query(consultantsearchparam);
+         final String methodName = "咨询师列表查询";
 
+        LoginInfoDto loginInfo = getLoginInfo();
+        Integer userId = loginInfo.getUserId();
+        DataBorderEnum dataBorderEnum = pathForRoleComponent.getDataBorderByUserId(userId);
+        if (DataBorderEnum.NONE.equals(dataBorderEnum)) {
+            String warnMsg="没有学生列表查询权限";
+               log.warn("[{}] [结束] [{}] [loginInfo:{}]", methodName,warnMsg, JSONUtil.toJsonStr(loginInfo));
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
+        if (DataBorderEnum.PATH_TREE.equals(dataBorderEnum)) {
+
+        }
+        BaseResponse<PageResult<ConsultantSearchResultDto>> searchResult = backendConsultantService.query(consultantsearchparam);
         BaseResponse<PageResult<ConsultantSearchResultDto>> baseResponse = new BaseResponse();
         baseResponse.setCode(searchResult.getCode());
         baseResponse.setFriendlyMsg(searchResult.getFriendlyMsg());

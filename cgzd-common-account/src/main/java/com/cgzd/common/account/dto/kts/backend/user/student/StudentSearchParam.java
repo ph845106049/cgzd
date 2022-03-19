@@ -17,4 +17,5 @@ import java.util.StringJoiner;
  */
 @Data
 public class StudentSearchParam extends SearchBaseParam {
+    private String officeTreePath;
 }

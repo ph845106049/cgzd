@@ -31,7 +31,7 @@ public class UserH5Controller extends BaseController {
     @GetMapping("/detail")
     public BaseResponse<UserDetailCard> userDetail() {
 
-        String uuid = getHeader(BaseController.USRE_DATA_UUID);
+        String uuid = getHeader(BaseController.USER_DATA_UUID);
         String source = getHeader(BaseController.USER_SOURCE);
 
         log.info("UserH5Controller-userDetail,prams[uuid:{},source:{}]", uuid, source);
@@ -59,11 +59,11 @@ public class UserH5Controller extends BaseController {
     @PostMapping("/edit")
     public BaseResponse userEdit(@RequestBody UserDataEditReq userDataEditReq) {
          final String methodName = "H5-修改用户信息";
-        String header = getHeader(BaseController.USRE_DATA_UUID);
+        String header = getHeader(BaseController.USER_DATA_UUID);
            log.info("[{}] [请求参数] [headerUserDataUUID:{}] [userDataEditReq]", methodName,header,JSONUtil.toJsonStr(userDataEditReq));
         log.info("UserH5Controller-userEdit,prams[userDataEditReq:{}]", JSONUtil.toJsonStr(userDataEditReq));
 
-        userDataEditReq.setUuid(getHeader(BaseController.USRE_DATA_UUID));
+        userDataEditReq.setUuid(getHeader(BaseController.USER_DATA_UUID));
         ktsH5UserService.userEdit(userDataEditReq);
 
         return BaseResponse.success();
@@ -77,7 +77,7 @@ public class UserH5Controller extends BaseController {
     @GetMapping("/emergencyContact")
     public BaseResponse<UserEmergencyContact> queryEmergencyContact(){
 
-        String uuid = getHeader(BaseController.USRE_DATA_UUID);
+        String uuid = getHeader(BaseController.USER_DATA_UUID);
         log.info("UserH5Controller-userDetail,prams[uuid:{},source:{}]", uuid);
 
         return BaseResponse.success(ktsH5UserService.queryEmergencyContact(uuid));

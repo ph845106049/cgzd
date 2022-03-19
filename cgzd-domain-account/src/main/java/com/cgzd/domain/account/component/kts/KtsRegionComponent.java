@@ -36,27 +36,27 @@ public class KtsRegionComponent {
         void setRegionTreeName(String regionTreeName);
     }
 
-    private   List<KtsRegionsItemVo> getByCodes(Collection<Integer> codes){
-         final String methodName = "根据id批量获得区域信息";
+    private List<KtsRegionsItemVo> getByCodes(Collection<Integer> codes) {
+        final String methodName = "根据id批量获得区域信息";
         if (CollectionUtils.isEmpty(codes)) {
             return new ArrayList<>();
         }
         int codesSize = Optional.ofNullable(codes).orElse(new ArrayList<>()).size();
         Set<Integer> codeSet = codes.stream().filter(Objects::nonNull).collect(Collectors.toSet());
         if (CollectionUtils.isEmpty(codeSet)) {
-               log.warn("[{}] [结束] [请求参数集合中没有有效信息] [codes:{}]", methodName,JSONUtil.toJsonStr(codes));
+            log.warn("[{}] [结束] [请求参数集合中没有有效信息] [codes:{}]", methodName, JSONUtil.toJsonStr(codes));
             return new ArrayList<>();
         }
         int requestCodeSize = codeSet.size();
         try {
-            BaseResponse<List<KtsRegionsItemVo>> baseResponse= ktsRegionsFeign.getByCodes(Lists.newArrayList(codeSet));
+            BaseResponse<List<KtsRegionsItemVo>> baseResponse = ktsRegionsFeign.getByCodes(Lists.newArrayList(codeSet));
             List<KtsRegionsItemVo> responseData = baseResponse.getData();
             int size = Optional.ofNullable(responseData).orElse(new ArrayList<>()).size();
-            log.info("[{}] [完成] [返回数量:{}] [原请求参数数量:{}] [实际请求参数数量:{}] [原请求参数:{}] [实际请求参数:{}]", methodName,size,codesSize,requestCodeSize,
-                    JSONUtil.toJsonStr(codes),JSONUtil.toJsonStr(codeSet));
+            log.info("[{}] [完成] [返回数量:{}] [原请求参数数量:{}] [实际请求参数数量:{}] [原请求参数:{}] [实际请求参数:{}]", methodName, size, codesSize, requestCodeSize,
+                    JSONUtil.toJsonStr(codes), JSONUtil.toJsonStr(codeSet));
             return responseData;
         } catch (Exception e) {
-            String errorMsg = format("[%s] [异常] [codes:%s]", methodName,JSONUtil.toJsonStr(codes));
+            String errorMsg = format("[%s] [异常] [codes:%s]", methodName, JSONUtil.toJsonStr(codes));
             log.error(errorMsg, e);
         }
         return new ArrayList<>();

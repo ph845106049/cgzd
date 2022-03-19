@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.config.datesource;
 
+import com.alibaba.druid.pool.DruidDataSource;
 import com.alibaba.druid.spring.boot.autoconfigure.DruidDataSourceBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.mapping.DatabaseIdProvider;
@@ -8,6 +9,9 @@ import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.SqlSessionTemplate;
+import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.config.BeanPostProcessor;
+import org.springframework.core.env.Environment;
 import tk.mybatis.spring.annotation.MapperScan;
 import org.mybatis.spring.boot.autoconfigure.ConfigurationCustomizer;
 import org.mybatis.spring.boot.autoconfigure.MybatisAutoConfiguration;
@@ -24,6 +28,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
+import javax.annotation.Resource;
 import javax.sql.DataSource;
 import java.util.List;
 
@@ -36,7 +41,7 @@ import java.util.List;
 @Slf4j
 //下面的sqlSessionTemplateRef 值需要和生成的SqlSessionTemplate bean name相同，如果没有指定name,那么就是方法名
 @MapperScan(basePackages = {"com.cgzd.domain.account.mapper.kts"}, sqlSessionTemplateRef = "sqlSessionTemplateKts")
-public class DataSourceKtsConfig {
+public class DataSourceKtsConfig  implements BeanPostProcessor {
 
     private final MybatisProperties properties;
 
@@ -47,7 +52,9 @@ public class DataSourceKtsConfig {
     private final DatabaseIdProvider databaseIdProvider;
 
     private final List<ConfigurationCustomizer> configurationCustomizers;
-
+    private final String dataSourceKtsBeanName = "dataSourceKts";
+    @Resource
+    private Environment environment;
     public DataSourceKtsConfig(MybatisProperties properties,
                                ObjectProvider<Interceptor[]> interceptorsProvider,
                                ResourceLoader resourceLoader,
@@ -60,17 +67,31 @@ public class DataSourceKtsConfig {
         this.configurationCustomizers = configurationCustomizersProvider.getIfAvailable();
     }
 
-    @Bean(name = "dataSourceKts")
+    @Bean(name = dataSourceKtsBeanName)
     @ConfigurationProperties(prefix = "spring.datasource.druid.kts")
     public DataSource dataSourceKts() {
-        return DruidDataSourceBuilder.create().build();
+        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
+        return dataSource;
+    }
+
+    @Override
+    public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
+        //兼容通过vpn连接，采取端口转发机制访问数据库场景
+        String local = environment.getProperty("local","");
+        if ("local".equals(local) && dataSourceKtsBeanName.equals(beanName)) {
+            String port = environment.getProperty("forwardPort");
+            DruidDataSource dataSource=(DruidDataSource)bean;
+            String tmpUrl = "jdbc:mysql://127.0.0.1:#port#/cgzd_eduxly_dev?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=GMT%2B8&allowMultiQueries=true";
+            dataSource.setUrl(tmpUrl.replace("#port#",port));
+        }
+        return bean;
     }
 
     /**
      * 配置主sqlSessionFactory，同{@link MybatisAutoConfiguration#sqlSessionFactory}
      */
     @Bean
-    public SqlSessionFactory sqlSessionFactoryKts(@Qualifier("dataSourceKts") DataSource dataSource) throws Exception {
+    public SqlSessionFactory sqlSessionFactoryKts(@Qualifier(dataSourceKtsBeanName) DataSource dataSource) throws Exception {
         SqlSessionFactoryBean factory = new SqlSessionFactoryBean();
         factory.setDataSource(dataSource);
         factory.setVfs(SpringBootVFS.class);

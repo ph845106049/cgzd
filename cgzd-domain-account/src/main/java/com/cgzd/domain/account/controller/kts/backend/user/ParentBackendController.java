@@ -7,6 +7,7 @@ import com.cgzd.common.account.dto.kts.backend.user.parent.ParentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.vo.kts.userdata.ParentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.base.BaseController;
 import com.cgzd.domain.account.service.kts.backend.user.BackendParentService;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +32,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/account/kts/backend/user/parent")
-public class ParentBackendController {
+public class ParentBackendController  extends BaseController {
     @Resource
     private BackendParentService backendParentService;
 

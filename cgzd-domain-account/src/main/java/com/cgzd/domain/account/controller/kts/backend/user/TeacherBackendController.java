@@ -17,6 +17,7 @@ import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.account.vo.kts.userdata.TeacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.base.BaseController;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendTeacherService;
@@ -57,7 +58,7 @@ import java.util.List;
 @Slf4j
 @Validated
 @RequestMapping( "/account/kts/backend/user/teacher")
-public class TeacherBackendController {
+public class TeacherBackendController  extends BaseController {
     @Resource
     private BackendTeacherService backendTeacherService;
     @Resource

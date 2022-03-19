@@ -12,6 +12,9 @@ import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.base.BaseController;
+import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
+import com.cgzd.domain.account.component.kts.KtsOrgUserComponent;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
@@ -47,7 +50,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/account/kts/backend/user/student")
-public class StudentBackendController {
+public class StudentBackendController  extends BaseController {
     @Resource
     private BackendStudentService backendStudentService;
     @Resource
@@ -55,7 +58,9 @@ public class StudentBackendController {
     @Resource
     private ImportTemplateProperties importTemplateProperties;
     private final static  KtsSourceEnum STUDENT_SOURCE=KtsSourceEnum.STUDENT;
-
+    @Resource
+    private KtsOrgUserComponent ktsOrgUserComponent;
+    private KtsBackendDataBorderForRoleComponent ktsBackendDataBorderPathForRoleComponent;
     //添加
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Valid StudentAddParam studentAddParam) {
@@ -66,6 +71,8 @@ public class StudentBackendController {
     //搜索
     @PostMapping("/search")
     public  BaseResponse<PageResult<StudentSearchVo>> query(@RequestBody @Valid StudentSearchParam studentSearchParam) {
+
+
         BaseResponse<PageResult<StudentSearchResultDto>> searchResult = backendStudentService.search(studentSearchParam);
 
         BaseResponse<PageResult<StudentSearchVo>> baseResponse = new BaseResponse();

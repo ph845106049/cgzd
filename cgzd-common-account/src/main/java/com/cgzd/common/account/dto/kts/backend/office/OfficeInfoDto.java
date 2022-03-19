@@ -10,5 +10,6 @@ import lombok.Data;
 public class OfficeInfoDto {
     private Integer officeId;
     private String name ;
+    private  String treePath;
 
 }

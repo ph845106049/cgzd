@@ -17,8 +17,8 @@ public class BaseController {
     public static final String USER_ID = "userId";
     public static final String USER_SOURCE = "x-app-source";
     public static final String USER_NAME = "username";
-    public static final String USRE_DATA_UUID = "userDataUuid";
-
+    public static final String USER_DATA_UUID = "userDataUuid";
+    public static final String BACKEND_OFFICE_TRUE_PATH = "officeTreePath";
 
     protected String getHeader(String key) {
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
@@ -27,10 +27,8 @@ public class BaseController {
 
     protected Integer getHeaderForUserDataUUId() {
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
-        String header = request.getHeader(USRE_DATA_UUID);
+        String header = request.getHeader(USER_DATA_UUID);
         int uuid = NumberUtils.toInt(header);
         return uuid;
-
     }
-
 }

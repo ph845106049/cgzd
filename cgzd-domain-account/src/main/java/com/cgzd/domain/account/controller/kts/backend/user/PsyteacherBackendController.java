@@ -16,6 +16,7 @@ import com.cgzd.common.account.vo.kts.userdata.ConsultantDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.PsyteacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.base.BaseController;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.service.kts.backend.user.BackendPsyteacherService;
@@ -52,7 +53,7 @@ import java.util.List;
 @Slf4j
 @Validated
 @RequestMapping( "/account/kts/backend/user/psyteacher")
-public class PsyteacherBackendController {
+public class PsyteacherBackendController  extends BaseController {
     @Resource
     private BackendPsyteacherService backendPsyteacherService;
     @Resource
