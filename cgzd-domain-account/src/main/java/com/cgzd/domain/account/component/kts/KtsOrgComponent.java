@@ -59,7 +59,6 @@ public class KtsOrgComponent {
         FeignOrgInfo feignOrgInfo = orgList.get(0);
         String name = feignOrgInfo.getName();
         return name;
-//        return format("mockOrgName-%s",orgId);
     }
 
     private List<FeignOrgInfo> getOrgByIds(Collection<Integer> orgIds) {
