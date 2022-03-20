@@ -25,6 +25,7 @@ import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -66,6 +67,10 @@ public class StudentBackendController  extends BackendBaseController {
     //添加
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Valid StudentAddParam studentAddParam) {
+
+        if (StringUtils.isEmpty(studentAddParam.getPhone())) {
+            studentAddParam.setPhone(null);
+        }
         BaseResponse<Boolean> baseResponse = backendStudentService.add(studentAddParam);
         return baseResponse;
     }
