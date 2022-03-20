@@ -154,10 +154,15 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     @Override
     @KtsTransactional
     public BaseResponse<Boolean> add(StudentAddParam studentAddParam) {
-
+          final String methodName = "添加学生";
         //todo: 业务合法性检查，例如 手机号是否已存在
         SchoolDto officeGradeClass = studentAddParam.getOfficeGradeClass();
-
+        boolean repeatStudentNo = isRepeatStudentNo(studentAddParam);
+        if (repeatStudentNo) {
+            String warnMsg = String.format("%s,学号重复",studentAddParam.getStudentNo());
+               log.warn("[{}] [结束] [{}] [studentAddParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(studentAddParam));
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
         Integer userId = createUser(studentAddParam);
         Integer userDataId = createUserDataForStudent(studentAddParam, userId);
         // 添加学生与学校班级关系
@@ -169,6 +174,24 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         return BaseResponse.success(true);
     }
 
+    /**
+     * 判断学号是否重复
+     * @param param
+     * @return
+     */
+    private boolean isRepeatStudentNo(StudentAddParam param){
+        String studentNo = param.getStudentNo();
+        SchoolDto officeGradeClass = param.getOfficeGradeClass();
+        Integer schools = officeGradeClass.getSchools();
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("studentNo", studentNo)
+                .andEqualTo("officeId",schools);
+        ;
+        PageHelper.startPage(1, 1);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        return CollectionUtils.isNotEmpty(searchResult);
+    }
     private void delHashDepts(Integer userDataId) {
         Example example = new Example(KtsHasDepts.class);
         Example.Criteria criteria = example.createCriteria();
@@ -549,7 +572,14 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     }
 
     public BaseResponse<Boolean> checkEditDetail(StudentUpdateParam studentUpdateParam) {
+         final String methodName = "编辑学生信息验证";
         //todo: 合法性检查  手机号是否已存在
+        boolean repeatStudentNo = isRepeatStudentNo(studentUpdateParam);
+        if (repeatStudentNo) {
+            String warnMsg = String.format("%s,学号重复",studentUpdateParam.getStudentNo());
+            log.warn("[{}] [结束] [{}] [studentUpdateParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(studentUpdateParam));
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
         return BaseResponse.success(true);
     }
 

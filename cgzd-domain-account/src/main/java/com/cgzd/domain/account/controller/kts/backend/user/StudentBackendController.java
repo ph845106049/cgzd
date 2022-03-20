@@ -147,6 +147,9 @@ public class StudentBackendController  extends BackendBaseController {
     //修改
     @PutMapping("/edit/detail")
     public BaseResponse<Boolean> editDetail(@RequestBody @Valid StudentUpdateParam studentUpdateParam) {
+        if (StringUtils.isEmpty(studentUpdateParam.getPhone())) {
+            studentUpdateParam.setPhone(null);
+        }
         BaseResponse<Boolean> baseResponse = backendStudentService.editDetail(studentUpdateParam);
         return baseResponse;
     }
