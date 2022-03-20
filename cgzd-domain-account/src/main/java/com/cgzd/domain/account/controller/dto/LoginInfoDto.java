@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Collection;
+
 /**
  * @author wangnan
  * @create 2022/3/19
@@ -21,5 +23,7 @@ public class LoginInfoDto {
     private  String userName;
     private  Integer userDataUuid;
     private  String officeTreePath;
+    private Collection<Integer> orgRange;
     private KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum;
+    private boolean valid;
 }

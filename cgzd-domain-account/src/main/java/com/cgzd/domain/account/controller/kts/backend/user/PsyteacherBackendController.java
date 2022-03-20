@@ -1,5 +1,7 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
+import cn.hutool.json.JSONUtil;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
@@ -17,8 +19,10 @@ import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.PsyteacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.base.BaseController;
+import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
+import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.domain.account.service.kts.backend.user.BackendPsyteacherService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.DateUtil;
@@ -50,10 +54,9 @@ import java.util.List;
  * @description
  */
 @RestController
-@Slf4j
 @Validated
 @RequestMapping( "/account/kts/backend/user/psyteacher")
-public class PsyteacherBackendController  extends BaseController {
+public class PsyteacherBackendController  extends BackendBaseController {
     @Resource
     private BackendPsyteacherService backendPsyteacherService;
     @Resource
@@ -76,6 +79,19 @@ public class PsyteacherBackendController  extends BaseController {
     //搜索
     @PostMapping("/search")
     public  BaseResponse<PageResult<PsyteacherSearchResultDto>> query(@RequestBody @Valid PsyteacherSearchParam psyteacherSearchParam) {
+         final String methodName = "查询心理老是死列表";
+        LoginInfoDto loginInfo = getLoginInfo();
+        String officeTreePath = loginInfo.getOfficeTreePath();
+        KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
+        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.NONE.equals(dataBorderEnum)) {
+            String warnMsg="没有学生列表查询权限";
+            log.warn("[{}] [结束] [{}] [loginInfo:{}]", methodName,warnMsg, JSONUtil.toJsonStr(loginInfo));
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
+        psyteacherSearchParam.setOfficeTreePath(null);
+        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.PATH_TREE.equals(dataBorderEnum) || KtsBackendDataBorderForRoleComponent.DataBorderEnum.SELF.equals(dataBorderEnum)) {
+            psyteacherSearchParam.setOfficeTreePath(officeTreePath);
+        }
         BaseResponse<PageResult<PsyteacherSearchResultDto>> searchResult = backendPsyteacherService.query(psyteacherSearchParam);
 
         BaseResponse<PageResult<PsyteacherSearchResultDto>> baseResponse = new BaseResponse();

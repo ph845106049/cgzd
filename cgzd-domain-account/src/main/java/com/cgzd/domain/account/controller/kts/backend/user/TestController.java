@@ -19,6 +19,7 @@ public class TestController extends  BackendBaseController {
     @GetMapping("/testDataBorder")
     public BaseResponse testDataBorder(){
         LoginInfoDto loginInfo = getLoginInfo();
-        return BaseResponse.success(loginInfo);
+
+        return this.isDataAuthority(loginInfo,"tip信息");
     }
 }

@@ -1,16 +1,23 @@
 package com.cgzd.domain.account.component.kts;
 
+import com.cgzd.common.account.enums.kts.KtsOrgUserTypeEnum;
+import com.google.common.collect.Lists;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.BooleanUtils;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 根据后台登录账号的角色判断数据边界
@@ -23,7 +30,10 @@ public class KtsBackendDataBorderForRoleComponent {
 
     @Resource
     private KtsOrgUserComponent ktsOrgUserComponent;
+    @Resource
+    private KtsOrgComponent ktsOrgComponent;
     private final static Map<String, String> roleWithOrgAdminTypeMapping = new HashMap<>();
+
     static {
         roleWithOrgAdminTypeMapping.put("bureau","bureau");
         //roleWithOrgAdminTypeMapping.put("org","");
@@ -34,8 +44,9 @@ public class KtsBackendDataBorderForRoleComponent {
     @AllArgsConstructor
     public static  class DataBorderInfo{
         private DataBorderEnum dataBorderEnum;
-        private String officeTreePath;
-
+        private KtsOrgUserComponent.TreePathInfo treePathInfo;
+        private   Collection<Integer> orgIdRange;
+        private boolean valid;
     }
     @Getter
     @AllArgsConstructor
@@ -51,18 +62,42 @@ public class KtsBackendDataBorderForRoleComponent {
 
     public DataBorderEnum getDataBorderByUserId(Integer userId) {
         //todo: 依赖角色接口
-        return DataBorderEnum.PATH_TREE;
+        Collection<String> roles = new ArrayList<>();
+        return getDataBorderByUserId(userId,roles);
     }
 
     private DataBorderEnum getDataBorderByUserId(Integer userId,Collection<String> roles) {
         //todo: 依赖角色接口
-        return DataBorderEnum.PATH_TREE;
+        return DataBorderEnum.ALL;
     }
 
     public DataBorderInfo getTreePathByUserRole(Integer userId) {
         DataBorderEnum dataBorderEnum = getDataBorderByUserId(userId);
-        String officeTreePath = ktsOrgUserComponent.getOfficeTreePathByUserId(userId);
-        DataBorderInfo dataBorderInfo = new DataBorderInfo(dataBorderEnum,officeTreePath);
+        KtsOrgUserComponent.TreePathInfo treePathInfo = ktsOrgUserComponent.getOfficeTreePathByUserId(userId);
+        if (treePathInfo == null) {
+            Integer invalidOrgId=-1;
+            String invalidTreePath = "-1";
+            KtsOrgUserComponent.TreePathInfo emptyTreePathInfo = new KtsOrgUserComponent.TreePathInfo(null, invalidTreePath, invalidOrgId);
+            ArrayList<Integer> invalidOrgIdRange = Lists.newArrayList(invalidOrgId);
+            return new DataBorderInfo(dataBorderEnum, emptyTreePathInfo, invalidOrgIdRange,false);
+        }
+        String type = treePathInfo.getType();
+        String treePath = treePathInfo.getTreePath();
+        Integer orgId = treePathInfo.getOrgId();
+        Collection<Integer> orgIdList=null;
+        //教育局管理员，需要额外获得教所属育局下所有机构Id。咨询师归属这些机构
+        if (KtsOrgUserTypeEnum.BUREAU.getName().equals(type)) {
+            //获得教育局下的所有机构
+            List<KtsOrgComponent.FeignOrgInfo> orgList = ktsOrgComponent.getOrgByOfficeTreePath(treePath);
+            if (CollectionUtils.isNotEmpty(orgList)) {
+                orgIdList = orgList.stream().map(KtsOrgComponent.FeignOrgInfo::getId).collect(Collectors.toList());
+            }
+        }
+        // 机构管理员，直接赋值对应的机构id
+        else if (KtsOrgUserTypeEnum.ORG.getName().equals(type)) {
+            orgIdList = Lists.newArrayList(orgId);
+        }
+        DataBorderInfo dataBorderInfo = new DataBorderInfo(dataBorderEnum,treePathInfo,orgIdList,true);
         return dataBorderInfo;
     }
 

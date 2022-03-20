@@ -8,6 +8,9 @@ import com.cgzd.domain.account.mapper.kts.org.KtsOrgUsersMapper;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
@@ -45,12 +48,18 @@ public class KtsOrgUserComponent {
         orgUserTypeSet.add(KtsOrgUserTypeEnum.ORG.getName());
 
     }
-
+    @AllArgsConstructor(access = AccessLevel.PACKAGE)
+    @Getter
+    public  static  class  TreePathInfo{
+            private  String type;
+            private String treePath;
+            private Integer orgId;
+    }
     /**
      * @param userId
      * @return
      */
-    public String getOfficeTreePathByUserId(Integer userId) {
+    public TreePathInfo getOfficeTreePathByUserId(Integer userId) {
         Example example = new Example(KtsOrgUsers.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("userId", userId);
@@ -67,7 +76,8 @@ public class KtsOrgUserComponent {
         // 教育局、学校
         if(officeUserTypeSet.contains(type)){
             String officeTreePath = getOfficeTreePath(typeId);
-            return officeTreePath;
+            TreePathInfo treePathInfoOfOffice = new TreePathInfo(type,officeTreePath,null);
+            return treePathInfoOfOffice;
         }
         //机构
         if (orgUserTypeSet.contains(type)) {
@@ -76,7 +86,9 @@ public class KtsOrgUserComponent {
                 return null;
             }
             String officeTreePath = orgInfo.getOfficeTreePath();
-            return officeTreePath;
+            Integer orgId = orgInfo.getId();
+            TreePathInfo orgTreePathInfo = new TreePathInfo(type,officeTreePath,orgId);
+            return orgTreePathInfo;
         }
         return null;
     }

@@ -61,6 +61,16 @@ public class KtsOrgComponent {
         return name;
     }
 
+    public List<FeignOrgInfo> getOrgByOfficeTreePath(String officeTreePath) {
+        Example example = new Example(KtsOrgs.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andLike("officeTreePath", officeTreePath.concat("%"));
+        List<KtsOrgs> orgList = ktsOrgsMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(orgList)) {
+            return new ArrayList<>();
+        }
+        return orgList.stream().map(this::convertKtsOrgsVo).collect(Collectors.toList());
+    }
     private List<FeignOrgInfo> getOrgByIds(Collection<Integer> orgIds) {
         Example example = new Example(KtsOrgs.class);
         Example.Criteria criteria = example.createCriteria();
@@ -69,7 +79,7 @@ public class KtsOrgComponent {
         OrgsVo orgsVo = new OrgsVo();
         orgsVo.setIds(new ArrayList<>(orgIds));
 
-        BaseResponse<List<ktsOrgsVo>> listBaseResponse = xinLIRoleFeign.listByIds(orgsVo);
+       // BaseResponse<List<ktsOrgsVo>> listBaseResponse = xinLIRoleFeign.listByIds(orgsVo);
 //        List<ktsOrgsVo> orgList = listBaseResponse.getData();
         if (CollectionUtils.isEmpty(orgList)) {
             return new ArrayList<>();

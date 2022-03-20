@@ -79,6 +79,10 @@
             <if test="regionTreePath !=null and regionTreePath !=''">
                 and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
             </if>
+            <!-- 用来控制数据查询范围-->
+            <if test="officeTreePath!=null">
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+            </if>
             <if test="keyword !=null and keyword !=''">
                 and (  kts_user_data.realname like concat(#{keyword},'%') or
                 kts_user_data.student_no like concat(#{keyword},'%') or
@@ -303,7 +307,7 @@
                 #{source}
             </foreach>
 
-            <if test="orgId!=null">
+            <if test="(orgIdRange!=null and orgIdRange.size()>0) or orgId!=null">
                 and exists (
                 select
                 *
@@ -311,7 +315,16 @@
                 `kts_user_cards`
                 where
                 `kts_user_data`.`uuid` = `kts_user_cards`.`uuid`
-                and `org_id` = #{orgId}
+                <if test="orgId!=null">
+                    and `org_id` =#{orgId}
+                </if>
+                <if test="orgIdRange!=null and orgIdRange.size()>0">
+                <!-- 控制数据可见范围 -->
+                    and `org_id` in
+                    <foreach collection="orgIdRange" item="orgIdItem" open="(" close=")" separator=",">
+                        #{orgIdItem}
+                    </foreach>
+                </if>
                 )
             </if>
             <if test="regionTreePath !=null and regionTreePath !=''">
@@ -351,7 +364,10 @@
             <if test="realName !=null and realName !=''">
                 and   kts_user_data.realname like concat(#{realName},'%')
             </if>
-
+            <!-- 用来控制数据查询范围-->
+            <if test="officeTreePath!=null">
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+            </if>
             <if test="classes !=null">
                 and  kts_has_depts.model_type='App\\Models\\User\\UserData'
                 and  kts_has_depts.dept_id= #{classes}
@@ -378,6 +394,10 @@
             </foreach>
             <if test="schools !=null">
                 and kts_user_data.office_id=#{schools}
+            </if>
+            <!-- 用来控制数据查询范围-->
+            <if test="officeTreePath!=null">
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
             </if>
             <if test="regionTreePath !=null and regionTreePath !=''">
                 and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')

@@ -1,6 +1,8 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.json.JSONUtil;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
@@ -17,6 +19,7 @@ import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponen
 import com.cgzd.domain.account.component.kts.KtsOrgUserComponent;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
+import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.DateUtil;
@@ -47,10 +50,9 @@ import java.util.List;
  * @author wangnan
  * @create 2022/1/19
  */
-@Slf4j
 @RestController
 @RequestMapping("/account/kts/backend/user/student")
-public class StudentBackendController  extends BaseController {
+public class StudentBackendController  extends BackendBaseController {
     @Resource
     private BackendStudentService backendStudentService;
     @Resource
@@ -71,7 +73,19 @@ public class StudentBackendController  extends BaseController {
     //搜索
     @PostMapping("/search")
     public  BaseResponse<PageResult<StudentSearchVo>> query(@RequestBody @Valid StudentSearchParam studentSearchParam) {
-
+     final String methodName = "学生列表查询";
+        LoginInfoDto loginInfo = getLoginInfo();
+        String officeTreePath = loginInfo.getOfficeTreePath();
+        KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
+        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.NONE.equals(dataBorderEnum)) {
+            String warnMsg="没有学生列表查询权限";
+            log.warn("[{}] [结束] [{}] [loginInfo:{}]", methodName,warnMsg, JSONUtil.toJsonStr(loginInfo));
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
+        studentSearchParam.setOfficeTreePath(null);
+        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.PATH_TREE.equals(dataBorderEnum) || KtsBackendDataBorderForRoleComponent.DataBorderEnum.SELF.equals(dataBorderEnum)) {
+            studentSearchParam.setOfficeTreePath(officeTreePath);
+        }
 
         BaseResponse<PageResult<StudentSearchResultDto>> searchResult = backendStudentService.search(studentSearchParam);
 

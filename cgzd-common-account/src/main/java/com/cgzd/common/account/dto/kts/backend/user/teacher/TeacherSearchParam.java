@@ -10,5 +10,5 @@ import lombok.Data;
  */
 @Data
 public class TeacherSearchParam extends SearchBaseParam {
-
+    private String officeTreePath;
 }

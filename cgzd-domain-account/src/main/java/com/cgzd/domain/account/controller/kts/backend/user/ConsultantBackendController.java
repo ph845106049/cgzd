@@ -21,6 +21,7 @@ import com.cgzd.domain.account.service.kts.backend.user.BackendConsultantService
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
+import com.cgzd.domain.account.util.kts.RankPathUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -48,7 +49,6 @@ import java.util.List;
  * @description
  */
 @RestController
-@Slf4j
 @Validated
 @RequestMapping( "/account/kts/backend/user/consultant")
 public class ConsultantBackendController  extends BackendBaseController {
@@ -79,17 +79,17 @@ public class ConsultantBackendController  extends BackendBaseController {
     @PostMapping("/search")
     public  BaseResponse<PageResult<ConsultantSearchResultDto>> query(@RequestBody @Valid ConsultantSearchParam consultantsearchparam) {
          final String methodName = "咨询师列表查询";
-
         LoginInfoDto loginInfo = getLoginInfo();
-        Integer userId = loginInfo.getUserId();
-        DataBorderEnum dataBorderEnum = pathForRoleComponent.getDataBorderByUserId(userId);
-        if (DataBorderEnum.NONE.equals(dataBorderEnum)) {
-            String warnMsg="没有学生列表查询权限";
-               log.warn("[{}] [结束] [{}] [loginInfo:{}]", methodName,warnMsg, JSONUtil.toJsonStr(loginInfo));
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有咨询师列表查询权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+                  log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
         }
-        if (DataBorderEnum.PATH_TREE.equals(dataBorderEnum)) {
-
+        DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
+        consultantsearchparam.setOrgIdRange(null);
+        if (DataBorderEnum.PATH_TREE.equals(dataBorderEnum) || DataBorderEnum.SELF.equals(dataBorderEnum)) {
+            Collection<Integer> orgRange = loginInfo.getOrgRange();
+            consultantsearchparam.setOrgIdRange(orgRange);
         }
         BaseResponse<PageResult<ConsultantSearchResultDto>> searchResult = backendConsultantService.query(consultantsearchparam);
         BaseResponse<PageResult<ConsultantSearchResultDto>> baseResponse = new BaseResponse();

@@ -1,20 +1,28 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
+import cn.hutool.json.JSONUtil;
+import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.component.kts.KtsOrgUserComponent;
 import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.Collection;
 
 /**
  * @author wangnan
  * @create 2022/3/19
  */
 public class BackendBaseController {
+    protected Logger log = LoggerFactory.getLogger(this.getClass());
     @Resource
     protected KtsBackendDataBorderForRoleComponent backendDataBorderForRoleComponent;
 
@@ -63,8 +71,31 @@ public class BackendBaseController {
         String officeTreePath = getOfficeTreePath();
         KtsBackendDataBorderForRoleComponent.DataBorderInfo dataBorderInfo = backendDataBorderForRoleComponent.getTreePathByUserRole(userId);
         KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = dataBorderInfo.getDataBorderEnum();
-        String treePathByUserRole = dataBorderInfo.getOfficeTreePath();
-        LoginInfoDto infoDto = new LoginInfoDto(userId, userName, userDataUuid, treePathByUserRole, dataBorderEnum);
+        KtsOrgUserComponent.TreePathInfo treePathInfo = dataBorderInfo.getTreePathInfo();
+        String treePath = treePathInfo.getTreePath();
+        Collection<Integer> orgRange=dataBorderInfo.getOrgIdRange();
+        boolean valid = dataBorderInfo.isValid();
+        LoginInfoDto infoDto = new LoginInfoDto(userId, userName, userDataUuid, treePath, orgRange,dataBorderEnum,valid);
         return infoDto;
     }
+
+    protected  BaseResponse  isDataAuthority(LoginInfoDto loginInfo,String tipMsg){
+         final String methodName = "判断用户是否有数据权限";
+        Integer userId = loginInfo.getUserId();
+        String userName = loginInfo.getUserName();
+        KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
+        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.NONE.equals(dataBorderEnum)) {
+            log.warn("[{}] [结束] [{}] [loginInfo:{}] [userId:{}] [userName:{}]", methodName,tipMsg,userId,userName);
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), tipMsg);
+        }
+
+        if (!loginInfo.isValid()) {
+            String warnMsg = "当前用户没有授权数据权限";
+            log.warn("[{}] [结束] [{}] [loginInfo:{}] [userId:{}] [userName:{}]", methodName,warnMsg,userId,userName);
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
+        log.info("[{}] [完成] [有数据权限] [loginInfo:{}] [userId:{}] [userName:{}]", methodName,userId,userName);
+        return BaseResponse.success();
+    }
+
 }

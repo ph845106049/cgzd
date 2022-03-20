@@ -29,10 +29,9 @@ import java.util.List;
  * @author wangnan
  * @create 2022/1/19
  */
-@Slf4j
 @RestController
 @RequestMapping("/account/kts/backend/user/parent")
-public class ParentBackendController  extends BaseController {
+public class ParentBackendController  extends BackendBaseController {
     @Resource
     private BackendParentService backendParentService;
 
