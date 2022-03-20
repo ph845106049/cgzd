@@ -6,6 +6,8 @@ import com.cgzd.common.account.dto.kts.UserDataBaseInfoSearchDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.component.TransactionCommitHandlerComponent;
+import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
@@ -41,6 +43,8 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     private KtsUserDataMapper ktsUserDataMapper;
     @Resource
     private KtsUserDataService self;
+    @Resource
+    private TransactionCommitHandlerComponent transactionCommitHandlerComponent;
     @Override
     public List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids) {
          final String methodName = "教育心理云-通过uuid批量获得用户基本信息";
@@ -149,6 +153,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     }
 
     @Override
+    @KtsTransactional
     public BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,Collection<String> sources) {
         if (CollectionUtils.isEmpty(uuids)) {
             return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), "批量修改教育心理云用户状态，参数uuid集合为空");
@@ -167,6 +172,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         EntityUtil.setEntityUpdateDate(update);
 
         int i = ktsUserDataMapper.updateByExampleSelective(update, example);
+
         return BaseResponse.success(true);
     }
 
