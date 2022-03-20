@@ -254,12 +254,17 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     }
 
     private void fillOfficeInfo(KtsUserData ktsUserData, StudentAddParam studentAddParam) {
-        Integer schools = studentAddParam.getOfficeGradeClass().getSchools();
+        SchoolDto officeGradeClass = studentAddParam.getOfficeGradeClass();
+        Integer schools = officeGradeClass.getSchools();
+        Integer classes = officeGradeClass.getClasses();
         ktsUserData.setOfficeId(schools);
         //todo: 依赖组织架构
-        ktsUserData.setOfficeTreePath(",27,41,");
+        List<DeptInfoDto> infoByIds = ktsDeptComponent.getDeptInfoByIds(Lists.newArrayList(classes));
+        DeptInfoDto deptInfoDto = infoByIds.get(0);
+        String officeTreePath = deptInfoDto.getOfficeTreePath();
+        ktsUserData.setOfficeTreePath(officeTreePath);
     }
-
+    
     private void fillRegionInfo(KtsUserData ktsUserData, StudentAddParam studentAddParam) {
         List<Integer> regionCodes = studentAddParam.getRegionCodes();
         if (CollectionUtils.isEmpty(regionCodes)) {

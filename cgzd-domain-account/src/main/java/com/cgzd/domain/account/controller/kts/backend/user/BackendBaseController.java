@@ -89,10 +89,12 @@ public class BackendBaseController {
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), tipMsg);
         }
 
-        if (!loginInfo.isValid()) {
-            String warnMsg = "当前用户没有授权数据权限";
-            log.warn("[{}] [结束] [{}] [loginInfo:{}] [userId:{}] [userName:{}]", methodName,warnMsg,userId,userName);
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        if (!KtsBackendDataBorderForRoleComponent.DataBorderEnum.ALL.equals(loginInfo.getDataBorderEnum())) {
+            if (!loginInfo.isValid()) {
+                String warnMsg = "当前用户没有授权数据权限";
+                log.warn("[{}] [结束] [{}] [loginInfo:{}] [userId:{}] [userName:{}]", methodName,warnMsg,userId,userName);
+                return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+            }
         }
         log.info("[{}] [完成] [有数据权限] [loginInfo:{}] [userId:{}] [userName:{}]", methodName,userId,userName);
         return BaseResponse.success();

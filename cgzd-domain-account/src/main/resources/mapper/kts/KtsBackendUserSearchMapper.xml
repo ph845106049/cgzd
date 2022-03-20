@@ -89,6 +89,12 @@
                 kts_users.phone like concat(#{keyword},'%')
                 )
             </if>
+            <if test="uuids!=null and uuids.size()>0">
+                and  `kts_user_data`.`uuid` in
+                <foreach collection="uuids" item="uuid" open="(" separator="," close=")">
+                    #{uuid}
+                </foreach>
+            </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
         </where>
     </sql>

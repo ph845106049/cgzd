@@ -15,5 +15,6 @@ public class DeptInfoDto {
     private String name ;
     private String type;
     private String nameAlias;
+    private String officeTreePath;
     private List<DeptInfoDto> childer=new ArrayList<>();
 }

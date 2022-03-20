@@ -75,13 +75,13 @@ public class StudentBackendController  extends BackendBaseController {
     public  BaseResponse<PageResult<StudentSearchVo>> query(@RequestBody @Valid StudentSearchParam studentSearchParam) {
      final String methodName = "学生列表查询";
         LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有学生列表查询权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
         String officeTreePath = loginInfo.getOfficeTreePath();
         KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
-        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.NONE.equals(dataBorderEnum)) {
-            String warnMsg="没有学生列表查询权限";
-            log.warn("[{}] [结束] [{}] [loginInfo:{}]", methodName,warnMsg, JSONUtil.toJsonStr(loginInfo));
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
-        }
         studentSearchParam.setOfficeTreePath(null);
         if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.PATH_TREE.equals(dataBorderEnum) || KtsBackendDataBorderForRoleComponent.DataBorderEnum.SELF.equals(dataBorderEnum)) {
             studentSearchParam.setOfficeTreePath(officeTreePath);
@@ -120,7 +120,7 @@ public class StudentBackendController  extends BackendBaseController {
             vo.setPhone(studentDto.getPhone());
             vo.setIdCard(studentDto.getIdCard());
             vo.setStudentNo(studentDto.getStudentNo());
-            vo.setRegionTreeName(studentDto.getGradesName());
+            vo.setRegionTreeName(studentDto.getRegionTreeName());
             vo.setSchoolsName(studentDto.getSchoolsName());
             vo.setClassesName(studentDto.getClassesName());
             vo.setGradesName(studentDto.getGradesName());

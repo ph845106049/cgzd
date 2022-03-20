@@ -141,6 +141,7 @@ public class KtsDeptComponent {
                 deptInfoDto.setId(item.getId());
                 deptInfoDto.setName(item.getName());
                 deptInfoDto.setType(item.getType());
+                deptInfoDto.setOfficeTreePath(item.getOfficeTreePath());
                 //todo:待接口完善
                 deptInfoDto.setNameAlias(item.getNameAlias());
                 infoDtos.add(deptInfoDto);
@@ -175,6 +176,7 @@ public class KtsDeptComponent {
         Map<Integer, DeptInfoDto> map = officeInfoByIds.stream().collect(Collectors.toMap(DeptInfoDto::getId, Function.identity(), (o, n) -> o));
         return map;
     }
+
     private DeptInfoDto createMockGrade(Integer gradeId,String gradeName){
         List<DeptInfoDto> classList=new ArrayList<>(10);
         DeptInfoDto mockGrader = new DeptInfoDto();
@@ -195,6 +197,7 @@ public class KtsDeptComponent {
     }
 
     public List<DeptInfoDto> getGraderWithClassBySchoolId(Integer schoolId) {
+
         DeptInfoDto mockGrade1 = createMockGrade(100, "一年级");
         DeptInfoDto mockGrade2 = createMockGrade(200, "二年级");
         return Lists.newArrayList(mockGrade1, mockGrade2);
@@ -226,7 +229,6 @@ public class KtsDeptComponent {
         if (CollectionUtils.isEmpty(ktsHasDepts)) {
             return new ArrayList<>();
         }
-
         return ktsHasDepts;
     }
 

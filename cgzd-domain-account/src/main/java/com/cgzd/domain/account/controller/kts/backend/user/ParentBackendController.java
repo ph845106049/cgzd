@@ -1,5 +1,7 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
+import cn.hutool.json.JSONUtil;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto;
@@ -8,6 +10,8 @@ import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.vo.kts.userdata.ParentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.base.BaseController;
+import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
+import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.domain.account.service.kts.backend.user.BackendParentService;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
@@ -45,7 +49,19 @@ public class ParentBackendController  extends BackendBaseController {
     //搜索
     @PostMapping("/search")
     public  BaseResponse<PageResult<ParentSearchResultDto>> query(@RequestBody @Valid ParentSearchParam parentStudentInfo) {
-
+         final String methodName = "家长列表查询";
+        LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有家长师列表查询权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName, JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
+        String officeTreePath = loginInfo.getOfficeTreePath();
+        KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
+        parentStudentInfo.setOfficeTreePath(null);
+        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.PATH_TREE.equals(dataBorderEnum) || KtsBackendDataBorderForRoleComponent.DataBorderEnum.SELF.equals(dataBorderEnum)) {
+            parentStudentInfo.setOfficeTreePath(officeTreePath);
+        }
         BaseResponse<PageResult<ParentSearchResultDto>> searchResult = backendParentService.search(parentStudentInfo);
 
         BaseResponse<PageResult<ParentSearchResultDto>> baseResponse = new BaseResponse();
