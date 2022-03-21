@@ -764,6 +764,8 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         Date birthdayDate = DateUtil.parseStrToDate(birthdayParam, DateUtil.DATE_FORMAT_YYYYMMDD);;
         String idCard = importParam.getIdCard();
         List<Integer> region =importParam.getRegion();
+        String importParamIdentity = importParam.getIdentity();
+        String identity = identityMap.get(importParamIdentity);
 //        SchoolDto schoolDto = new SchoolDto();
 //        schoolDto.setSchools(schoolsId);
 //        schoolDto.setClasses(classesId);
@@ -778,7 +780,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         addParam.setOfficeGradeClass(schoolDto);
         addParam.setAvatar("");
         addParam.setRegionCodes(region);
-
+        addParam.setIdentity(identity);
         return addParam;
     }
     private List<KtsUsers> getUsersListByPhone(Collection<String> phones) {
