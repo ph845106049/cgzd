@@ -836,7 +836,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             List<ImportErrorRecord<StudentExcelImportParam>> mergeErrorRecordList = new ArrayList<>(200);
             mergeErrorRecordList.addAll(importFieldErrorRecords);
             mergeErrorRecordList.addAll(importDataErrorRecords);
-            progressSaveErrorRecordInfo(mergeErrorRecordList, importResultData, officeId);
+            progressSaveErrorRecordInfo(mergeErrorRecordList, importResultData, userId);
         }
 
         return BaseResponse.success(importResultData);
