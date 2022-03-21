@@ -72,19 +72,31 @@ public class KtsOrgComponent {
         return orgList.stream().map(this::convertKtsOrgsVo).collect(Collectors.toList());
     }
     private List<FeignOrgInfo> getOrgByIds(Collection<Integer> orgIds) {
+         final String methodName = "根据组织id批量获得组织信息";
         Example example = new Example(KtsOrgs.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andIn("id", orgIds);
-        List<KtsOrgs> orgList = ktsOrgsMapper.selectByExample(example);
+       // List<KtsOrgs> orgList = ktsOrgsMapper.selectByExample(example);
         OrgsVo orgsVo = new OrgsVo();
         orgsVo.setIds(Lists.newArrayList(orgIds));
-
-       // BaseResponse<List<ktsOrgsVo>> listBaseResponse = xinLIRoleFeign.listByIds(orgsVo);
-//        List<ktsOrgsVo> orgList = listBaseResponse.getData();
-        if (CollectionUtils.isEmpty(orgList)) {
-            return new ArrayList<>();
+        try {
+               log.info("[{}] [请求参数] [orgsVo:{}]", methodName,JSONUtil.toJsonStr(orgsVo));
+            BaseResponse<List<ktsOrgsVo>> baseResponse  = xinLIRoleFeign.listByIds(orgsVo);
+            List<ktsOrgsVo> orgList = baseResponse.getData();
+            log.info("[{}] [返回结果] [baseResponse：{}] [orgsVo:{}]", methodName, JSONUtil.toJsonStr(baseResponse), JSONUtil.toJsonStr(orgsVo));
+            if (CollectionUtils.isEmpty(orgList)) {
+                   log.warn("[{}] [结束] [返回结果为空] [orgsVo:{}]", methodName,JSONUtil.toJsonStr(orgsVo));
+                return new ArrayList<>();
+            }
+            List<FeignOrgInfo> resultList = orgList.stream().map(this::convertKtsOrgsVo).collect(Collectors.toList());
+               log.info("[{}] [完成] [resultList:{}] [orgsVo:{}]", methodName,JSONUtil.toJsonStr(resultList),JSONUtil.toJsonStr(orgsVo));
+            return resultList;
+        } catch (Exception e) {
+            String errorMsg = format("[%s] [异常] [orgsVo:%s]", methodName,JSONUtil.toJsonStr(orgsVo));
+            log.error(errorMsg, e);
         }
-        return orgList.stream().map(this::convertKtsOrgsVo).collect(Collectors.toList());
+
+        return new ArrayList<>();
     }
 
     /**
@@ -97,8 +109,6 @@ public class KtsOrgComponent {
         if (CollectionUtils.isEmpty(orgIds)) {
             return new HashMap<>();
         }
-        OrgsVo orgsVo = new OrgsVo();
-        orgsVo.setIds(new ArrayList<>(orgIds));
         try {
             List<FeignOrgInfo> orgList = getOrgByIds(orgIds);
             if (CollectionUtils.isEmpty(orgList)) {

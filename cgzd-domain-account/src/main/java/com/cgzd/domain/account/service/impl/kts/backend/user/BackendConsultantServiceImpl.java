@@ -3,7 +3,6 @@ package com.cgzd.domain.account.service.impl.kts.backend.user;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
-import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.TrainingBackgroundDo;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantExcelImportParam;
@@ -12,8 +11,6 @@ import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchP
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantUpdateParam;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
@@ -22,10 +19,11 @@ import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.dictionary.vo.kts.KtsDictsItemVo;
 import com.cgzd.domain.account.component.RedisComponent;
-import com.cgzd.domain.account.component.kts.KtsDeptComponent;
+import com.cgzd.domain.account.component.TransactionCommitHandlerComponent;
 import com.cgzd.domain.account.component.kts.KtsDictionaryComponent;
 import com.cgzd.domain.account.component.kts.KtsOrgComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
+import com.cgzd.domain.account.component.kts.KtsRoleComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsHasDicts;
 import com.cgzd.domain.account.entity.kts.KtsUserCards;
@@ -71,6 +69,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static java.lang.String.format;
+
 /**
  * 咨询师后台管理
  * @author wangnan
@@ -105,7 +105,11 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     @Resource
     private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
     @Resource
+    private KtsRoleComponent ktsRoleComponent;
+    @Resource
     private KtsRegionComponent ktsRegionComponent;
+    @Resource
+    private TransactionCommitHandlerComponent transactionHandlerComponent;
     private LinkedHashMap<String, Function<ImportErrorRecord<ConsultantExcelImportParam>,String>> downloadExcelFieldLinkedMapping = new LinkedHashMap<>();
     private List<String> downloadExcelTitleNameList = new ArrayList<>();
     @Data
@@ -153,6 +157,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     @Override
     @KtsTransactional
     public BaseResponse<Boolean> add(ConsultantAddParam consultantAddParam) {
+         final String methodName = "添加心理咨询师";
         //todo: 业务合法性检查，例如 手机号是否已存在
         Integer userId = createUser(consultantAddParam);
         Integer userDataId = createUserDataForConsultant(consultantAddParam, userId);
@@ -160,6 +165,12 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
         saveHasDicts(consultantAddParam,userDataId);
         //创建咨询师名片
         saveUserCards(consultantAddParam,userDataId);
+        String trackInfo =methodName.concat(format("-userId:",userId));
+        //只有在事务成功提交后执行
+        transactionHandlerComponent.handle(() -> {
+            BaseResponse baseResponse = ktsRoleComponent.grantUserConsultantRole(userId);
+            log.info("[{}] [添加咨询师角色] [baseResponse:{}] [userId:{}]", methodName, JSONUtil.toJsonStr(baseResponse), userId);
+        }, trackInfo);
         return BaseResponse.success(true);
     }
 
@@ -367,17 +378,32 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
                log.warn("[{}] [结束] [baseResponse:{}] [ConsultantUpdateParam:{}]", methodName,JSONUtil.toJsonStr(baseResponse),JSONUtil.toJsonStr(consultantupdateparam));
             return baseResponse;
         }
-        updateUserData(uuid, consultantupdateparam.getRealName());
+        updateUserData(uuid, consultantupdateparam);
         saveUserCards(consultantupdateparam,uuid);
         saveHasDicts(consultantupdateparam,uuid);
         return BaseResponse.success(true);
     }
 
-    private void updateUserData(Integer uuid,String realname){
+    private void updateUserData(Integer uuid,ConsultantUpdateParam consultantAddParam ){
+         final String methodName = "更新咨询师UserData信息";
+        Integer orgId = consultantAddParam.getOrgId();
+        KtsOrgComponent.FeignOrgInfo orgInfo = ktsOrgComponent.getOrgInfoMapById(orgId);
+        if (orgInfo == null) {
+            String errorDesc = "机构信息未找到";
+            RuntimeException exception = new RuntimeException(errorDesc);
+            String errorMsg = format("[%s] [异常] [%s] [orgId:%s] [consultantAddParam:%s]", methodName, errorDesc,orgId,JSONUtil.toJsonStr(consultantAddParam));
+            log.error(errorMsg, exception);
+            throw exception;
+        }
+        String realName = consultantAddParam.getRealName();
+        String officeTreePath = orgInfo.getOfficeTreePath();
+        Integer officeId = orgInfo.getOfficeId();
         KtsUserData updateData = new KtsUserData();
         EntityUtil.setEntityUpdateDate(updateData);
         updateData.setUuid(uuid);
-        updateData.setRealname(realname);
+        updateData.setRealname(realName);
+        updateData.setOfficeId(officeId);
+        updateData.setOfficeTreePath(officeTreePath);
         int i = ktsUserDataMapper.updateByPrimaryKeySelective(updateData);
     }
 
@@ -530,25 +556,38 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     }
 
     /**
-     * 创建学生用户信息
+     * 创建咨询师信息
      *
-     * @param ConsultantAddParam
+     * @param consultantAddParam
      * @return
      */
-    private Integer createUserDataForConsultant(ConsultantAddParam ConsultantAddParam, Integer userId) {
+    private Integer createUserDataForConsultant(ConsultantAddParam consultantAddParam, Integer userId) {
+         final String methodName = "创建咨询师UserData信息";
         KtsUserData ktsUserData = new KtsUserData();
+        Integer orgId = consultantAddParam.getOrgId();
+        KtsOrgComponent.FeignOrgInfo orgInfo = ktsOrgComponent.getOrgInfoMapById(orgId);
+        if (orgInfo == null) {
+            String errorDesc = "机构信息未找到";
+            RuntimeException exception = new RuntimeException(errorDesc);
+            String errorMsg = format("[%s] [异常] [%s] [orgId:%s] [consultantAddParam:%s]", methodName, errorDesc,orgId,JSONUtil.toJsonStr(consultantAddParam));
+            log.error(errorMsg, exception);
+            throw exception;
+        }
+        String officeTreePath = orgInfo.getOfficeTreePath();
+        Integer officeId = orgInfo.getOfficeId();
+
         ktsUserData.setUserId(userId);
         ktsUserData.setSource(KtsSourceEnum.CONSULTANT.getName());
-
-        ktsUserData.setRealname(ConsultantAddParam.getRealName());
-        ktsUserData.setSex(ConsultantAddParam.getGender().byteValue());
-        ktsUserData.setBirthday(ConsultantAddParam.getBirthday());
-        ktsUserData.setAvatar(ConsultantAddParam.getAvatar());
-
+        ktsUserData.setRealname(consultantAddParam.getRealName());
+        ktsUserData.setSex(consultantAddParam.getGender().byteValue());
+        ktsUserData.setBirthday(consultantAddParam.getBirthday());
+        ktsUserData.setAvatar(consultantAddParam.getAvatar());
+        ktsUserData.setOfficeId(officeId);
+        ktsUserData.setOfficeTreePath(officeTreePath);
         ktsUserData.setState(true);
         EntityUtil.setEntityCreateUpdateDate(ktsUserData);
 // 填充
-        fillRegionInfo(ktsUserData, ConsultantAddParam);
+        fillRegionInfo(ktsUserData, consultantAddParam);
 
         int i = ktsUserDataMapper.insertSelective(ktsUserData);
         Integer uuid = ktsUserData.getUuid();
@@ -596,17 +635,17 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
             //学生姓名检查
             if (StringUtils.isEmpty(realName)) {
                 isWarn = true;
-                errorMsg.add(String.format("学生姓名不能为空"));
+                errorMsg.add(format("学生姓名不能为空"));
             }
 
             //手机号检查
             if(StringUtils.isNotBlank(phone)){
                 if ( phoneRepeatSet.contains(phone)) {
                     isWarn = true;
-                    errorMsg.add(String.format("excel中手机号重复"));
+                    errorMsg.add(format("excel中手机号重复"));
                 } else if (phone.length() != 11) {
                     isWarn = true;
-                    errorMsg.add(String.format("手机号格式不正确"));
+                    errorMsg.add(format("手机号格式不正确"));
                 } else {
                     phoneRepeatSet.add(phone);
                 }
@@ -636,7 +675,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     }
     private String saveErrorRecordInfoToRedis(List<ImportErrorRecord<ConsultantExcelImportParam>> importErrorRecords, Integer userId) {
         String recordJson = JSONUtil.toJsonStr(importErrorRecords);
-        String key = String.format("student-%s-%s-%s", System.currentTimeMillis(), UUID.randomUUID(true).toString(), userId);
+        String key = format("student-%s-%s-%s", System.currentTimeMillis(), UUID.randomUUID(true).toString(), userId);
         //后面优化到set中
         redisComponent.setKeyStringValue(key, recordJson, 1, TimeUnit.HOURS);
         return key;
@@ -669,7 +708,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
 
             //手机号验证  增加手机号为空判断
             if (existPhoneSet.contains(phone)) {
-                errorMsg.add(String.format("手机号[%s]已存在", phone));
+                errorMsg.add(format("手机号[%s]已存在", phone));
                 isWarn = true;
             }
             //排除不符合条件的数据
