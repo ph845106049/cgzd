@@ -38,6 +38,9 @@
     </insert>
 
     <insert id="insertSelective">
+        <selectKey resultType="java.lang.Integer" order="AFTER" keyProperty="id">
+            select LAST_INSERT_ID()
+        </selectKey>
         INSERT INTO kts_supports
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="uuid != null">

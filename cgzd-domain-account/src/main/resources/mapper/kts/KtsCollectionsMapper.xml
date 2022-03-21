@@ -42,6 +42,9 @@
     </insert>
 
     <insert id="insertSelective">
+        <selectKey resultType="java.lang.Integer" order="AFTER" keyProperty="id">
+            select LAST_INSERT_ID()
+        </selectKey>
         INSERT INTO kts_collections
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="uuid != null">

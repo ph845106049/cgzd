@@ -9,9 +9,15 @@ public interface KtsCommonMqService {
 
     void sendSupportMsg(Msg msg);
 
+    void sendSupportHitMsg(Integer id);
+
     void sendCollectMsg(Msg msg);
 
-    void sendHitMsg();
+    /**
+     * 发送收藏点击记录
+     * @param id 收藏id
+     */
+    void sendCollectHitMsg(Integer id);
 
     @Data
     @Builder

@@ -62,6 +62,7 @@ public class KtsCollectionsServiceImpl implements KtsCollectionsService {
 
     @Resource
     private KtsMeditationFeign ktsMeditationFeign;
+
     @Resource
     private QuestionFeign questionFeign;
 
@@ -91,7 +92,8 @@ public class KtsCollectionsServiceImpl implements KtsCollectionsService {
         KtsCommonMqService.Msg msg = KtsCommonMqService.Msg.builder().method(1).targetId(dto.getTargetId())
                 .targetType(dto.getTargetType()).sourceId(dto.getSourceId()).build();
         ktsCommonMqService.sendCollectMsg(msg);
-        // TODO 发送点击消息，记录点击信息
+        // 发送点击消息，记录点击信息
+        ktsCommonMqService.sendCollectHitMsg(ktsCollections.getId());
     }
 
     @Override
