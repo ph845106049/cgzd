@@ -71,8 +71,8 @@ public class KtsSupportsServiceImpl implements KtsSupportsService {
         KtsCommonMqService.Msg msg = KtsCommonMqService.Msg.builder().method(1).targetId(dto.getTargetId())
                 .targetType(dto.getTargetType()).sourceId(dto.getSourceId()).build();
         ktsCommonMqService.sendSupportMsg(msg);
-        // TODO 发送点击消息，记录点击信息
-
+        // 发送点击消息，记录点击信息
+        ktsCommonMqService.sendSupportHitMsg(ktsSupports.getId());
     }
 
     @Override
