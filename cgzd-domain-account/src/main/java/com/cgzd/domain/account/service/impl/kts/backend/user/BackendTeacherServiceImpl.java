@@ -292,8 +292,11 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
             TeacherAddParam addParam = convertTeacherAddParam(teacherExcelImportParam,officeGradeClass);
             self.add(addParam);
         }
+
+        importResultData.setComplete(true);
         //包含错误信息
         if (dataCheckInfo.isContainErrorRecord()) {
+
             List<ImportErrorRecord<TeacherExcelImportParam>> mergeErrorRecordList = new ArrayList<>(200);
             mergeErrorRecordList.addAll(importFieldErrorRecords);
             mergeErrorRecordList.addAll(importDataErrorRecords);
@@ -561,6 +564,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         importResultData.setErrorRecordList(errorRecordList);
         String recordStoreKey = saveErrorRecordInfoToRedis(importErrorRecords, userId);
         importResultData.setDownloadErrorInfoKey(recordStoreKey);
+        importResultData.setComplete(false);
     }
 
     private String saveErrorRecordInfoToRedis(List<ImportErrorRecord<TeacherExcelImportParam>> importErrorRecords, Integer userId) {

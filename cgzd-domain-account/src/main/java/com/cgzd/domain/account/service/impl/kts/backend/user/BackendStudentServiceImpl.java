@@ -829,7 +829,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             StudentAddParam addParam = convertStudentAddParam(studentExcelImportParam, gradeId, classId);
             self.add(addParam);
         }
-
+        
+        importResultData.setComplete(true);
         if (dataCheckInfo.isContainErrorRecord()) {
             List<ImportErrorRecord<StudentExcelImportParam>> mergeErrorRecordList = new ArrayList<>(200);
             mergeErrorRecordList.addAll(importFieldErrorRecords);
