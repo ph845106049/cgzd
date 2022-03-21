@@ -273,7 +273,9 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         List<ImportErrorRecord<TeacherExcelImportParam>> importFieldErrorRecords = filedCheckInfo.getErrorRecordList();
         if (filedCheckInfo.isFail()) {
             String failMsg = filedCheckInfo.getFailMsg();
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), failMsg);
+            progressSaveErrorRecordInfo(filedCheckInfo.getErrorRecordList(), importResultData, backendLoginUserId);
+          //  return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), failMsg);
+            return BaseResponse.success(importResultData);
         }
         //处理数据
         List<TeacherExcelImportParam> passList = filedCheckInfo.getValidList();
