@@ -12,6 +12,7 @@ import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportPa
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
+import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchResultDto;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
@@ -330,9 +331,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         Integer pageNum = studentSearchParam.getPageNum();
         Integer pageSize = studentSearchParam.getPageSize();
         studentSearchParam.setSource(KtsSourceEnum.STUDENT.getName());
-        Page<StudentSearchResultDto> page = PageHelper.startPage(pageNum, pageSize);
+        Page<StudentSearchResultDto> page = PageHelper.startPage(pageNum, pageSize,"uuid desc");
         List<StudentSearchResultDto> searchDataList = new ArrayList<>();
-
         // 班级id 不为空,
         if (Objects.nonNull(classes)) {
             searchDataList = ktsBackendUserSearchMapper.searchStudentUserDataWithUsersAndHasDepts(studentSearchParam);

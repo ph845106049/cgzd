@@ -6,6 +6,7 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.Enum.dictionary.GenderTypeEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherBaseParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherExcelImportParam;
@@ -226,7 +227,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         Integer pageNum = teacherSearchParam.getPageNum();
         Integer pageSize = teacherSearchParam.getPageSize();
         teacherSearchParam.setSources(TeacherUtil.getIdentityRange());
-        Page<TeacherSearchResultDto> page = PageHelper.startPage(pageNum, pageSize);
+        Page<TeacherSearchResultDto> page = PageHelper.startPage(pageNum, pageSize,"uuid desc");
         List<TeacherSearchResultDto> searchDataList = new ArrayList<>();
 
         // 班级id 不为空,

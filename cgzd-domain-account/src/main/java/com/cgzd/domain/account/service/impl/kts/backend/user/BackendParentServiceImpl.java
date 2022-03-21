@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentBaseParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchParam;
@@ -351,6 +352,7 @@ public class BackendParentServiceImpl implements BackendParentService {
         Integer schools = searchParam.getSchools();
         Page<Object> page = PageHelper.startPage(searchParam.getPageNum(), searchParam.getPageSize(),"uuid desc");
         List<PersonalSearchBaseResultDto> searchList=new ArrayList<>();
+
         // 区域查询、无参数查询, 只查询 user_data表
         if (Commons.isAllEmpty(keyword, schools)) {
             searchList = ktsBackendUserSearchMapper.searchBaseUserDataWithUsers(searchParam);
