@@ -77,7 +77,7 @@ public class KtsOrgComponent {
         criteria.andIn("id", orgIds);
         List<KtsOrgs> orgList = ktsOrgsMapper.selectByExample(example);
         OrgsVo orgsVo = new OrgsVo();
-        orgsVo.setIds(new ArrayList<>(orgIds));
+        orgsVo.setIds(Lists.newArrayList(orgIds));
 
        // BaseResponse<List<ktsOrgsVo>> listBaseResponse = xinLIRoleFeign.listByIds(orgsVo);
 //        List<ktsOrgsVo> orgList = listBaseResponse.getData();

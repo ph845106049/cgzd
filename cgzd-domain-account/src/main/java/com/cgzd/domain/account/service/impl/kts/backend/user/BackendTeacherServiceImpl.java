@@ -258,11 +258,12 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
     public BaseResponse<ImportResultData> batchCreateForImportExcel(List<TeacherExcelImportParam> importParams, Integer backendLoginUserId) {
         ImportResultData importResultData = new ImportResultData();
         KtsUsers ktsUsers = getUserById(backendLoginUserId.intValue());
-        Integer officeId = ktsUsers.getOfficeId();
-        if (officeId == null || officeId < 1) {
-            String warnMsg = "当前用户未绑定学校信息";
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
-        }
+//        Integer officeId = ktsUsers.getOfficeId();
+//        if (officeId == null || officeId < 1) {
+//            String warnMsg = "当前用户未绑定学校信息";
+//            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+//        }
+
         if (CollectionUtils.isEmpty(importParams)) {
             String warnMsg = "参数数据为空";
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
@@ -278,11 +279,11 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         List<TeacherExcelImportParam> passList = filedCheckInfo.getValidList();
         //全都没有通过字段信息检查
         if (CollectionUtils.isEmpty(passList)) {
-            progressSaveErrorRecordInfo(filedCheckInfo.getErrorRecordList(), importResultData, officeId);
+            progressSaveErrorRecordInfo(filedCheckInfo.getErrorRecordList(), importResultData, backendLoginUserId);
             return BaseResponse.success(importResultData);
         }
         //验证待导入的数据有效性
-        CheckInfo<TeacherExcelImportParam> dataCheckInfo = checkImportExcelData(passList, officeId);
+        CheckInfo<TeacherExcelImportParam> dataCheckInfo = checkImportExcelData(passList, backendLoginUserId);
         List<TeacherExcelImportParam> validList = dataCheckInfo.getValidList();
         List<ImportErrorRecord<TeacherExcelImportParam>> importDataErrorRecords = dataCheckInfo.getErrorRecordList();
         for (int i = 0; i < validList.size(); i++) {
@@ -296,7 +297,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
             List<ImportErrorRecord<TeacherExcelImportParam>> mergeErrorRecordList = new ArrayList<>(200);
             mergeErrorRecordList.addAll(importFieldErrorRecords);
             mergeErrorRecordList.addAll(importDataErrorRecords);
-            progressSaveErrorRecordInfo(mergeErrorRecordList, importResultData, officeId);
+            progressSaveErrorRecordInfo(mergeErrorRecordList, importResultData, backendLoginUserId);
         }
 
         return BaseResponse.success(importResultData);

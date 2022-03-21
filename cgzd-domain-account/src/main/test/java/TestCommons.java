@@ -9,6 +9,7 @@ import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.util.JsonUtils;
+import com.cgzd.domain.account.util.BCryptUtils;
 import com.cgzd.domain.account.util.excel.ExcelData;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import com.google.common.collect.Lists;
@@ -128,5 +129,8 @@ public class TestCommons {
         searchBaseParam.setPageSize(0);
         System.out.println(JSONUtil.toJsonStr(searchBaseParam));
     }
-
+    @Test
+    public void testPwdMatch(){
+        System.out.println(BCryptUtils.hashpw("123456"));
+    }
 }
