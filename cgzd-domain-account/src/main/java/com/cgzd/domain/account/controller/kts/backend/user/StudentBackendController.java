@@ -46,6 +46,8 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
+import static java.lang.String.format;
+
 /**
  * 用户管理->学生管理
  * @author wangnan
@@ -147,11 +149,19 @@ public class StudentBackendController  extends BackendBaseController {
     //修改
     @PutMapping("/edit/detail")
     public BaseResponse<Boolean> editDetail(@RequestBody @Valid StudentUpdateParam studentUpdateParam) {
+         final String methodName = "请求编辑学生接口";
+            log.info("[{}] [请求参数] [studentUpdateParam:{}]", methodName,JSONUtil.toJsonStr(studentUpdateParam));
         if (StringUtils.isEmpty(studentUpdateParam.getPhone())) {
             studentUpdateParam.setPhone(null);
         }
-        BaseResponse<Boolean> baseResponse = backendStudentService.editDetail(studentUpdateParam);
-        return baseResponse;
+        try {
+            BaseResponse<Boolean> baseResponse = backendStudentService.editDetail(studentUpdateParam);
+            return baseResponse;
+        } catch (Exception e) {
+            String errorMsg = format("[%s] [异常] [studentUpdateParam:%s]", methodName, JSONUtil.toJsonStr(studentUpdateParam));
+            log.error(errorMsg, e);
+        }
+        return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(),"操作失败");
     }
 
     //设置状态-激活
@@ -196,7 +206,7 @@ public class StudentBackendController  extends BackendBaseController {
 
         BaseResponse<ImportResultData> importResultDataBaseResponse = null;
         try {
-            String fileName =String.format("学生批量导入错误信息-%s.%s", DateUtil.parseDateToStr(new Date(),DateUtil.DATE_TIME_FORMAT_YYYYMMDDHHMISSSSS),ExportExcelUtils.EXCEL_TYPE_NAME);
+            String fileName = format("学生批量导入错误信息-%s.%s", DateUtil.parseDateToStr(new Date(),DateUtil.DATE_TIME_FORMAT_YYYYMMDDHHMISSSSS),ExportExcelUtils.EXCEL_TYPE_NAME);
             httpResource.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
             // 下载文件的默认名称
             httpResource.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "utf-8"));
