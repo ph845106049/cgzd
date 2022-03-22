@@ -121,6 +121,7 @@ public class KtsUserClocksServiceImpl implements KtsUserClocksService {
 
     @Override
     public KtsUserClocksVo getClocks(KtsUserClocksDto dto) {
+        // 备注： 此处没有校验权限，是因为文章已设置权限，文章对应的打卡也默认有权限了
         // 校验是否下架
         checkIfExists(dto);
         PageHelper.startPage(1, 100, "created_at desc");

@@ -31,6 +31,7 @@ public class BackendBaseController {
     public static final String USER_NAME = "username";
     public static final String USER_DATA_UUID = "userDataUuid";
     public static final String BACKEND_OFFICE_TREE_PATH = "officeTreePath";
+    public static final String BACKEND_OFFICE_ID = "officId";
 
     protected String getHeader(String key) {
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
@@ -62,13 +63,19 @@ public class BackendBaseController {
         String officeTreePath = getHeader(BACKEND_OFFICE_TREE_PATH);
         return officeTreePath;
     }
-
+    protected Integer getOfficeId() {
+        String officeTreePathVal = getHeader(BACKEND_OFFICE_ID);
+        int officeTreePath = NumberUtils.toInt(officeTreePathVal,-1);
+        return officeTreePath;
+    }
     protected LoginInfoDto getLoginInfo() {
         String userName = getUserName();
         Integer userId = getUserIdForHeader();
         Integer userDataUuid = getUserDataUuid();
         // 暂时先不用
         String officeTreePath = getOfficeTreePath();
+        Integer officeId = getOfficeId();
+
         KtsBackendDataBorderForRoleComponent.DataBorderInfo dataBorderInfo = backendDataBorderForRoleComponent.getTreePathByUserRole(userId);
         KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = dataBorderInfo.getDataBorderEnum();
         KtsOrgUserComponent.TreePathInfo treePathInfo = dataBorderInfo.getTreePathInfo();

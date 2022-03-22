@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service.impl.kts.backend.user;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
+import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.TrainingBackgroundDo;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherInfoParam;
@@ -16,9 +17,12 @@ import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.account.vo.kts.userdata.PsyteacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.dictionary.vo.kts.KtsDictsItemVo;
+import com.cgzd.domain.account.component.TransactionCommitHandlerComponent;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsDictionaryComponent;
+import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
+import com.cgzd.domain.account.component.kts.KtsRoleComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsHasDicts;
 import com.cgzd.domain.account.entity.kts.KtsUserCards;
@@ -59,6 +63,8 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static java.lang.String.format;
+
 /**
  * 咨询师后台管理
  * @author wangnan
@@ -93,6 +99,12 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     private KtsHasDeptsMapper ktsHasDeptsMapper;
     @Resource
     private KtsRegionComponent ktsRegionComponent;
+    @Resource
+    private KtsRoleComponent ktsRoleComponent;
+    @Resource
+    private TransactionCommitHandlerComponent transactionHandlerComponent;
+    @Resource
+    private KtsOfficeComponent ktsOfficeComponent;
     private List<KtsUserCards> getUserCardListByUuid(Collection<Integer> uuids){
         Example example = new Example(KtsUserCards.class);
         Example.Criteria criteria = example.createCriteria();
@@ -326,17 +338,32 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
                log.warn("[{}] [结束] [baseResponse:{}] [ConsultantUpdateParam:{}]", methodName,JSONUtil.toJsonStr(baseResponse),JSONUtil.toJsonStr(psyteacherUpdateParam));
             return baseResponse;
         }
-        updateUserData(uuid, psyteacherUpdateParam.getRealName());
+        updateUserData(uuid, psyteacherUpdateParam);
         saveUserCards(psyteacherUpdateParam,uuid);
         saveHasDicts(psyteacherUpdateParam,uuid);
         return BaseResponse.success(true);
     }
 
-    private void updateUserData(Integer uuid,String realname){
+    private void updateUserData(Integer uuid,PsyteacherUpdateParam psyteacherUpdateParam){
+         final String methodName = "更新心理老师UserData信息";
+        SchoolDto officeGradeClass = psyteacherUpdateParam.getOfficeGradeClass();
+        Integer schools = officeGradeClass.getSchools();
+        OfficeInfoDto officeInfoDto = ktsOfficeComponent.getOfficeInfoById(schools);
+        if (officeInfoDto == null) {
+            String errorDesc = "学校信息未找到";
+            RuntimeException exception = new RuntimeException(errorDesc);
+            String errorMsg = format("[%s] [异常] [%s] [schools:%s] [psyteacherUpdateParam:%s]", methodName, errorDesc, schools, JSONUtil.toJsonStr(psyteacherUpdateParam));
+            log.error(errorMsg, exception);
+            throw exception;
+        }
+        String officeTreePath = officeInfoDto.getTreePath();
         KtsUserData updateData = new KtsUserData();
         EntityUtil.setEntityUpdateDate(updateData);
+        String realName = psyteacherUpdateParam.getRealName();
         updateData.setUuid(uuid);
-        updateData.setRealname(realname);
+        updateData.setRealname(realName);
+        updateData.setOfficeId(schools);
+        updateData.setOfficeTreePath(officeTreePath);
         int i = ktsUserDataMapper.updateByPrimaryKeySelective(updateData);
     }
 
@@ -405,14 +432,25 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     }
 
     /**
-     * 创建心理老师户信息
+     * 创建心理老师信息
      *
      * @param psyteacherAddParam
      * @return
      */
     private Integer createUserDataForPsyteacher(PsyteacherAddParam psyteacherAddParam, Integer userId) {
+         final String methodName = "创建心理老师UserData信息";
         KtsUserData ktsUserData = new KtsUserData();
         SchoolDto officeGradeClass = psyteacherAddParam.getOfficeGradeClass();
+        Integer schools = officeGradeClass.getSchools();
+        OfficeInfoDto officeInfoDto = ktsOfficeComponent.getOfficeInfoById(schools);
+        if (officeInfoDto == null) {
+            String errorDesc = "学校信息未找到";
+            RuntimeException exception = new RuntimeException(errorDesc);
+            String errorMsg = format("[%s] [异常] [%s] [schools:%s] [psyteacherAddParam:%s]", methodName, errorDesc, schools, JSONUtil.toJsonStr(psyteacherAddParam));
+            log.error(errorMsg, exception);
+            throw exception;
+        }
+        String officeTreePath = officeInfoDto.getTreePath();
         ktsUserData.setUserId(userId);
         ktsUserData.setSource(KtsSourceEnum.PSY_TEACHER.getName());
 
@@ -420,7 +458,8 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         ktsUserData.setSex(psyteacherAddParam.getGender().byteValue());
         ktsUserData.setBirthday(psyteacherAddParam.getBirthday());
         ktsUserData.setAvatar(psyteacherAddParam.getAvatar());
-
+        ktsUserData.setOfficeId(schools);
+        ktsUserData.setOfficeTreePath(officeTreePath);
         ktsUserData.setState(true);
         EntityUtil.setEntityCreateUpdateDate(ktsUserData);
 // 填充

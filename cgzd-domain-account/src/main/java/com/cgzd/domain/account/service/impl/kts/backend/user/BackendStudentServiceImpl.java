@@ -158,7 +158,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
           final String methodName = "添加学生";
         //todo: 业务合法性检查，例如 手机号是否已存在
         SchoolDto officeGradeClass = studentAddParam.getOfficeGradeClass();
-        boolean repeatStudentNo = isRepeatStudentNo(studentAddParam);
+        boolean repeatStudentNo = isRepeatStudentNo(studentAddParam,null);
         if (repeatStudentNo) {
             String warnMsg = String.format("%s,学号重复",studentAddParam.getStudentNo());
                log.warn("[{}] [结束] [{}] [studentAddParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(studentAddParam));
@@ -180,19 +180,31 @@ public class BackendStudentServiceImpl implements BackendStudentService {
      * @param param
      * @return
      */
-    private boolean isRepeatStudentNo(StudentAddParam param){
+    private boolean isRepeatStudentNo(StudentAddParam param, Integer updateUuid) {
         String studentNo = param.getStudentNo();
         SchoolDto officeGradeClass = param.getOfficeGradeClass();
         Integer schools = officeGradeClass.getSchools();
         Example example = new Example(KtsUserData.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("studentNo", studentNo)
-                .andEqualTo("officeId",schools);
+                .andEqualTo("officeId", schools);
         ;
         PageHelper.startPage(1, 1);
         List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
-        return CollectionUtils.isNotEmpty(searchResult);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return false;
+        }
+        if (updateUuid != null) {
+            KtsUserData ktsUserData = searchResult.get(0);
+            Integer uuid = ktsUserData.getUuid();
+            if (updateUuid.equals(uuid)) {
+                return false;
+            }
+            return true;
+        }
+        return true;
     }
+
     private void delHashDepts(Integer userDataId) {
         Example example = new Example(KtsHasDepts.class);
         Example.Criteria criteria = example.createCriteria();
@@ -386,6 +398,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     }
 
     private StudentDetailVo genStudentDetailVo(KtsUsers ktsUsers, KtsUserData ktsUserData, KtsUserEdu ktsUserEdu) {
+         final String methodName = "构建学生详情数据结构";
         StudentDetailVo studentDetailVo = new StudentDetailVo();
         studentDetailVo.setUuid(ktsUserData.getUuid());
         studentDetailVo.setRealName(ktsUserData.getRealname());
@@ -394,6 +407,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         studentDetailVo.setIdCard(ktsUserData.getIdcard());
         studentDetailVo.setBirthday(ktsUserData.getBirthday());
         studentDetailVo.setStudentNo(ktsUserData.getStudentNo());
+
         if (ktsUserEdu != null) {
             // 学校、年级、班级
             SchoolDto schoolDto = new SchoolDto();
@@ -401,10 +415,14 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             schoolDto.setClasses(ktsUserEdu.getClassId());
             schoolDto.setGrades(ktsUserEdu.getGradeId());
             studentDetailVo.setOfficeGradeClass(schoolDto);
+        } else {
+            Integer userId = ktsUserData.getUserId();
+            Integer uuid = ktsUserData.getUuid();
+            log.warn("[{}] [未设置学校年级班级信息] [没有获得userEdu表数据] [userId:{}] [uuid:{}]", methodName, userId, uuid);
         }
         String regionTreePath = ktsUserData.getRegionTreePath();
         KtsUserDataUtil.convertRegionTreePathToList(regionTreePath, studentDetailVo::setRegionCodes);
-
+        
         studentDetailVo.setAvatar(ktsUserData.getAvatar());
         return studentDetailVo;
     }
@@ -543,12 +561,14 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     }
 
     private void updateUser(StudentUpdateParam studentUpdateParam) {
-        final String phone = studentUpdateParam.getPhone();
+        final String phoneParam = studentUpdateParam.getPhone();
         KtsUserData ktsUserData = getUserDataByUuid(studentUpdateParam.getUuid());
         Integer userId = ktsUserData.getUserId();
         KtsUsers ktsUsers = getUserById(userId);
-        if (ktsUsers.getPhone().equals(phone)) {
-            return;
+        String phone = ktsUsers.getPhone();
+
+        if (Objects.equals(phoneParam,phone)) {
+            return ;
         }
         ktsUserService.updateUserPhoneByUserId(userId,phone);
     }
@@ -574,7 +594,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     public BaseResponse<Boolean> checkEditDetail(StudentUpdateParam studentUpdateParam) {
          final String methodName = "编辑学生信息验证";
         //todo: 合法性检查  手机号是否已存在
-        boolean repeatStudentNo = isRepeatStudentNo(studentUpdateParam);
+        boolean repeatStudentNo = isRepeatStudentNo(studentUpdateParam,studentUpdateParam.getUuid());
         if (repeatStudentNo) {
             String warnMsg = String.format("%s,学号重复",studentUpdateParam.getStudentNo());
             log.warn("[{}] [结束] [{}] [studentUpdateParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(studentUpdateParam));
