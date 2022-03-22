@@ -672,7 +672,7 @@ public class AccountServiceImpl implements AccountService {
             if (!CollectionUtils.isEmpty(data)) {
                 List<Long> collect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
                 if (collect.contains(userIdL)) {
-                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(CONSULTANT).state(true).build());
+                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(CONSULTANT).status(true).build());
                     if (!CollectionUtils.isEmpty(userData)) {
                         KtsUserData ktsUserData = userData.get(ZERO);
                         ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
@@ -691,7 +691,7 @@ public class AccountServiceImpl implements AccountService {
             if (!CollectionUtils.isEmpty(data)) {
                 List<Long> psyteacherCollect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
                 if (psyteacherCollect.contains(userIdL)) {
-                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(PSYTEACHER).state(true).build());
+                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(PSYTEACHER).status(true).build());
                     if (!CollectionUtils.isEmpty(userData)) {
                         KtsUserData ktsUserData = userData.get(ZERO);
                         ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
@@ -711,7 +711,7 @@ public class AccountServiceImpl implements AccountService {
             if (!CollectionUtils.isEmpty(data)) {
                 List<Long> scheduleList = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
                 if (scheduleList.contains(userIdL)) {
-                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(SCHEDULE).state(true).build());
+                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(SCHEDULE).status(true).build());
                     if (!CollectionUtils.isEmpty(userData)) {
                         KtsUserData ktsUserData = userData.get(ZERO);
                         ktsUsersVO.setUserDataUuid(ZERO);
@@ -764,15 +764,14 @@ public class AccountServiceImpl implements AccountService {
     public KtsUsersVO getEduxlyIdcardUserInfo(SysUserInfoDto dto) {
         log.info("查询用户信息 sysUserInfoDTO={} ", dto);
         //通过查询 教育云用户表 获得用户信息
-        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().status(true).idcard(dto.getUserName()).build());
-        log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         //校验来源
-        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),dto.getSource())) {
+        List<KtsUserData> select = ktsUserDataMapper.select(KtsUserData.builder().idcard(dto.getPhoneNum()).status(true).build());
+        if (CollectionUtils.isEmpty(select)) {
             return ktsUsersVO;
         }
-
-        BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
+        KtsUserData ktsUserData = select.get(ZERO);
+        BeanUtils.copyProperties(ktsUserData,ktsUsersVO);
         return ktsUsersVO;
     }
     @Resource
