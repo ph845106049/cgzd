@@ -2,6 +2,7 @@ package com.cgzd.domain.account.service.impl.kts;
 
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.kts.KtsHitRecordsMsg;
+import com.cgzd.common.assess.pojo.entity.Answer;
 import com.cgzd.common.assess.pojo.vo.question.AppQuestionListVO;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.CodeCons;
@@ -12,6 +13,7 @@ import com.cgzd.domain.account.entity.kts.KtsSupports;
 import com.cgzd.domain.account.mapper.kts.KtsCollectionsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsSupportsMapper;
 import com.cgzd.domain.account.service.kts.KtsCommonMqService;
+import com.cgzd.feign.assess.feign.AnswerFeign;
 import com.cgzd.feign.assess.feign.QuestionFeign;
 import com.cgzd.knowledge.KtsArticlesFeign;
 import com.cgzd.knowledge.KtsCommentFeign;
@@ -53,6 +55,8 @@ public class KtsCommonMqServiceImpl implements KtsCommonMqService {
     private KtsCommentFeign ktsCommentFeign;
     @Resource
     private QuestionFeign questionFeign;
+    @Resource
+    private AnswerFeign answerFeign;
 
     @Value("${topic.ktsSupportTopic}")
     private String supportTopic;
@@ -85,13 +89,13 @@ public class KtsCommonMqServiceImpl implements KtsCommonMqService {
                 .ip(ip);
         List<Integer> targetIds = Collections.singletonList(supports.getTargetId());
         if (TargetTypeEnum.ARTICLE.getCode().equals(supports.getTargetType())) {
-            setArtcleInfo(builder, targetIds);
+            setArticleInfo(builder, targetIds);
         }
         if (TargetTypeEnum.COMMENT.getCode().equals(supports.getTargetType())) {
             setCommentInfo(builder, supports.getTargetId());
         }
         if (TargetTypeEnum.ANSWER.getCode().equals(supports.getTargetType())) {
-            setQuestionInfo(builder, targetIds);
+            setAnswerInfo(builder, targetIds);
         }
         KtsHitRecordsMsg msg = builder.build();
         String msgStr = JSONObject.toJSONString(msg);
@@ -124,7 +128,7 @@ public class KtsCommonMqServiceImpl implements KtsCommonMqService {
                 .ip(ip);
         List<Integer> targetIds = Collections.singletonList(collections.getTargetId());
         if (TargetTypeEnum.ARTICLE.getCode().equals(collections.getTargetType())) {
-            setArtcleInfo(builder, targetIds);
+            setArticleInfo(builder, targetIds);
         }
         if (TargetTypeEnum.MEDITATION.getCode().equals(collections.getTargetType())) {
             setMeditationInfo(builder, targetIds);
@@ -150,6 +154,17 @@ public class KtsCommonMqServiceImpl implements KtsCommonMqService {
         builder.targetPublishedBy(0);
     }
 
+    private void setAnswerInfo(KtsHitRecordsMsg.KtsHitRecordsMsgBuilder builder, List<Integer> targetIds) {
+        List<Answer> answers = ResultUtil.feignResult(answerFeign::selectListByIds, targetIds, "批量查询答案信息");
+        if (CollectionUtils.isEmpty(answers)) {
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "未识别的答案id:" + targetIds);
+        }
+        Answer answer = answers.get(0);
+        builder.targetTitle(answer.getContent());
+        builder.targetPublishedAt(DateUtil.toLocalDateTime(answer.getCreatedAt()));
+        builder.targetPublishedBy(0);
+    }
+
     private void setCommentInfo(KtsHitRecordsMsg.KtsHitRecordsMsgBuilder builder, Integer targetId) {
         KtsCommentsVo comments = ResultUtil.feignResult(ktsCommentFeign::getKtsCommentsById, targetId, "批量查询评论信息");
         if (comments == null) {
@@ -171,7 +186,7 @@ public class KtsCommonMqServiceImpl implements KtsCommonMqService {
         builder.targetPublishedBy(meditation.getCreatedBy());
     }
 
-    private void setArtcleInfo(KtsHitRecordsMsg.KtsHitRecordsMsgBuilder builder, List<Integer> targetIds) {
+    private void setArticleInfo(KtsHitRecordsMsg.KtsHitRecordsMsgBuilder builder, List<Integer> targetIds) {
         List<KtsArticlesH5FeignVo> articles = ResultUtil.feignResult(ktsArticlesFeign::getByArticleIds, targetIds, "根据id查询文章信息");
         if (CollectionUtils.isEmpty(articles)) {
             throw new CgzdBaseException(CodeCons.ERROR_CODE, "未识别的文章id:" + targetIds);

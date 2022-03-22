@@ -26,7 +26,7 @@ public interface KtsCommonMqService {
     class Msg {
 
         /**
-         * 1.点赞 2.取消点赞
+         * 1. +1 2. -1
          */
         private Integer method;
 
