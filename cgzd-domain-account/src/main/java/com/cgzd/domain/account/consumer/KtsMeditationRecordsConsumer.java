@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  */
 @Slf4j
 @Component
-@RocketMQMessageListener(topic = "${topic.meditationRecordsTopic}", consumerGroup = "${topic.meditationRecordsGroup}")
+@RocketMQMessageListener(topic = "${topic.ktsUserMeditationRecordsTopic}", consumerGroup = "${topic.ktsUserMeditationRecordsGroup}")
 public class KtsMeditationRecordsConsumer implements RocketMQListener<String> {
 
     @Resource
