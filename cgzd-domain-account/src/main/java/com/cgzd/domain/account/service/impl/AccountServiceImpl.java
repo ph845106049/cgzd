@@ -774,6 +774,9 @@ public class AccountServiceImpl implements AccountService {
         ktsUsersVO.setUsername(ktsUserData.getIdcard());
         ktsUsersVO.setPassword(dto.getPassword());
         ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
+        ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
+        ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+        ktsUsersVO.setId(ktsUserData.getUserId());
         return ktsUsersVO;
     }
     @Resource

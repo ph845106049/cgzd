@@ -173,9 +173,4 @@ public class KtsUsersVO {
     // 用户在kts_user_data表中的uuid字段
     private Integer userDataUuid;
 
-
-    // kts_user_data表中的office_id
-    private Integer officId;
-
-
 }
