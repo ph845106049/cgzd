@@ -338,10 +338,10 @@
             </if>
 
             <if test="status!=null">
-                and `status`=#{status}
+                and kts_user_data.`status`=#{status}
             </if>
             <if test="phone!=null">
-                and `phone`=#{phone}
+                and kts_user_data.`phone`=#{phone}
             </if>
             <if test="realName !=null and realName !=''">
                 and   kts_user_data.realname like concat(#{realName},'%')
