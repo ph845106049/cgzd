@@ -398,6 +398,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     }
 
     private StudentDetailVo genStudentDetailVo(KtsUsers ktsUsers, KtsUserData ktsUserData, KtsUserEdu ktsUserEdu) {
+         final String methodName = "构建学生详情数据结构";
         StudentDetailVo studentDetailVo = new StudentDetailVo();
         studentDetailVo.setUuid(ktsUserData.getUuid());
         studentDetailVo.setRealName(ktsUserData.getRealname());
@@ -406,6 +407,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         studentDetailVo.setIdCard(ktsUserData.getIdcard());
         studentDetailVo.setBirthday(ktsUserData.getBirthday());
         studentDetailVo.setStudentNo(ktsUserData.getStudentNo());
+
         if (ktsUserEdu != null) {
             // 学校、年级、班级
             SchoolDto schoolDto = new SchoolDto();
@@ -413,10 +415,14 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             schoolDto.setClasses(ktsUserEdu.getClassId());
             schoolDto.setGrades(ktsUserEdu.getGradeId());
             studentDetailVo.setOfficeGradeClass(schoolDto);
+        } else {
+            Integer userId = ktsUserData.getUserId();
+            Integer uuid = ktsUserData.getUuid();
+            log.warn("[{}] [未设置学校年级班级信息] [没有获得userEdu表数据] [userId:{}] [uuid:{}]", methodName, userId, uuid);
         }
         String regionTreePath = ktsUserData.getRegionTreePath();
         KtsUserDataUtil.convertRegionTreePathToList(regionTreePath, studentDetailVo::setRegionCodes);
-
+        
         studentDetailVo.setAvatar(ktsUserData.getAvatar());
         return studentDetailVo;
     }
@@ -555,12 +561,14 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     }
 
     private void updateUser(StudentUpdateParam studentUpdateParam) {
-        final String phone = studentUpdateParam.getPhone();
+        final String phoneParam = studentUpdateParam.getPhone();
         KtsUserData ktsUserData = getUserDataByUuid(studentUpdateParam.getUuid());
         Integer userId = ktsUserData.getUserId();
         KtsUsers ktsUsers = getUserById(userId);
-        if (ktsUsers.getPhone().equals(phone)) {
-            return;
+        String phone = ktsUsers.getPhone();
+
+        if (Objects.equals(phoneParam,phone)) {
+            return ;
         }
         ktsUserService.updateUserPhoneByUserId(userId,phone);
     }
