@@ -118,7 +118,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
 
 
     /**
-     * 添加咨询师
+     * 添加心理老师
      *
      * @param psyteacherAddParam
      * @return
@@ -126,6 +126,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     @Override
     @KtsTransactional
     public BaseResponse<Boolean> add(PsyteacherAddParam psyteacherAddParam) {
+         final String methodName = "添加心理老师";
         //todo: 业务合法性检查，例如 手机号是否已存在
         Integer userId = createUser(psyteacherAddParam);
         Integer userDataId = createUserDataForPsyteacher(psyteacherAddParam, userId);
@@ -133,6 +134,13 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         saveHasDicts(psyteacherAddParam,userDataId);
         //创建咨询师名片
         saveUserCards(psyteacherAddParam,userDataId);
+
+        String trackInfo =methodName.concat(format("-userId:",userId));
+        //只有在事务成功提交后执行
+        transactionHandlerComponent.handle(() -> {
+            BaseResponse baseResponse = ktsRoleComponent.grantUserPsyteacherRole(userId);
+            log.info("[{}] [添加心理老师角色] [baseResponse:{}] [userId:{}]", methodName, JSONUtil.toJsonStr(baseResponse), userId);
+        }, trackInfo);
         return BaseResponse.success(true);
     }
 

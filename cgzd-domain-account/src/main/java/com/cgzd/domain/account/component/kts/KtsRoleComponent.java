@@ -4,12 +4,15 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.xinli.feign.XinLIRoleFeign;
+import com.ruoyi.system.api.domain.SysRole;
 import com.ruoyi.system.api.domain.SysRoleVO;
 import com.ruoyi.system.api.enums.RoleEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+
+import java.util.List;
 
 import static java.lang.String.format;
 
@@ -34,6 +37,22 @@ public class KtsRoleComponent {
         return baseResponse;
     }
 
+    public void getRolesByUserId(Integer userId){
+         final String methodName = "根据教育心理云userId获得角色";
+        BaseResponse<List<SysRole>> roleByUserId = xinLIRoleFeign.getRoleByUserId(userId);
+
+    }
+
+    /**
+     * 给用户添加心理老师角色
+     *
+     * @param userId
+     * @return
+     */
+    public BaseResponse grantUserPsyTeacherRole(Integer userId) {
+        BaseResponse baseResponse = insertUserRole(userId, RoleEnum.PSYTEACHER);
+        return baseResponse;
+    }
     private BaseResponse insertUserRole(Integer userId, RoleEnum roleEnum) {
         final String methodName = "调用xinLIRoleFeign给用户添加指定角色";
         SysRoleVO requestParam = new SysRoleVO();
