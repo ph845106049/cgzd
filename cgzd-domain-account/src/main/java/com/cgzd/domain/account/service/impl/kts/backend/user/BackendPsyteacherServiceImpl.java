@@ -135,7 +135,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         //创建咨询师名片
         saveUserCards(psyteacherAddParam,userDataId);
 
-        String trackInfo =methodName.concat(format("-userId:",userId));
+        String trackInfo =methodName.concat(format("-userId:%s",userId));
         //只有在事务成功提交后执行
         transactionHandlerComponent.handle(() -> {
             BaseResponse baseResponse = ktsRoleComponent.grantUserPsyteacherRole(userId);

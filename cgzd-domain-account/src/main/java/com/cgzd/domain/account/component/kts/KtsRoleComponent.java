@@ -7,11 +7,14 @@ import com.cgzd.xinli.feign.XinLIRoleFeign;
 import com.ruoyi.system.api.domain.SysRole;
 import com.ruoyi.system.api.domain.SysRoleVO;
 import com.ruoyi.system.api.enums.RoleEnum;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static java.lang.String.format;
@@ -37,10 +40,54 @@ public class KtsRoleComponent {
         return baseResponse;
     }
 
-    public void getRolesByUserId(Integer userId){
-         final String methodName = "根据教育心理云userId获得角色";
-        BaseResponse<List<SysRole>> roleByUserId = xinLIRoleFeign.getRoleByUserId(userId);
+    @Data
+    public static class RoleInfoFeign {
+        private Long roleId;
+        private String roleName;
+        private String roleKey;
+        private String status;
+        private String delFlag;
+    }
 
+    /**
+     * 根据userId获得对应角色信息
+     *
+     * @param userId
+     * @return
+     */
+    public List<RoleInfoFeign> getRolesByUserId(Integer userId) {
+        final String methodName = "根据教育心理云userId获得角色";
+        try {
+            BaseResponse<List<SysRole>> baseResponse = xinLIRoleFeign.getRoleByUserId(userId);
+            log.info("[{}] [返回结果:{}] [userId:{}]", methodName, JSONUtil.toJsonStr(baseResponse), userId);
+            List<SysRole> sysRoles = baseResponse.getData();
+            if (CollectionUtils.isEmpty(sysRoles)) {
+                return new ArrayList<>();
+            }
+            int size = sysRoles.size();
+            List<RoleInfoFeign> infoFeigns = new ArrayList<>(size);
+            for (SysRole sysRole : sysRoles) {
+                RoleInfoFeign roleInfoFeign = convertSysRole(sysRole);
+                infoFeigns.add(roleInfoFeign);
+            }
+            log.info("[{}] [完成] [infoFeigns:{}] [userId:{}]", methodName, JSONUtil.toJsonStr(infoFeigns), infoFeigns);
+            return infoFeigns;
+        } catch (Exception e) {
+            String errorMsg = format("[%s] [异常] [userId:%s]", methodName, userId);
+            log.error(errorMsg, e);
+        }
+        return new ArrayList<>();
+    }
+
+    private RoleInfoFeign convertSysRole(SysRole sysRole) {
+        RoleInfoFeign roleInfoFeign = new RoleInfoFeign();
+        roleInfoFeign.setRoleId(sysRole.getRoleId());
+        roleInfoFeign.setRoleName(sysRole.getRoleName());
+        roleInfoFeign.setRoleKey(sysRole.getRoleKey());
+        roleInfoFeign.setStatus(sysRole.getStatus());
+        roleInfoFeign.setDelFlag(sysRole.getDelFlag());
+
+        return roleInfoFeign;
     }
 
     /**
@@ -53,6 +100,7 @@ public class KtsRoleComponent {
         BaseResponse baseResponse = insertUserRole(userId, RoleEnum.PSYTEACHER);
         return baseResponse;
     }
+
     private BaseResponse insertUserRole(Integer userId, RoleEnum roleEnum) {
         final String methodName = "调用xinLIRoleFeign给用户添加指定角色";
         SysRoleVO requestParam = new SysRoleVO();
