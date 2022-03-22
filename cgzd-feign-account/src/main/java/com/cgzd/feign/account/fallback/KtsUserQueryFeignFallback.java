@@ -1,17 +1,18 @@
 package com.cgzd.feign.account.fallback;
 
-import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.vo.kts.userdata.feign.UserPhoneVo;
+import com.cgzd.common.account.vo.kts.userdata.feign.UsersInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.feign.account.feign.kts.KtsUserDataQueryFeign;
 import com.cgzd.feign.account.feign.kts.KtsUserQueryFeign;
 import feign.hystrix.FallbackFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+
+import static java.lang.String.format;
 
 
 /**
@@ -27,8 +28,8 @@ import java.util.Set;
 public class KtsUserQueryFeignFallback implements FallbackFactory<KtsUserQueryFeign> {
 
     @Override
-    public KtsUserQueryFeign create(Throwable throwable) {
-        log.error("请求查询教育心理云用户信息-userData错误", throwable);
+    public KtsUserQueryFeign create(Throwable e) {
+        log.error("请求查询教育心理云用户信息-userData错误", e);
         return new KtsUserQueryFeign() {
             /**
              * 根据用户id集合批量获得用户手机号信息
@@ -38,7 +39,26 @@ public class KtsUserQueryFeignFallback implements FallbackFactory<KtsUserQueryFe
              */
             @Override
             public BaseResponse<List<UserPhoneVo>> getUserPhoneInfoListByUserIds(Set<Integer> userIds) {
-                return null;
+                final String methodName = "getUserPhoneInfoListByUserIds";
+                String errorMessage = methodName.concat(" FeignFallback");
+                String errorMsg = format("[%s] [异常]", methodName);
+                log.error(errorMsg, e);
+                return BaseResponse.error(CodeConsEnum.ERROR_CODE.getCode(),errorMessage);
+            }
+
+            /**
+             * 根据userId批量获得user信息
+             *
+             * @param userIds
+             * @return
+             */
+            @Override
+            public BaseResponse<List<UsersInfoVo>> getUserInfoListByUserIds(Set<Integer> userIds) {
+                final String methodName = "getUserInfoListByUserIds";
+                String errorMessage = methodName.concat(" FeignFallback");
+                String errorMsg = format("[%s] [异常]", methodName);
+                log.error(errorMsg, e);
+                return BaseResponse.error(CodeConsEnum.ERROR_CODE.getCode(),errorMessage);
             }
         };
     }

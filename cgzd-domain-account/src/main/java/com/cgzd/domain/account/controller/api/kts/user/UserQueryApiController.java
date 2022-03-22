@@ -2,6 +2,7 @@ package com.cgzd.domain.account.controller.api.kts.user;
 
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.account.vo.kts.userdata.feign.UserPhoneVo;
+import com.cgzd.common.account.vo.kts.userdata.feign.UsersInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
@@ -35,6 +36,13 @@ public class UserQueryApiController {
         return BaseResponse.success(userPhoneVos);
     }
 
+    @PostMapping("/batch/get/userInfo/ByIds")
+    public BaseResponse<List<UsersInfoVo>> getUserInfoListByUserIds(@RequestBody Set<Integer> userIds){
+        List<KtsUsers> userList = ktsUserService.getUserByIds(userIds);
+        List<UsersInfoVo> userPhoneVos = convertUsersInfoVo(userList);
+        return BaseResponse.success(userPhoneVos);
+    }
+
     private List<UserPhoneVo> convertUserPhoneVo(List<KtsUsers> userList) {
         if (CollectionUtils.isEmpty(userList)) {
             return new ArrayList<>();
@@ -44,6 +52,24 @@ public class UserQueryApiController {
             UserPhoneVo userPhoneVo = new UserPhoneVo();
             userPhoneVo.setId(ktsUsers.getId());
             userPhoneVo.setPhone(ktsUsers.getPhone());
+
+            userPhoneVos.add(userPhoneVo);
+        }
+        return userPhoneVos;
+    }
+    private List<UsersInfoVo> convertUsersInfoVo(List<KtsUsers> userList) {
+        if (CollectionUtils.isEmpty(userList)) {
+            return new ArrayList<>();
+        }
+        List<UsersInfoVo> userPhoneVos = new ArrayList<>(userList.size());
+        for (KtsUsers ktsUsers : userList) {
+            UsersInfoVo userPhoneVo = new UsersInfoVo();
+            userPhoneVo.setId(ktsUsers.getId());
+            userPhoneVo.setUsername(ktsUsers.getUsername());
+            userPhoneVo.setNickname(ktsUsers.getNickname());
+            userPhoneVo.setAvatar(ktsUsers.getAvatar());
+            userPhoneVo.setPhone(ktsUsers.getPhone());
+            userPhoneVo.setEmail(ktsUsers.getEmail());
 
             userPhoneVos.add(userPhoneVo);
         }
