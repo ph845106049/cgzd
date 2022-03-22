@@ -226,6 +226,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         Integer classes = teacherSearchParam.getClasses();
         Integer pageNum = teacherSearchParam.getPageNum();
         Integer pageSize = teacherSearchParam.getPageSize();
+        teacherSearchParam.genRegionTreePath();
         teacherSearchParam.setSources(TeacherUtil.getIdentityRange());
         Page<TeacherSearchResultDto> page = PageHelper.startPage(pageNum, pageSize,"uuid desc");
         List<TeacherSearchResultDto> searchDataList = new ArrayList<>();

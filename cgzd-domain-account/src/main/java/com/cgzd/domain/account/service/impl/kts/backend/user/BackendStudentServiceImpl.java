@@ -356,6 +356,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         Integer pageNum = studentSearchParam.getPageNum();
         Integer pageSize = studentSearchParam.getPageSize();
         studentSearchParam.setSource(KtsSourceEnum.STUDENT.getName());
+        studentSearchParam.genRegionTreePath();
         Page<StudentSearchResultDto> page = PageHelper.startPage(pageNum, pageSize,"uuid desc");
         List<StudentSearchResultDto> searchDataList = new ArrayList<>();
         // 班级id 不为空,

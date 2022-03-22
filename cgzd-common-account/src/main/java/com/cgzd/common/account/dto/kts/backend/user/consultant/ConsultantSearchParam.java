@@ -20,6 +20,7 @@ public class ConsultantSearchParam extends SearchBaseParam {
     private String phone;
     //机构id
     private Integer orgId;
-    private Collection<Integer> orgIdRange;
+    //private Collection<Integer> orgIdRange;
+    private String officeTreePath;
 
 }

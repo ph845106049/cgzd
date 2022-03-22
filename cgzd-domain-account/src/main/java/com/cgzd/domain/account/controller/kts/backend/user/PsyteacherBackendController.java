@@ -89,8 +89,10 @@ public class PsyteacherBackendController  extends BackendBaseController {
         String officeTreePath = loginInfo.getOfficeTreePath();
         KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
         psyteacherSearchParam.setOfficeTreePath(null);
-        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.PATH_TREE.equals(dataBorderEnum) || KtsBackendDataBorderForRoleComponent.DataBorderEnum.SELF.equals(dataBorderEnum)) {
+        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.PATH_TREE.equals(dataBorderEnum)) {
             psyteacherSearchParam.setOfficeTreePath(officeTreePath);
+            log.info("[{}] [指定查询数据范围] [officeTreePath:{}] [userId:{}] [userName:{}]",
+                    methodName,officeTreePath,loginInfo.getUserId(),loginInfo.getUserName());
         }
         BaseResponse<PageResult<PsyteacherSearchResultDto>> searchResult = backendPsyteacherService.query(psyteacherSearchParam);
 

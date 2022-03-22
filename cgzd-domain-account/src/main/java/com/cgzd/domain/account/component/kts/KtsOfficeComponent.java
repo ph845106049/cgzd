@@ -67,7 +67,7 @@ public class KtsOfficeComponent {
         return infoDtos.get(0);
     }
     public List<OfficeInfoDto> getOfficeInfoByIds(Collection<Integer> officeIds) {
-         final String methodName = "根据OfficeI批量获得Office信息";
+         final String methodName = "根据OfficeId批量获得Office信息";
         if (CollectionUtil.isEmpty(officeIds)) {
                log.warn("[{}] [结束] [参数为空] [officeIds:{}]", methodName, JSONUtil.toJsonStr(officeIds));
             return new ArrayList<>();

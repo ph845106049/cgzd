@@ -81,15 +81,21 @@ public class ConsultantBackendController  extends BackendBaseController {
          final String methodName = "咨询师列表查询";
         LoginInfoDto loginInfo = getLoginInfo();
         BaseResponse authority = this.isDataAuthority(loginInfo, "没有咨询师列表查询权限");
+
         if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
                   log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
             return authority;
         }
         DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
-        consultantsearchparam.setOrgIdRange(null);
-        if (DataBorderEnum.PATH_TREE.equals(dataBorderEnum) || DataBorderEnum.SELF.equals(dataBorderEnum)) {
-            Collection<Integer> orgRange = loginInfo.getOrgRange();
-            consultantsearchparam.setOrgIdRange(orgRange);
+       // consultantsearchparam.setOrgIdRange(null);
+        consultantsearchparam.setOfficeTreePath(null);
+        if (DataBorderEnum.PATH_TREE.equals(dataBorderEnum) ) {
+//            Collection<Integer> orgRange = loginInfo.getOrgRange();
+//            consultantsearchparam.setOrgIdRange(orgRange);
+            String officeTreePath = loginInfo.getOfficeTreePath();
+            consultantsearchparam.setOfficeTreePath(officeTreePath);
+            log.info("[{}] [指定查询数据范围] [officeTreePath:{}] [userId:{}] [userName:{}]",
+                    methodName,officeTreePath,loginInfo.getUserId(),loginInfo.getUserName());
         }
         BaseResponse<PageResult<ConsultantSearchResultDto>> searchResult = backendConsultantService.query(consultantsearchparam);
         BaseResponse<PageResult<ConsultantSearchResultDto>> baseResponse = new BaseResponse();

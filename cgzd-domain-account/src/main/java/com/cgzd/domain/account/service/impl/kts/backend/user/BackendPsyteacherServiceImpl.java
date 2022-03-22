@@ -385,7 +385,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     public BaseResponse<PageResult<PsyteacherSearchResultDto>> query(PsyteacherSearchParam psyteacherSearchParam) {
         psyteacherSearchParam.setSource(KtsSourceEnum.PSY_TEACHER.getName());
         Integer classes = psyteacherSearchParam.getClasses();
-
+        psyteacherSearchParam.genRegionTreePath();
         Page<PsyteacherSearchResultDto> page = PageHelper.startPage(psyteacherSearchParam.getPageNum(), psyteacherSearchParam.getPageSize(), "uuid desc");
         List<PsyteacherSearchResultDto> searchResult =  new ArrayList<>();;
         // 班级id 不为空,

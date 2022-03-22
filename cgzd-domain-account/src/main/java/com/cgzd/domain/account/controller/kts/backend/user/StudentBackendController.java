@@ -90,8 +90,10 @@ public class StudentBackendController  extends BackendBaseController {
         String officeTreePath = loginInfo.getOfficeTreePath();
         KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
         studentSearchParam.setOfficeTreePath(null);
-        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.PATH_TREE.equals(dataBorderEnum) || KtsBackendDataBorderForRoleComponent.DataBorderEnum.SELF.equals(dataBorderEnum)) {
+        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.PATH_TREE.equals(dataBorderEnum)) {
             studentSearchParam.setOfficeTreePath(officeTreePath);
+            log.info("[{}] [指定查询数据范围] [officeTreePath:{}] [userId:{}] [userName:{}]",
+                    methodName,officeTreePath,loginInfo.getUserId(),loginInfo.getUserName());
         }
 
         BaseResponse<PageResult<StudentSearchResultDto>> searchResult = backendStudentService.search(studentSearchParam);

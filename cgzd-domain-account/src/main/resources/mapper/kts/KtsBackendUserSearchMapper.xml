@@ -313,7 +313,7 @@
                 #{source}
             </foreach>
 
-            <if test="(orgIdRange!=null and orgIdRange.size()>0) or orgId!=null">
+            <if test="officeTreePath!=null or orgId!=null">
                 and exists (
                 select
                 *
@@ -324,12 +324,9 @@
                 <if test="orgId!=null">
                     and `org_id` =#{orgId}
                 </if>
-                <if test="orgIdRange!=null and orgIdRange.size()>0">
+                <if test="officeTreePath!=null">
                 <!-- 控制数据可见范围 -->
-                    and `org_id` in
-                    <foreach collection="orgIdRange" item="orgIdItem" open="(" close=")" separator=",">
-                        #{orgIdItem}
-                    </foreach>
+                    and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
                 </if>
                 )
             </if>

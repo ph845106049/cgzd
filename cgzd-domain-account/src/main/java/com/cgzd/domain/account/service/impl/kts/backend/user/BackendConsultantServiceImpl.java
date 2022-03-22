@@ -415,7 +415,10 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
      */
     @Override
     public BaseResponse<PageResult<ConsultantSearchResultDto>> query(ConsultantSearchParam consultantSearchParam) {
+         final String methodName = "咨询师列表查询操作";
         consultantSearchParam.setSource(KtsSourceEnum.CONSULTANT.getName());
+        consultantSearchParam.genRegionTreePath();
+           log.info("[{}] [请求参数] [consultantSearchParam:{}]", methodName,JSONUtil.toJsonStr(consultantSearchParam));
         Page<ConsultantSearchResultDto> page = PageHelper.startPage(consultantSearchParam.getPageNum(), consultantSearchParam.getPageSize(), "uuid desc");
         List<ConsultantSearchResultDto> searchResult = ktsBackendUserSearchMapper.searchConsultantUserDataWithUsers(consultantSearchParam);
         setFillSearchInfo(searchResult);
@@ -426,23 +429,34 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     }
 
     private void setFillSearchInfo(List<ConsultantSearchResultDto> searchResult) {
+         final String methodName = "查询结果信息填充UserCard信息";
         if (CollectionUtils.isEmpty(searchResult)) {
             return;
         }
         Map<Integer, ConsultantSearchResultDto> map = searchResult.stream().collect(Collectors.toMap(ConsultantSearchResultDto::getUuid, Function.identity(), (o, n) -> n));
-        List<KtsUserCards> userCardList = getUserCardListByUuid(map.keySet());
-        userCardList.forEach(userCard -> {
-            Integer uuid = userCard.getUuid();
+        Set<Integer> uuidSet = map.keySet();
+        List<KtsUserCards> userCardList = getUserCardListByUuid(uuidSet);
+        if (CollectionUtils.isEmpty(userCardList)) {
+               log.warn("[{}] [结束] [未获得userCard集合] [uuidSet:{}]", methodName,JSONUtil.toJsonStr(uuidSet));
+            return ;
+        }
+        Map<Integer, KtsUserCards> userCardMap = userCardList.stream().collect(Collectors.toMap(KtsUserCards::getUuid, Function.identity(), (o, n) -> o));
+        map.values().forEach(searchResultDto -> {
+            Integer uuid = searchResultDto.getUuid();
+            String realName = searchResultDto.getRealName();
+            KtsUserCards userCard = userCardMap.get(uuid);
+            if (userCard == null) {
+                log.warn("[{}] [跳过] [未找到userCard信息] [uuid:{}] [realName:{}]",
+                        methodName, uuid, realName);
+                return;
+            }
             String orgName = userCard.getOrgName();
             String skillLabels = userCard.getSkillLabels();
             if (StringUtils.isBlank(skillLabels)) {
                 skillLabels = "[]";
             }
             List<String> skillNames = JSONUtil.toList(skillLabels, String.class);
-            ConsultantSearchResultDto searchResultDto = map.get(uuid);
-            if (searchResultDto == null) {
-                return;
-            }
+
             searchResultDto.setSkillNames(skillNames);
             searchResultDto.setOrgName(orgName);
         });

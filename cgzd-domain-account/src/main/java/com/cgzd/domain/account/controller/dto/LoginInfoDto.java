@@ -22,8 +22,8 @@ public class LoginInfoDto {
     private  Integer userId;
     private  String userName;
     private  Integer userDataUuid;
+    private Integer officeId;
     private  String officeTreePath;
-    private Collection<Integer> orgRange;
     private KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum;
     private boolean valid;
 }
