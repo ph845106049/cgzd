@@ -771,7 +771,9 @@ public class AccountServiceImpl implements AccountService {
             return ktsUsersVO;
         }
         KtsUserData ktsUserData = select.get(ZERO);
-        BeanUtils.copyProperties(ktsUserData,ktsUsersVO);
+        ktsUsersVO.setUsername(ktsUserData.getIdcard());
+        ktsUsersVO.setPassword(dto.getPassword());
+        ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
         return ktsUsersVO;
     }
     @Resource
