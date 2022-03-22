@@ -28,6 +28,7 @@ import com.cgzd.domain.account.entity.kts.KtsHasDepts;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
+import com.cgzd.domain.account.exception.BackendException;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
@@ -69,6 +70,8 @@ import java.util.StringJoiner;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static java.lang.String.format;
 
 /**
  * @author wangnan
@@ -160,7 +163,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         SchoolDto officeGradeClass = studentAddParam.getOfficeGradeClass();
         boolean repeatStudentNo = isRepeatStudentNo(studentAddParam,null);
         if (repeatStudentNo) {
-            String warnMsg = String.format("%s,学号重复",studentAddParam.getStudentNo());
+            String warnMsg = format("%s,学号重复",studentAddParam.getStudentNo());
                log.warn("[{}] [结束] [{}] [studentAddParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(studentAddParam));
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
@@ -290,15 +293,25 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     }
 
     private void fillOfficeInfo(KtsUserData ktsUserData, StudentAddParam studentAddParam) {
+         final String methodName = "学生管理-填充office信息";
         SchoolDto officeGradeClass = studentAddParam.getOfficeGradeClass();
         Integer schools = officeGradeClass.getSchools();
         Integer classes = officeGradeClass.getClasses();
         ktsUserData.setOfficeId(schools);
         //todo: 依赖组织架构
         List<DeptInfoDto> infoByIds = ktsDeptComponent.getDeptInfoByIds(Lists.newArrayList(classes));
-        DeptInfoDto deptInfoDto = infoByIds.get(0);
-        String officeTreePath = deptInfoDto.getOfficeTreePath();
-        ktsUserData.setOfficeTreePath(officeTreePath);
+        if (CollectionUtils.isEmpty(infoByIds)) {
+            Integer userId = ktsUserData.getUserId();
+            Integer uuid = ktsUserData.getUuid();
+            String errorDesc = "没有找到班级信息";
+            BackendException e = new BackendException(errorDesc,userId, uuid, STUDENT_SOURCE.getName());
+            String errorMsg = format("[%s] [异常] [%s] [studentAddParam:%s]", methodName,JSONUtil.toJsonStr(studentAddParam));
+            log.error(errorMsg, e);
+            throw e;
+        }
+            DeptInfoDto deptInfoDto = infoByIds.get(0);
+            String officeTreePath = deptInfoDto.getOfficeTreePath();
+            ktsUserData.setOfficeTreePath(officeTreePath);
     }
     
     private void fillRegionInfo(KtsUserData ktsUserData, StudentAddParam studentAddParam) {
@@ -422,7 +435,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         }
         String regionTreePath = ktsUserData.getRegionTreePath();
         KtsUserDataUtil.convertRegionTreePathToList(regionTreePath, studentDetailVo::setRegionCodes);
-        
+
         studentDetailVo.setAvatar(ktsUserData.getAvatar());
         return studentDetailVo;
     }
@@ -596,7 +609,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         //todo: 合法性检查  手机号是否已存在
         boolean repeatStudentNo = isRepeatStudentNo(studentUpdateParam,studentUpdateParam.getUuid());
         if (repeatStudentNo) {
-            String warnMsg = String.format("%s,学号重复",studentUpdateParam.getStudentNo());
+            String warnMsg = format("%s,学号重复",studentUpdateParam.getStudentNo());
             log.warn("[{}] [结束] [{}] [studentUpdateParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(studentUpdateParam));
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
@@ -669,25 +682,25 @@ public class BackendStudentServiceImpl implements BackendStudentService {
 
             //手机号验证  增加手机号为空判断
             if (existPhoneSet.contains(phone)) {
-                errorMsg.add(String.format("手机号[%s]已存在", phone));
+                errorMsg.add(format("手机号[%s]已存在", phone));
                 isWarn = true;
             }
 
             //身份证验证
             if (existIdCardSet.contains(idCard)) {
-                errorMsg.add(String.format("身份证号[%s]已存在", idCard));
+                errorMsg.add(format("身份证号[%s]已存在", idCard));
                 isWarn = true;
             }
 
             DeptInfoDto gradeDeptInfo = searcherGraderWithClass.getGradeByGradeName(gradesName);
             if (Objects.isNull(gradeDeptInfo)) {
-                errorMsg.add(String.format("年级[%s]不存在", gradesName));
+                errorMsg.add(format("年级[%s]不存在", gradesName));
                 isWarn = true;
             }
 
             DeptInfoDto classDeptInfo = searcherGraderWithClass.getClassesByGradeNameAndClassName(gradesName, classesName);
             if (Objects.isNull(classDeptInfo)) {
-                errorMsg.add(String.format("班级[%s]不存在", classesName));
+                errorMsg.add(format("班级[%s]不存在", classesName));
                 isWarn = true;
             }
             //排除不符合条件的数据
@@ -733,17 +746,17 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             //学生姓名检查
             if (StringUtils.isEmpty(realName)) {
                 isWarn = true;
-                errorMsg.add(String.format("学生姓名不能为空"));
+                errorMsg.add(format("学生姓名不能为空"));
             }
 
             //手机号检查
             if(StringUtils.isNotBlank(phone)){
                 if ( phoneRepeatSet.contains(phone)) {
                     isWarn = true;
-                    errorMsg.add(String.format("excel中手机号重复"));
+                    errorMsg.add(format("excel中手机号重复"));
                 } else if (phone.length() != 11) {
                     isWarn = true;
-                    errorMsg.add(String.format("手机号格式不正确"));
+                    errorMsg.add(format("手机号格式不正确"));
                 } else {
                     phoneRepeatSet.add(phone);
                 }
@@ -753,11 +766,11 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             //身份证检查
             if (StringUtils.isEmpty(idCard)) {
                 isWarn = true;
-                errorMsg.add(String.format("证件号为空"));
+                errorMsg.add(format("证件号为空"));
             } else {
                 if (idCardRepeatSet.contains(idCard)) {
                     isWarn = true;
-                    errorMsg.add(String.format("excel中身份证重复"));
+                    errorMsg.add(format("excel中身份证重复"));
                 } else {
                     idCardRepeatSet.add(idCard);
                 }
@@ -765,11 +778,11 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             // 学号检查
             if (StringUtils.isEmpty(studentNo)) {
                 isWarn = true;
-                errorMsg.add(String.format("学号为空"));
+                errorMsg.add(format("学号为空"));
             } else {
                 if (studentNoRepeatSet.contains(studentNo)) {
                     isWarn = true;
-                    errorMsg.add(String.format("excel中学号重复"));
+                    errorMsg.add(format("excel中学号重复"));
                 } else {
                     studentNoRepeatSet.add(studentNo);
                 }
@@ -934,7 +947,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
 
     private String saveErrorRecordInfoToRedis(List<ImportErrorRecord<StudentExcelImportParam>> importErrorRecords, Integer userId) {
         String recordJson = JSONUtil.toJsonStr(importErrorRecords);
-        String key = String.format("student-%s-%s-%s", System.currentTimeMillis(), UUID.randomUUID(true).toString(), userId);
+        String key = format("student-%s-%s-%s", System.currentTimeMillis(), UUID.randomUUID(true).toString(), userId);
         //后面优化到set中
         redisComponent.setKeyStringValue(key, recordJson, 1, TimeUnit.HOURS);
         return key;
