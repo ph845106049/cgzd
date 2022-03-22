@@ -8,7 +8,10 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
 /**
@@ -19,6 +22,9 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Data
 @Entity
 @Table(name = "kts_org_users")
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class KtsOrgUsers {
     /**
      * @mbg.generated Sat Mar 19 15:28:13 CST 2022

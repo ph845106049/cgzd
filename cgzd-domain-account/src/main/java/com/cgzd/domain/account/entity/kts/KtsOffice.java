@@ -9,7 +9,10 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 import com.cgzd.common.market.pojo.entity.IEntityId;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
 /**
@@ -22,6 +25,9 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Entity
 @Data
 @Table(name="kts_office")
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class KtsOffice  {
     /**
      *

@@ -3,7 +3,10 @@ package com.cgzd.domain.account.entity.kts;
 import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.entity.IEntityCreateUpdateDate;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -23,6 +26,9 @@ import java.util.Date;
 @Entity
 @Table(name="kts_user_data")
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class KtsUserData implements IEntityCreateUpdateDate, KtsRegionComponent.FillRegionInfo, KtsOfficeComponent.FillOfficeInfo {
     /**
      * 业务用户主键

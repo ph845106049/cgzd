@@ -24,21 +24,28 @@ import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysUserInfo;
+import com.cgzd.domain.account.entity.kts.KtsOffice;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
+import com.cgzd.domain.account.entity.kts.org.KtsOrgUsers;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
+import com.cgzd.domain.account.mapper.kts.KtsOfficeMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
+import com.cgzd.domain.account.mapper.kts.org.KtsOrgUsersMapper;
 import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
 import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.feign.market.feign.MarketFeign;
+import com.cgzd.xinli.feign.XinLIRoleFeign;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.ruoyi.system.api.domain.SysRole;
+import com.ruoyi.system.api.domain.SysUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -90,6 +97,12 @@ public class AccountServiceImpl implements AccountService {
     @Resource
     private KtsUserDataMapper ktsUserDataMapper;
 
+    private final KtsOrgUsersMapper ktsOrgUsersMapper;
+
+    private final KtsOfficeMapper ktsOfficeMapper;
+
+    private final XinLIRoleFeign xinLIRoleFeign;
+
     private final UniqueService uniqueService;
     /**
      * 默认用户头像 - 男
@@ -109,7 +122,21 @@ public class AccountServiceImpl implements AccountService {
     @Value("${avatar.default.unKnowAvatar}")
     private String unKnowAvatar;
 
+    private final String ZIXUNSHI = "咨询师";
+    private final String CONSULTANT = "consultant";
+    private final String PSYCHOLOGY_TEACHER = "心理老师";
+    private final String PSYTEACHER = "psyteacher";
+    private final String ZIXUNORG = "咨询机构";
+    private final String SCHEDULE = "schedule";
 
+    private final String BUREAU = "bureau";
+    private final String SCHOOL = "school";
+
+
+
+    private final String ADMIN = "role::administrator";
+    private final Integer ZERO = 0;
+    private final String ZEROStr = "0";
     /**
      * 查询用户信息
      *
@@ -613,11 +640,106 @@ public class AccountServiceImpl implements AccountService {
         List<KtsUsers>  userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getPhoneNum()).status(true).build());
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         //校验来源
-        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),"sysAdmin")) {
+        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(ZERO).getId(),"sysAdmin")) {
             return ktsUsersVO;
         }
+        BeanUtils.copyProperties(userInfo.get(ZERO),ktsUsersVO);
+        Integer userId = ktsUsersVO.getId();
+        Long userIdL = Long.valueOf(userId);
+        SysRole sysRole = new SysRole();
+        sysRole.setRoleName(ZIXUNSHI);
+        //查出咨询师角色下所有人员
+        BaseResponse<List<SysUser>> consultantBaseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+        if (Objects.nonNull(consultantBaseResponse) && consultantBaseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+            //如果咨询师不为null，看下是否包含当前用户
+            List<SysUser> data = consultantBaseResponse.getData();
+            if (!CollectionUtils.isEmpty(data)) {
+                List<Long> collect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
+                if (collect.contains(userIdL)) {
+                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(CONSULTANT).state(true).build());
+                    if (!CollectionUtils.isEmpty(userData)) {
+                        KtsUserData ktsUserData = userData.get(ZERO);
+                        ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
+                        ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
+                        ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+                    }
+                }else {
+                    //心里老师
+                    sysRole.setRoleName(PSYCHOLOGY_TEACHER);
+                    BaseResponse<List<SysUser>> psyteacherBaseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+                    if (Objects.nonNull(psyteacherBaseResponse) && psyteacherBaseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+                        List<SysUser>  psyteacherData = psyteacherBaseResponse.getData();
+                        if (!CollectionUtils.isEmpty(psyteacherData)) {
+                            List<Long> psyteacherCollect = psyteacherData.stream().map(SysUser::getUserId).collect(Collectors.toList());
+                            if (psyteacherCollect.contains(userIdL)) {
+                                List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(PSYTEACHER).state(true).build());
+                                if (!CollectionUtils.isEmpty(userData)) {
+                                    KtsUserData ktsUserData = userData.get(ZERO);
+                                    ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
+                                    ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
+                                    ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+                                }
+                            }else {
+                                ktsUsersVO.setUserDataUuid(0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
-        BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
+        //如果是超管 officId&officeTreePath
+        sysRole.setRoleName(ADMIN);
+        BaseResponse<List<SysUser>> adminBaseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+        if (Objects.nonNull(adminBaseResponse) && adminBaseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+            List<SysUser> data = adminBaseResponse.getData();
+            if (!CollectionUtils.isEmpty(data)) {
+                List<Long> collect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
+                if (collect.contains(userIdL)) {
+                    ktsUsersVO.setOfficeId(ZERO);
+                    ktsUsersVO.setOfficeTreePath(ZEROStr);
+                }else {
+                    //咨询机构
+                    sysRole.setRoleName(ZIXUNORG);
+                    BaseResponse<List<SysUser>> scheduleBaseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+                    if (Objects.nonNull(scheduleBaseResponse) && scheduleBaseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+                        //如果咨询师不为null，看下是否包含当前用户
+                        List<SysUser> scheduleData = scheduleBaseResponse.getData();
+                        if (!CollectionUtils.isEmpty(scheduleData)) {
+                            List<Long> scheduleList = scheduleData.stream().map(SysUser::getUserId).collect(Collectors.toList());
+                            if (scheduleList.contains(userIdL)) {
+                                List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(SCHEDULE).state(true).build());
+                                if (!CollectionUtils.isEmpty(userData)) {
+                                    KtsUserData ktsUserData = userData.get(ZERO);
+                                    ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
+                                    ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        //教育局管理员
+        List<KtsOrgUsers> bureau = ktsOrgUsersMapper.select(KtsOrgUsers.builder().userId(userId).type(BUREAU).build());
+        if (!CollectionUtils.isEmpty(bureau)) {
+            List<KtsOffice> ktsOfficeList = ktsOfficeMapper.select(KtsOffice.builder().id(bureau.get(ZERO).getTypeId()).type(BUREAU).build());
+            if (!CollectionUtils.isEmpty(ktsOfficeList)) {
+                KtsOffice ktsOffice = ktsOfficeList.get(ZERO);
+                ktsUsersVO.setOfficeId(ktsOffice.getId());
+                ktsUsersVO.setOfficeTreePath(ktsOffice.getTreePath());
+            }
+        }
+        //学校管理员
+        List<KtsOrgUsers> school = ktsOrgUsersMapper.select(KtsOrgUsers.builder().userId(userId).type(SCHOOL).build());
+        if (!CollectionUtils.isEmpty(school)) {
+            List<KtsOffice> ktsOfficeList = ktsOfficeMapper.select(KtsOffice.builder().id(school.get(ZERO).getTypeId()).type(SCHOOL).build());
+            if (!CollectionUtils.isEmpty(ktsOfficeList)) {
+                KtsOffice ktsOffice = ktsOfficeList.get(ZERO);
+                ktsUsersVO.setOfficeId(ktsOffice.getId());
+                ktsUsersVO.setOfficeTreePath(ktsOffice.getTreePath());
+            }
+        }
         return ktsUsersVO;
     }
 
