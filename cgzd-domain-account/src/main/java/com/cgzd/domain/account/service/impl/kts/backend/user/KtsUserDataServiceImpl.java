@@ -20,6 +20,7 @@ import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.rocketmq.client.producer.SendResult;
 import org.springframework.stereotype.Service;
 import tk.mybatis.mapper.entity.Example;
 
@@ -182,7 +183,8 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
                     statusDisabledMessages.add(message);
                 }
                 transactionCommitHandlerComponent.handle(()->{
-                    eventStatusDisabledProducer.syncSend(statusDisabledMessages);
+                    SendResult sendResult = eventStatusDisabledProducer.syncSend(statusDisabledMessages,"key-"+System.currentTimeMillis());
+                    log.info("[{}] [发送MQ] [sendResult:{}] [message:{}]", methodName, JSONUtil.toJsonStr(sendResult),JSONUtil.toJsonStr(statusDisabledMessages));
                 },methodName);
             }
         }
