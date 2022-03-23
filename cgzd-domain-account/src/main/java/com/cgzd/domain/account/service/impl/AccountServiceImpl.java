@@ -637,13 +637,19 @@ public class AccountServiceImpl implements AccountService {
     public KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto) {
         log.info("查询用户信息 sysUserInfoDTO={} ", dto);
         //通过查询 教育云用户表 获得用户信息
-        List<KtsUsers>  userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getPhoneNum()).status(true).build());
+
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         //校验来源
-        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(ZERO).getId(),"sysAdmin")) {
-            return ktsUsersVO;
+//        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(ZERO).getId(),"sysAdmin")) {
+//            return ktsUsersVO;
+//        }
+
+        if ("sysAdmin".equals(dto.getSource())) {
+            List<KtsUsers>  userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getPhoneNum()).status(true).isAdmin(true).build());
+            if (!CollectionUtils.isEmpty(userInfo)) {
+                BeanUtils.copyProperties(userInfo.get(ZERO),ktsUsersVO);
+            }
         }
-        BeanUtils.copyProperties(userInfo.get(ZERO),ktsUsersVO);
         Integer userId = ktsUsersVO.getId();
         Long userIdL = Long.valueOf(userId);
         SysRole sysRole = new SysRole();
