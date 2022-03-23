@@ -391,7 +391,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         Integer schools = teacherAddParam.getOfficeGradeClass().getSchools();
         ktsUserData.setOfficeId(schools);
         //todo: 依赖组织架构
-        ktsUserData.setOfficeTreePath(",27,41,");
+        ktsOfficeComponent.fillOfficeTreePath(schools, ktsUserData);
     }
 
     private void fillRegionInfo(KtsUserData ktsUserData, TeacherBaseParam teacherAddParam) {
