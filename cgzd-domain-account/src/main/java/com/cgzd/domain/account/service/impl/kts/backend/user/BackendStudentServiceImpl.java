@@ -584,7 +584,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     }
 
     private void updateUser(StudentUpdateParam studentUpdateParam) {
-        final String phoneParam = studentUpdateParam.getPhone();
+         String phoneParam = studentUpdateParam.getPhone();
         KtsUserData ktsUserData = getUserDataByUuid(studentUpdateParam.getUuid());
         Integer userId = ktsUserData.getUserId();
         KtsUsers ktsUsers = getUserById(userId);
@@ -593,7 +593,10 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         if (Objects.equals(phoneParam,phone)) {
             return ;
         }
-        ktsUserService.updateUserPhoneByUserId(userId,phone);
+        if (StringUtils.isEmpty(phoneParam)) {
+            phoneParam=null;
+        }
+        ktsUserService.updateUserPhoneByUserId(userId,phoneParam);
     }
 
     private void updateUserData(StudentUpdateParam studentUpdateParam) {

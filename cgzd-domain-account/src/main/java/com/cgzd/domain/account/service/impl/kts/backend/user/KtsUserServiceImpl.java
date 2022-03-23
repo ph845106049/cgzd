@@ -110,16 +110,15 @@ public class KtsUserServiceImpl implements KtsUserService {
     @Override
     public int updateUserPhoneByUserId(Integer userId, String phone) {
          final String methodName = "通过用户id更新手机号";
-        if (!ObjectUtils.allNotNull(userId,phone)) {
+        if (!ObjectUtils.allNotNull(userId)) {
             String warnMsg = "存在空值参数";
                log.warn("[{}] [结束] [{}] [userId:{}] [phone:{}]", methodName,userId,phone);
             throw new NullPointerException(String.format("%s userId:%s phone:%s",warnMsg,userId,phone));
         }
-        KtsUsers updateData = new KtsUsers();
-        updateData.setId(userId);
-        updateData.setPhone(phone);
-        EntityUtil.setEntityUpdateDate(updateData);
-        int i = ktsUsersMapper.updateByPrimaryKeySelective(updateData);
+        KtsUsers ktsUsers = getUserById(userId);
+        ktsUsers.setPhone(phone);
+        EntityUtil.setEntityUpdateDate(ktsUsers);
+        int i = ktsUsersMapper.updateByPrimaryKey(ktsUsers);
         return i;
     }
 
