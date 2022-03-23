@@ -809,7 +809,7 @@ public class AccountServiceImpl implements AccountService {
         List<KtsUserData> select = ktsUserDataMapper.select(KtsUserData.builder().userId(userInfo.get(ZERO).getId()).source(source).build());
         BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
         if (!CollectionUtils.isEmpty(select)) {
-            ktsUsersVO.setStatus(select.get(ZERO).getState()?"1":"0");
+            ktsUsersVO.setStatus(select.get(ZERO).getStatus()?"1":"0");
         }
         return ktsUsersVO;
    }
