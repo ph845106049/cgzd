@@ -645,12 +645,16 @@ public class AccountServiceImpl implements AccountService {
 //        }
 
         if ("sysAdmin".equals(dto.getSource())) {
-            List<KtsUsers>  userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getPhoneNum()).status(true).isAdmin(true).build());
+            List<KtsUsers>  userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getPhoneNum()).isAdmin(true).build());
             if (!CollectionUtils.isEmpty(userInfo)) {
-                BeanUtils.copyProperties(userInfo.get(ZERO),ktsUsersVO);
+                KtsUsers ktsUsers = userInfo.get(ZERO);
+                BeanUtils.copyProperties(ktsUsers,ktsUsersVO);
                 ktsUsersVO.setUserDataUuid(ZERO);
                 ktsUsersVO.setOfficeId(ZERO);
                 ktsUsersVO.setOfficeTreePath(ZEROStr);
+                ktsUsersVO.setStatus(ktsUsers.getStatus()?"1":"0");
+            }else {
+                return ktsUsersVO;
             }
         }
         Integer userId = ktsUsersVO.getId();
