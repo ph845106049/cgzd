@@ -3,14 +3,9 @@ package com.cgzd.domain.account.component.kts;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
-import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsOffice;
 import com.cgzd.domain.account.mapper.kts.KtsOfficeMapper;
-import com.cgzd.feign.kts.feign.KtsRegionsFeign;
-import com.cgzd.xinli.feign.XinLIRoleFeign;
 import com.google.common.collect.Lists;
-import com.ruoyi.system.api.domain.KtsOfficeDeptsVo;
-import com.ruoyi.system.api.vo.ktsOfficeSearchVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -22,7 +17,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -106,10 +100,12 @@ public class KtsOfficeComponent {
         return map;
     }
 
-    public void fillRegionName(Integer officeId, FillOfficeInfo fillOfficeInfo) {
+    public void fillOfficeTreePath(Integer officeId, FillOfficeInfo fillOfficeInfo) {
         if (fillOfficeInfo == null || officeId==null) {
             return;
         }
-        fillOfficeInfo.setOfficeTreePath(",27,41,");
+        OfficeInfoDto officeInfoDto = getOfficeInfoById(officeId);
+        String treePath = officeInfoDto.getTreePath();
+        fillOfficeInfo.setOfficeTreePath(treePath);
     }
 }

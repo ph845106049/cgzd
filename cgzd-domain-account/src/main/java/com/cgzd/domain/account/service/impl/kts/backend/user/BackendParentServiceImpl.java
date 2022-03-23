@@ -4,7 +4,6 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto;
-import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentBaseParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchParam;
@@ -47,21 +46,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -312,7 +308,7 @@ public class BackendParentServiceImpl implements BackendParentService {
         Integer schools = studentInfo.getOfficeGradeClass().getSchools();
         ktsUserData.setOfficeId(schools);
         //todo: 依赖组织架构
-        ktsOfficeComponent.fillRegionName(schools, ktsUserData);
+        ktsOfficeComponent.fillOfficeTreePath(schools, ktsUserData);
     }
 
     /**
@@ -332,7 +328,6 @@ public class BackendParentServiceImpl implements BackendParentService {
         ktsUserData.setRegionTreePath(regionTreeName);
         //todo: 依赖字典服务 根据code获得信息即可，取数据的tree_name字段
         ktsRegionComponent.fillRegionName(firstCode, ktsUserData);
-        //  ktsUserData.setRegionTreeName("北京市|市辖区|东城区");
     }
 
     /**
