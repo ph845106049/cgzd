@@ -648,6 +648,9 @@ public class AccountServiceImpl implements AccountService {
             List<KtsUsers>  userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getPhoneNum()).status(true).isAdmin(true).build());
             if (!CollectionUtils.isEmpty(userInfo)) {
                 BeanUtils.copyProperties(userInfo.get(ZERO),ktsUsersVO);
+                ktsUsersVO.setUserDataUuid(ZERO);
+                ktsUsersVO.setOfficeId(ZERO);
+                ktsUsersVO.setOfficeTreePath(ZEROStr);
             }
         }
         Integer userId = ktsUsersVO.getId();
@@ -760,6 +763,7 @@ public class AccountServiceImpl implements AccountService {
         KtsUserData ktsUserData = new KtsUserData();
         ktsUserData.setUserId(userId);
         ktsUserData.setSource(source);
+        ktsUserData.setState(true);
         List<KtsUserData> userSourceList = ktsUserDataMapper.select(ktsUserData);
 
         return CollectionUtils.isEmpty(userSourceList);
