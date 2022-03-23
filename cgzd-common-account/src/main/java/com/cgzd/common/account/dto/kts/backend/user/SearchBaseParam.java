@@ -34,6 +34,7 @@ public class SearchBaseParam extends PageBaseParam {
     @Null(message = "前端不能设置sources参数")
     private Collection<String> sources;
 
+    private String officeTreePath;
     /**
      * 构建区域TreePath
      * @return

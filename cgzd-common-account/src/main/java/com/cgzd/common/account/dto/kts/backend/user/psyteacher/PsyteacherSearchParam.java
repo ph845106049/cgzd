@@ -22,5 +22,5 @@ public class PsyteacherSearchParam extends SearchBaseParam {
     private  Integer  classes;
     //姓名
     private String realName;
-    private String officeTreePath;
+
 }

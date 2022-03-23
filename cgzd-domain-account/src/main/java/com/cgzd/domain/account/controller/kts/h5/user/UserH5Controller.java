@@ -24,7 +24,7 @@ public class UserH5Controller extends BaseController {
     @Autowired
     private KtsH5UserService ktsH5UserService;
 
-    /**
+    /**http://47.75.165.165:38868/project/81/interface/api/4560
      * 用户详情
      * @return
      */
@@ -40,6 +40,7 @@ public class UserH5Controller extends BaseController {
 
     /**
      * 通过uuid获取用户详情
+     * http://47.75.165.165:38868/project/81/interface/api/4806
      * @param uuid
      * @return
      */
@@ -53,6 +54,7 @@ public class UserH5Controller extends BaseController {
 
     /**
      * 修改用户信息
+     * http://47.75.165.165:38868/project/81/interface/api/4551
      * @param userDataEditReq
      * @return
      */
@@ -72,6 +74,8 @@ public class UserH5Controller extends BaseController {
 
     /**
      * 查询紧急联系人信息
+     * http://47.75.165.165:38868/project/81/interface/api/4218
+     * 预约下单会填写紧急联系人（写、读） 咨询师接单(写、读)
      * @return
      */
     @GetMapping("/emergencyContact")

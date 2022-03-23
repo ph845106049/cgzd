@@ -224,6 +224,10 @@
                 kts_users.phone like concat(#{keyword},'%')
                 )
             </if>
+            <if test="officeTreePath!=null">
+                <!-- 控制数据可见范围 -->
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+            </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
         </where>
     </select>
@@ -251,7 +255,10 @@
                 kts_users.phone like concat(#{keyword},'%')
                 )
             </if>
-
+            <if test="officeTreePath!=null">
+                <!-- 控制数据可见范围 -->
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+            </if>
             <if test="classes!=null or grades!=null or schools!=null">
                and exists (
                 SELECT 1  FROM

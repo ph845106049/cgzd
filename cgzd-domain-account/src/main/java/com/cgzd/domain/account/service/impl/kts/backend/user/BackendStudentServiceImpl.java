@@ -311,6 +311,15 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         }
             DeptInfoDto deptInfoDto = infoByIds.get(0);
             String officeTreePath = deptInfoDto.getOfficeTreePath();
+            if (StringUtils.isEmpty(officeTreePath)) {
+                Integer userId = ktsUserData.getUserId();
+                Integer uuid = ktsUserData.getUuid();
+                String errorDesc = "班级所属机构信息不完善";
+                BackendException e = new BackendException(errorDesc,userId, uuid, STUDENT_SOURCE.getName());
+                String errorMsg = format("[%s] [异常] [%s] [studentAddParam:%s]", methodName,JSONUtil.toJsonStr(studentAddParam));
+                log.error(errorMsg, e);
+                throw e;
+            }
             ktsUserData.setOfficeTreePath(officeTreePath);
     }
     

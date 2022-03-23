@@ -80,6 +80,9 @@ public class BackendBaseController {
         KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = dataBorderInfo.getDataBorderEnum();
 //        KtsOrgUserComponent.TreePathInfo treePathInfo = dataBorderInfo.getTreePathInfo();
 //        String treePath = treePathInfo.getTreePath();
+        if (StringUtils.isEmpty(officeTreePath)) {
+            officeTreePath = "-1";
+        }
         boolean valid = dataBorderInfo.isValid();
         LoginInfoDto infoDto = new LoginInfoDto(userId, userName, userDataUuid,officeId, officeTreePath,dataBorderEnum,valid);
            log.info("[{}] [infoDto:{}]", methodName, JSONUtil.toJsonStr(infoDto));
