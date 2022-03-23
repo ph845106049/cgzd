@@ -645,9 +645,16 @@ public class AccountServiceImpl implements AccountService {
 //        }
 
         if ("sysAdmin".equals(dto.getSource())) {
-            List<KtsUsers>  userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getPhoneNum()).status(true).isAdmin(true).build());
+            List<KtsUsers>  userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getPhoneNum()).isAdmin(true).build());
             if (!CollectionUtils.isEmpty(userInfo)) {
-                BeanUtils.copyProperties(userInfo.get(ZERO),ktsUsersVO);
+                KtsUsers ktsUsers = userInfo.get(ZERO);
+                BeanUtils.copyProperties(ktsUsers,ktsUsersVO);
+                ktsUsersVO.setUserDataUuid(ZERO);
+                ktsUsersVO.setOfficeId(ZERO);
+                ktsUsersVO.setOfficeTreePath(ZEROStr);
+                ktsUsersVO.setStatus(ktsUsers.getStatus()?"1":"0");
+            }else {
+                return ktsUsersVO;
             }
         }
         Integer userId = ktsUsersVO.getId();
@@ -760,6 +767,7 @@ public class AccountServiceImpl implements AccountService {
         KtsUserData ktsUserData = new KtsUserData();
         ktsUserData.setUserId(userId);
         ktsUserData.setSource(source);
+        ktsUserData.setState(true);
         List<KtsUserData> userSourceList = ktsUserDataMapper.select(ktsUserData);
 
         return CollectionUtils.isEmpty(userSourceList);
@@ -772,7 +780,7 @@ public class AccountServiceImpl implements AccountService {
         //通过查询 教育云用户表 获得用户信息
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         //校验来源
-        List<KtsUserData> select = ktsUserDataMapper.select(KtsUserData.builder().idcard(dto.getUserName()).status(true).build());
+        List<KtsUserData> select = ktsUserDataMapper.select(KtsUserData.builder().idcard(dto.getUserName()).build());
         if (CollectionUtils.isEmpty(select)) {
             return ktsUsersVO;
         }
@@ -783,6 +791,7 @@ public class AccountServiceImpl implements AccountService {
         ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
         ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
         ktsUsersVO.setId(ktsUserData.getUserId());
+        ktsUsersVO.setStatus(ktsUserData.getStatus()?"1":"0");
         return ktsUsersVO;
     }
     @Resource
@@ -791,15 +800,23 @@ public class AccountServiceImpl implements AccountService {
     public KtsUsersVO getEduxlyPhoneInfo(String phone,String source) {
         log.info("查询用户信息 phone={},source={} ", phone,source);
         //通过查询 教育云用户表 获得用户信息
-//        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().phone(phone).status(true).build());
-        List<KtsUsers> userInfo = userDao.selectByPhoneAndStatus(phone);
-        log.info("查询用户信息结果 userInfo={}", userInfo);
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
-        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(0).getId(),source)) {
+        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().phone(phone).build());
+        log.info("查询用户信息结果 userInfo={}", userInfo);
+        if (CollectionUtils.isEmpty(userInfo)) {
             return ktsUsersVO;
         }
-
+        List<KtsUserData> select = ktsUserDataMapper.select(KtsUserData.builder().userId(userInfo.get(ZERO).getId()).source(source).build());
         BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
+        ktsUsersVO.setUserDataUuid(ZERO);
+        if (!CollectionUtils.isEmpty(select)) {
+            KtsUserData ktsUserData = select.get(ZERO);
+            ktsUsersVO.setStatus(ktsUserData.getStatus()?"1":"0");
+            if (CONSULTANT.equals(source) || PSYTEACHER.equals(source)) {
+                ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
+            }
+        }
+
         return ktsUsersVO;
    }
     public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto) {

@@ -197,7 +197,6 @@
             kts_users
         WHERE
             phone = #{phone}
-            AND STATUS = 1
     </select>
 
 
