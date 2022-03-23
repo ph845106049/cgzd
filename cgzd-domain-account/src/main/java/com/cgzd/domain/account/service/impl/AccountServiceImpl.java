@@ -808,9 +808,15 @@ public class AccountServiceImpl implements AccountService {
         }
         List<KtsUserData> select = ktsUserDataMapper.select(KtsUserData.builder().userId(userInfo.get(ZERO).getId()).source(source).build());
         BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
+        ktsUsersVO.setUserDataUuid(ZERO);
         if (!CollectionUtils.isEmpty(select)) {
-            ktsUsersVO.setStatus(select.get(ZERO).getStatus()?"1":"0");
+            KtsUserData ktsUserData = select.get(ZERO);
+            ktsUsersVO.setStatus(ktsUserData.getStatus()?"1":"0");
+            if (CONSULTANT.equals(source) || PSYTEACHER.equals(source)) {
+                ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
+            }
         }
+
         return ktsUsersVO;
    }
     public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto) {
