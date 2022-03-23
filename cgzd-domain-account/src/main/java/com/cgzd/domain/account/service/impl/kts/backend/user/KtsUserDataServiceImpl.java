@@ -7,6 +7,8 @@ import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.TransactionCommitHandlerComponent;
+import com.cgzd.domain.account.component.mq.producer.kts.KtsUserDataEventStatusDisabledProducer;
+import com.cgzd.domain.account.component.mq.producer.kts.UserDataEventStatusDisabledMessage;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
@@ -45,6 +47,8 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     private KtsUserDataService self;
     @Resource
     private TransactionCommitHandlerComponent transactionCommitHandlerComponent;
+    @Resource
+    private KtsUserDataEventStatusDisabledProducer eventStatusDisabledProducer;
     @Override
     public List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids) {
          final String methodName = "教育心理云-通过uuid批量获得用户基本信息";
@@ -155,14 +159,11 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     @Override
     @KtsTransactional
     public BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,Collection<String> sources) {
+         final String methodName = "批量设置用户状态";
         if (CollectionUtils.isEmpty(uuids)) {
             return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), "批量修改教育心理云用户状态，参数uuid集合为空");
         }
-//        List<KtsUserData> ktsUserDatas = getUserDataListByUuids(uuids);
-//        if (CollectionUtils.isEmpty(ktsUserDatas) ) {
-//            String warnMsg = String.format("%s用户信息不存在", JSONUtil.toJsonStr(uuids));
-//            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
-//        }
+
         Example example = new Example(KtsUserData.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andIn("uuid",uuids);
@@ -172,10 +173,32 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         EntityUtil.setEntityUpdateDate(update);
 
         int i = ktsUserDataMapper.updateByExampleSelective(update, example);
-
+        List<KtsUserData> ktsUserData = ktsUserDataMapper.selectByExample(example);
+        if (i > 0) {
+            if (CollectionUtils.isNotEmpty(ktsUserData)) {
+                List<UserDataEventStatusDisabledMessage> statusDisabledMessages = new ArrayList<>(ktsUserData.size());
+                for (KtsUserData ktsUserDatum : ktsUserData) {
+                    UserDataEventStatusDisabledMessage message = convertUserDataEventStatusDisabledMessage(ktsUserDatum);
+                    statusDisabledMessages.add(message);
+                }
+                transactionCommitHandlerComponent.handle(()->{
+                    eventStatusDisabledProducer.syncSend(statusDisabledMessages);
+                },methodName);
+            }
+        }
         return BaseResponse.success(true);
     }
+    private UserDataEventStatusDisabledMessage convertUserDataEventStatusDisabledMessage(KtsUserData ktsUserData){
 
+        UserDataEventStatusDisabledMessage message = new UserDataEventStatusDisabledMessage();
+        message.setUuid(ktsUserData.getUuid());
+        message.setUserId(ktsUserData.getUserId());
+        message.setSource(ktsUserData.getSource());
+        message.setOfficeId(ktsUserData.getOfficeId());
+        message.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+        return message;
+
+    }
     private KtsUserDataBaseInfoVo createKtsUserDataBaseInfoVo(KtsUsers ktsUsers,KtsUserData ktsUserData){
         Integer uuid = ktsUserData.getUuid();
         KtsUserDataBaseInfoVo baseInfoVo = new KtsUserDataBaseInfoVo();

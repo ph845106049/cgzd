@@ -222,6 +222,9 @@ public class KtsDeptComponent {
 
     // 获得班级id、年级id
     private List<KtsHasDepts> getDepListForClassWithGrade(Collection<Integer> uuidIds) {
+        if (CollectionUtils.isEmpty(uuidIds)) {
+            return new ArrayList<>();
+        }
         Example example = new Example(KtsHasDepts.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andIn("modelId", uuidIds);

@@ -3,6 +3,7 @@ package com.cgzd.domain.account.service.impl.kts.backend.user;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
+import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
 import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.TrainingBackgroundDo;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherAddParam;
@@ -11,6 +12,7 @@ import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchP
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherUpdateParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
@@ -24,6 +26,7 @@ import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.component.kts.KtsRoleComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
+import com.cgzd.domain.account.entity.kts.KtsHasDepts;
 import com.cgzd.domain.account.entity.kts.KtsHasDicts;
 import com.cgzd.domain.account.entity.kts.KtsUserCards;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
@@ -105,6 +108,8 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     private TransactionCommitHandlerComponent transactionHandlerComponent;
     @Resource
     private KtsOfficeComponent ktsOfficeComponent;
+
+
     private List<KtsUserCards> getUserCardListByUuid(Collection<Integer> uuids){
         Example example = new Example(KtsUserCards.class);
         Example.Criteria criteria = example.createCriteria();
@@ -127,6 +132,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     @KtsTransactional
     public BaseResponse<Boolean> add(PsyteacherAddParam psyteacherAddParam) {
          final String methodName = "添加心理老师";
+        SchoolDto officeGradeClass = psyteacherAddParam.getOfficeGradeClass();
         //todo: 业务合法性检查，例如 手机号是否已存在
         Integer userId = createUser(psyteacherAddParam);
         Integer userDataId = createUserDataForPsyteacher(psyteacherAddParam, userId);
@@ -136,14 +142,44 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         saveUserCards(psyteacherAddParam,userDataId);
 
         String trackInfo =methodName.concat(format("-userId:%s",userId));
+        createHshDepts(userDataId,officeGradeClass);
         //只有在事务成功提交后执行
         transactionHandlerComponent.handle(() -> {
             BaseResponse baseResponse = ktsRoleComponent.grantUserPsyteacherRole(userId);
-            log.info("[{}] [添加心理老师角色] [baseResponse:{}] [userId:{}]", methodName, JSONUtil.toJsonStr(baseResponse), userId);
+            log.info("[{}] [添加心理老师角色] [baseResponse:{}] [userId:{}] [userDataId:{}]", methodName, JSONUtil.toJsonStr(baseResponse), userId,userDataId);
         }, trackInfo);
         return BaseResponse.success(true);
     }
+    private void createHshDepts(Integer userDataId, SchoolDto schoolDto) {
+        Integer classes = schoolDto.getClasses();
+        Integer grades = schoolDto.getGrades();
+        List<Integer> deptIds = Lists.newArrayList(classes, grades);
+        for (Integer deptId : deptIds) {
+            KtsHasDepts ktsHasDepts = new KtsHasDepts();
+            ktsHasDepts.setDeptId(deptId);
+            ktsHasDepts.setModelType(KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
+            ktsHasDepts.setModelId(userDataId.longValue());
+            int i = ktsHasDeptsMapper.insertSelective(ktsHasDepts);
+        }
+    }
+    private void updateHasDepts(PsyteacherUpdateParam psyteacherUpdateParam) {
+        Integer uuid = psyteacherUpdateParam.getUuid();
+        SchoolDto officeGradeClass = psyteacherUpdateParam.getOfficeGradeClass();
+        Integer grades = officeGradeClass.getGrades();
+        Integer classes = officeGradeClass.getClasses();
+        List<Integer> deptIdList = Lists.newArrayList(grades, classes);
 
+        Example example = new Example(KtsHasDepts.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria
+                .andEqualTo("modelId", uuid)
+                .andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
+        PageHelper.startPage(1, 2);
+        ktsHasDeptsMapper.deleteByExample(example);
+
+        createHshDepts(uuid, officeGradeClass);
+
+    }
     /**
      * 创建咨询关联的字典信息
      * @param psyteacherInfoParam
@@ -323,10 +359,40 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
             detailVo.setNaturals(naturals);
             detailVo.setEducation(userCard.getEducation());
             detailVo.setTrainingBackgrounds(trainingBackgrounds);
+            createSchoolDto(ktsUserData.getOfficeId(),detailVo);
         }
+        // 学校、年级、班级
         return BaseResponse.success(detailVo);
     }
 
+    private void createSchoolDto(Integer officeId,PsyteacherDetailVo detailVo){
+        Integer uuid = detailVo.getUuid();
+        SchoolDto schoolDto = new SchoolDto();
+        schoolDto.setSchools(officeId);
+        Example example = new Example(KtsHasDepts.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria
+                .andEqualTo("modelId", uuid)
+                .andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
+        PageHelper.startPage(1, 2);
+        List<KtsHasDepts> ktsHasDepts = ktsHasDeptsMapper.selectByExample(example);
+        if (CollectionUtils.isNotEmpty(ktsHasDepts)) {
+            List<Integer> depIdList = ktsHasDepts.stream().map(KtsHasDepts::getDeptId).collect(Collectors.toList());
+            List<DeptInfoDto> deptInfoByIds = ktsDeptComponent.getDeptInfoByIds(depIdList);
+            if (CollectionUtils.isNotEmpty(deptInfoByIds)) {
+                Map<String, DeptInfoDto> deptMap = deptInfoByIds.stream().collect(Collectors.toMap(DeptInfoDto::getType, Function.identity(), (o, n) -> o));
+                DeptInfoDto deptClass = deptMap.get(KtsDeptComponent.TYPE_CLASS);
+                DeptInfoDto deptGrade = deptMap.get(KtsDeptComponent.TYPE_GRADE);
+                if (deptClass != null) {
+                    schoolDto.setClasses(deptClass.getId());
+                }
+                if (deptGrade != null) {
+                    schoolDto.setGrades(deptGrade.getId());
+                }
+            }
+        }
+        detailVo.setOfficeGradeClass(schoolDto);
+    }
     /**
      * 编辑
      *
@@ -349,6 +415,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         updateUserData(uuid, psyteacherUpdateParam);
         saveUserCards(psyteacherUpdateParam,uuid);
         saveHasDicts(psyteacherUpdateParam,uuid);
+        updateHasDepts(psyteacherUpdateParam);
         return BaseResponse.success(true);
     }
 
@@ -467,6 +534,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         ktsUserData.setBirthday(psyteacherAddParam.getBirthday());
         ktsUserData.setAvatar(psyteacherAddParam.getAvatar());
         ktsUserData.setOfficeId(schools);
+        ktsUserData.setIdcard(psyteacherAddParam.getIdCard());
         ktsUserData.setOfficeTreePath(officeTreePath);
         ktsUserData.setState(true);
         EntityUtil.setEntityCreateUpdateDate(ktsUserData);
