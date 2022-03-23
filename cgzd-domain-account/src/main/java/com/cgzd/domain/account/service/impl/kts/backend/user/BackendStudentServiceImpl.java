@@ -12,7 +12,6 @@ import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportPa
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
-import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchResultDto;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
@@ -50,7 +49,6 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
 import tk.mybatis.mapper.entity.Example;
 
@@ -58,7 +56,6 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.OutputStream;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
@@ -325,13 +322,14 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     
     private void fillRegionInfo(KtsUserData ktsUserData, StudentAddParam studentAddParam) {
         List<Integer> regionCodes = studentAddParam.getRegionCodes();
+
+        String regionTreeName = KtsUserDataUtil.convertRegionListToTrePath(regionCodes);
+        ktsUserData.setRegionTreePath(regionTreeName);
         if (CollectionUtils.isEmpty(regionCodes)) {
             return;
         }
-        String regionTreeName = StringUtils.join(regionCodes, ",");
         Integer lastCode = regionCodes.get(regionCodes.size()-1);
         ktsUserData.setRegionCode(lastCode);
-        ktsUserData.setRegionTreePath(regionTreeName);
         ktsRegionComponent.fillRegionName(lastCode,ktsUserData);
     }
 

@@ -2,12 +2,14 @@ package com.cgzd.domain.account.util.kts;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.StringJoiner;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -41,5 +43,12 @@ public class KtsUserDataUtil {
      */
     public static List<Integer> convertRegionTreePathToList(String regionTreePath){
         return convertRegionTreePathToList(regionTreePath,null);
+    }
+    public static String convertRegionListToTrePath(List<Integer> regionList){
+        StringJoiner stringJoiner = new StringJoiner(",", ",", "");
+        if (CollectionUtils.isNotEmpty(regionList)) {
+            regionList.stream().map(String::valueOf).forEach(stringJoiner::add);
+        }
+        return stringJoiner.toString();
     }
 }

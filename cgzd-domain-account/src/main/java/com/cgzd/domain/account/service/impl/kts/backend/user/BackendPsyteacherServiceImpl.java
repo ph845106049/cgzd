@@ -12,7 +12,6 @@ import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchP
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherUpdateParam;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
@@ -551,16 +550,17 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         return BaseResponse.success(true);
     }
 
-    private void fillRegionInfo(KtsUserData ktsUserData, PsyteacherAddParam psyteacherAddParam) {
-        List<Integer> regionCodes = psyteacherAddParam.getRegionCodes();
+
+    private void fillRegionInfo(KtsUserData ktsUserData, PsyteacherAddParam studentAddParam) {
+        List<Integer> regionCodes = studentAddParam.getRegionCodes();
+
+        String regionTreeName = KtsUserDataUtil.convertRegionListToTrePath(regionCodes);
+        ktsUserData.setRegionTreePath(regionTreeName);
         if (CollectionUtils.isEmpty(regionCodes)) {
             return;
         }
-        String regionTreeName = StringUtils.join(regionCodes, ",");
         Integer lastCode = regionCodes.get(regionCodes.size()-1);
         ktsUserData.setRegionCode(lastCode);
-        ktsUserData.setRegionTreePath(regionTreeName);
-        //todo: 依赖字典服务 根据code获得信息即可，取数据的tree_name字段
         ktsRegionComponent.fillRegionName(lastCode,ktsUserData);
     }
 

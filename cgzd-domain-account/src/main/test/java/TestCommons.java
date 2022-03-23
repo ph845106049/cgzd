@@ -12,6 +12,7 @@ import com.cgzd.common.util.JsonUtils;
 import com.cgzd.domain.account.util.BCryptUtils;
 import com.cgzd.domain.account.util.excel.ExcelData;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
+import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
 import com.google.common.collect.Lists;
 import org.junit.Test;
 
@@ -132,5 +133,10 @@ public class TestCommons {
     @Test
     public void testPwdMatch(){
         System.out.println(BCryptUtils.hashpw("123456"));
+        StringJoiner stringJoiner = new StringJoiner(",", ",", "");
+        stringJoiner.add("12");
+//        System.out.println(stringJoiner);
+        System.out.println(KtsUserDataUtil.convertRegionListToTrePath(Lists.newArrayList(1,2,3)));
+        System.out.println(KtsUserDataUtil.convertRegionListToTrePath(null));
     }
 }

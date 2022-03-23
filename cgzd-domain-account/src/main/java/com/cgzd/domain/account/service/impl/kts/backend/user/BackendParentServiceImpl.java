@@ -45,7 +45,6 @@ import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import tk.mybatis.mapper.entity.Example;
@@ -311,25 +310,25 @@ public class BackendParentServiceImpl implements BackendParentService {
         ktsOfficeComponent.fillOfficeTreePath(schools, ktsUserData);
     }
 
+
     /**
      * 填充地区信息
      *
      * @param ktsUserData
-     * @param parentBaseParam
+     * @param param
      */
-    private void fillRegionInfo(KtsUserData ktsUserData, ParentBaseParam parentBaseParam) {
-        List<Integer> regionCodes = parentBaseParam.getRegionCodes();
+    private void fillRegionInfo(KtsUserData ktsUserData, ParentBaseParam param) {
+        List<Integer> regionCodes = param.getRegionCodes();
+
+        String regionTreeName = KtsUserDataUtil.convertRegionListToTrePath(regionCodes);
+        ktsUserData.setRegionTreePath(regionTreeName);
         if (CollectionUtils.isEmpty(regionCodes)) {
             return;
         }
-        String regionTreeName = StringUtils.join(regionCodes, ",");
-        Integer firstCode = regionCodes.get(0);
-        ktsUserData.setRegionCode(firstCode);
-        ktsUserData.setRegionTreePath(regionTreeName);
-        //todo: 依赖字典服务 根据code获得信息即可，取数据的tree_name字段
-        ktsRegionComponent.fillRegionName(firstCode, ktsUserData);
+        Integer lastCode = regionCodes.get(regionCodes.size()-1);
+        ktsUserData.setRegionCode(lastCode);
+        ktsRegionComponent.fillRegionName(lastCode,ktsUserData);
     }
-
     /**
      * 搜索
      *

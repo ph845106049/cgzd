@@ -6,7 +6,6 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.Enum.dictionary.GenderTypeEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
-import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherBaseParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherExcelImportParam;
@@ -47,11 +46,9 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.Data;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -394,15 +391,17 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         ktsOfficeComponent.fillOfficeTreePath(schools, ktsUserData);
     }
 
-    private void fillRegionInfo(KtsUserData ktsUserData, TeacherBaseParam teacherAddParam) {
-        List<Integer> regionCodes = teacherAddParam.getRegionCodes();
+
+    private void fillRegionInfo(KtsUserData ktsUserData, TeacherBaseParam teacherBaseParam) {
+        List<Integer> regionCodes = teacherBaseParam.getRegionCodes();
+
+        String regionTreeName = KtsUserDataUtil.convertRegionListToTrePath(regionCodes);
+        ktsUserData.setRegionTreePath(regionTreeName);
         if (CollectionUtils.isEmpty(regionCodes)) {
             return;
         }
-        String regionTreeName = StringUtils.join(regionCodes, ",");
         Integer lastCode = regionCodes.get(regionCodes.size()-1);
         ktsUserData.setRegionCode(lastCode);
-        ktsUserData.setRegionTreePath(regionTreeName);
         ktsRegionComponent.fillRegionName(lastCode,ktsUserData);
     }
     // 添加教室与学校班级关系

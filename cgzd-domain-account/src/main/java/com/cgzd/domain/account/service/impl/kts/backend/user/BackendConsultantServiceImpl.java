@@ -11,6 +11,7 @@ import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchP
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantUpdateParam;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentBaseParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
@@ -612,21 +613,30 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
         return BaseResponse.success(true);
     }
 
-    private void fillRegionInfo(KtsUserData ktsUserData, ConsultantAddParam ConsultantAddParam) {
-        List<Integer> regionCodes = ConsultantAddParam.getRegionCodes();
+
+    /**
+     * 填充地区信息
+     *
+     * @param ktsUserData
+     * @param param
+     */
+    private void fillRegionInfo(KtsUserData ktsUserData, ConsultantAddParam param) {
+        List<Integer> regionCodes = param.getRegionCodes();
+
+        String regionTreeName = KtsUserDataUtil.convertRegionListToTrePath(regionCodes);
+        ktsUserData.setRegionTreePath(regionTreeName);
         if (CollectionUtils.isEmpty(regionCodes)) {
             return;
         }
-        String regionTreeName = StringUtils.join(regionCodes, ",");
         Integer lastCode = regionCodes.get(regionCodes.size()-1);
         ktsUserData.setRegionCode(lastCode);
-        ktsUserData.setRegionTreePath(regionTreeName);
         ktsRegionComponent.fillRegionName(lastCode,ktsUserData);
     }
     private KtsUsers getUserById(Integer userId) {
         KtsUsers ktsUsers = ktsUserService.getUserById(userId);
         return ktsUsers;
     }
+
     /**
      * 检查导入数据的字段
      *
