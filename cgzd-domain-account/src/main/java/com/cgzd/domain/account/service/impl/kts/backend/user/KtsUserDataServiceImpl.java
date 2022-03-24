@@ -3,12 +3,12 @@ package com.cgzd.domain.account.service.impl.kts.backend.user;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.UserDataBaseInfoSearchDto;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.TransactionCommitHandlerComponent;
 import com.cgzd.domain.account.component.mq.producer.kts.KtsUserDataEventStatusDisabledProducer;
-import com.cgzd.domain.account.component.mq.producer.kts.UserDataEventStatusDisabledMessage;
+import com.cgzd.domain.account.component.mq.producer.kts.KtsUserDataEventStatusEnabledProducer;
+import com.cgzd.domain.account.component.mq.producer.kts.message.UserDataEventStatusDisabledMessage;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
@@ -21,12 +21,15 @@ import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.rocketmq.client.producer.SendResult;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.stereotype.Service;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +42,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@RefreshScope
 public class KtsUserDataServiceImpl implements KtsUserDataService {
     @Resource
     private KtsUsersMapper ktsUsersMapper;
@@ -50,6 +54,10 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     private TransactionCommitHandlerComponent transactionCommitHandlerComponent;
     @Resource
     private KtsUserDataEventStatusDisabledProducer eventStatusDisabledProducer;
+    @Resource
+    private KtsUserDataEventStatusEnabledProducer ktsUserDataEventStatusEnabledProducer;
+    @Value("${userdata.defaultAvatar}")
+    private String defaultAvatar;
     @Override
     public List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids) {
          final String methodName = "教育心理云-通过uuid批量获得用户基本信息";
@@ -88,7 +96,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
 
 
     @Override
-    public KtsUserData getUserDataByUuid(Integer userDataId) {
+    public KtsUserData getUserDataByUserIdWithSource(Integer userDataId) {
         Example example = new Example(KtsUserData.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("uuid", userDataId);
@@ -99,6 +107,21 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         }
         KtsUserData ktsUserData = searchResult.get(0);
         return ktsUserData;
+    }
+
+    @Override
+    public KtsUserData getUserDataByUserIdWithSource(Integer userId, String source) {
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("userId", userId);
+        criteria.andEqualTo("source", source);
+        PageHelper.startPage(1, 1);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUserData userData = searchResult.get(0);
+        return userData;
     }
 
     /**
@@ -120,7 +143,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
      * 根据userId查询userData数据
      * **/
     @Override
-    public KtsUserDataBaseInfoVo getUserDataByUserId(Integer userId,String source) {
+    public KtsUserDataBaseInfoVo getUserDataBaseInfoByUserId(Integer userId, String source) {
         Example example = new Example(KtsUserData.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("userId", userId);
@@ -136,6 +159,20 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         userDataBaseInfoVo.setNickName(ktsUserData.getNickname());
         userDataBaseInfoVo.setRealName(ktsUserData.getRealname());
         return userDataBaseInfoVo;
+    }
+
+    @Override
+    public KtsUserData getUserDataBaseInfoByIdCardWithSource(String idCard, String source) {
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("idcard", idCard);
+        criteria.andEqualTo("source",source);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUserData userData = searchResult.get(0);
+        return userData;
     }
 
     @Override
@@ -155,6 +192,16 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     @Override
     public BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status, String source) {
         return self.batchEditStatus(uuids,status,Lists.newArrayList(source));
+    }
+
+    /**
+     * 获得默认头像链接
+     *
+     * @return
+     */
+    @Override
+    public String getDefaultAvatar() {
+        return this.defaultAvatar;
     }
 
     @Override
@@ -177,20 +224,28 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         List<KtsUserData> ktsUserData = ktsUserDataMapper.selectByExample(example);
         if (i > 0) {
             if (CollectionUtils.isNotEmpty(ktsUserData)) {
+                Date eventTime = new Date();
                 List<UserDataEventStatusDisabledMessage> statusDisabledMessages = new ArrayList<>(ktsUserData.size());
                 for (KtsUserData ktsUserDatum : ktsUserData) {
-                    UserDataEventStatusDisabledMessage message = convertUserDataEventStatusDisabledMessage(ktsUserDatum);
+                    UserDataEventStatusDisabledMessage message = convertUserDataEventStatusDisabledMessage(ktsUserDatum,eventTime);
                     statusDisabledMessages.add(message);
                 }
-                transactionCommitHandlerComponent.handle(()->{
-                    SendResult sendResult = eventStatusDisabledProducer.syncSend(statusDisabledMessages,"key-"+System.currentTimeMillis());
-                    log.info("[{}] [发送MQ] [sendResult:{}] [message:{}]", methodName, JSONUtil.toJsonStr(sendResult),JSONUtil.toJsonStr(statusDisabledMessages));
-                },methodName);
+                if (!status) {
+                    transactionCommitHandlerComponent.handle(() -> {
+                        SendResult sendResult = eventStatusDisabledProducer.syncSend(statusDisabledMessages);
+                        log.info("[{}] [发送MQ] [冻结事件MQ] [sendResult:{}] [message:{}]", methodName, JSONUtil.toJsonStr(sendResult), JSONUtil.toJsonStr(statusDisabledMessages));
+                    }, methodName);
+                } else {
+                    transactionCommitHandlerComponent.handle(() -> {
+                        SendResult sendResult = ktsUserDataEventStatusEnabledProducer.syncSend(statusDisabledMessages);
+                        log.info("[{}] [发送MQ] [激活事件MQ] [sendResult:{}] [message:{}]", methodName, JSONUtil.toJsonStr(sendResult), JSONUtil.toJsonStr(statusDisabledMessages));
+                    }, methodName);
+                }
             }
         }
         return BaseResponse.success(true);
     }
-    private UserDataEventStatusDisabledMessage convertUserDataEventStatusDisabledMessage(KtsUserData ktsUserData){
+    private UserDataEventStatusDisabledMessage convertUserDataEventStatusDisabledMessage(KtsUserData ktsUserData , Date eventTime){
 
         UserDataEventStatusDisabledMessage message = new UserDataEventStatusDisabledMessage();
         message.setUuid(ktsUserData.getUuid());
@@ -198,6 +253,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         message.setSource(ktsUserData.getSource());
         message.setOfficeId(ktsUserData.getOfficeId());
         message.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+        message.setEventTime(eventTime);
         return message;
 
     }

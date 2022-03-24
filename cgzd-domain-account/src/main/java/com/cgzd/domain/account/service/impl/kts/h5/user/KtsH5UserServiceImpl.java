@@ -8,12 +8,14 @@ import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.mapper.kts.KtsH5UserMapper;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.h5.user.KtsH5UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
@@ -30,9 +32,10 @@ import java.util.function.Supplier;
 public class KtsH5UserServiceImpl implements KtsH5UserService {
 
 
-    @Autowired
+    @Resource
     private KtsH5UserMapper ktsH5UserMapper;
-
+    @Resource
+    private KtsUserDataService userDataService;
     /**
      * 通过userId、userSource获取用户详情
      *
@@ -42,12 +45,14 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
      */
     @Override
     public UserDetailCard userDetail(String uuid, String userSource) {
-
+         final String methodName = "H5获得用户详情";
+        String defaultAvatar = userDataService.getDefaultAvatar();
         //咨询师，心理老师，督导关联查询名片表数据
         boolean cardFlag = hasCard(userSource);
 
         UserDetailCard userDetailCard = ktsH5UserMapper.userDetail(uuid, cardFlag);
 
+        String realname = userDetailCard.getRealname();
         if (Objects.isNull(userDetailCard)) {
             log.error("KtsH5UserServiceImpl-userDetail,params[uuid:{},userSource:{}]未查询到数据", uuid, userSource);
             throw new CgzdBaseException(CommonErrorEnum.USER_NOT_FOUND.getCode(), CommonErrorEnum.USER_NOT_FOUND.getMsg());
@@ -56,6 +61,12 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
 
         //对象转换
         extractUserDetailObj(userDetailCard);
+
+        if (StringUtils.isEmpty(userDetailCard.getAvatar())) {
+            userDetailCard.setAvatar(defaultAvatar);
+               log.info("[{}] [无用户头像] [采用默认头像] [uuid:{}] [realname:{}] [userSource:{}]",
+                       methodName,uuid,realname,userSource);
+        }
 
         return userDetailCard;
     }

@@ -432,7 +432,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
     }
     //获得userData信息
     private KtsUserData getUserDataByUuid(Integer userDataId) {
-        KtsUserData ktsUserData = userDataService.getUserDataByUuid(userDataId);
+        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(userDataId);
         return ktsUserData;
     }
     private KtsUsers getUserById(Integer userId) {

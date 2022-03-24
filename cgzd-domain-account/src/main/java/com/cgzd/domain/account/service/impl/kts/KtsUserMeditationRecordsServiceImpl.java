@@ -5,11 +5,9 @@ import com.cgzd.common.account.enums.kts.TargetTypeEnum;
 import com.cgzd.common.account.vo.kts.user.KtsUserMeditationRecordsItemVo;
 import com.cgzd.common.account.vo.kts.user.KtsUserMeditationRecordsSumVo;
 import com.cgzd.common.account.vo.kts.user.KtsUserMeditationRecordsVo;
-import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.ResultUtil;
-import com.cgzd.domain.account.entity.kts.KtsCollections;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserMeditationRecords;
 import com.cgzd.domain.account.mapper.kts.KtsUserMeditationRecordsMapper;
@@ -22,13 +20,10 @@ import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -59,8 +54,7 @@ public class KtsUserMeditationRecordsServiceImpl implements KtsUserMeditationRec
     @Resource
     private KtsUserDataService userDataService;
 
-    @Value("${userdata.defaultAvatar}")
-    private String defaultAvatar;
+
 
     @Override
     public KtsUserMeditationRecordsVo getKtsUserMeditationRecordsById(Integer id) {
@@ -127,12 +121,12 @@ public class KtsUserMeditationRecordsServiceImpl implements KtsUserMeditationRec
         Integer sum = ktsUserMeditationRecordsMapper.sumListenTime(uuid, TargetTypeEnum.MEDITATION.getCode());
         sum = sum == null ? 0 : sum;
         // 查询用户信息
-        KtsUserData user = userDataService.getUserDataByUuid(uuid);
+        KtsUserData user = userDataService.getUserDataByUserIdWithSource(uuid);
         if (user == null) {
             throw new CgzdBaseException(CodeCons.ERROR_CODE,"用户不存在");
         }
         KtsUserMeditationRecordsSumVo vo = new KtsUserMeditationRecordsSumVo();
-        String avatar = StringUtils.isEmpty(user.getAvatar()) ? defaultAvatar : user.getAvatar();
+        String avatar = StringUtils.isEmpty(user.getAvatar()) ? userDataService.getDefaultAvatar() : user.getAvatar();
         vo.setUuid(uuid).setRealName(user.getRealname()).setAvatar(avatar).setNum(count).setLongTime(sum);
         return vo;
     }

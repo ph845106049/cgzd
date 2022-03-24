@@ -12,10 +12,10 @@
         <result column="uuid" property="has_card"/>
         <result column="nickname" property="nickname"/>
         <result column="office_id" property="office_id"/>
-        <result column="uuid" property="office_name"/>
+        <result column="office_name" property="office_name"/>
         <result column="realname" property="realname"/>
         <result column="region_code" property="region_code"/>
-        <result column="uuid" property="region_name"/>
+        <result column="region_name" property="region_name"/>
         <result column="region_tree_name" property="region_tree_name"/>
         <result column="region_tree_path" property="region_tree_path"/>
         <result column="sex" property="sex"/>

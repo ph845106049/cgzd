@@ -1,6 +1,8 @@
-package com.cgzd.domain.account.component.mq.producer.kts;
+package com.cgzd.domain.account.component.mq.producer.kts.message;
 
 import lombok.Data;
+
+import java.util.Date;
 
 /**
  * @author wangnan
@@ -13,5 +15,6 @@ public class UserDataEventStatusDisabledMessage {
     private String source;
     private Integer officeId;
     private String officeTreePath;
+    private Date eventTime;
 
 }

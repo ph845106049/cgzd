@@ -49,6 +49,6 @@ public class KtsUserDataQueryApiController {
 
     @GetMapping("/getUserDataBaseInfoByUesrId")
     BaseResponse<KtsUserDataBaseInfoVo> getUserDataBaseInfoByUesrId(@RequestParam("userId") Integer userId,@RequestParam("source") String source){
-        return BaseResponse.success(userDataService.getUserDataByUserId(userId,source));
+        return BaseResponse.success(userDataService.getUserDataBaseInfoByUserId(userId,source));
     }
 }

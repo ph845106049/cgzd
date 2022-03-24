@@ -33,7 +33,7 @@ public class KtsHitRecordsConsumer implements RocketMQListener<String> {
         KtsHitRecordsMsg msg = JSONObject.parseObject(message, KtsHitRecordsMsg.class);
         Integer uuid = msg.getUuid();
         // 查询用户信息
-        KtsUserData user = ktsUserDataService.getUserDataByUuid(uuid);
+        KtsUserData user = ktsUserDataService.getUserDataByUserIdWithSource(uuid);
         if (user == null) {
             log.info("消费用户点击记录-未识别的用户id：" + uuid);
             return;

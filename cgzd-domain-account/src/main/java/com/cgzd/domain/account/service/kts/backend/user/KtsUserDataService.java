@@ -1,14 +1,9 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
-import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherUpdateParam;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
-import org.springframework.web.bind.annotation.RequestBody;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 import java.util.Collection;
 import java.util.List;
 
@@ -20,10 +15,11 @@ public interface KtsUserDataService {
 
     List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids);
 
-    KtsUserData getUserDataByUuid(Integer userDataId);
+    KtsUserData getUserDataByUserIdWithSource(Integer userDataId);
+    KtsUserData getUserDataByUserIdWithSource(Integer userId, String source);
+    KtsUserDataBaseInfoVo getUserDataBaseInfoByUserId(Integer userId, String source);
 
-    KtsUserDataBaseInfoVo getUserDataByUserId(Integer userId,String source);
-
+    KtsUserData getUserDataBaseInfoByIdCardWithSource(String idCard, String source);
     /**
      * 设置状态
      * @param uuid
@@ -51,5 +47,9 @@ public interface KtsUserDataService {
      */
     BaseResponse<Boolean> batchEditStatus(Collection<Integer> uuids, boolean status,String source);
 
-
+    /**
+     * 获得默认头像链接
+     * @return
+     */
+    String  getDefaultAvatar();
 }

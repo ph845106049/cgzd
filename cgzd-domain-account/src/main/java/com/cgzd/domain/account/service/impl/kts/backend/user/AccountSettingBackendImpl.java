@@ -46,7 +46,7 @@ public class AccountSettingBackendImpl implements AccountSettingBackendService {
     @Override
     @KtsTransactional
     public BaseResponse<Boolean> settingAccountInfo(Integer uuid, SettingAccountInfoParam settingParam) {
-        KtsUserData userData = userDataService.getUserDataByUuid(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
         if (userData==null) {
             String warnMsg = "用户数据未找到";
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
@@ -140,7 +140,7 @@ public class AccountSettingBackendImpl implements AccountSettingBackendService {
 
     @Override
     public BaseResponse<KtsAccountSettingVo> getAccountInfo(Integer uuid) {
-        KtsUserData userData = userDataService.getUserDataByUuid(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
         if (userData==null) {
             String warnMsg = "用户数据未找到";
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);

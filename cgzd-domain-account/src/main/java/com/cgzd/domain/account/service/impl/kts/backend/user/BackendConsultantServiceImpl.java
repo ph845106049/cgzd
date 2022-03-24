@@ -11,7 +11,6 @@ import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchP
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantUpdateParam;
-import com.cgzd.common.account.dto.kts.backend.user.parent.ParentBaseParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
@@ -300,7 +299,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     public BaseResponse<ConsultantDetailVo> getDetail(Integer consultantUuid) {
         final String methodName = "根据咨询师的uuid查询详情";
         log.info("[{}] [请求参数] [consultantUuid:{}]", methodName, consultantUuid);
-        KtsUserData ktsUserData = userDataService.getUserDataByUuid(consultantUuid);
+        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(consultantUuid);
         if (Objects.isNull(ktsUserData)) {
             String warnMsg = "未找到uuid数据";
             log.warn("[{}] [结束] [{}] [consultantUuid:{}]", methodName, warnMsg, consultantUuid);
@@ -371,7 +370,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     public BaseResponse<Boolean> editDetail(ConsultantUpdateParam consultantupdateparam) {
          final String methodName = "编辑咨询师信息";
         Integer uuid = consultantupdateparam.getUuid();
-        KtsUserData userData = userDataService.getUserDataByUuid(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
         Integer userId = userData.getUserId();
         String loginName = consultantupdateparam.getLoginName();
         BaseResponse<Boolean> baseResponse = ktsUserService.updateUserNameByUserId(userId, loginName);
@@ -536,7 +535,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     @Override
     public BaseResponse<Boolean> resetPassword(Integer uuid) {
          final String methodName = "咨询师重置密码";
-        KtsUserData userData = userDataService.getUserDataByUuid(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
         if (userData == null) {
             String warmMsg = "被重置的用户信息未找到";
                log.warn("[{}] [结束] [{}] [uuid:{}]", methodName,warmMsg,uuid);

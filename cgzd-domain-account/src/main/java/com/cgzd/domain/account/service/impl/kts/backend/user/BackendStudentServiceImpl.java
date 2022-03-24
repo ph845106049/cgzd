@@ -23,19 +23,17 @@ import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
+import com.cgzd.domain.account.exception.KtsRepeatException;
 import com.cgzd.domain.account.entity.kts.KtsHasDepts;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.exception.BackendException;
+import com.cgzd.domain.account.exception.RepeatException;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
-import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
-import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.GenderUtil;
@@ -76,15 +74,15 @@ import static java.lang.String.format;
  */
 @Slf4j
 @Service
-public class BackendStudentServiceImpl implements BackendStudentService {
+public class BackendStudentServiceImpl extends  BackendUserSupport implements BackendStudentService {
     @Resource
     private KtsUserEduMapper ktsUserEduMapper;
     @Resource
     private KtsHasDeptsMapper ktsHasDeptsMapper;
-    @Resource
-    private KtsUserDataMapper ktsUserDataMapper;
-    @Resource
-    private KtsUsersMapper ktsUsersMapper;
+//    @Resource
+//    private KtsUserDataMapper ktsUserDataMapper;
+//    @Resource
+//    private KtsUsersMapper ktsUsersMapper;
     @Resource
     private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
     @Resource
@@ -93,10 +91,10 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     private KtsDeptComponent ktsDeptComponent;
     @Resource
     private RedisComponent redisComponent;
-    @Resource
-    private KtsUserService ktsUserService;
-    @Resource
-    private KtsUserDataService userDataService;
+//    @Resource
+//    private KtsUserService ktsUserService;
+//    @Resource
+//    private KtsUserDataService userDataService;
     @Resource
     private BackendStudentService self;
     @Resource
@@ -104,6 +102,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     private LinkedHashMap<String, Function<ImportErrorRecord<StudentExcelImportParam>,String>> downloadExcelFieldLinkedMapping = new LinkedHashMap<>();
     private List<String> downloadExcelTitleNameList = new ArrayList<>();
     private final static  KtsSourceEnum STUDENT_SOURCE=KtsSourceEnum.STUDENT;
+
     @Data
     private static class ImportErrorRecord<E> {
         private E target;
@@ -164,7 +163,13 @@ public class BackendStudentServiceImpl implements BackendStudentService {
                log.warn("[{}] [结束] [{}] [studentAddParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(studentAddParam));
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
-        Integer userId = createUser(studentAddParam);
+        Integer userId = createUserForUserData(studentAddParam.getPhone(),true);
+        boolean existUserDataByUserIdWithSource = isExistUserDataByUserIdWithSource(userId, STUDENT_SOURCE.getName());
+        if (existUserDataByUserIdWithSource) {
+            KtsRepeatException e = new KtsRepeatException("学生手机号已存在");
+            e.setExtMsg(JSONUtil.toJsonStr(studentAddParam));
+            throw e;
+        }
         Integer userDataId = createUserDataForStudent(studentAddParam, userId);
         // 添加学生与学校班级关系
         createStudentEdu(userDataId, userId, officeGradeClass);
@@ -183,6 +188,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     private boolean isRepeatStudentNo(StudentAddParam param, Integer updateUuid) {
         String studentNo = param.getStudentNo();
         SchoolDto officeGradeClass = param.getOfficeGradeClass();
+
         Integer schools = officeGradeClass.getSchools();
         Example example = new Example(KtsUserData.class);
         Example.Criteria criteria = example.createCriteria();
@@ -194,6 +200,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         if (CollectionUtils.isEmpty(searchResult)) {
             return false;
         }
+
         if (updateUuid != null) {
             KtsUserData ktsUserData = searchResult.get(0);
             Integer uuid = ktsUserData.getUuid();
@@ -203,6 +210,25 @@ public class BackendStudentServiceImpl implements BackendStudentService {
             return true;
         }
         return true;
+    }
+
+    /**
+     * 判断身份证是否已存在
+     * @param param
+     * @param updateUuid
+     * @return
+     */
+    private boolean isIdCardRepeat(StudentAddParam param, Integer updateUuid) {
+      //  Integer schools = param.getOfficeGradeClass().getSchools();
+        String idCard = param.getIdCard();
+        KtsUserData userData = userDataService.getUserDataBaseInfoByIdCardWithSource(idCard, STUDENT_SOURCE.getName());
+        if (userData != null) {
+            //不是同一个学生时 视为证件号存在
+            if (userData.getUserId().intValue() != updateUuid.intValue()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void delHashDepts(Integer userDataId) {
@@ -242,7 +268,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         int i = ktsUserEduMapper.insertSelective(ktsUserEdu);
     }
 
-    private Integer createUser(StudentAddParam studentAddParam) {
+    private Integer createUser1(StudentAddParam studentAddParam) {
         KtsUsers ktsUsers = new KtsUsers();
         ktsUsers.setPhone(studentAddParam.getPhone());
         EntityUtil.setEntityCreateUpdateDate(ktsUsers);
@@ -260,8 +286,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     private Integer createUserDataForStudent(StudentAddParam studentAddParam, Integer userId) {
         KtsUserData ktsUserData = new KtsUserData();
         ktsUserData.setUserId(userId);
-        ktsUserData.setSource("student");
-
+        ktsUserData.setSource(STUDENT_SOURCE.getName());
         ktsUserData.setSex(studentAddParam.getGender().byteValue());
         ktsUserData.setBirthday(studentAddParam.getBirthday());
         ktsUserData.setRealname(studentAddParam.getRealName());
@@ -474,7 +499,7 @@ public class BackendStudentServiceImpl implements BackendStudentService {
 
     //获得userData信息
     private KtsUserData getUserDataByUuid(Integer userDataId) {
-        KtsUserData ktsUserData = userDataService.getUserDataByUuid(userDataId);
+        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(userDataId);
         return ktsUserData;
     }
 
@@ -514,8 +539,8 @@ public class BackendStudentServiceImpl implements BackendStudentService {
     @KtsTransactional
     public BaseResponse<Boolean> editDetail(StudentUpdateParam studentUpdateParam) {
         //todo: 合法性检查  手机号是否已存在
-        BaseResponse<Boolean> checkRes = checkEditDetail(studentUpdateParam);
-        if (!checkRes.getData()) {
+        BaseResponse<Boolean> checkRes = checkEditDetail(studentUpdateParam,studentUpdateParam.getUuid());
+        if (!Boolean.TRUE.equals(checkRes.getData())) {
             return checkRes;
         }
         // userData  头像、姓名、地区、生日、学号、身份证 性别
@@ -615,14 +640,26 @@ public class BackendStudentServiceImpl implements BackendStudentService {
         int i = ktsUserDataMapper.updateByPrimaryKeySelective(updateData);
     }
 
-    public BaseResponse<Boolean> checkEditDetail(StudentUpdateParam studentUpdateParam) {
-         final String methodName = "编辑学生信息验证";
-        //todo: 合法性检查  手机号是否已存在
-        boolean repeatStudentNo = isRepeatStudentNo(studentUpdateParam,studentUpdateParam.getUuid());
+    private BaseResponse<Boolean> checkEditDetail(StudentAddParam studentUpdateParam,Integer uuid) {
+         final String methodName = "学生信息验证";
+        String phone = studentUpdateParam.getPhone();
+        KtsUsers userInfoOfUuidWithPhone = getUserInfoOfUuidWithPhone(uuid, phone);
+        if (userInfoOfUuidWithPhone != null) {
+            KtsRepeatException e = new KtsRepeatException("学生手机号已存在");
+            e.setExtMsg(JSONUtil.toJsonStr(studentUpdateParam));
+            throw e;
+        }
+        boolean repeatStudentNo = isRepeatStudentNo(studentUpdateParam,uuid);
         if (repeatStudentNo) {
             String warnMsg = format("%s,学号重复",studentUpdateParam.getStudentNo());
             log.warn("[{}] [结束] [{}] [studentUpdateParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(studentUpdateParam));
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+            return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
+        }
+        boolean idCardRepeat = isIdCardRepeat(studentUpdateParam, uuid);
+        if (idCardRepeat) {
+            String warnMsg = format("%s,学生证件号重复",studentUpdateParam.getIdCard());
+            log.warn("[{}] [结束] [{}] [studentUpdateParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(studentUpdateParam));
+            return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
         }
         return BaseResponse.success(true);
     }

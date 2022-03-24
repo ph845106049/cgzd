@@ -20,6 +20,7 @@ import com.cgzd.domain.account.component.kts.KtsOrgUserComponent;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.controller.dto.LoginInfoDto;
+import com.cgzd.domain.account.exception.KtsRepeatException;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.DateUtil;
@@ -159,6 +160,8 @@ public class StudentBackendController  extends BackendBaseController {
         try {
             BaseResponse<Boolean> baseResponse = backendStudentService.editDetail(studentUpdateParam);
             return baseResponse;
+        } catch (KtsRepeatException e) {
+            throw e;
         } catch (Exception e) {
             String errorMsg = format("[%s] [异常] [studentUpdateParam:%s]", methodName, JSONUtil.toJsonStr(studentUpdateParam));
             log.error(errorMsg, e);

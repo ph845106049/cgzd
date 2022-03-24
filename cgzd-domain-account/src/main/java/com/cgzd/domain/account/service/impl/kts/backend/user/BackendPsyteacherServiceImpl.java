@@ -302,7 +302,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     public BaseResponse<PsyteacherDetailVo> getDetail(Integer consultantUuid) {
         final String methodName = "根据心理老师的uuid查询详情";
         log.info("[{}] [请求参数] [consultantUuid:{}]", methodName, consultantUuid);
-        KtsUserData ktsUserData = userDataService.getUserDataByUuid(consultantUuid);
+        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(consultantUuid);
         if (Objects.isNull(ktsUserData)) {
             String warnMsg = "未找到uuid数据";
             log.warn("[{}] [结束] [{}] [consultantUuid:{}]", methodName, warnMsg, consultantUuid);
@@ -403,7 +403,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     public BaseResponse<Boolean> editDetail(PsyteacherUpdateParam psyteacherUpdateParam) {
          final String methodName = "编辑心理老师信息";
         Integer uuid = psyteacherUpdateParam.getUuid();
-        KtsUserData userData = userDataService.getUserDataByUuid(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
         Integer userId = userData.getUserId();
         String loginName = psyteacherUpdateParam.getLoginName();
         BaseResponse<Boolean> baseResponse = ktsUserService.updateUserNameByUserId(userId, loginName);
