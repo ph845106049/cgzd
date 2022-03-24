@@ -780,7 +780,7 @@ public class AccountServiceImpl implements AccountService {
         //通过查询 教育云用户表 获得用户信息
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         //校验来源
-        List<KtsUserData> select = ktsUserDataMapper.select(KtsUserData.builder().idcard(dto.getUserName()).build());
+        List<KtsUserData> select = ktsUserDataMapper.select(KtsUserData.builder().idcard(dto.getUserName()).source(dto.getSource()).build());
         if (CollectionUtils.isEmpty(select)) {
             return ktsUsersVO;
         }
