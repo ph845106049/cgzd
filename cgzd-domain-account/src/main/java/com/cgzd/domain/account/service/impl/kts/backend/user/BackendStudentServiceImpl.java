@@ -224,7 +224,7 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
         KtsUserData userData = userDataService.getUserDataBaseInfoByIdCardWithSource(idCard, STUDENT_SOURCE.getName());
         if (userData != null) {
             //不是同一个学生时 视为证件号存在
-            if (userData.getUserId().intValue() != updateUuid.intValue()) {
+            if (userData.getUuid().intValue() != updateUuid.intValue()) {
                 return true;
             }
         }

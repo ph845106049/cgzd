@@ -23,10 +23,12 @@ import tk.mybatis.mapper.entity.Example;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -177,7 +179,7 @@ public class KtsDeptComponent {
         return map;
     }
 
-    private DeptInfoDto createMockGrade(Integer gradeId,String gradeName){
+    private DeptInfoDto createMockGrade1(Integer gradeId,String gradeName){
         List<DeptInfoDto> classList=new ArrayList<>(10);
         DeptInfoDto mockGrader = new DeptInfoDto();
         mockGrader.setId(gradeId);
@@ -196,11 +198,58 @@ public class KtsDeptComponent {
         return mockGrader;
     }
 
-    public List<DeptInfoDto> getGraderWithClassBySchoolId(Integer schoolId) {
+    private List<DeptInfoDto> convertDeptInfoDto(List<KtsDepts> ktsDepts) {
+        if (CollectionUtils.isEmpty(ktsDepts)) {
+            return new ArrayList<>();
+        }
+        Map<Integer, DeptInfoDto> deptInfoDtoMap = new HashMap<>();
+        Map<Integer, KtsDepts> mapping = ktsDepts.stream().collect(Collectors.toMap(KtsDepts::getId, Function.identity(), (o, n) -> o));
+        Set<Map.Entry<Integer, KtsDepts>> entries = mapping.entrySet();
+        for (Map.Entry<Integer, KtsDepts> entry : entries) {
+            Integer detpId = entry.getKey();
+            KtsDepts dept = entry.getValue();
+            DeptInfoDto infoDto = convertDeptInfoDto(dept);
+            Integer pid = dept.getPid().intValue();
+                DeptInfoDto deptInfoDto = deptInfoDtoMap.get(detpId);
+                if (deptInfoDto == null) {
+                    deptInfoDto = convertDeptInfoDto(dept);
+                    deptInfoDtoMap.put(detpId, deptInfoDto);
+                }
+            deptInfoDto.setId(dept.getId());
+            deptInfoDto.setName(dept.getName());
+            deptInfoDto.setType(dept.getType());
+            deptInfoDto.setNameAlias(dept.getNameAlias());
+            deptInfoDto.setOfficeTreePath(dept.getOfficeTreePath());
+            //有pid
+            if (pid != 0) {
+                DeptInfoDto parent = deptInfoDtoMap.get(pid.intValue());
+                if (parent == null) {
+                    parent = new DeptInfoDto();
+                    deptInfoDtoMap.put(pid.intValue(), parent);
+                }
+                parent.getChilder().add(infoDto);
+            }
+        }
+        return new ArrayList<>(deptInfoDtoMap.values());
+    }
 
-        DeptInfoDto mockGrade1 = createMockGrade(100, "一年级");
-        DeptInfoDto mockGrade2 = createMockGrade(200, "二年级");
-        return Lists.newArrayList(mockGrade1, mockGrade2);
+    private DeptInfoDto convertDeptInfoDto(KtsDepts dept) {
+        DeptInfoDto deptInfoDto = new DeptInfoDto();
+        deptInfoDto.setId(dept.getId());
+        deptInfoDto.setName(dept.getName());
+        deptInfoDto.setType(dept.getType());
+        deptInfoDto.setNameAlias(dept.getNameAlias());
+        deptInfoDto.setOfficeTreePath(dept.getOfficeTreePath());
+        return deptInfoDto;
+    }
+    public List<DeptInfoDto> getGraderWithClassBySchoolId(Integer schoolId) {
+        Example example = new Example(KtsDepts.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("officeId",schoolId);
+        List<KtsDepts> ktsDepts = ktsDeptsMapper.selectByExample(example);
+        List<DeptInfoDto> deptInfoDtos = convertDeptInfoDto(ktsDepts);
+
+        return deptInfoDtos;
     }
 
     /**
