@@ -503,6 +503,7 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         String password = psyteacherAddParam.getPassword();
         String hashpw = BCryptUtils.hashpw(password);
         ktsUsers.setPassword(hashpw);
+        ktsUsers.setIsAdmin(true);
         EntityUtil.setEntityCreateUpdateDate(ktsUsers);
         int i = ktsUsersMapper.insertSelective(ktsUsers);
         Integer id = ktsUsers.getId();
