@@ -20,6 +20,5 @@ import java.util.Set;
 public class ConsultantAddParam extends ConsultantInfoParam {
     @NotNull(message = "后台登录密码不能为空")
     private String password;
-    @Setter(value = AccessLevel.PRIVATE )
     private List<Integer> regionCodes;
 }
