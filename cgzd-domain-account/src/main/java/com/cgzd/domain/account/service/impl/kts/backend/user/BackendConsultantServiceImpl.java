@@ -405,6 +405,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
         updateData.setRealname(realName);
         updateData.setOfficeId(officeId);
         updateData.setOfficeTreePath(officeTreePath);
+        updateData.setSex(consultantAddParam.getGender().byteValue());
         int i = ktsUserDataMapper.updateByPrimaryKeySelective(updateData);
     }
 
