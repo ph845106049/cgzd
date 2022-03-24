@@ -127,7 +127,7 @@
             </if>
             <!-- 用来控制数据查询范围-->
             <if test="officeTreePath!=null">
-                and office_tree_path like concat(#{officeTreePath},'%')
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
             </if>
             <if test="classes !=null">
                 and  kts_has_depts.model_type='App\\Models\\User\\UserData'
