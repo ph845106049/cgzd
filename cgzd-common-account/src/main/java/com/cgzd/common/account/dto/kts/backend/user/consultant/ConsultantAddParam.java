@@ -1,6 +1,8 @@
 package com.cgzd.common.account.dto.kts.backend.user.consultant;
 
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Setter;
 import org.hibernate.validator.constraints.Length;
 
 import javax.validation.constraints.NotNull;
@@ -18,4 +20,6 @@ import java.util.Set;
 public class ConsultantAddParam extends ConsultantInfoParam {
     @NotNull(message = "后台登录密码不能为空")
     private String password;
+    @Setter(value = AccessLevel.PRIVATE )
+    private List<Integer> regionCodes;
 }
