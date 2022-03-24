@@ -219,15 +219,20 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
      * @return
      */
     private boolean isIdCardRepeat(StudentAddParam param, Integer updateUuid) {
+         final String methodName = "判断学生身份证是否已存在";
       //  Integer schools = param.getOfficeGradeClass().getSchools();
         String idCard = param.getIdCard();
         KtsUserData userData = userDataService.getUserDataBaseInfoByIdCardWithSource(idCard, STUDENT_SOURCE.getName());
+        Integer dataUUid = null;
         if (userData != null) {
             //不是同一个学生时 视为证件号存在
-            if (userData.getUuid().intValue() != updateUuid.intValue()) {
+             dataUUid = userData.getUuid();
+            if (dataUUid.intValue() != updateUuid.intValue()) {
+                   log.warn("[{}] [结束] [重复] [idCard:{}] [dataUUid:{}] [updateUuid:{}]", methodName,idCard,dataUUid,updateUuid);
                 return true;
             }
         }
+           log.info("[{}] [完成] [不重复] [idCard:{}] [dataUUid:{}] [updateUuid:{}]", methodName,idCard,dataUUid,updateUuid);
         return false;
     }
 
