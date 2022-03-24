@@ -33,6 +33,7 @@
     </resultMap>
 
     <resultMap id="PsyteacherSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
+        <result property="schoolsId" column="office_id"/>
     </resultMap>
 
     <sql id="userdata_search_column">

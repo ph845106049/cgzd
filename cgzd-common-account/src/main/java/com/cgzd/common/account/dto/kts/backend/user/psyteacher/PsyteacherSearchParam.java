@@ -13,13 +13,13 @@ import java.util.List;
 @Data
 public class PsyteacherSearchParam extends SearchBaseParam {
     //区域
-    private List<Integer> regionList;
+//    private List<Integer> regionList;
     //学校
-    private Integer schools;
+    //private Integer schools;
     //年级
-    private Integer grades;
+ //   private Integer grades;
     //班级
-    private  Integer  classes;
+  //  private  Integer  classes;
     //姓名
     private String realName;
 
