@@ -14,12 +14,14 @@ import java.util.List;
 public interface KtsUserDataService {
 
     List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids);
+    KtsUserDataBaseInfoVo getUserDataBaseInfoByUuids(Integer uuid);
 
     KtsUserData getUserDataByUserIdWithSource(Integer userDataId);
     KtsUserData getUserDataByUserIdWithSource(Integer userId, String source);
     KtsUserDataBaseInfoVo getUserDataBaseInfoByUserId(Integer userId, String source);
 
     KtsUserData getUserDataBaseInfoByIdCardWithSource(String idCard, String source);
+    KtsUserData getUserDataBaseInfoByIdCard(String idCard);
     /**
      * 设置状态
      * @param uuid

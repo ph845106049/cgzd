@@ -94,6 +94,16 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         return dataBaseInfoList;
     }
 
+    @Override
+    public KtsUserDataBaseInfoVo getUserDataBaseInfoByUuids(Integer uuid) {
+        List<KtsUserDataBaseInfoVo> list = self.getUserDataBaseInfoListByUuids(Lists.newArrayList(uuid));
+        if (CollectionUtils.isEmpty(list)) {
+            return null;
+        }
+        KtsUserDataBaseInfoVo baseInfoVo = list.get(0);
+        return baseInfoVo;
+    }
+
 
     @Override
     public KtsUserData getUserDataByUserIdWithSource(Integer userDataId) {
@@ -176,6 +186,19 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     }
 
     @Override
+    public KtsUserData getUserDataBaseInfoByIdCard(String idCard) {
+        Example example = new Example(KtsUserData.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("idcard", idCard);
+        List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        KtsUserData userData = searchResult.get(0);
+        return userData;
+    }
+
+    @Override
     public BaseResponse<Boolean> editStatus(Integer uuid, boolean status,String source) {
 
         return self.batchEditStatus(Lists.newArrayList(uuid), status,source);
@@ -186,7 +209,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
      *
      * @param uuids
      * @param status
-     * @param sources 身份
+     * @param source 身份
      * @return
      */
     @Override
@@ -259,8 +282,10 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     }
     private KtsUserDataBaseInfoVo createKtsUserDataBaseInfoVo(KtsUsers ktsUsers,KtsUserData ktsUserData){
         Integer uuid = ktsUserData.getUuid();
+        Integer userId = ktsUserData.getUserId();
         KtsUserDataBaseInfoVo baseInfoVo = new KtsUserDataBaseInfoVo();
         baseInfoVo.setUuid(uuid);
+        baseInfoVo.setUserId(userId);
         if (ktsUsers != null) {
             String nickname = ktsUsers.getNickname();
             baseInfoVo.setNickName(nickname);

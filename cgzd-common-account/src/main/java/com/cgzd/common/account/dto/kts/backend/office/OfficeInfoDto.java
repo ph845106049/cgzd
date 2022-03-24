@@ -11,5 +11,6 @@ public class OfficeInfoDto {
     private Integer officeId;
     private String name ;
     private  String treePath;
+    private Integer pid;
 
 }

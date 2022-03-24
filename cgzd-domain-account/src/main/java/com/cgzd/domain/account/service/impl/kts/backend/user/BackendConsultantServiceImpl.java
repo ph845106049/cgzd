@@ -29,6 +29,7 @@ import com.cgzd.domain.account.entity.kts.KtsHasDicts;
 import com.cgzd.domain.account.entity.kts.KtsUserCards;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
+import com.cgzd.domain.account.exception.KtsRepeatException;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDictsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserCardsMapper;
@@ -77,21 +78,20 @@ import static java.lang.String.format;
  * @create 2022/3/14
  */
 @Validated
-@Slf4j
 @Service
-public class BackendConsultantServiceImpl implements BackendConsultantService {
-
-    @Resource
-    private KtsUserDataMapper ktsUserDataMapper;
-    @Resource
-    private KtsUsersMapper ktsUsersMapper;
+public class BackendConsultantServiceImpl extends BackendUserSupport implements BackendConsultantService {
+//
+//    @Resource
+//    private KtsUserDataMapper ktsUserDataMapper;
+//    @Resource
+//    private KtsUsersMapper ktsUsersMapper;
 
     @Resource
     private RedisComponent redisComponent;
-    @Resource
-    private KtsUserService ktsUserService;
-    @Resource
-    private KtsUserDataService userDataService;
+//    @Resource
+//    private KtsUserService ktsUserService;
+//    @Resource
+//    private KtsUserDataService userDataService;
     @Resource @Lazy
     private BackendConsultantService self;
     @Resource
@@ -159,7 +159,9 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     public BaseResponse<Boolean> add(ConsultantAddParam consultantAddParam) {
          final String methodName = "添加心理咨询师";
         //todo: 业务合法性检查，例如 手机号是否已存在
-        Integer userId = createUser(consultantAddParam);
+
+        KtsUsers adminUser = createAdminUser(consultantAddParam);
+        Integer userId = adminUser.getId();
         Integer userDataId = createUserDataForConsultant(consultantAddParam, userId);
         //用户与字典关系
         saveHasDicts(consultantAddParam,userDataId);
@@ -362,25 +364,37 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
     /**
      * 编辑
      *
-     * @param consultantupdateparam
+     * @param consultantUpdateParam
      * @return
      */
     @Override
     @KtsTransactional
-    public BaseResponse<Boolean> editDetail(ConsultantUpdateParam consultantupdateparam) {
+    public BaseResponse<Boolean> editDetail(ConsultantUpdateParam consultantUpdateParam) {
          final String methodName = "编辑咨询师信息";
-        Integer uuid = consultantupdateparam.getUuid();
+        Integer uuid = consultantUpdateParam.getUuid();
         KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
         Integer userId = userData.getUserId();
-        String loginName = consultantupdateparam.getLoginName();
+        String loginName = consultantUpdateParam.getLoginName();
+        //更新登录名
         BaseResponse<Boolean> baseResponse = ktsUserService.updateUserNameByUserId(userId, loginName);
         if (!Boolean.TRUE.equals(baseResponse.getData())) {
-               log.warn("[{}] [结束] [baseResponse:{}] [ConsultantUpdateParam:{}]", methodName,JSONUtil.toJsonStr(baseResponse),JSONUtil.toJsonStr(consultantupdateparam));
+               log.warn("[{}] [结束] [baseResponse:{}] [consultantUpdateParam:{}]",
+                       methodName,JSONUtil.toJsonStr(baseResponse),JSONUtil.toJsonStr(consultantUpdateParam));
             return baseResponse;
         }
-        updateUserData(uuid, consultantupdateparam);
-        saveUserCards(consultantupdateparam,uuid);
-        saveHasDicts(consultantupdateparam,uuid);
+        String phone = consultantUpdateParam.getPhone();
+
+        KtsUsers ktsUsers = ktsUserService.getUsersByPhone(phone);
+        //判断手机号是否存在
+        if (!ktsUsers.getId().equals(userId)) {
+            String warnMsg = format("%s,手机号已存在",phone);
+            log.warn("[{}] [结束] [{}] [consultantUpdateParam:{}]",
+                    methodName,warnMsg,JSONUtil.toJsonStr(consultantUpdateParam));
+            return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
+        }
+        updateUserData(uuid, consultantUpdateParam);
+        saveUserCards(consultantUpdateParam,uuid);
+        saveHasDicts(consultantUpdateParam,uuid);
         return BaseResponse.success(true);
     }
 
@@ -562,18 +576,13 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
         return BaseResponse.success(true);
     }
 
-    private Integer createUser(ConsultantAddParam ConsultantAddParam) {
-        KtsUsers ktsUsers = new KtsUsers();
-        ktsUsers.setPhone(ConsultantAddParam.getPhone());
-        ktsUsers.setUsername(ConsultantAddParam.getLoginName());
-        String password = ConsultantAddParam.getPassword();
-        String hashpw = BCryptUtils.hashpw(password);
-        ktsUsers.setPassword(hashpw);
-        ktsUsers.setIsAdmin(true);
-        EntityUtil.setEntityCreateUpdateDate(ktsUsers);
-        int i = ktsUsersMapper.insertSelective(ktsUsers);
-        Integer id = ktsUsers.getId();
-        return id;
+    private KtsUsers createAdminUser(ConsultantAddParam consultantAddParam) {
+        String loginName = consultantAddParam.getLoginName();
+        String password = consultantAddParam.getPassword();
+        String phone = consultantAddParam.getPhone();
+        String extMsg = JSONUtil.toJsonStr(consultantAddParam);
+        KtsUsers adminUser = createAdminUser(loginName, password, phone, KtsSourceEnum.CONSULTANT, extMsg);
+        return adminUser;
     }
 
     /**

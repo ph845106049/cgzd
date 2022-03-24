@@ -1,22 +1,39 @@
 package com.cgzd.domain.account.service.impl.kts.backend.user;
 
+import cn.hutool.json.JSONUtil;
+import com.cgzd.common.account.dto.kts.backend.SchoolDto;
+import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
+import com.cgzd.common.account.enums.kts.KtsSourceEnum;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
+import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
+import com.cgzd.domain.account.entity.kts.KtsUserEdu;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.exception.KtsRepeatException;
-import com.cgzd.domain.account.exception.RepeatException;
 import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
+import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
+import com.cgzd.domain.account.util.BCryptUtils;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.github.pagehelper.PageHelper;
+import org.apache.commons.collections4.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author wangnan
  * @create 2022/3/24
  */
 public class BackendUserSupport {
+    Logger log = LoggerFactory.getLogger(this.getClass());
     @Resource
     protected KtsUsersMapper ktsUsersMapper;
     @Resource
@@ -25,7 +42,10 @@ public class BackendUserSupport {
     protected KtsUserService ktsUserService;
     @Resource
     protected KtsUserDataService userDataService;
-
+    @Resource
+    protected KtsUserEduMapper ktsUserEduMapper;
+    @Resource
+    protected KtsOfficeComponent ktsOfficeComponent;
     /**
      * 获得手机号与uuid对应的User信息
      * @param uuid
@@ -38,7 +58,7 @@ public class BackendUserSupport {
             return null;
         }
         KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(uuid);
-        if (ktsUsers.getId().intValue()!=ktsUserData.getUserId().intValue()) {
+        if (ktsUsers.getId().intValue()==ktsUserData.getUserId().intValue()) {
             return ktsUsers;
         }
         return null;
@@ -47,15 +67,14 @@ public class BackendUserSupport {
      *
      * @param phone
      * @param fetchExist
-     * @return
+     * @return fetchExist为true时，数据存在直接返回对应id，fetchExist为false时，已存在直接抛异常
      */
-    public Integer createUserForUserData(String phone, boolean fetchExist) {
+    public KtsUsers createUserForUserData(String phone, boolean fetchExist) {
         KtsUsers usersByPhone = ktsUserService.getUsersByPhone(phone);
 
         if (usersByPhone != null) {
             if (fetchExist) {
-                Integer id = usersByPhone.getId();
-                return id;
+                return usersByPhone;
             } else {
                 //异常
                 KtsRepeatException e = new KtsRepeatException("手机号已存在");
@@ -69,8 +88,9 @@ public class BackendUserSupport {
         EntityUtil.setEntityCreateUpdateDate(ktsUsers);
         int i = ktsUsersMapper.insertSelective(ktsUsers);
         Integer id = ktsUsers.getId();
-        return id;
+        return ktsUsers;
     }
+
 
     /**
      * 判断当前source下userid是否存在
@@ -81,5 +101,119 @@ public class BackendUserSupport {
     public boolean isExistUserDataByUserIdWithSource(Integer userId, String source) {
         KtsUserData userData = userDataService.getUserDataByUserIdWithSource(userId, source);
         return userData != null;
+    }
+
+
+    /**
+     * 判断身份证是否已存在
+     * @return
+     */
+    protected boolean isIdCardRepeat(Integer userDataUuid,String idCard) {
+        final String methodName = "判断用户份证是否已存在";
+        KtsUserData userDataOfIdCard = userDataService.getUserDataBaseInfoByIdCard(idCard);
+        Integer uuidOfIdCard = null;
+        //存在
+        if (userDataOfIdCard != null) {
+            uuidOfIdCard = userDataOfIdCard.getUuid();
+            //指定uuid
+            if (userDataUuid != null) {
+                if (uuidOfIdCard.intValue() != userDataUuid.intValue()) {
+                    log.warn("[{}] [结束] [重复] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName,  idCard, uuidOfIdCard, userDataUuid);
+                    return true;
+                }
+            }
+            log.warn("[{}] [结束] [重复] [未匹配uuid] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName,  idCard, uuidOfIdCard, userDataUuid);
+            return true;
+        }
+        log.info("[{}] [完成] [不重复] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName,idCard,uuidOfIdCard,userDataUuid);
+        return false;
+    }
+
+    /**
+     *
+     * @param userDataId
+     * @param userId
+     * @param schoolDto
+     */
+    @KtsTransactional
+    public void saveUserDataEdu(Integer userDataId, Integer userId, SchoolDto schoolDto) {
+         final String methodName = "保存userDataEdu";
+            log.info("[{}] [请求参数] [userDataId:{}] [userId:{}] [schoolDto:{}]", methodName,userDataId,userId, JSONUtil.toJsonStr(schoolDto));
+        Example example = new Example(KtsUserEdu.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("uuid", userDataId);
+        PageHelper.startPage(1, 1);
+        Integer schools = schoolDto.getSchools();
+        OfficeInfoDto infoDto = ktsOfficeComponent.getOfficeInfoById(schools);
+        Integer bureauId = infoDto.getPid();
+        List<KtsUserEdu> ktsUserEdus = ktsUserEduMapper.selectByExample(example);
+
+        if (CollectionUtils.isNotEmpty(ktsUserEdus)) {
+            KtsUserEdu ktsUserEdu = ktsUserEdus.get(0);
+            //更新
+            setUserEduInfo(ktsUserEdu,userDataId,userId,schoolDto,bureauId);
+            EntityUtil.setEntityUpdateDate(ktsUserEdu);
+            int i = ktsUserEduMapper.updateByPrimaryKeySelective(ktsUserEdu);
+               log.info("[{}] [完成] [更新] [state:{}] [userDataId:{}] [userId:{}] [ktsUserEdu:{}] [schoolDto:{}]",
+                       methodName,i,userDataId,userId,JSONUtil.toJsonStr(ktsUserEdu),JSONUtil.toJsonStr(schoolDto));
+            return ;
+        }
+        //新增
+        KtsUserEdu ktsUserEdu = new KtsUserEdu();
+        setUserEduInfo(ktsUserEdu,userDataId,userId,schoolDto,bureauId);
+        EntityUtil.setEntityCreateUpdateDate(ktsUserEdu);
+        int i = ktsUserEduMapper.insertSelective(ktsUserEdu);
+        log.info("[{}] [完成] [添加] [state:{}] [userDataId:{}] [userId:{}] [ktsUserEdu:{}] [schoolDto:{}]",
+                methodName,i,userDataId,userId,JSONUtil.toJsonStr(ktsUserEdu),JSONUtil.toJsonStr(schoolDto));
+    }
+    private void setUserEduInfo( KtsUserEdu ktsUserEdu,Integer userDataId, Integer userId, SchoolDto schoolDto, Integer bureauId ){
+        ktsUserEdu.setBureauId(bureauId);
+        ktsUserEdu.setUuid(userDataId);
+        ktsUserEdu.setUserId(userId);
+        ktsUserEdu.setBureauId(bureauId);
+        ktsUserEdu.setSchoolId(schoolDto.getSchools());
+        ktsUserEdu.setGradeId(schoolDto.getGrades() == null ? 0 : schoolDto.getGrades());
+        ktsUserEdu.setClassId(schoolDto.getClasses() == null ? 0 : schoolDto.getClasses());
+    }
+
+    /**
+     *创建管理员账号
+     * 会对手机号和登录名进行验证
+     * @param loginName
+     * @param password
+     * @param phone
+     * @param sourceEnum
+     * @param extMsg
+     * @return
+     */
+    public KtsUsers createAdminUser( String loginName,String password, String  phone,KtsSourceEnum sourceEnum,String extMsg) {
+         final String methodName = "创建管理员账号";
+        //手机号存在直接复用
+        KtsUsers ktsUsers = createUserForUserData(phone,true);
+        Integer userId = ktsUsers.getId();
+        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(userId, sourceEnum.getName());
+        if (ktsUserData != null) {
+            String errorMsg = sourceEnum.getDesc().concat("手机号已存在") ;
+            KtsRepeatException e = new KtsRepeatException(errorMsg);
+            e.setExtMsg(JSONUtil.toJsonStr(extMsg));
+            throw e;
+        }
+        //判断登录名是否存在, 若登录名对应的userid与当前一致 说明已存在，因为新建的用还未设置登录名
+        BaseResponse<Boolean> baseResponse = ktsUserService.updateUserNameByUserId(userId, loginName);
+        if (!Boolean.TRUE.equals(baseResponse.getData())) {
+            String errorMsg = "登录名已存在";
+            KtsRepeatException e = new KtsRepeatException(errorMsg);
+            e.setExtMsg(JSONUtil.toJsonStr(extMsg));
+            throw e;
+        }
+        ktsUsers.setPhone(phone);
+        ktsUsers.setUsername(loginName);
+        String hashpw = BCryptUtils.hashpw(password);
+        ktsUsers.setPassword(hashpw);
+        ktsUsers.setIsAdmin(true);
+        EntityUtil.setEntityUpdateDate(ktsUsers);
+        int i = ktsUsersMapper.updateByPrimaryKey(ktsUsers);
+           log.info("[{}] [完成] [state:{}] [sourceEnum:{}] [ktsUsers:{}] [extMsg:{}]", methodName,i, sourceEnum.getName(),JSONUtil.toJsonStr(ktsUsers),extMsg);
+        return ktsUsers;
     }
 }

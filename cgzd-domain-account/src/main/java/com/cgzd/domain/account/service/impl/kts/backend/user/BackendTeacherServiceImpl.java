@@ -17,6 +17,7 @@ import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.account.util.kts.TeacherUtil;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
+import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.account.vo.kts.userdata.TeacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.RedisComponent;
@@ -71,6 +72,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static java.lang.String.format;
+
 /**
  * 老师管理
  * @author dlkang
@@ -79,28 +82,19 @@ import java.util.stream.Collectors;
  */
 @Validated
 @Service
-@Slf4j
-public class BackendTeacherServiceImpl implements BackendTeacherService {
-    @Resource
-    private KtsUserEduMapper ktsUserEduMapper;
+public class BackendTeacherServiceImpl  extends BackendUserSupport implements BackendTeacherService {
+
     @Resource
     private KtsHasDeptsMapper ktsHasDeptsMapper;
-    @Resource
-    private KtsUserDataMapper ktsUserDataMapper;
-    @Resource
-    private KtsUsersMapper ktsUsersMapper;
+
     @Resource
     private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
-    @Resource
-    private KtsOfficeComponent ktsOfficeComponent;
+
     @Resource
     private KtsDeptComponent ktsDeptComponent;
     @Resource
     private RedisComponent redisComponent;
-    @Resource
-    private KtsUserService ktsUserService;
-    @Resource
-    private KtsUserDataService userDataService;
+
     @Resource
     private KtsRegionComponent ktsRegionComponent;
     @Resource @Lazy
@@ -152,16 +146,23 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
     @Override
     @KtsTransactional
     public BaseResponse<Boolean> add(TeacherAddParam teacherAddParam) {
-        //todo: 业务合法性检查，例如 手机号是否已存在
+         final String methodName = "添加老师";
+           log.info("[{}] [请求参数] [teacherAddParam:{}]", methodName,JSONUtil.toJsonStr(teacherAddParam));
         SchoolDto officeGradeClass = teacherAddParam.getOfficeGradeClass();
-
-        Integer userId = createUser(teacherAddParam);
+        KtsUsers ktsUsers = createUserForUserData(teacherAddParam.getPhone(),true);
+        Integer userId = ktsUsers.getId();
+        String idCard = teacherAddParam.getIdCard();
+        boolean idCardRepeat =  isIdCardRepeat(null,idCard);
+        //身份证号是否存在
+        if (idCardRepeat) {
+            String warnMsg = format("%s,身份证号重复",teacherAddParam.getIdCard());
+            log.warn("[{}] [结束] [{}] [teacherAddParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(teacherAddParam));
+            return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
+        }
         Integer userDataId = createUserDataForStudent(teacherAddParam, userId);
         // 添加学生与学校班级关系
-        createStudentEdu(userDataId, userId, officeGradeClass);
-        // 删除已存在的 学生与班级、年级关系
-        //   delHashDepts(userDataId);
-        // 添加学生与班级、年级关系
+        saveUserDataEdu(userDataId, userId, officeGradeClass);
+
         createHshDepts(userDataId, officeGradeClass);
         return BaseResponse.success(true);
     }
@@ -196,17 +197,42 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
     @Override
     @KtsTransactional
     public BaseResponse<Boolean> editDetail(TeacherUpdateParam teacherUpdateParam) {
-        //todo: 合法性检查  手机号是否已存在
-        BaseResponse<Boolean> checkRes = checkEditDetail(teacherUpdateParam);
-        if (!checkRes.getData()) {
-            return checkRes;
+         final String methodName = "更新老师信息";
+        log.info("[{}] [请求参数] [teacherUpdateParam:{}]", methodName,JSONUtil.toJsonStr(teacherUpdateParam));
+        String phone = teacherUpdateParam.getPhone();
+        Integer uuid = teacherUpdateParam.getUuid();
+        SchoolDto officeGradeClass = teacherUpdateParam.getOfficeGradeClass();
+
+        KtsUsers ktsUsers = ktsUserService.getUsersByPhone(phone);
+        KtsUserDataBaseInfoVo userDataBaseInfo  = userDataService.getUserDataBaseInfoByUuids(uuid);
+        Integer userIdOfUserData = userDataBaseInfo.getUserId();
+        //手机号是否存在
+        if (!ktsUsers.getId().equals(userIdOfUserData)) {
+            String warnMsg = format("%s,手机号已存在",phone);
+            log.warn("[{}] [结束] [{}] [teacherUpdateParam:{}]",
+                    methodName,warnMsg,JSONUtil.toJsonStr(teacherUpdateParam));
+            return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
         }
+
+        String idCard = teacherUpdateParam.getIdCard();
+        boolean idCardRepeat =  isIdCardRepeat(uuid,idCard);
+        //判断证件号是否存在
+        if (idCardRepeat) {
+            String warnMsg = format("%s,身份证号重复",teacherUpdateParam.getIdCard());
+            log.warn("[{}] [结束] [{}] [teacherUpdateParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(teacherUpdateParam));
+            return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
+        }
+
+
+
         // userData  头像、姓名、地区、生日、学号、身份证 性别
         updateUserData(teacherUpdateParam);
         // kts_users:手机号
         updateUser(teacherUpdateParam);
+
+
         // kts_user_edu 获得学校、年级、班级信息， 用uuid 更新 只有一条
-        updateUserEdu(teacherUpdateParam);
+        saveUserDataEdu(uuid,userIdOfUserData,officeGradeClass);
         // 学生与年级和班级关系
         updateHasDepts(teacherUpdateParam);
         return BaseResponse.success(true);
@@ -344,14 +370,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         ExportExcelUtils.exportExcel(data, outputStream);
     }
 
-    private Integer createUser(TeacherAddParam teacherAddParam) {
-        KtsUsers ktsUsers = new KtsUsers();
-        ktsUsers.setPhone(teacherAddParam.getPhone());
-        EntityUtil.setEntityCreateUpdateDate(ktsUsers);
-        int i = ktsUsersMapper.insertSelective(ktsUsers);
-        Integer id = ktsUsers.getId();
-        return id;
-    }
+
 
     /**
      * 创建老师用户信息
@@ -404,19 +423,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         ktsUserData.setRegionCode(lastCode);
         ktsRegionComponent.fillRegionName(lastCode,ktsUserData);
     }
-    // 添加教室与学校班级关系
-    private void createStudentEdu(Integer userDataId, Integer userId, SchoolDto schoolDto) {
-        KtsUserEdu ktsUserEdu = new KtsUserEdu();
-        ktsUserEdu.setUuid(userDataId);
-        ktsUserEdu.setUserId(userId);
-        //todo: 依赖组织架构 通过学校id获得对应的教育局id(pid)
-        ktsUserEdu.setBureauId(27);
-        ktsUserEdu.setSchoolId(schoolDto.getSchools());
-        ktsUserEdu.setGradeId(schoolDto.getGrades() == null ? 0 : schoolDto.getGrades());
-        ktsUserEdu.setClassId(schoolDto.getClasses() == null ? 0 : schoolDto.getClasses());
-        EntityUtil.setEntityCreateUpdateDate(ktsUserEdu);
-        int i = ktsUserEduMapper.insertSelective(ktsUserEdu);
-    }
+
     // 添加学生与班级、年级关系
     private void createHshDepts(Integer userDataId, SchoolDto schoolDto) {
         Integer classes = schoolDto.getClasses();
@@ -508,29 +515,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         ktsUserService.updateUserPhoneByUserId(userId,phone);
     }
 
-    private void updateUserEdu(TeacherUpdateParam studentUpdateParam) {
-        Integer uuid = studentUpdateParam.getUuid();
-        SchoolDto officeGradeClass = studentUpdateParam.getOfficeGradeClass();
-        Integer schools = officeGradeClass.getSchools();
-        Integer grades = officeGradeClass.getGrades() == null ? 0 : officeGradeClass.getGrades();
-        Integer classes = officeGradeClass.getClasses() == null ? 0 : officeGradeClass.getClasses();
 
-        Example example = new Example(KtsUserEdu.class);
-        Example.Criteria criteria = example.createCriteria();
-        criteria
-                .andEqualTo("uuid", uuid);
-        PageHelper.startPage(1, 1);
-        List<KtsUserEdu> searchDataList = ktsUserEduMapper.selectByExample(example);
-        if (CollectionUtils.isEmpty(searchDataList)) {
-            return;
-        }
-        KtsUserEdu updateData = searchDataList.get(0);
-        updateData.setSchoolId(schools);
-        updateData.setGradeId(grades);
-        updateData.setClassId(classes);
-        EntityUtil.setEntityUpdateDate(updateData);
-        int i = ktsUserEduMapper.updateByPrimaryKeySelective(updateData);
-    }
 
     private void updateHasDepts(TeacherUpdateParam studentUpdateParam) {
         Integer uuid = studentUpdateParam.getUuid();
@@ -571,7 +556,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
 
     private String saveErrorRecordInfoToRedis(List<ImportErrorRecord<TeacherExcelImportParam>> importErrorRecords, Integer userId) {
         String recordJson = JSONUtil.toJsonStr(importErrorRecords);
-        String key = String.format("%s-%s-%s", System.currentTimeMillis(), UUID.randomUUID(true).toString(), userId);
+        String key = format("%s-%s-%s", System.currentTimeMillis(), UUID.randomUUID(true).toString(), userId);
         //后面优化到set中
         redisComponent.setKeyStringValue(key, recordJson, 1, TimeUnit.HOURS);
         return key;
@@ -605,17 +590,17 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
             //学生姓名检查
             if (StringUtils.isEmpty(realName)) {
                 isWarn = true;
-                errorMsg.add(String.format("学生姓名不能为空"));
+                errorMsg.add(format("学生姓名不能为空"));
             }
 
             //手机号检查
             if (StringUtils.isNotBlank(phone)) {
                 if (phoneRepeatSet.contains(phone)) {
                     isWarn = true;
-                    errorMsg.add(String.format("excel中手机号重复"));
+                    errorMsg.add(format("excel中手机号重复"));
                 } else if (phone.length() != 11) {
                     isWarn = true;
-                    errorMsg.add(String.format("手机号格式不正确"));
+                    errorMsg.add(format("手机号格式不正确"));
                 } else {
                     phoneRepeatSet.add(phone);
                 }
@@ -625,11 +610,11 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
             //身份证检查
             if (StringUtils.isEmpty(idCard)) {
                 isWarn = true;
-                errorMsg.add(String.format("证件号为空"));
+                errorMsg.add(format("证件号为空"));
             } else {
                 if (idCardRepeatSet.contains(idCard)) {
                     isWarn = true;
-                    errorMsg.add(String.format("excel中身份证重复"));
+                    errorMsg.add(format("excel中身份证重复"));
                 } else {
                     idCardRepeatSet.add(idCard);
                 }
@@ -650,7 +635,7 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
             }
             if (!identityMap.containsKey(identity)) {
                 checkInfo.setFail(true);
-                String warnMsg = String.format("无效身份信息。身份信息只能是:%s",StringUtils.join(identityMap.keySet(),"、"));
+                String warnMsg = format("无效身份信息。身份信息只能是:%s",StringUtils.join(identityMap.keySet(),"、"));
                 String failMsg = prefixText.concat(warnMsg);
                 checkInfo.setFailMsg(failMsg);
                 break;
@@ -658,14 +643,14 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
         //区域信息验证
             if (CollectionUtils.isEmpty(region)) {
                 checkInfo.setFail(true);
-                String warnMsg = String.format("区域信息不能为空");
+                String warnMsg = format("区域信息不能为空");
                 String failMsg = prefixText.concat(warnMsg);
                 checkInfo.setFailMsg(failMsg);
                 break;
             }
             if (region.size() != 3) {
                 checkInfo.setFail(true);
-                String warnMsg = String.format("区域信息层级不正确");
+                String warnMsg = format("区域信息层级不正确");
                 String failMsg = prefixText.concat(warnMsg);
                 checkInfo.setFailMsg(failMsg);
                 break;
@@ -726,13 +711,13 @@ public class BackendTeacherServiceImpl implements BackendTeacherService {
 
             //手机号验证  增加手机号为空判断
             if (existPhoneSet.contains(phone)) {
-                errorMsg.add(String.format("手机号[%s]已存在", phone));
+                errorMsg.add(format("手机号[%s]已存在", phone));
                 isWarn = true;
             }
 
             //身份证验证
             if (existIdCardSet.contains(idCard)) {
-                errorMsg.add(String.format("身份证号[%s]已存在", idCard));
+                errorMsg.add(format("身份证号[%s]已存在", idCard));
                 isWarn = true;
             }
 

@@ -9,6 +9,7 @@ import lombok.Data;
 @Data
 public class KtsUserDataBaseInfoVo {
     private Integer uuid;
+    private Integer userId;
     // 昵称
     private String nickName ;
     // 真实姓名

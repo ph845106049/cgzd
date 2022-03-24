@@ -73,18 +73,10 @@ import static java.lang.String.format;
  * @create 2022/3/14
  */
 @Validated
-@Slf4j
 @Service
-public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
+public class BackendPsyteacherServiceImpl extends BackendUserSupport implements BackendPsyteacherService {
 
-    @Resource
-    private KtsUserDataMapper ktsUserDataMapper;
-    @Resource
-    private KtsUsersMapper ktsUsersMapper;
-    @Resource
-    private KtsUserService ktsUserService;
-    @Resource
-    private KtsUserDataService userDataService;
+
     @Resource
     private KtsUserCardsMapper ktsUserCardsMapper;
     @Resource
@@ -105,8 +97,8 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     private KtsRoleComponent ktsRoleComponent;
     @Resource
     private TransactionCommitHandlerComponent transactionHandlerComponent;
-    @Resource
-    private KtsOfficeComponent ktsOfficeComponent;
+//    @Resource
+//    private KtsOfficeComponent ktsOfficeComponent;
 
 
     private List<KtsUserCards> getUserCardListByUuid(Collection<Integer> uuids){
@@ -132,8 +124,21 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
     public BaseResponse<Boolean> add(PsyteacherAddParam psyteacherAddParam) {
          final String methodName = "添加心理老师";
         SchoolDto officeGradeClass = psyteacherAddParam.getOfficeGradeClass();
-        //todo: 业务合法性检查，例如 手机号是否已存在
-        Integer userId = createUser(psyteacherAddParam);
+        String phone = psyteacherAddParam.getPhone();
+        //手机号存返回所属user对象
+//        KtsUsers ktsUsers = createUserForUserData(phone,true);
+//        Integer userId =ktsUsers.getId();
+        //创建管理员账号
+        KtsUsers adminUser = createAdminUser(psyteacherAddParam);
+        Integer userId = adminUser.getId();
+        String idCard = psyteacherAddParam.getIdCard();
+        boolean idCardRepeat =  isIdCardRepeat(null,idCard);
+        //身份证号是否存在
+        if (idCardRepeat) {
+            String warnMsg = format("%s,身份证号重复",psyteacherAddParam.getIdCard());
+            log.warn("[{}] [结束] [{}] [psyteacherAddParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(psyteacherAddParam));
+            return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
+        }
         Integer userDataId = createUserDataForPsyteacher(psyteacherAddParam, userId);
         //用户与字典关系
         saveHasDicts(psyteacherAddParam,userDataId);
@@ -406,10 +411,29 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
         Integer userId = userData.getUserId();
         String loginName = psyteacherUpdateParam.getLoginName();
+        String phone = psyteacherUpdateParam.getPhone();
+        //更新登录名
         BaseResponse<Boolean> baseResponse = ktsUserService.updateUserNameByUserId(userId, loginName);
         if (!Boolean.TRUE.equals(baseResponse.getData())) {
                log.warn("[{}] [结束] [baseResponse:{}] [ConsultantUpdateParam:{}]", methodName,JSONUtil.toJsonStr(baseResponse),JSONUtil.toJsonStr(psyteacherUpdateParam));
             return baseResponse;
+        }
+        String idCard = psyteacherUpdateParam.getIdCard();
+        boolean idCardRepeat =  isIdCardRepeat(uuid,idCard);
+        //判断证件号是否存在
+        if (idCardRepeat) {
+            String warnMsg = format("%s,证件号重复",psyteacherUpdateParam.getIdCard());
+            log.warn("[{}] [结束] [{}] [psyteacherUpdateParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(psyteacherUpdateParam));
+            return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
+        }
+
+        KtsUsers ktsUsers = ktsUserService.getUsersByPhone(phone);
+        //判断手机号是否存在
+        if (!ktsUsers.getId().equals(userId)) {
+            String warnMsg = format("%s,手机号已存在",phone);
+            log.warn("[{}] [结束] [{}] [psyteacherUpdateParam:{}]",
+                    methodName,warnMsg,JSONUtil.toJsonStr(psyteacherUpdateParam));
+            return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
         }
         updateUserData(uuid, psyteacherUpdateParam);
         saveUserCards(psyteacherUpdateParam,uuid);
@@ -496,18 +520,13 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         });
     }
 
-    private Integer createUser(PsyteacherAddParam psyteacherAddParam) {
-        KtsUsers ktsUsers = new KtsUsers();
-        ktsUsers.setPhone(psyteacherAddParam.getPhone());
-        ktsUsers.setUsername(psyteacherAddParam.getLoginName());
+    private KtsUsers createAdminUser(PsyteacherAddParam psyteacherAddParam) {
+        String loginName = psyteacherAddParam.getLoginName();
         String password = psyteacherAddParam.getPassword();
-        String hashpw = BCryptUtils.hashpw(password);
-        ktsUsers.setPassword(hashpw);
-        ktsUsers.setIsAdmin(true);
-        EntityUtil.setEntityCreateUpdateDate(ktsUsers);
-        int i = ktsUsersMapper.insertSelective(ktsUsers);
-        Integer id = ktsUsers.getId();
-        return id;
+        String phone = psyteacherAddParam.getPhone();
+        String extMsg = JSONUtil.toJsonStr(psyteacherAddParam);
+        KtsUsers adminUser = createAdminUser(loginName, password, phone, KtsSourceEnum.PSY_TEACHER, extMsg);
+        return adminUser;
     }
 
     /**

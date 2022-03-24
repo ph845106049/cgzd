@@ -61,39 +61,28 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static java.lang.String.format;
+
 /**
  * @author wangnan
  * @create 2022/2/16
  */
 @Validated
-@Slf4j
 @Service
 
-public class BackendParentServiceImpl implements BackendParentService {
-    @Resource
-    private KtsUserEduMapper ktsUserEduMapper;
-    @Resource
-    private KtsHasDeptsMapper ktsHasDeptsMapper;
-    @Resource
-    private KtsUserDataMapper ktsUserDataMapper;
-    @Resource
-    private KtsUsersMapper ktsUsersMapper;
+public class BackendParentServiceImpl extends BackendUserSupport implements BackendParentService {
+//    @Resource
+//    private KtsUserEduMapper ktsUserEduMapper;
+
     @Resource
     private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
     @Resource
     private KtsOfficeComponent ktsOfficeComponent;
-    @Resource
-    private KtsDeptComponent ktsDeptComponent;
-    @Resource
-    private RedisComponent redisComponent;
+
     @Resource
     private KtsRegionComponent ktsRegionComponent;
     @Resource
     private KtsParentChildrenMapper ktsParentChildrenMapper;
-    @Resource
-    private KtsUserService ktsUserService;
-    @Resource
-    private KtsUserDataService userDataService;
     @Resource
     private BackendStudentService backendStudentService;
     private final static  KtsSourceEnum PARENT_SOURCE=KtsSourceEnum.PARENT;
@@ -117,15 +106,14 @@ public class BackendParentServiceImpl implements BackendParentService {
             log.warn("[{}] [结束] [{}] [parentAddParam:{}]", methodName, JSONUtil.toJsonStr(parentAddParam));
             return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), warn);
         }
-
-        String phone = parentAddParam.getPhone();
-        boolean existsPhone = existsPhone(phone);
-        if (existsPhone) {
-            String warn = "手机号已存在";
+        String idCard = parentAddParam.getIdCard();
+        //身份证号验证
+        boolean idCardRepeat =  isIdCardRepeat(null,idCard);
+        if (idCardRepeat) {
+            String warn = "身份证号已存在";
             log.warn("[{}] [结束] [{}] [parentAddParam:{}]", methodName, JSONUtil.toJsonStr(parentAddParam));
             return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), warn);
         }
-
         // 获得学生信息，判断是否存在
         Integer studentUuid = getStudentUuid(studentInfo);
         if (Objects.isNull(studentUuid)) {
@@ -141,26 +129,16 @@ public class BackendParentServiceImpl implements BackendParentService {
             log.warn("[{}] [结束] [{}] [parentAddParam:{}]", methodName, JSONUtil.toJsonStr(parentAddParam));
             return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), warn);
         }
+        String phone = parentAddParam.getPhone();
 
-        // 创建user
-        Integer userId = createUserByPhone(phone);
+        //手机号存在直接复用
+        KtsUsers ktsUsers = createUserForUserData(phone,true);
+        Integer userId = ktsUsers.getId();
         // 创建userData
         Integer parentUuid = createUserDataForParent(parentAddParam, userId);
         // 创建学生与家长关联关系
         createRelationParentWithStudent(parentUuid, studentUuid, relation);
         return BaseResponse.success();
-    }
-
-    /**
-     * 判断家长手机号是否存在
-     *
-     * @param phone
-     * @return 存在返回 true
-     */
-    private boolean existsPhone(String phone) {
-        KtsUsers usersForPhone = ktsUserService.getUsersByPhone(phone);
-        return Objects.nonNull(usersForPhone);
-
     }
 
     /**
@@ -567,14 +545,11 @@ public class BackendParentServiceImpl implements BackendParentService {
         String phone = ktsUsers.getPhone();
         // 更新后的手机号与原手机号不一致
         if (phone != null && !phone.equals(phoneParam)) {
-            KtsUsers usersForPhone = ktsUserService.getUsersByPhone(phoneParam);
-            if (Objects.nonNull(usersForPhone)) {
-                String existPhone = usersForPhone.getPhone();
-                if (existPhone.equals(phoneParam)) {
+            KtsUsers usersOfPhoneParam = ktsUserService.getUsersByPhone(phoneParam);
+            if (Objects.nonNull(usersOfPhoneParam)) {
                     String warn = "手机号已存在";
                     log.warn("[{}] [结束] [{}] [updateParam:{}]", methodName, JSONUtil.toJsonStr(updateParam));
                     return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), warn);
-                }
             }
         }
         return BaseResponse.success(true);
@@ -595,7 +570,15 @@ public class BackendParentServiceImpl implements BackendParentService {
         if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(checkResult.getCode())) {
             return checkResult;
         }
-
+        Integer uuid = updateParam.getUuid();
+        String idCard = updateParam.getIdCard();
+        //证件验证
+        boolean idCardRepeat =  isIdCardRepeat(uuid,idCard);
+        if (idCardRepeat) {
+            String warnMsg = format("%s,家长证件号重复",updateParam.getIdCard());
+            log.warn("[{}] [结束] [{}] [updateParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(updateParam));
+            return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
+        }
         //更新 user和 userData表
         updateUserDataInfo(updateParam);
         return BaseResponse.success(true);

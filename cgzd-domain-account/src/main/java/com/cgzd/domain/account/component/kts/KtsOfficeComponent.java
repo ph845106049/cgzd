@@ -91,6 +91,7 @@ public class KtsOfficeComponent {
         officeInfoDto.setOfficeId(ktsOffice.getId());
         officeInfoDto.setName(ktsOffice.getName());
         officeInfoDto.setTreePath(ktsOffice.getTreePath());
+        officeInfoDto.setPid(ktsOffice.getPid());
         return officeInfoDto;
     }
 
