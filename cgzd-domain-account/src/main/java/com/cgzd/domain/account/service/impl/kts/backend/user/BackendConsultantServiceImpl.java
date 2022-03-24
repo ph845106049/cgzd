@@ -405,6 +405,11 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
         updateData.setOfficeId(officeId);
         updateData.setOfficeTreePath(officeTreePath);
         updateData.setSex(consultantAddParam.getGender().byteValue());
+        updateData.setAvatar(consultantAddParam.getAvatar());
+        updateData.setSex(consultantAddParam.getGender().byteValue());
+        updateData.setBirthday(consultantAddParam.getBirthday());
+        fillRegionInfo(updateData, consultantAddParam);
+
         int i = ktsUserDataMapper.updateByPrimaryKeySelective(updateData);
     }
 
@@ -603,7 +608,6 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
         EntityUtil.setEntityCreateUpdateDate(ktsUserData);
 // 填充
         fillRegionInfo(ktsUserData, consultantAddParam);
-
         int i = ktsUserDataMapper.insertSelective(ktsUserData);
         Integer uuid = ktsUserData.getUuid();
         return uuid;
@@ -620,7 +624,7 @@ public class BackendConsultantServiceImpl implements BackendConsultantService {
      * @param ktsUserData
      * @param param
      */
-    private void fillRegionInfo(KtsUserData ktsUserData, ConsultantAddParam param) {
+    private void fillRegionInfo(KtsUserData ktsUserData, ConsultantInfoParam param) {
         List<Integer> regionCodes = param.getRegionCodes();
 
         String regionTreeName = KtsUserDataUtil.convertRegionListToTrePath(regionCodes);

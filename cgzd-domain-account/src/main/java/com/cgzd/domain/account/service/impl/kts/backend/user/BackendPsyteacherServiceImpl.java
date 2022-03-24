@@ -438,6 +438,10 @@ public class BackendPsyteacherServiceImpl implements BackendPsyteacherService {
         updateData.setRealname(realName);
         updateData.setOfficeId(schools);
         updateData.setOfficeTreePath(officeTreePath);
+        updateData.setAvatar(psyteacherUpdateParam.getAvatar());
+        updateData.setSex(psyteacherUpdateParam.getGender().byteValue());
+        updateData.setBirthday(psyteacherUpdateParam.getBirthday());
+        updateData.setIdcard(psyteacherUpdateParam.getIdCard());
         int i = ktsUserDataMapper.updateByPrimaryKeySelective(updateData);
     }
 

@@ -11,6 +11,7 @@ import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentUpdateParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsKinsfolkRelationEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
@@ -594,6 +595,7 @@ public class BackendParentServiceImpl implements BackendParentService {
         if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(checkResult.getCode())) {
             return checkResult;
         }
+
         //更新 user和 userData表
         updateUserDataInfo(updateParam);
         return BaseResponse.success(true);
