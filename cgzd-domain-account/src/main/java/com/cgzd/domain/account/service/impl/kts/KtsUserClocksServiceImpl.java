@@ -21,8 +21,10 @@ import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
@@ -53,6 +55,9 @@ public class KtsUserClocksServiceImpl implements KtsUserClocksService {
     private KtsArticlesFeign ktsArticlesFeign;
     @Resource
     private RedisService redisService;
+
+    @Value("${userdata.defaultAvatar}")
+    private String defaultAvatar;
 
     @Resource
     private KtsUserDataService ktsUserDataService;
@@ -156,7 +161,10 @@ public class KtsUserClocksServiceImpl implements KtsUserClocksService {
             List<KtsUserClocksVo.User> TopUsers = cacheUuids.stream().map(s -> {
                 KtsUserClocksVo.User user = new KtsUserClocksVo.User();
                 user.setUuid(s);
-                Optional.ofNullable(userMap.get(s)).ifPresent(u -> user.setAvatar(u.getAvatar()));
+                Optional.ofNullable(userMap.get(s)).ifPresent(u -> {
+                    String avatar = StringUtils.isEmpty(u.getAvatar()) ? defaultAvatar : u.getAvatar();
+                    user.setAvatar(avatar);
+                });
                 return user;
             }).collect(Collectors.toList());
             vo.setTopUsers(TopUsers);
