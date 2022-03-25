@@ -438,6 +438,8 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
          final String methodName = "咨询师列表查询操作";
         consultantSearchParam.setSource(KtsSourceEnum.CONSULTANT.getName());
         consultantSearchParam.genRegionTreePath();
+        consultantSearchParam.setRealName(StringUtils.trim(consultantSearchParam.getRealName()));
+        consultantSearchParam.setPhone(StringUtils.trim(consultantSearchParam.getPhone()));
            log.info("[{}] [请求参数] [consultantSearchParam:{}]", methodName,JSONUtil.toJsonStr(consultantSearchParam));
         Page<ConsultantSearchResultDto> page = PageHelper.startPage(consultantSearchParam.getPageNum(), consultantSearchParam.getPageSize(), "uuid desc");
         List<ConsultantSearchResultDto> searchResult = ktsBackendUserSearchMapper.searchConsultantUserDataWithUsers(consultantSearchParam);
