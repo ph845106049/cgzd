@@ -5,7 +5,6 @@ import cn.hutool.core.io.IoUtil;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.domain.account.service.impl.kts.shareimg.entity.ShareImgContent;
-import sun.awt.CGraphicsEnvironment;
 
 import javax.imageio.ImageIO;
 import javax.imageio.stream.ImageOutputStream;
@@ -75,7 +74,7 @@ public abstract class KtsAbstractShareImgService {
         }
         image = new ImageIcon(image).getImage();
         BufferedImage bimage = null;
-        GraphicsEnvironment ge = CGraphicsEnvironment
+        GraphicsEnvironment ge = GraphicsEnvironment
                 .getLocalGraphicsEnvironment();
         try {
             int transparency = Transparency.OPAQUE;
