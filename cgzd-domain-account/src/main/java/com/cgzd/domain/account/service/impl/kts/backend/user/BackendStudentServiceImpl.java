@@ -971,6 +971,7 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
         importResultData.setErrorRecordList(errorRecordList);
         String recordStoreKey = saveErrorRecordInfoToRedis(importErrorRecords, userId);
         importResultData.setDownloadErrorInfoKey(recordStoreKey);
+        importResultData.setComplete(false);
     }
 
     private String saveErrorRecordInfoToRedis(List<ImportErrorRecord<StudentExcelImportParam>> importErrorRecords, Integer userId) {
