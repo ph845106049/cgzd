@@ -212,7 +212,7 @@ public class BackendUserSupport {
         ktsUsers.setPassword(hashpw);
         ktsUsers.setIsAdmin(true);
         EntityUtil.setEntityUpdateDate(ktsUsers);
-        int i = ktsUsersMapper.updateByPrimaryKey(ktsUsers);
+        int i = ktsUsersMapper.updateByPrimaryKeySelective(ktsUsers);
            log.info("[{}] [完成] [state:{}] [sourceEnum:{}] [ktsUsers:{}] [extMsg:{}]", methodName,i, sourceEnum.getName(),JSONUtil.toJsonStr(ktsUsers),extMsg);
         return ktsUsers;
     }
