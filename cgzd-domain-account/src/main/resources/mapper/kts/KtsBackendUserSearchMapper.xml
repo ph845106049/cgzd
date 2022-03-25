@@ -77,14 +77,14 @@
             <if test="schools !=null">
                 and kts_user_data.office_id=#{schools}
             </if>
-            <if test="regionTreePath !=null and regionTreePath !=''">
+            <if test="regionTreePath !=null and regionTreePath.length()>0">
                 and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
             </if>
             <!-- 用来控制数据查询范围-->
-            <if test="officeTreePath!=null">
+            <if test="officeTreePath!=null and officeTreePath.length()>0">
                 and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
             </if>
-            <if test="keyword !=null and keyword !=''">
+            <if test="keyword !=null and keyword.length()>0">
                 and (  kts_user_data.realname like concat(#{keyword},'%') or
                 kts_user_data.student_no like concat(#{keyword},'%') or
                 kts_users.phone like concat(#{keyword},'%')
@@ -117,17 +117,17 @@
             <if test="schools !=null">
                 and kts_user_data.office_id=#{schools}
             </if>
-            <if test="regionTreePath !=null and regionTreePath !=''">
+            <if test="regionTreePath !=null and regionTreePath.length()>0">
                 and region_tree_path like concat(#{regionTreePath},'%')
             </if>
-            <if test="keyword !=null and keyword !=''">
+            <if test="keyword !=null and keyword.length()>0">
                 and (  kts_user_data.realname like concat(#{keyword},'%') or
                 kts_user_data.student_no like concat(#{keyword},'%') or
                 kts_users.phone like concat(#{keyword},'%')
                 )
             </if>
             <!-- 用来控制数据查询范围-->
-            <if test="officeTreePath!=null">
+            <if test="officeTreePath!=null and officeTreePath.length()>0">
                 and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
             </if>
             <if test="classes !=null">
@@ -215,16 +215,16 @@
             <if test="schools !=null">
                 and kts_user_data.office_id=#{schools}
             </if>
-            <if test="regionTreePath !=null and regionTreePath !=''">
+            <if test="regionTreePath !=null and regionTreePath.length()>0">
                 and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
             </if>
-            <if test="keyword !=null and keyword !=''">
+            <if test="keyword !=null and keyword.length()>0">
                 and (  kts_user_data.realname like concat(#{keyword},'%') or
                 kts_user_data.student_no like concat(#{keyword},'%') or
                 kts_users.phone like concat(#{keyword},'%')
                 )
             </if>
-            <if test="officeTreePath!=null">
+            <if test="officeTreePath!=null and officeTreePath.length()>0">
                 <!-- 控制数据可见范围 -->
                 and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
             </if>
@@ -247,10 +247,10 @@
             <if test="schools !=null">
                 and kts_user_data.office_id=#{schools}
             </if>
-            <if test="regionTreePath !=null and regionTreePath !=''">
+            <if test="regionTreePath !=null and regionTreePath.length()>0">
                 and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
             </if>
-            <if test="keyword !=null and keyword !=''">
+            <if test="keyword !=null and keyword.length()>0">
                 and (  kts_user_data.realname like concat(#{keyword},'%') or
                 kts_users.phone like concat(#{keyword},'%')
                 )
@@ -273,7 +273,7 @@
                 and     stu_dpt.model_type='App\\Models\\User\\UserData'
                 and     dpt.id = stu_dpt.dept_id
                 AND     kts_parent_children.children_uuid=stu.uuid
-                <if test="keyword !=null and keyword !=''">
+                <if test="keyword !=null and keyword.length()>0'">
                     and (  stu.realname like concat(#{keyword},'%') or
                     u.phone like concat(#{keyword},'%')
                     )
@@ -337,17 +337,17 @@
                 </if>
                 )
             </if>
-            <if test="regionTreePath !=null and regionTreePath !=''">
+            <if test="regionTreePath !=null and regionTreePath.length()>0">
                 and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
             </if>
 
             <if test="status!=null">
                 and kts_user_data.`status`=#{status}
             </if>
-            <if test="phone!=null and phone=''">
+            <if test="phone !=null and phone.length()>0">
                 and kts_users.`phone`=#{phone}
             </if>
-            <if test="realName !=null and realName !=''">
+            <if test="realName !=null and realName.length()>0'">
                 and   kts_user_data.realname like concat(#{realName},'%')
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
