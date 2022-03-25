@@ -6,7 +6,6 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.Enum.dictionary.GenderTypeEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherBaseParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherExcelImportParam;
@@ -23,7 +22,6 @@ import com.cgzd.common.account.vo.kts.userdata.TeacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.RedisComponent;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
-import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsHasDepts;
@@ -32,12 +30,7 @@ import com.cgzd.domain.account.entity.kts.KtsUserEdu;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendTeacherService;
-import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
-import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.GenderUtil;
@@ -48,7 +41,6 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.Data;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.annotation.Lazy;
@@ -247,16 +239,26 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
      */
     @Override
     public BaseResponse<PageResult<TeacherDetailVo>> query(TeacherSearchParam teacherSearchParam) {
+        Integer schools = teacherSearchParam.getSchools();
+        Integer grades = teacherSearchParam.getGrades();
         Integer classes = teacherSearchParam.getClasses();
         Integer pageNum = teacherSearchParam.getPageNum();
         Integer pageSize = teacherSearchParam.getPageSize();
         teacherSearchParam.genRegionTreePath();
         teacherSearchParam.setSources(TeacherUtil.getIdentityRange());
+        Integer gradeOrClass = null;
+        if (Objects.nonNull(classes)) {
+            gradeOrClass = classes;
+        }else   if (Objects.nonNull(grades)) {
+            gradeOrClass = grades;
+        }
+
+        teacherSearchParam.setGradeOrClass(gradeOrClass);
         Page<TeacherSearchResultDto> page = PageHelper.startPage(pageNum, pageSize,"uuid desc");
         List<TeacherSearchResultDto> searchDataList = new ArrayList<>();
 
         // 班级id 不为空,
-        if (Objects.nonNull(classes)) {
+        if (schools!=null &&teacherSearchParam.getGradeOrClass()!=null ) {
             searchDataList = ktsBackendUserSearchMapper.searchTeacherUserDataWithUsersAndHasDepts(teacherSearchParam);
         } else {
             searchDataList = ktsBackendUserSearchMapper.searchTeacherUserDataWithUsers(teacherSearchParam);

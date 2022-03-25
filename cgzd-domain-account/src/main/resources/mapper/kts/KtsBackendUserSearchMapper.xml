@@ -108,7 +108,7 @@
 
     <sql id="searchUserDataWithUsersAndHasDepts">
         select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
-        from  kts_user_data , kts_users, kts_has_depts
+        from  kts_user_data , kts_users
         <where>
             and `source` in
             <foreach collection="sources" item="source" open="(" separator="," close=")">
@@ -130,9 +130,10 @@
             <if test="officeTreePath!=null and officeTreePath.length()>0">
                 and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
             </if>
-            <if test="classes !=null">
-                and  kts_has_depts.model_type='App\\Models\\User\\UserData'
-                and  kts_has_depts.dept_id= #{classes}
+            <if test="gradeOrClass!=null">
+              and  kts_user_data.uuid in(select dept_uuid from  (select model_id as 'dept_uuid' from kts_has_depts  where
+                kts_has_depts.model_type='App\\Models\\User\\UserData'
+                and  kts_has_depts.dept_id =#{gradeOrClass}) as x )
             </if>
             <if test="uuids!=null and uuids.size()>0">
                 and  `kts_user_data`.`uuid` in
@@ -141,7 +142,7 @@
                 </foreach>
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
-            and  `kts_user_data`.`uuid` = `kts_has_depts`.`model_id`
+
         </where>
     </sql>
 
