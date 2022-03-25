@@ -5,6 +5,7 @@ import com.cgzd.common.account.dto.kts.h5.KtsUserClocksDto;
 import com.cgzd.common.account.vo.kts.user.KtsUserClocksVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.service.impl.kts.shareimg.service.KtsShareImgService;
 import com.cgzd.domain.account.service.kts.KtsUserClocksService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +29,8 @@ public class KtsUserClocksController {
 
     @Resource
     private KtsUserClocksService ktsUserClocksService;
+    @Resource
+    private KtsShareImgService ktsShareImgService;
 
     /**
      * h5-打卡墙
@@ -55,6 +58,20 @@ public class KtsUserClocksController {
             ktsUserClocksService.createKtsUserClocks(dto);
             return BaseResponse.success();
         });
+    }
+
+    /**
+     * h5-生成打卡分享图片
+     *
+     * @param dto dto
+     * @return 图片路径
+     */
+    @PostMapping("/generateShareImg/v1")
+    public BaseResponse<String> generateShareImg(@RequestHeader("userDataUuid") Integer uuid,
+                                                   @RequestBody @Valid KtsUserClocksDto dto) {
+        log.info("generate share img, uuid = {}, parameter = {}", uuid, JSONObject.toJSONString(dto));
+        dto.setUuid(uuid);
+        return result(() -> BaseResponse.success(ktsShareImgService.generateAndUpload(dto)));
     }
 
     private <T> BaseResponse<T> result(Supplier<BaseResponse<T>> supplier) {
