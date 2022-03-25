@@ -36,11 +36,11 @@ public class UserH5Controller extends BaseController {
     @GetMapping("/detail")
     public BaseResponse<UserDetailCard> userDetail() {
         final String methodName = "获得";
-        String uuid = getHeader(BaseController.USER_DATA_UUID);
-        String source = getHeader(BaseController.USER_SOURCE);
-
-        log.info("UserH5Controller-userDetail,prams[uuid:{},source:{}]", uuid, source);
+        String uuid=null;
+        String source=null;
         try {
+             uuid = getHeader(BaseController.USER_DATA_UUID);
+             source = getHeader(BaseController.USER_SOURCE);
             log.info("[{}] [请求参数] [uuid:{}] [source:{}]", methodName, uuid, source);
             return BaseResponse.success(ktsH5UserService.userDetail(uuid, source));
         } catch (Exception e) {
