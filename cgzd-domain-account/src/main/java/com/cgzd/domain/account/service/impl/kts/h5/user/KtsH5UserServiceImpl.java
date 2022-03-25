@@ -109,6 +109,9 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
         userDetailCard.setHas_card(userDetailCard.getSource().equals(KtsSourceEnum.CONSULTANT.getName())
                 || userDetailCard.getSource().equals(KtsSourceEnum.PSY_TEACHER.getName())
                 || userDetailCard.getSource().equals(KtsSourceEnum.SUPERVISE.getName()));
+        ktsDeptComponent.fillPersonalSchoolAboutName(Lists.newArrayList(userDetailCard));
+        String dept_name = Optional.ofNullable(userDetailCard.getGradesName()).orElse("") + Optional.ofNullable(userDetailCard.getClassesName()).orElse("");
+        userDetailCard.setDept_name(dept_name);
         //对象转换
         extractUserDetailObj(userDetailCard);
 
