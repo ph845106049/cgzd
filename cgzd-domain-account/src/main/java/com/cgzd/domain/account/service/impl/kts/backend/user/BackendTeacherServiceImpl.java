@@ -6,6 +6,7 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.Enum.dictionary.GenderTypeEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherBaseParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherExcelImportParam;
@@ -280,6 +281,7 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
      */
     @Override
     public BaseResponse<ImportResultData> batchCreateForImportExcel(List<TeacherExcelImportParam> importParams, Integer backendLoginUserId) {
+         final String methodName = "批量导入老师";
         ImportResultData importResultData = new ImportResultData();
         KtsUsers ktsUsers = getUserById(backendLoginUserId.intValue());
 //        Integer officeId = ktsUsers.getOfficeId();
@@ -292,6 +294,9 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
             String warnMsg = "参数数据为空";
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
+        TeacherExcelImportParam importParam = importParams.get(0);
+        SchoolDto schoolDto = importParam.getOfficeGradeClass();
+        Integer schools = schoolDto.getSchools();
         //检查字段
         CheckInfo<TeacherExcelImportParam> filedCheckInfo = checkImportExcelField(importParams);
         List<ImportErrorRecord<TeacherExcelImportParam>> importFieldErrorRecords = filedCheckInfo.getErrorRecordList();
@@ -309,14 +314,22 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
             return BaseResponse.success(importResultData);
         }
         //验证待导入的数据有效性
-        CheckInfo<TeacherExcelImportParam> dataCheckInfo = checkImportExcelData(passList, backendLoginUserId);
+        CheckInfo<TeacherExcelImportParam> dataCheckInfo = checkImportExcelData(passList, schools);
         List<TeacherExcelImportParam> validList = dataCheckInfo.getValidList();
         List<ImportErrorRecord<TeacherExcelImportParam>> importDataErrorRecords = dataCheckInfo.getErrorRecordList();
         for (int i = 0; i < validList.size(); i++) {
             TeacherExcelImportParam teacherExcelImportParam = validList.get(i);
             SchoolDto officeGradeClass = teacherExcelImportParam.getOfficeGradeClass();
             TeacherAddParam addParam = convertTeacherAddParam(teacherExcelImportParam,officeGradeClass);
-            self.add(addParam);
+            BaseResponse<Boolean> response = self.add(addParam);
+            log.info("[{}] [批量创建] [response:{}] [addParam:{}]", methodName,JSONUtil.toJsonStr(response),JSONUtil.toJsonStr(addParam));
+            if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(response.getCode())) {
+                String msg = response.getMsg();
+                ImportErrorRecord<TeacherExcelImportParam> errorRecord = new ImportErrorRecord();
+                errorRecord.setTarget(teacherExcelImportParam);
+                errorRecord.setErrorInfo(msg);
+                dataCheckInfo.getErrorRecordList().add(errorRecord);
+            }
         }
 
         importResultData.setComplete(true);
@@ -656,7 +669,7 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
                 break;
             }
             if (isWarn) {
-               ImportErrorRecord errorRecord = new ImportErrorRecord();
+               ImportErrorRecord<TeacherExcelImportParam> errorRecord = new ImportErrorRecord();
                 errorRecord.setTarget(importParam);
                 errorRecord.setErrorInfo(errorMsg.toString());
                 errorRecordList.add(errorRecord);

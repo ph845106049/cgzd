@@ -733,7 +733,7 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
             }
             //排除不符合条件的数据
             if (isWarn) {
-                ImportErrorRecord errorRecord = new ImportErrorRecord();
+                ImportErrorRecord<StudentExcelImportParam> errorRecord = new ImportErrorRecord();
                 errorRecord.setTarget(studentExcelImportParam);
                 errorRecord.setErrorInfo(errorMsg.toString());
                 errorRecordList.add(errorRecord);
@@ -847,17 +847,15 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
      */
     @Override
     public BaseResponse<ImportResultData> batchCreateForImportExcel(List<StudentExcelImportParam> importParams, Integer userId) {
+         final String methodName = "学生批量导入";
         ImportResultData importResultData = new ImportResultData();
-        KtsUsers ktsUsers = getUserById(userId.intValue());
-       // Integer officeId = ktsUsers.getOfficeId();
-//        if (officeId == null || officeId < 1) {
-//            String warnMsg = "当前用户未绑定学校信息";
-//            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
-//        }
+
         if (CollectionUtils.isEmpty(importParams)) {
             String warnMsg = "参数数据为空";
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
+        StudentExcelImportParam importParam = importParams.get(0);
+        Integer schoolsId = importParam.getSchoolsId();
         //检查字段
         CheckInfo<StudentExcelImportParam> filedCheckInfo = checkImportExcelField(importParams);
         List<ImportErrorRecord<StudentExcelImportParam>> importFieldErrorRecords = filedCheckInfo.getErrorRecordList();
@@ -874,10 +872,10 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
             return BaseResponse.success(importResultData);
         }
         //验证待导入的数据有效性
-        CheckInfo<StudentExcelImportParam> dataCheckInfo = checkImportExcelData(passList, userId);
+        CheckInfo<StudentExcelImportParam> dataCheckInfo = checkImportExcelData(passList, schoolsId);
         List<StudentExcelImportParam> validList = dataCheckInfo.getValidList();
         List<ImportErrorRecord<StudentExcelImportParam>> importDataErrorRecords = dataCheckInfo.getErrorRecordList();
-        KtsDeptComponent.DeptInfoSearcher searcherGraderWithClass = ktsDeptComponent.genDeptInfoSearcherGraderWithClassBySchoolId(userId);
+        KtsDeptComponent.DeptInfoSearcher searcherGraderWithClass = ktsDeptComponent.genDeptInfoSearcherGraderWithClassBySchoolId(schoolsId);
         for (int i = 0; i < validList.size(); i++) {
             StudentExcelImportParam studentExcelImportParam = validList.get(i);
             String classesName = studentExcelImportParam.getClassesName();
@@ -889,7 +887,15 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
 
         //todo: 导入数据处理
             StudentAddParam addParam = convertStudentAddParam(studentExcelImportParam, gradeId, classId);
-            self.add(addParam);
+            BaseResponse<Boolean> response = self.add(addParam);
+               log.info("[{}] [批量创建学生] [response:{}] [addParam:{}]", methodName,JSONUtil.toJsonStr(response),JSONUtil.toJsonStr(addParam));
+            if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(response.getCode())) {
+                String msg = response.getMsg();
+                ImportErrorRecord<StudentExcelImportParam> errorRecord = new ImportErrorRecord();
+                errorRecord.setTarget(studentExcelImportParam);
+                errorRecord.setErrorInfo(msg);
+                dataCheckInfo.getErrorRecordList().add(errorRecord);
+            }
         }
 
         importResultData.setComplete(true);
