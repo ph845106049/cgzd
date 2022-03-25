@@ -347,7 +347,7 @@
             <if test="phone !=null and phone.length()>0">
                 and kts_users.`phone`=#{phone}
             </if>
-            <if test="realName !=null and realName.length()>0'">
+            <if test="realName !=null and realName.length()>0">
                 and   kts_user_data.realname like concat(#{realName},'%')
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
