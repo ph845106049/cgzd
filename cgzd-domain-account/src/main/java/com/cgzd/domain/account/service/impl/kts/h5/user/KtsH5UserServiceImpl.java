@@ -2,7 +2,12 @@ package com.cgzd.domain.account.service.impl.kts.h5.user;
 
 import cn.hutool.json.JSONUtil;
 import com.alibaba.druid.util.StringUtils;
-import com.cgzd.common.account.dto.kts.h5.*;
+import com.cgzd.common.account.dto.kts.h5.UserCardSuperviseDuration;
+import com.cgzd.common.account.dto.kts.h5.UserCardTrain;
+import com.cgzd.common.account.dto.kts.h5.UserDataEditReq;
+import com.cgzd.common.account.dto.kts.h5.UserDetailCard;
+import com.cgzd.common.account.dto.kts.h5.UserEmergencyContact;
+import com.cgzd.common.account.dto.kts.h5.UserEmergencyInfo;
 import com.cgzd.common.account.enums.kts.CommonErrorEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.exception.CgzdBaseException;
@@ -14,11 +19,9 @@ import com.cgzd.domain.account.service.kts.h5.user.KtsH5UserService;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import javax.management.openmbean.OpenType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
@@ -58,11 +61,13 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
 
         UserDetailCard userDetailCard = ktsH5UserMapper.userDetail(uuid, cardFlag);
 
-        String realname = userDetailCard.getRealname();
         if (Objects.isNull(userDetailCard)) {
             log.error("KtsH5UserServiceImpl-userDetail,params[uuid:{},userSource:{}]未查询到数据", uuid, userSource);
             throw new CgzdBaseException(CommonErrorEnum.USER_NOT_FOUND.getCode(), CommonErrorEnum.USER_NOT_FOUND.getMsg());
         }
+          log.info("[{}] [uuid:{}] [userSource:{}]  [userDetailCard:{}]",
+                  methodName,JSONUtil.toJsonStr(userDetailCard),uuid,userSource,JSONUtil.toJsonStr(userDetailCard));
+        String realname = userDetailCard.getRealname();
         userDetailCard.setHas_card(cardFlag);
         ktsDeptComponent.fillPersonalSchoolAboutName(Lists.newArrayList(userDetailCard));
         String dept_name = Optional.ofNullable(userDetailCard.getGradesName()).orElse("") + Optional.ofNullable(userDetailCard.getClassesName()).orElse("");
