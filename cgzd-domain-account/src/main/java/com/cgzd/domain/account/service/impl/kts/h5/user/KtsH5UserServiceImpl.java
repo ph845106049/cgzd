@@ -6,19 +6,23 @@ import com.cgzd.common.account.dto.kts.h5.*;
 import com.cgzd.common.account.enums.kts.CommonErrorEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.exception.CgzdBaseException;
+import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.mapper.kts.KtsH5UserMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.h5.user.KtsH5UserService;
+import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.management.openmbean.OpenType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -36,6 +40,8 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
     private KtsH5UserMapper ktsH5UserMapper;
     @Resource
     private KtsUserDataService userDataService;
+    @Resource
+    private KtsDeptComponent ktsDeptComponent;
     /**
      * 通过userId、userSource获取用户详情
      *
@@ -58,7 +64,9 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
             throw new CgzdBaseException(CommonErrorEnum.USER_NOT_FOUND.getCode(), CommonErrorEnum.USER_NOT_FOUND.getMsg());
         }
         userDetailCard.setHas_card(cardFlag);
-
+        ktsDeptComponent.fillPersonalSchoolAboutName(Lists.newArrayList(userDetailCard));
+        String dept_name = Optional.ofNullable(userDetailCard.getGradesName()).orElse("") + Optional.ofNullable(userDetailCard.getClassesName()).orElse("");
+        userDetailCard.setDept_name(dept_name);
         //对象转换
         extractUserDetailObj(userDetailCard);
 

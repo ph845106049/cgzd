@@ -1,6 +1,8 @@
 package com.cgzd.common.account.dto.kts.h5;
 
+import com.cgzd.common.account.dto.kts.backend.user.FillPersonalSchoolAboutName;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @author dlkang
@@ -8,11 +10,11 @@ import lombok.Data;
  * @description 我的信息接口返回值
  */
 @Data
-public class UserDetailResp {
+public class UserDetailResp implements FillPersonalSchoolAboutName {
     /**
      * 用户ID
      */
-    private String uuid;
+    private Integer uuid;
     /**
      * 详情地址
      */
@@ -46,6 +48,18 @@ public class UserDetailResp {
      */
     private String office_name;
     /**
+     * 年级班级信息
+     */
+    private String dept_name;
+    /**
+     * 班级为空
+     */
+    private String classesName="";
+    /**
+     * 年级为空
+     */
+    private String gradesName="";
+    /**
      * 姓名
      */
     private String realname;
@@ -77,5 +91,39 @@ public class UserDetailResp {
      * 信息是否完善 1 完善 0 未完善
      */
     private Integer state;
+
+    /**
+     * 获得学校id
+     *
+     * @return
+     */
+    @Override
+    public Integer getSchoolsId() {
+        return office_id;
+    }
+
+    @Override
+    public void setSchoolsName(String schoolsName) {
+        //忽略
+    }
+
+    @Override
+    public void setGradesName(String gradesName) {
+        if (StringUtils.isNotEmpty(gradesName)) {
+            this.gradesName = gradesName;
+        }
+    }
+
+    @Override
+    public void setClassesName(String classesName) {
+        if (StringUtils.isNotEmpty(classesName)) {
+            this.classesName=classesName;
+        }
+    }
+
+    @Override
+    public void setRemark(String remark) {
+        //忽略
+    }
 }
 
