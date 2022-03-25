@@ -619,12 +619,15 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
     private BaseResponse<Boolean> checkEditDetail(StudentAddParam studentUpdateParam,Integer uuid) {
          final String methodName = "学生信息验证";
         String phone = studentUpdateParam.getPhone();
-        KtsUsers userInfoOfUuidWithPhone = getUserInfoOfUuidWithPhone(uuid, phone);
-        if (userInfoOfUuidWithPhone == null) {
-            KtsRepeatException e = new KtsRepeatException("学生手机号已存在");
-            e.setExtMsg(JSONUtil.toJsonStr(studentUpdateParam));
-            throw e;
+        if (phone != null) {
+            KtsUsers userInfoOfUuidWithPhone = getUserInfoOfUuidWithPhone(uuid, phone);
+            if (userInfoOfUuidWithPhone == null) {
+                KtsRepeatException e = new KtsRepeatException("学生手机号已存在");
+                e.setExtMsg(JSONUtil.toJsonStr(studentUpdateParam));
+                throw e;
+            }
         }
+
         boolean repeatStudentNo = isRepeatStudentNo(studentUpdateParam,uuid);
         if (repeatStudentNo) {
             String warnMsg = format("%s,学号重复",studentUpdateParam.getStudentNo());

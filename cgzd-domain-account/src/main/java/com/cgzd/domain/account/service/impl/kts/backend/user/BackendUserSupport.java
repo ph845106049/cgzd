@@ -122,8 +122,8 @@ public class BackendUserSupport {
                     return true;
                 }
             }
-            log.warn("[{}] [结束] [重复] [未匹配uuid] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName,  idCard, uuidOfIdCard, userDataUuid);
-            return true;
+            log.warn("[{}] [结束] [不重复] [未匹配uuid] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName,  idCard, uuidOfIdCard, userDataUuid);
+            return false;
         }
         log.info("[{}] [完成] [不重复] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName,idCard,uuidOfIdCard,userDataUuid);
         return false;
