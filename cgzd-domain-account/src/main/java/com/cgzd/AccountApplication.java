@@ -4,7 +4,6 @@ import com.cgzd.common.util.ApplicationMainStartStyleUtil;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurationExcludeFilter;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.TypeExcludeFilter;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
@@ -20,7 +19,6 @@ import org.springframework.context.annotation.FilterType;
  * @Description <请输入一句话描述该类功能>
  * @Copyright <成功之道>
  */
-//@ComponentScan(excludeFilters ={@ComponentScan.Filter(type = FilterType.CUSTOM,classes = com.cgzd.dictionary.utils.SpringBeanUtil.class)} )
 @SpringBootConfiguration
 @EnableAutoConfiguration
 @ComponentScan(excludeFilters = { @Filter(type = FilterType.CUSTOM, classes = TypeExcludeFilter.class),
@@ -31,8 +29,6 @@ import org.springframework.context.annotation.FilterType;
 //@SpringBootApplication(proxyBeanMethods = false)
 @EnableDiscoveryClient
 @EnableFeignClients
-
-
 public class AccountApplication {
     public static void main(String[] args) {
         ApplicationMainStartStyleUtil.run(AccountApplication.class,args);
