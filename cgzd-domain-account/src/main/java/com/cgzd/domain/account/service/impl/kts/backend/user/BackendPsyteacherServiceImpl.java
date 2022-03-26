@@ -21,7 +21,6 @@ import com.cgzd.dictionary.vo.kts.KtsDictsItemVo;
 import com.cgzd.domain.account.component.TransactionCommitHandlerComponent;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsDictionaryComponent;
-import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.component.kts.KtsRoleComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
@@ -35,19 +34,13 @@ import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDictsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserCardsMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendPsyteacherService;
-import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
-import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
-import com.cgzd.domain.account.util.BCryptUtils;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -479,11 +472,12 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
     public BaseResponse<PageResult<PsyteacherSearchResultDto>> query(PsyteacherSearchParam psyteacherSearchParam) {
         psyteacherSearchParam.setSource(KtsSourceEnum.PSY_TEACHER.getName());
         Integer classes = psyteacherSearchParam.getClasses();
+        setSearchTargetGradeOrClasses(psyteacherSearchParam);
         psyteacherSearchParam.genRegionTreePath();
         Page<PsyteacherSearchResultDto> page = PageHelper.startPage(psyteacherSearchParam.getPageNum(), psyteacherSearchParam.getPageSize(), "uuid desc");
         List<PsyteacherSearchResultDto> searchResult =  new ArrayList<>();;
         // 班级id 不为空,
-        if (Objects.nonNull(classes)) {
+        if (Objects.nonNull(psyteacherSearchParam.getGradeOrClass())) {
             searchResult = ktsBackendUserSearchMapper.searchPsyteacherUserDataWithUsersAndHasDepts(psyteacherSearchParam);
         } else {
             searchResult = ktsBackendUserSearchMapper.searchPsyteacherUserDataWithUsers(psyteacherSearchParam);
