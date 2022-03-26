@@ -4,14 +4,17 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam;
+import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
+import com.cgzd.domain.account.entity.kts.KtsHasDepts;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.exception.KtsRepeatException;
+import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
@@ -20,6 +23,7 @@ import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.BCryptUtils;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.PageHelper;
+import com.google.common.collect.Lists;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,6 +51,8 @@ public class BackendUserSupport {
     protected KtsUserEduMapper ktsUserEduMapper;
     @Resource
     protected KtsOfficeComponent ktsOfficeComponent;
+    @Resource
+    protected KtsHasDeptsMapper ktsHasDeptsMapper;
     /**
      * 获得手机号与uuid对应的User信息
      * @param uuid
@@ -228,5 +234,33 @@ public class BackendUserSupport {
             gradeOrClass = grades;
         }
         searchBaseParam.setGradeOrClass(gradeOrClass);
+    }
+    
+    public void updateHasDepts(     Integer uuid,SchoolDto officeGradeClass) {
+        Integer grades = officeGradeClass.getGrades();
+        Integer classes = officeGradeClass.getClasses();
+        List<Integer> deptIdList = Lists.newArrayList(grades, classes);
+
+        Example example = new Example(KtsHasDepts.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria
+                .andEqualTo("modelId", uuid)
+                .andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
+
+        int i = ktsHasDeptsMapper.deleteByExample(example);
+        createHshDepts(uuid,officeGradeClass);
+    }
+
+    public void createHshDepts(Integer userDataId, SchoolDto schoolDto) {
+        Integer classes = schoolDto.getClasses();
+        Integer grades = schoolDto.getGrades();
+        List<Integer> deptIds = Lists.newArrayList(classes, grades);
+        for (Integer deptId : deptIds) {
+            KtsHasDepts ktsHasDepts = new KtsHasDepts();
+            ktsHasDepts.setDeptId(deptId);
+            ktsHasDepts.setModelType(KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
+            ktsHasDepts.setModelId(userDataId.longValue());
+            int i = ktsHasDeptsMapper.insertSelective(ktsHasDepts);
+        }
     }
 }

@@ -30,7 +30,6 @@ import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.exception.BackendException;
 import com.cgzd.domain.account.exception.KtsRepeatException;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
-import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.EntityUtil;
@@ -72,8 +71,6 @@ import static java.lang.String.format;
 @Service
 public class BackendStudentServiceImpl extends  BackendUserSupport implements BackendStudentService {
 
-    @Resource
-    private KtsHasDeptsMapper ktsHasDeptsMapper;
 
     @Resource
     private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
@@ -221,21 +218,6 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
                 .andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
         int i = ktsHasDeptsMapper.deleteByExample(example);
     }
-
-    // 添加学生与班级、年级关系
-    private void createHshDepts(Integer userDataId, SchoolDto schoolDto) {
-        Integer classes = schoolDto.getClasses();
-        Integer grades = schoolDto.getGrades();
-        List<Integer> deptIds = Lists.newArrayList(classes, grades);
-        for (Integer deptId : deptIds) {
-            KtsHasDepts ktsHasDepts = new KtsHasDepts();
-            ktsHasDepts.setDeptId(deptId);
-            ktsHasDepts.setModelType(KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
-            ktsHasDepts.setModelId(userDataId.longValue());
-            int i = ktsHasDeptsMapper.insertSelective(ktsHasDepts);
-        }
-    }
-
 
 
     private Integer createUser1(StudentAddParam studentAddParam) {
@@ -543,20 +525,9 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
         criteria
                 .andEqualTo("modelId", uuid)
                 .andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
-        PageHelper.startPage(1, 2);
-        List<KtsHasDepts> ktsHasDepts = ktsHasDeptsMapper.selectByExample(example);
-        if (CollectionUtils.isEmpty(ktsHasDepts)) {
-            //添加操作
-            createHshDepts(uuid, officeGradeClass);
-            return;
-        }
-        //目前业务场景不应出现下标越界
-        for (int i = 0; i < deptIdList.size(); i++) {
-            Integer deptId = deptIdList.get(i);
-            KtsHasDepts updateData = ktsHasDepts.get(i);
-            updateData.setDeptId(deptId);
-            int updateState = ktsHasDeptsMapper.updateByPrimaryKeySelective(updateData);
-        }
+
+        int i = ktsHasDeptsMapper.deleteByExample(example);
+        createHshDepts(uuid,officeGradeClass);
     }
 
     private void updateUserEdu(StudentUpdateParam studentUpdateParam) {

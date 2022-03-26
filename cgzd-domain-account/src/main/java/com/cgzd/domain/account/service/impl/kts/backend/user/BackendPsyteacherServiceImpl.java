@@ -31,7 +31,6 @@ import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
-import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDictsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserCardsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
@@ -69,7 +68,6 @@ import static java.lang.String.format;
 @Service
 public class BackendPsyteacherServiceImpl extends BackendUserSupport implements BackendPsyteacherService {
 
-
     @Resource
     private KtsUserCardsMapper ktsUserCardsMapper;
     @Resource
@@ -82,17 +80,13 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
     private KtsDeptComponent ktsDeptComponent;
     @Resource
     private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
-    @Resource
-    private KtsHasDeptsMapper ktsHasDeptsMapper;
+
     @Resource
     private KtsRegionComponent ktsRegionComponent;
     @Resource
     private KtsRoleComponent ktsRoleComponent;
     @Resource
     private TransactionCommitHandlerComponent transactionHandlerComponent;
-//    @Resource
-//    private KtsOfficeComponent ktsOfficeComponent;
-
 
     private List<KtsUserCards> getUserCardListByUuid(Collection<Integer> uuids){
         Example example = new Example(KtsUserCards.class);
@@ -147,36 +141,8 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
         }, trackInfo);
         return BaseResponse.success(true);
     }
-    private void createHshDepts(Integer userDataId, SchoolDto schoolDto) {
-        Integer classes = schoolDto.getClasses();
-        Integer grades = schoolDto.getGrades();
-        List<Integer> deptIds = Lists.newArrayList(classes, grades);
-        for (Integer deptId : deptIds) {
-            KtsHasDepts ktsHasDepts = new KtsHasDepts();
-            ktsHasDepts.setDeptId(deptId);
-            ktsHasDepts.setModelType(KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
-            ktsHasDepts.setModelId(userDataId.longValue());
-            int i = ktsHasDeptsMapper.insertSelective(ktsHasDepts);
-        }
-    }
-    private void updateHasDepts(PsyteacherUpdateParam psyteacherUpdateParam) {
-        Integer uuid = psyteacherUpdateParam.getUuid();
-        SchoolDto officeGradeClass = psyteacherUpdateParam.getOfficeGradeClass();
-        Integer grades = officeGradeClass.getGrades();
-        Integer classes = officeGradeClass.getClasses();
-        List<Integer> deptIdList = Lists.newArrayList(grades, classes);
 
-        Example example = new Example(KtsHasDepts.class);
-        Example.Criteria criteria = example.createCriteria();
-        criteria
-                .andEqualTo("modelId", uuid)
-                .andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
-        PageHelper.startPage(1, 2);
-        ktsHasDeptsMapper.deleteByExample(example);
 
-        createHshDepts(uuid, officeGradeClass);
-
-    }
     /**
      * 创建咨询关联的字典信息
      * @param psyteacherInfoParam
@@ -401,6 +367,7 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
     public BaseResponse<Boolean> editDetail(PsyteacherUpdateParam psyteacherUpdateParam) {
          final String methodName = "编辑心理老师信息";
         Integer uuid = psyteacherUpdateParam.getUuid();
+        SchoolDto officeGradeClass = psyteacherUpdateParam.getOfficeGradeClass();
         KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
         Integer userId = userData.getUserId();
         String loginName = psyteacherUpdateParam.getLoginName();
@@ -431,7 +398,7 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
         updateUserData(uuid, psyteacherUpdateParam);
         saveUserCards(psyteacherUpdateParam,uuid);
         saveHasDicts(psyteacherUpdateParam,uuid);
-        updateHasDepts(psyteacherUpdateParam);
+        updateHasDepts(uuid,officeGradeClass);
         return BaseResponse.success(true);
     }
 

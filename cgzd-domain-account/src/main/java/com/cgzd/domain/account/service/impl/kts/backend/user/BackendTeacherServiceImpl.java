@@ -29,7 +29,6 @@ import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
-import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendTeacherService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.EntityUtil;
@@ -77,8 +76,7 @@ import static java.lang.String.format;
 @Service
 public class BackendTeacherServiceImpl  extends BackendUserSupport implements BackendTeacherService {
 
-    @Resource
-    private KtsHasDeptsMapper ktsHasDeptsMapper;
+
 
     @Resource
     private KtsBackendUserSearchMapper ktsBackendUserSearchMapper;
@@ -226,8 +224,8 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
 
         // kts_user_edu 获得学校、年级、班级信息， 用uuid 更新 只有一条
         saveUserDataEdu(uuid,userIdOfUserData,officeGradeClass);
-        // 学生与年级和班级关系
-        updateHasDepts(teacherUpdateParam);
+        //老师与年级和班级关系
+        updateHasDepts(uuid,officeGradeClass);
         return BaseResponse.success(true);
     }
 
@@ -435,19 +433,7 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
         ktsRegionComponent.fillRegionName(lastCode,ktsUserData);
     }
 
-    // 添加学生与班级、年级关系
-    private void createHshDepts(Integer userDataId, SchoolDto schoolDto) {
-        Integer classes = schoolDto.getClasses();
-        Integer grades = schoolDto.getGrades();
-        List<Integer> deptIds = Lists.newArrayList(classes, grades);
-        for (Integer deptId : deptIds) {
-            KtsHasDepts ktsHasDepts = new KtsHasDepts();
-            ktsHasDepts.setDeptId(deptId);
-            ktsHasDepts.setModelType(KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
-            ktsHasDepts.setModelId(userDataId.longValue());
-            int i = ktsHasDeptsMapper.insertSelective(ktsHasDepts);
-        }
-    }
+
     //获得userData信息
     private KtsUserData getUserDataByUuid(Integer userDataId) {
         KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(userDataId);
