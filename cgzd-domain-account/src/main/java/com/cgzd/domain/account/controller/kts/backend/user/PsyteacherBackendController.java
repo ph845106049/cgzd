@@ -79,7 +79,7 @@ public class PsyteacherBackendController  extends BackendBaseController {
     //搜索
     @PostMapping("/search")
     public  BaseResponse<PageResult<PsyteacherSearchResultDto>> query(@RequestBody @Valid PsyteacherSearchParam psyteacherSearchParam) {
-         final String methodName = "查询心理老是死列表";
+         final String methodName = "查询心理老师列表";
         LoginInfoDto loginInfo = getLoginInfo();
         BaseResponse authority = this.isDataAuthority(loginInfo, "没有心理老师列表查询权限");
         if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {

@@ -25,6 +25,7 @@ import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tk.mybatis.mapper.entity.Example;
@@ -60,13 +61,15 @@ public class BackendUserSupport {
      * @return
      */
     public KtsUsers getUserInfoOfUuidWithPhone(Integer uuid,String phone){
-        KtsUsers ktsUsers = ktsUserService.getUsersByPhone(phone);
-        if (ktsUsers == null) {
-            return null;
-        }
         KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(uuid);
-        if (ktsUsers.getId().intValue()==ktsUserData.getUserId().intValue()) {
-            return ktsUsers;
+        Integer userId = ktsUserData.getUserId();
+        KtsUsers users = ktsUserService.getUserById(userId);
+        String phoneOfUuid = users.getPhone();
+        if (phoneOfUuid==null || StringUtils.isEmpty(phone)) {
+            return users;
+        }
+        if ( phoneOfUuid.equals(phone)) {
+            return users;
         }
         return null;
     }

@@ -60,11 +60,11 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
         boolean cardFlag = hasCard(userSource);
 
         UserDetailCard userDetailCard = ktsH5UserMapper.userDetail(uuid, cardFlag);
-
-        if (Objects.isNull(userDetailCard)) {
-            log.error("KtsH5UserServiceImpl-userDetail,params[uuid:{},userSource:{}]未查询到数据", uuid, userSource);
-            throw new CgzdBaseException(CommonErrorEnum.USER_NOT_FOUND.getCode(), CommonErrorEnum.USER_NOT_FOUND.getMsg());
+        if (userDetailCard == null) {
+               log.warn("[{}] [结束] [没有找到用户信息] [uuid:{}] [cardFlag:{}]", methodName,uuid, cardFlag);
+            return new UserDetailCard();
         }
+
           log.info("[{}] [uuid:{}] [userSource:{}]  [userDetailCard:{}]",
                   methodName,JSONUtil.toJsonStr(userDetailCard),uuid,userSource,JSONUtil.toJsonStr(userDetailCard));
         String realname = userDetailCard.getRealname();
