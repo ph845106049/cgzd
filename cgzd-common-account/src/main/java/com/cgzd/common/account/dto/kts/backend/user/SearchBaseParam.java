@@ -36,6 +36,11 @@ public class SearchBaseParam extends PageBaseParam {
 
     private String officeTreePath;
     /**
+     * 保存查询条件中 年级和班级
+     */
+    @Null(message = "不支持前端设置gradeWithClass参数")
+    private Integer  gradeOrClass;
+    /**
      * 构建区域TreePath
      * @return
      */

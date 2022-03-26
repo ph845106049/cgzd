@@ -354,15 +354,16 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
      */
     @Override
     public BaseResponse<PageResult<StudentSearchResultDto>> search(StudentSearchParam studentSearchParam) {
-        Integer classes = studentSearchParam.getClasses();
         Integer pageNum = studentSearchParam.getPageNum();
         Integer pageSize = studentSearchParam.getPageSize();
+        Integer schools = studentSearchParam.getSchools();
+        setSearchTargetGradeOrClasses(studentSearchParam);
         studentSearchParam.setSource(KtsSourceEnum.STUDENT.getName());
         studentSearchParam.genRegionTreePath();
         Page<StudentSearchResultDto> page = PageHelper.startPage(pageNum, pageSize,"uuid desc");
         List<StudentSearchResultDto> searchDataList = new ArrayList<>();
         // 班级id 不为空,
-        if (Objects.nonNull(classes)) {
+        if( schools!=null &&studentSearchParam.getGradeOrClass()!=null) {
             searchDataList = ktsBackendUserSearchMapper.searchStudentUserDataWithUsersAndHasDepts(studentSearchParam);
         } else {
             searchDataList = ktsBackendUserSearchMapper.searchStudentUserDataWithUsers(studentSearchParam);

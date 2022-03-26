@@ -11,7 +11,6 @@ import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentUpdateParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsKinsfolkRelationEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
@@ -19,8 +18,6 @@ import com.cgzd.common.account.vo.kts.userdata.ParentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.ParentStudentInfoVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.component.RedisComponent;
-import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
@@ -29,21 +26,14 @@ import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEdu;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
-import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsParentChildrenMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendParentService;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
-import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
-import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.springframework.stereotype.Service;
@@ -318,6 +308,8 @@ public class BackendParentServiceImpl extends BackendUserSupport implements Back
     public BaseResponse<PageResult<ParentSearchResultDto>> search(ParentSearchParam searchParam) {
         searchParam.setSource(KtsSourceEnum.PARENT.getName());
         searchParam.genRegionTreePath();
+        //设置年级或班级查询
+        setSearchTargetGradeOrClasses(searchParam);
         // 关键字
         String keyword = searchParam.getKeyword();
 
@@ -327,24 +319,12 @@ public class BackendParentServiceImpl extends BackendUserSupport implements Back
         List<PersonalSearchBaseResultDto> searchList=new ArrayList<>();
 
         // 区域查询、无参数查询, 只查询 user_data表
-        if (Commons.isAllEmpty(keyword, schools)) {
+        if (Commons.isAllEmpty(keyword, schools,searchParam.getGradeOrClass())) {
             searchList = ktsBackendUserSearchMapper.searchBaseUserDataWithUsers(searchParam);
         }else{
             searchList=ktsBackendUserSearchMapper.searchParentBaseDataWithUsers(searchParam);
         }
-        /*
-        else if (Commons.isAllNotEmpty(keyword, schools)) {
-            searchList=ktsBackendUserSearchMapper.searchParentBaseDataWithUsers(searchParam);
-            //都不为空 所有业务表均需要关联查询
-            // kts_has_depts  kts_depts  kts_user_data  kts_parent_children
-        } else if (Objects.nonNull(schools)) {
-            // 班级查询 user_data  kts_has_depts  kts_depts  kts_user_data  kts_parent_children
-            searchList=ktsBackendUserSearchMapper.searchParentBaseDataWithUsers(searchParam);
-        } else if (Objects.nonNull(keyword)) {
-            //关键字查询  user_data  users  parent_children
-            searchList=ktsBackendUserSearchMapper.searchParentBaseDataWithUsers(searchParam);
-        }
-        */
+
 
         if (CollectionUtils.isEmpty(searchList)) {
             PageResult<ParentSearchResultDto>  emptyResult = new PageResult<>();

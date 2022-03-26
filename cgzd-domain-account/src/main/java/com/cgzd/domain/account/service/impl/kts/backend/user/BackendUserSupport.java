@@ -3,7 +3,7 @@ package com.cgzd.domain.account.service.impl.kts.backend.user;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
-import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.kts.KtsOfficeComponent;
@@ -27,6 +27,7 @@ import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author wangnan
@@ -215,5 +216,17 @@ public class BackendUserSupport {
         int i = ktsUsersMapper.updateByPrimaryKeySelective(ktsUsers);
            log.info("[{}] [完成] [state:{}] [sourceEnum:{}] [ktsUsers:{}] [extMsg:{}]", methodName,i, sourceEnum.getName(),JSONUtil.toJsonStr(ktsUsers),extMsg);
         return ktsUsers;
+    }
+
+    protected void setSearchTargetGradeOrClasses(SearchBaseParam searchBaseParam) {
+        Integer gradeOrClass = null;
+        Integer classes = searchBaseParam.getClasses();
+        Integer grades = searchBaseParam.getGrades();
+        if (Objects.nonNull(classes)) {
+            gradeOrClass = classes;
+        }else   if (Objects.nonNull(grades)) {
+            gradeOrClass = grades;
+        }
+        searchBaseParam.setGradeOrClass(gradeOrClass);
     }
 }

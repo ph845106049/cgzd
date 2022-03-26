@@ -219,6 +219,7 @@
             <if test="regionTreePath !=null and regionTreePath.length()>0">
                 and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
             </if>
+
             <if test="keyword !=null and keyword.length()>0">
                 and (  kts_user_data.realname like concat(#{keyword},'%') or
                 kts_user_data.student_no like concat(#{keyword},'%') or
@@ -265,31 +266,32 @@
                 SELECT 1  FROM
                         kts_user_data AS stu ,
                         kts_users as u,
-                        kts_parent_children  as child_parent,
-                        kts_has_depts as stu_dpt,
-                        kts_depts as dpt
+                        kts_parent_children  as child_parent
+            <if test="gradeOrClass!=null or schools!=null">
+                        ,kts_has_depts as stu_dpt
+            </if>
                  WHERE
                  stu.user_id=u.id
-                 and stu.uuid=kts_parent_children.children_uuid
-                and     stu_dpt.model_type='App\\Models\\User\\UserData'
-                and     dpt.id = stu_dpt.dept_id
+                 and kts_parent_children.children_uuid=stu.uuid
                 AND     kts_parent_children.children_uuid=stu.uuid
-                <if test="keyword !=null and keyword.length()>0'">
+                <if test="keyword !=null and keyword.length()>0">
                     and (  stu.realname like concat(#{keyword},'%') or
                     u.phone like concat(#{keyword},'%')
                     )
                 </if>
-                <choose>
-                    <when test="classes!=null">
-                        and dpt.`id`=#{classes}
-                    </when>
-                    <when test="grades!=null">
-                        and dpt.`id`=#{grades}
-                    </when>
-                </choose>
-                <if test="schools!=null">
-                    and dpt.office_id=#{schools}
+
+                <if test="gradeOrClass!=null or schools!=null">
+                    and     stu_dpt.model_type='App\\Models\\User\\UserData'
+                    and     stu_dpt.model_id=stu.uuid
+                    <if test="gradeOrClass!=null">
+                        and stu_dpt.`dept_id`=#{gradeOrClass}
+                    </if>
+                    <if test="schools!=null">
+                        and stu_dpt.dept_id in(select did from (  select id as "did" from kts_depts as d where d.office_id=#{schools} ) as x  )
+                    </if>
+
                 </if>
+
                 )
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
@@ -360,7 +362,7 @@
             resultMap="PsyteacherSearchResultDtoResult"
             parameterType="com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam">
         select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
-        from  kts_user_data , kts_users, kts_has_depts
+        from  kts_user_data , kts_users
         <where>
             and `source` in
             <foreach collection="sources" item="source" open="(" separator="," close=")">
@@ -379,9 +381,11 @@
             <if test="officeTreePath!=null">
                 and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
             </if>
-            <if test="classes !=null">
-                and  kts_has_depts.model_type='App\\Models\\User\\UserData'
-                and  kts_has_depts.dept_id= #{classes}
+
+            <if test="gradeOrClass!=null">
+                and  kts_user_data.uuid in(select dept_uuid from  (select model_id as "dept_uuid" from kts_has_depts  where
+                kts_has_depts.model_type='App\\Models\\User\\UserData'
+                and  kts_has_depts.dept_id =#{gradeOrClass}) as x )
             </if>
             <if test="uuids!=null and uuids.size()>0">
                 and  `kts_user_data`.`uuid` in
@@ -390,7 +394,6 @@
                 </foreach>
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
-            and  `kts_user_data`.`uuid` = `kts_has_depts`.`model_id`
         </where>
     </select>
 

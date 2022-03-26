@@ -246,14 +246,8 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
         Integer pageSize = teacherSearchParam.getPageSize();
         teacherSearchParam.genRegionTreePath();
         teacherSearchParam.setSources(TeacherUtil.getIdentityRange());
-        Integer gradeOrClass = null;
-        if (Objects.nonNull(classes)) {
-            gradeOrClass = classes;
-        }else   if (Objects.nonNull(grades)) {
-            gradeOrClass = grades;
-        }
+        setSearchTargetGradeOrClasses(teacherSearchParam);
 
-        teacherSearchParam.setGradeOrClass(gradeOrClass);
         Page<TeacherSearchResultDto> page = PageHelper.startPage(pageNum, pageSize,"uuid desc");
         List<TeacherSearchResultDto> searchDataList = new ArrayList<>();
 
@@ -273,6 +267,8 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
 
         return BaseResponse.success(pageResult);
     }
+
+
 
     /**
      * 批量导入
