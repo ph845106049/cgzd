@@ -198,7 +198,7 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
         KtsUserDataBaseInfoVo userDataBaseInfo  = userDataService.getUserDataBaseInfoByUuids(uuid);
         Integer userIdOfUserData = userDataBaseInfo.getUserId();
         //手机号是否存在
-        if (!ktsUsers.getId().equals(userIdOfUserData)) {
+        if (ktsUsers!=null && !ktsUsers.getId().equals(userIdOfUserData)) {
             String warnMsg = format("%s,手机号已存在",phone);
             log.warn("[{}] [结束] [{}] [teacherUpdateParam:{}]",
                     methodName,warnMsg,JSONUtil.toJsonStr(teacherUpdateParam));

@@ -389,7 +389,7 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
 
         KtsUsers ktsUsers = ktsUserService.getUsersByPhone(phone);
         //判断手机号是否存在
-        if (!ktsUsers.getId().equals(userId)) {
+        if (ktsUsers!=null && !ktsUsers.getId().equals(userId)) {
             String warnMsg = format("%s,手机号已存在",phone);
             log.warn("[{}] [结束] [{}] [psyteacherUpdateParam:{}]",
                     methodName,warnMsg,JSONUtil.toJsonStr(psyteacherUpdateParam));
