@@ -231,6 +231,8 @@ public class KtsDeptComponent {
         deptInfoDto.setType(dept.getType());
         deptInfoDto.setNameAlias(dept.getNameAlias());
         deptInfoDto.setOfficeTreePath(dept.getOfficeTreePath());
+        deptInfoDto.setPid(dept.getPid().intValue());
+        deptInfoDto.setOfficeId(dept.getOfficeId().intValue());
     }
     public List<DeptInfoDto> getGraderWithClassBySchoolId(Integer schoolId) {
         Example example = new Example(KtsDepts.class);

@@ -2,50 +2,31 @@ package com.cgzd.domain.account.controller.kts.backend.user;
 
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
-import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
-import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantExcelImportParam;
-import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
-import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto;
-import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantUpdateParam;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
-import com.cgzd.common.account.util.kts.ConsultantUtil;
 import com.cgzd.common.account.util.kts.PsyTeacherUtil;
-import com.cgzd.common.account.vo.kts.userdata.ConsultantDetailVo;
-import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.PsyteacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.base.BaseController;
 import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
-import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
-import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.domain.account.service.kts.backend.user.BackendPsyteacherService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
-import com.cgzd.domain.account.util.DateUtil;
-import com.cgzd.domain.account.util.excel.ExportExcelUtils;
-import lombok.extern.slf4j.Slf4j;
+import com.cgzd.domain.account.util.BaseResponseUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import javax.servlet.ServletOutputStream;
-import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
-import javax.validation.constraints.Size;
-import java.net.URLEncoder;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -65,6 +46,21 @@ public class PsyteacherBackendController  extends BackendBaseController {
     //添加
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Validated PsyteacherAddParam psyteacherAddParam) {
+         final String methodName = "添加心理老师请求";
+        LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有添加心理老师权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
+
+        BaseResponse<Boolean> viewRangeWithinRes = this.isOfficeDataViewRangeWithin(loginInfo, psyteacherAddParam.getOfficeGradeClass(), methodName);
+        if (BaseResponseUtil.isError(viewRangeWithinRes)) {
+            log.warn("[{}] [结束] [viewRangeWithinRes:{}] [psyteacherAddParam:{}]",
+                    methodName,JSONUtil.toJsonStr(viewRangeWithinRes),JSONUtil.toJsonStr(psyteacherAddParam));
+            return viewRangeWithinRes;
+        }
+
         BaseResponse<Boolean> baseResponse = backendPsyteacherService.add(psyteacherAddParam);
         return baseResponse;
     }
@@ -118,6 +114,19 @@ public class PsyteacherBackendController  extends BackendBaseController {
      */
     @PutMapping("/edit/detail")
     public BaseResponse<Boolean> editDetail(@RequestBody @Valid PsyteacherUpdateParam psyteacherUpdateParam) {
+         final String methodName = "编辑心理老师请求";
+        LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有编辑心理老师权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
+        BaseResponse<Boolean> viewRangeWithinRes = this.isOfficeDataViewRangeWithin(loginInfo, psyteacherUpdateParam.getOfficeGradeClass(), methodName);
+        if (BaseResponseUtil.isError(viewRangeWithinRes)) {
+            log.warn("[{}] [结束] [viewRangeWithinRes:{}] [psyteacherUpdateParam:{}]",
+                    methodName,JSONUtil.toJsonStr(viewRangeWithinRes),JSONUtil.toJsonStr(psyteacherUpdateParam));
+            return viewRangeWithinRes;
+        }
         BaseResponse<Boolean> baseResponse = backendPsyteacherService.editDetail(psyteacherUpdateParam);
         return baseResponse;
     }

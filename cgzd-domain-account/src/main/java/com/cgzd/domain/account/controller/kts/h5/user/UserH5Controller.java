@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.controller.kts.h5.user;
 
 import cn.hutool.json.JSONUtil;
+import com.cgzd.annotate.HttpRequestPrintLog;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.h5.UserDataEditReq;
 import com.cgzd.common.account.dto.kts.h5.UserDetailCard;
@@ -33,6 +34,7 @@ public class UserH5Controller extends BaseController {
      *
      * @return
      */
+    @HttpRequestPrintLog(printHeader = true)
     @GetMapping("/detail")
     public BaseResponse<UserDetailCard> userDetail() {
         final String methodName = "获得";

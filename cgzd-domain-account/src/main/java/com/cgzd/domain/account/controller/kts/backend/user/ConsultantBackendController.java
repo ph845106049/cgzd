@@ -2,7 +2,6 @@ package com.cgzd.domain.account.controller.kts.backend.user;
 
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
-import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam;
@@ -13,16 +12,13 @@ import com.cgzd.common.account.util.kts.ConsultantUtil;
 import com.cgzd.common.account.vo.kts.userdata.ConsultantDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.base.BaseController;
-import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
+import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.domain.account.service.kts.backend.user.BackendConsultantService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
-import com.cgzd.domain.account.util.kts.RankPathUtil;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,7 +28,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import static  com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent.DataBorderEnum;
+
 import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
@@ -42,6 +38,8 @@ import java.net.URLEncoder;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+
+import static com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent.DataBorderEnum;
 
 /**
  * 咨询师管理
@@ -58,12 +56,18 @@ public class ConsultantBackendController  extends BackendBaseController {
     private KtsUserDataService userDataService;
     @Resource
     private ImportTemplateProperties importTemplateProperties;
-    @Resource
-    private KtsBackendDataBorderForRoleComponent pathForRoleComponent;
 
     //添加
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Validated ConsultantAddParam consultantAddParam) {
+         final String methodName = "添加心理咨询师";
+        LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有添加理咨询权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
+
         BaseResponse<Boolean> baseResponse = backendConsultantService.add(consultantAddParam);
         return baseResponse;
     }
@@ -71,6 +75,7 @@ public class ConsultantBackendController  extends BackendBaseController {
     //查询
     @GetMapping("/get/detail/byUuid")
     public BaseResponse<ConsultantDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
+
         BaseResponse<ConsultantDetailVo> baseResponse = backendConsultantService.getDetail(uuid);
         return baseResponse;
     }
@@ -120,6 +125,13 @@ public class ConsultantBackendController  extends BackendBaseController {
      */
     @PutMapping("/edit/detail")
     public BaseResponse<Boolean> editDetail(@RequestBody @Valid ConsultantUpdateParam consultantUpdateParam) {
+        final String methodName = "编辑心理咨询师请求";
+        LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有编辑心理咨询师权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
         BaseResponse<Boolean> baseResponse = backendConsultantService.editDetail(consultantUpdateParam);
         return baseResponse;
     }

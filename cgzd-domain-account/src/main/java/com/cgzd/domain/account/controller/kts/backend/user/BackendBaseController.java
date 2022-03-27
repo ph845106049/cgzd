@@ -95,8 +95,7 @@ public class BackendBaseController {
 
         KtsBackendDataBorderForRoleComponent.DataBorderInfo dataBorderInfo = backendDataBorderForRoleComponent.getTreePathByUserRole(userId);
         DataBorderEnum dataBorderEnum = dataBorderInfo.getDataBorderEnum();
-//        KtsOrgUserComponent.TreePathInfo treePathInfo = dataBorderInfo.getTreePathInfo();
-//        String treePath = treePathInfo.getTreePath();
+
         if (StringUtils.isEmpty(officeTreePath)) {
             officeTreePath = "-1";
         }
@@ -170,56 +169,84 @@ public class BackendBaseController {
                     methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId, JSONUtil.toJsonStr(loginInfoDto));
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
-
         for (DeptInfoDto dept : deptListOfGradeWithClass) {
             Integer deptId = dept.getId();
+            Integer pid = dept.getPid();
+            Integer officeId = dept.getOfficeId();
             queryIdMapOfGradeWithClass.remove(deptId);
             //年级
             if (gradeId.equals(deptId)) {
-                String gradeOfficeTreePth = dept.getOfficeTreePath();
-                //进一步核实类型是否与业务数据类型一致
-                if (!ktsDeptComponent.isGrade(dept)) {
-                    String warnMsg = "年级信息与数据所属类型不一致";
+                if (!schoolId.equals(officeId)) {
+                    String warnMsg = "年级信息与学校信息不一致";
                     log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}]",
                             methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId, JSONUtil.toJsonStr(loginInfoDto));
                     return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
                 }
+                String gradeOfficeTreePth = dept.getOfficeTreePath();
+                //进一步核实类型是否与业务数据类型一致
+                if (!ktsDeptComponent.isGrade(dept)) {
+                    String warnMsg = "年级信息与数据所属类型不一致";
+                    log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}] [dept:{}]",
+                            methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId,
+                            JSONUtil.toJsonStr(loginInfoDto),
+                            JSONUtil.toJsonStr(dept));
+                    return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+                }
                 if (!gradeOfficeTreePth.startsWith(schoolTreePath)) {
                     String warnMsg = "年级信息与学校信息匹配";
-                    log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}]",
-                            methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId, JSONUtil.toJsonStr(loginInfoDto));
+                    log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}] [dept:{}]",
+                            methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId,
+                            JSONUtil.toJsonStr(loginInfoDto),
+                            JSONUtil.toJsonStr(dept));
                     return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
                 }
             }
             //班级
             else if (classId.equals(dept.getId())) {
+                if (!schoolId.equals(officeId)) {
+                    String warnMsg = "班级信息与学校信息不一致";
+                    log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}] [dept:{}]",
+                            methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId,
+                            JSONUtil.toJsonStr(loginInfoDto),
+                            JSONUtil.toJsonStr(dept));
+                    return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+                }
+                        if(!gradeId.equals(pid)){
+                            String warnMsg = "班级信息与年级信息不一致";
+                            log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}] [dept:{}]",
+                                    methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId,
+                                    JSONUtil.toJsonStr(loginInfoDto),
+                                    JSONUtil.toJsonStr(dept));
+                            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+                        }
                 String classOfficeTreePth = dept.getOfficeTreePath();
                 //进一步核实类型是否与业务数据类型一致
                 if (!ktsDeptComponent.isClass(dept)) {
                     String warnMsg = "班级信息与数据所属类型不一致";
-                    log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}]",
-                            methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId, JSONUtil.toJsonStr(loginInfoDto));
+                    log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}] [dept:{}]",
+                            methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId,
+                            JSONUtil.toJsonStr(loginInfoDto),
+                            JSONUtil.toJsonStr(dept));
                     return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
                 }
                 if (!classOfficeTreePth.startsWith(schoolTreePath)) {
                     String warnMsg = "班级信息与学校信息匹配";
-                    log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}]",
-                            methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId, JSONUtil.toJsonStr(loginInfoDto));
-                    return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
-                } else {
-                    String warnMsg = "无效的年级或班级信";
-                    log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}]",
-                            methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId, JSONUtil.toJsonStr(loginInfoDto));
+                    log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}] [dept:{}]",
+                            methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId,
+                            JSONUtil.toJsonStr(loginInfoDto),
+                            JSONUtil.toJsonStr(dept));
                     return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
                 }
             }else{
                 String warnMsg = "未知的年级或班级信";
-                log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}]",
-                        methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId, JSONUtil.toJsonStr(loginInfoDto));
+                log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}] [dept:{}]",
+                        methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId,
+                        JSONUtil.toJsonStr(loginInfoDto),
+                        JSONUtil.toJsonStr(dept));
                 return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
             }
         }
-        //异常情况兜底，结果集数据大于查询条件
+        //正常情况不会触发。异常情况兜底，结果集数据大于查询条件
         if (MapUtils.isNotEmpty(queryIdMapOfGradeWithClass)) {
             Collection<String> unknowns = queryIdMapOfGradeWithClass.values();
             String unknownMsg = StringUtils.join(unknowns, ",");
@@ -228,8 +255,10 @@ public class BackendBaseController {
                     methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId, JSONUtil.toJsonStr(loginInfoDto));
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
-        log.warn("[{}] [{}] [完成] [通过] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}]",
-                methodName, operationDesc, schoolId, gradeId, classId, JSONUtil.toJsonStr(loginInfoDto));
+        log.warn("[{}] [{}] [完成] [通过] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}] [deptList:{}]",
+                methodName, operationDesc, schoolId, gradeId, classId,
+                JSONUtil.toJsonStr(loginInfoDto),
+                JSONUtil.toJsonStr(deptListOfGradeWithClass));
         return BaseResponse.success();
     }
 }

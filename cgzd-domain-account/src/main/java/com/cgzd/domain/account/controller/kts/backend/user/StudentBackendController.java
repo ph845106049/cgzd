@@ -16,7 +16,6 @@ import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
-import com.cgzd.domain.account.component.kts.KtsOrgUserComponent;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.controller.dto.LoginInfoDto;
@@ -55,6 +54,7 @@ import static java.lang.String.format;
  * @create 2022/1/19
  */
 @RestController
+@HttpRequestPrintLog(printHeader = true)
 @RequestMapping("/account/kts/backend/user/student")
 public class StudentBackendController  extends BackendBaseController {
     @Resource
@@ -64,9 +64,6 @@ public class StudentBackendController  extends BackendBaseController {
     @Resource
     private ImportTemplateProperties importTemplateProperties;
     private final static  KtsSourceEnum STUDENT_SOURCE=KtsSourceEnum.STUDENT;
-    @Resource
-    private KtsOrgUserComponent ktsOrgUserComponent;
-    private KtsBackendDataBorderForRoleComponent ktsBackendDataBorderPathForRoleComponent;
     //添加
     @HttpRequestPrintLog(printHeader = true)
     @PostMapping("/add")
@@ -157,7 +154,7 @@ public class StudentBackendController  extends BackendBaseController {
         return list;
     }
     //查询
-    @HttpRequestPrintLog(printHeader = true)
+    @HttpRequestPrintLog
     @GetMapping("/get/detail/byUuid")
     public BaseResponse<StudentDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
         BaseResponse<StudentDetailVo> baseResponse = backendStudentService.getDetail(uuid);
@@ -165,7 +162,7 @@ public class StudentBackendController  extends BackendBaseController {
     }
 
     //修改
-    @HttpRequestPrintLog(printHeader = true)
+
     @PutMapping("/edit/detail")
     public BaseResponse<Boolean> editDetail(@RequestBody @Valid StudentUpdateParam studentUpdateParam) {
          final String methodName = "请求编辑学生接口";

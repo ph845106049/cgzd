@@ -2,35 +2,24 @@ package com.cgzd.domain.account.controller.kts.backend.user;
 
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
-import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.account.util.kts.TeacherUtil;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
-import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
-import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.account.vo.kts.userdata.TeacherDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.base.BaseController;
 import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
 import com.cgzd.domain.account.constants.HeaderParamName;
 import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.domain.account.service.kts.backend.user.BackendTeacherService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
+import com.cgzd.domain.account.util.BaseResponseUtil;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
-import com.google.common.collect.Lists;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,8 +34,6 @@ import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.net.URLEncoder;
 import java.util.Collection;
@@ -70,8 +57,20 @@ public class TeacherBackendController  extends BackendBaseController {
     private ImportTemplateProperties importTemplateProperties;
     //添加
     @PostMapping("/add")
-    public BaseResponse<Boolean> add(@RequestBody @Validated TeacherAddParam studentAddParam) {
-        BaseResponse<Boolean> baseResponse = backendTeacherService.add(studentAddParam);
+    public BaseResponse<Boolean> add(@RequestBody @Validated TeacherAddParam addParam) {
+         final String methodName = "添加老师请求";
+        LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有添加老师权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
+        BaseResponse<Boolean> viewRangeWithinRes = this.isOfficeDataViewRangeWithin(loginInfo, addParam.getOfficeGradeClass(), methodName);
+        if (BaseResponseUtil.isError(viewRangeWithinRes)) {
+            log.warn("[{}] [结束] [viewRangeWithinRes:{}] [addParam:{}]", methodName,JSONUtil.toJsonStr(viewRangeWithinRes),JSONUtil.toJsonStr(addParam));
+            return viewRangeWithinRes;
+        }
+        BaseResponse<Boolean> baseResponse = backendTeacherService.add(addParam);
         return baseResponse;
     }
 
@@ -85,15 +84,15 @@ public class TeacherBackendController  extends BackendBaseController {
     //搜索
     @PostMapping("/search")
     public  BaseResponse<PageResult<TeacherDetailVo>> query(@RequestBody @Valid TeacherSearchParam teacherSearchParam) {
- final String methodName = "老师列表查询";
+ final String methodName = "老师列表查询请求";
         LoginInfoDto loginInfo = getLoginInfo();
-        String officeTreePath = loginInfo.getOfficeTreePath();
         KtsBackendDataBorderForRoleComponent.DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
-        if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.NONE.equals(dataBorderEnum)) {
-            String warnMsg="没有老师列表查询权限";
-            log.warn("[{}] [结束] [{}] [loginInfo:{}]", methodName,warnMsg, JSONUtil.toJsonStr(loginInfo));
-            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有查询老师权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
         }
+        String officeTreePath = loginInfo.getOfficeTreePath();
         teacherSearchParam.setOfficeTreePath(null);
         if (KtsBackendDataBorderForRoleComponent.DataBorderEnum.PATH_TREE.equals(dataBorderEnum)) {
             teacherSearchParam.setOfficeTreePath(officeTreePath);
@@ -124,6 +123,19 @@ public class TeacherBackendController  extends BackendBaseController {
      */
     @PutMapping("/edit/detail")
     public BaseResponse<Boolean> editDetail(@RequestBody @Valid TeacherUpdateParam teacherUpdateParam) {
+         final String methodName = "编辑老师信息请求";
+        LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有编辑老师权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
+        BaseResponse<Boolean> viewRangeWithinRes = this.isOfficeDataViewRangeWithin(loginInfo, teacherUpdateParam.getOfficeGradeClass(), methodName);
+        if (BaseResponseUtil.isError(viewRangeWithinRes)) {
+            log.warn("[{}] [结束] [viewRangeWithinRes:{}] [teacherUpdateParam:{}]",
+                    methodName,JSONUtil.toJsonStr(viewRangeWithinRes),JSONUtil.toJsonStr(teacherUpdateParam));
+            return viewRangeWithinRes;
+        }
         BaseResponse<Boolean> baseResponse = backendTeacherService.editDetail(teacherUpdateParam);
         return baseResponse;
     }

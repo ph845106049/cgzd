@@ -16,5 +16,7 @@ public class DeptInfoDto {
     private String type;
     private String nameAlias;
     private String officeTreePath;
+    private Integer officeId;
+    private Integer pid;
     private List<DeptInfoDto> childer=new ArrayList<>(10);
 }

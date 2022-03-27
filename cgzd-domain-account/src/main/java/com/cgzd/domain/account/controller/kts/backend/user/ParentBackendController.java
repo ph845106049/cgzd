@@ -1,20 +1,21 @@
 package com.cgzd.domain.account.controller.kts.backend.user;
 
 import cn.hutool.json.JSONUtil;
+import com.cgzd.annotate.HttpRequestPrintLog;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.vo.kts.userdata.ParentDetailVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.base.BaseController;
 import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
 import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.domain.account.service.kts.backend.user.BackendParentService;
+import com.cgzd.domain.account.util.BaseResponseUtil;
 import com.google.common.collect.Lists;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -42,6 +43,21 @@ public class ParentBackendController  extends BackendBaseController {
     //添加
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Valid ParentAddParam parentStudentInfo) {
+         final String methodName = "添加家长请求";
+        LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有添加家长权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
+        ParentStudentInfo studentInfo = parentStudentInfo.getStudentInfo();
+        BaseResponse<Boolean> viewRangeWithinRes = this.isOfficeDataViewRangeWithin(loginInfo, studentInfo.getOfficeGradeClass(), methodName);
+        if (BaseResponseUtil.isError(viewRangeWithinRes)) {
+            log.warn("[{}] [结束] [viewRangeWithinRes:{}] [parentStudentInfo:{}]",
+                    methodName,JSONUtil.toJsonStr(viewRangeWithinRes),JSONUtil.toJsonStr(parentStudentInfo));
+            return viewRangeWithinRes;
+        }
+
         BaseResponse<Boolean> baseResponse = backendParentService.add(parentStudentInfo);
         return baseResponse;
     }
@@ -89,8 +105,10 @@ public class ParentBackendController  extends BackendBaseController {
     }
 
     //修改
+    @HttpRequestPrintLog
     @PutMapping("/edit/detail")
     public BaseResponse<Boolean> editDetail(@RequestBody @Valid ParentUpdateParam parentStudentInfo) {
+         final String methodName = "编辑家长信息请求";
         BaseResponse<Boolean> baseResponse = backendParentService.editDetail(parentStudentInfo);
         return baseResponse;
     }

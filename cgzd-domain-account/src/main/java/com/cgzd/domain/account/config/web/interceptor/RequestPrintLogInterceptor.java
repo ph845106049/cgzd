@@ -24,11 +24,19 @@ import static java.lang.String.format;
 @Component
 @Slf4j
 public class RequestPrintLogInterceptor implements HandlerInterceptor {
+    private HttpRequestPrintLog getMethod(Method currentMethod){
+        HttpRequestPrintLog annotation = currentMethod.getAnnotation(HttpRequestPrintLog.class);
+        if (annotation != null) {
+            return annotation;
+        }
+        Class<?> declaringClass = currentMethod.getDeclaringClass();
+        return declaringClass.getAnnotation(HttpRequestPrintLog.class);
+    }
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         final String methodName = "请求拦截器pre";
         Method currentMethod = ((HandlerMethod) handler).getMethod();
-        HttpRequestPrintLog annotation = currentMethod.getAnnotation(HttpRequestPrintLog.class);
+        HttpRequestPrintLog annotation = getMethod(currentMethod);
         if (annotation == null) {
             return true;
         }
