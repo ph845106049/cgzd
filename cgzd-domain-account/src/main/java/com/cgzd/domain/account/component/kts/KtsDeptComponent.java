@@ -5,14 +5,10 @@ import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
 import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.FillPersonalSchoolAboutName;
-import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.dictionary.vo.kts.KtsDictsItemVo;
 import com.cgzd.domain.account.entity.kts.KtsDepts;
 import com.cgzd.domain.account.entity.kts.KtsHasDepts;
 import com.cgzd.domain.account.mapper.kts.KtsDeptsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDeptsMapper;
-import com.cgzd.feign.kts.feign.KtsDictsFeign;
-import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
@@ -54,30 +50,36 @@ public class KtsDeptComponent {
     @Resource
     private KtsOfficeComponent ktsOfficeComponent;
     public static class DeptInfoSearcher {
-        private Map<String, Map<String, DeptInfoDto>> gradeWithClassMap = new LinkedHashMap<>();
+        private Map<String, Map<String, DeptInfoDto>> gradeNameWithClassMap = new LinkedHashMap<>();
         private Map<String, DeptInfoDto> gradeMap = new LinkedHashMap<>();
+        private Map<Integer, DeptInfoDto> gradeIdMap = new LinkedHashMap<>();
+        private Map<Integer, Map<Integer, DeptInfoDto>> gradeIdWithClassIdMap = new LinkedHashMap<>();
         /**
          * 添加年级与班级的映射
          * @param grade
          * @param classes
          */
         private void addGradeWithClass(DeptInfoDto grade, DeptInfoDto classes) {
+            Integer gradeId = grade.getId();
             String gradeType = grade.getType();
             String gradeName = grade.getName();
 
+            Integer classesId = classes.getId();
             String className = classes.getName();
             String classesType = classes.getType();
 
             if (TYPE_GRADE.equals(gradeType) && TYPE_CLASS.equals(classesType)) {
 
                 gradeMap.put(gradeName, grade);
+                gradeIdMap.put(gradeId,grade);
 
-                Map<String, DeptInfoDto> classMapInfo = gradeWithClassMap.get(gradeName);
-                if (classMapInfo == null) {
-                    classMapInfo = new LinkedHashMap<>();
-                    gradeWithClassMap.put(gradeName, classMapInfo);
-                }
+                Map<String, DeptInfoDto> classMapInfo = gradeNameWithClassMap.computeIfAbsent(gradeName, k -> new LinkedHashMap<>());
                 classMapInfo.put(className, classes);
+
+                // 通过年级id，关联班级
+                Map<Integer, DeptInfoDto> classMapInfoOfGradeId = gradeIdWithClassIdMap.computeIfAbsent(gradeId, k -> new LinkedHashMap<>());
+                classMapInfoOfGradeId.put(classesId, classes);
+
             }
         }
 
@@ -88,11 +90,26 @@ public class KtsDeptComponent {
          * @return
          */
         public DeptInfoDto getClassesByGradeNameAndClassName(String gradeName,String className){
-            Map<String, DeptInfoDto> classMapInfo = gradeWithClassMap.get(StringUtils.trim(gradeName));
+            Map<String, DeptInfoDto> classMapInfo = gradeNameWithClassMap.get(StringUtils.trim(gradeName));
             if (MapUtils.isEmpty(classMapInfo)) {
                 return null;
             }
             DeptInfoDto classDept = classMapInfo.get(StringUtils.trim(className));
+            return classDept;
+        }
+
+        /**
+         * 通过年级id和班级id获得班级信息
+         * @param gradeId
+         * @param classId
+         * @return
+         */
+        public DeptInfoDto getClassesByGradeIdAndClassId(Integer gradeId,Integer classId){
+            Map<Integer, DeptInfoDto> classMapInfo = gradeIdWithClassIdMap.get(gradeId);
+            if (MapUtils.isEmpty(classMapInfo)) {
+                return null;
+            }
+            DeptInfoDto classDept = classMapInfo.get(classId);
             return classDept;
         }
 
@@ -112,12 +129,21 @@ public class KtsDeptComponent {
          * @return
          */
         public List<DeptInfoDto> getClassesListByGradeName(String gradeName) {
-            Map<String, DeptInfoDto> classMapInfo = gradeWithClassMap.get(StringUtils.trim(gradeName));
+            Map<String, DeptInfoDto> classMapInfo = gradeNameWithClassMap.get(StringUtils.trim(gradeName));
             if (MapUtils.isEmpty(classMapInfo)) {
                 return null;
             }
             return classMapInfo.values().stream().collect(Collectors.toList());
         }
+
+        public List<DeptInfoDto> getClassesListByGradeId(Integer gradeId) {
+            Map<Integer, DeptInfoDto> classMapInfo = gradeIdWithClassIdMap.get(gradeId);
+            if (MapUtils.isEmpty(classMapInfo)) {
+                return null;
+            }
+            return classMapInfo.values().stream().collect(Collectors.toList());
+        }
+
     }
 
     public List<DeptInfoDto> getDeptInfoByIds(Collection<Integer> deptIds) {
@@ -140,12 +166,7 @@ public class KtsDeptComponent {
             List<DeptInfoDto> infoDtos = new ArrayList<>(ktsDepts.size());
             ktsDepts.forEach(item->{
                 DeptInfoDto deptInfoDto = new DeptInfoDto();
-                deptInfoDto.setId(item.getId());
-                deptInfoDto.setName(item.getName());
-                deptInfoDto.setType(item.getType());
-                deptInfoDto.setOfficeTreePath(item.getOfficeTreePath());
-                //todo:待接口完善
-                deptInfoDto.setNameAlias(item.getNameAlias());
+                fillDeptInfoDtoFiled(deptInfoDto,item);
                 infoDtos.add(deptInfoDto);
             });
                log.info("[{}] [完成] [deptIds:{}] [infoDtos:{}]", methodName,deptIds,JSONUtil.toJsonStr(infoDtos));
@@ -154,21 +175,6 @@ public class KtsDeptComponent {
             String errorMsg = format("[%s] [异常] [deptIds:%s]", methodName,JSONUtil.toJsonStr(deptIds));
             log.error(errorMsg, e);
         }
-
-        //todo: 模拟数据
-//        List<DeptInfoDto> infoDtos = new ArrayList<>();
-//        for (int i = 0; i < ids.size(); i++) {
-//            int id = ids.get(i);
-//            DeptInfoDto deptInfoDto = new DeptInfoDto();
-//            deptInfoDto.setId(id);
-//            deptInfoDto.setName(format("dept-name-mock-%s",id));
-//            deptInfoDto.setNameAlias(format("dept-nameAlias-mock-%s",id));
-//            deptInfoDto.setType(TYPE_CLASS);
-//            if (i % 2 == 0) {
-//                deptInfoDto.setType(TYPE_GRADE);
-//            }
-//            infoDtos.add(deptInfoDto);
-//        }
 
         return new ArrayList<>();
     }
@@ -179,24 +185,7 @@ public class KtsDeptComponent {
         return map;
     }
 
-    private DeptInfoDto createMockGrade1(Integer gradeId,String gradeName){
-        List<DeptInfoDto> classList=new ArrayList<>(10);
-        DeptInfoDto mockGrader = new DeptInfoDto();
-        mockGrader.setId(gradeId);
-        mockGrader.setName(format("mock-%s",gradeName));
-        mockGrader.setType(TYPE_GRADE);
-        mockGrader.setNameAlias("");
-        mockGrader.setChilder(classList);
-        for (int i = 0; i < 10; i++) {
-            DeptInfoDto classes = new DeptInfoDto();
-            classes.setId(gradeId+i);
-            classes.setName(format("mock-%s班",classes.getId()));
-            classes.setType(TYPE_CLASS);
-            classes.setNameAlias("");
-            classList.add(classes);
-        }
-        return mockGrader;
-    }
+
 
     private List<DeptInfoDto> convertDeptInfoDto(List<KtsDepts> ktsDepts) {
         if (CollectionUtils.isEmpty(ktsDepts)) {
@@ -215,11 +204,9 @@ public class KtsDeptComponent {
                     deptInfoDto = convertDeptInfoDto(dept);
                     deptInfoDtoMap.put(detpId, deptInfoDto);
                 }
-            deptInfoDto.setId(dept.getId());
-            deptInfoDto.setName(dept.getName());
-            deptInfoDto.setType(dept.getType());
-            deptInfoDto.setNameAlias(dept.getNameAlias());
-            deptInfoDto.setOfficeTreePath(dept.getOfficeTreePath());
+                //字段填充
+                fillDeptInfoDtoFiled(deptInfoDto,dept);
+
             //有pid
             if (pid != 0) {
                 DeptInfoDto parent = deptInfoDtoMap.get(pid.intValue());
@@ -235,12 +222,15 @@ public class KtsDeptComponent {
 
     private DeptInfoDto convertDeptInfoDto(KtsDepts dept) {
         DeptInfoDto deptInfoDto = new DeptInfoDto();
+        fillDeptInfoDtoFiled(deptInfoDto,dept);
+        return deptInfoDto;
+    }
+    private void fillDeptInfoDtoFiled(DeptInfoDto deptInfoDto, KtsDepts dept){
         deptInfoDto.setId(dept.getId());
         deptInfoDto.setName(dept.getName());
         deptInfoDto.setType(dept.getType());
         deptInfoDto.setNameAlias(dept.getNameAlias());
         deptInfoDto.setOfficeTreePath(dept.getOfficeTreePath());
-        return deptInfoDto;
     }
     public List<DeptInfoDto> getGraderWithClassBySchoolId(Integer schoolId) {
         Example example = new Example(KtsDepts.class);
@@ -332,7 +322,19 @@ public class KtsDeptComponent {
                     }
                 });
             }
+    }
 
+    public boolean isGrade(DeptInfoDto deptInfoDto){
+        if (Objects.isNull(deptInfoDto)) {
+            return false;
+        }
+        return TYPE_GRADE.equals(deptInfoDto.getType());
+    }
 
+    public boolean isClass(DeptInfoDto deptInfoDto){
+        if (Objects.isNull(deptInfoDto)) {
+            return false;
+        }
+        return TYPE_CLASS.equals(deptInfoDto.getType());
     }
 }

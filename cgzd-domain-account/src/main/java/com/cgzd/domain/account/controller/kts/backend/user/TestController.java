@@ -35,7 +35,6 @@ public class TestController extends BackendBaseController {
     private XinLIRoleFeign xinLIRoleFeign;
     @Resource
     private KtsDeptComponent ktsDeptComponent;
-
     @Data
     public static class TestSchool {
         @NotNull
@@ -69,6 +68,11 @@ public class TestController extends BackendBaseController {
         return BaseResponse.success(classesByGradeNameAndClassName);
     }
 
-
+    @GetMapping("/testGradeIdClassId")
+    public  BaseResponse testGradeIdClassId(@RequestParam("schoolId") Integer schoolId,@RequestParam("gradeId") Integer gradeId,@RequestParam("classId") Integer classId){
+        KtsDeptComponent.DeptInfoSearcher deptInfoSearcher = ktsDeptComponent.genDeptInfoSearcherGraderWithClassBySchoolId(schoolId);
+        DeptInfoDto infoDto = deptInfoSearcher.getClassesByGradeIdAndClassId(gradeId, classId);
+        return BaseResponse.success(infoDto);
+    }
 
 }

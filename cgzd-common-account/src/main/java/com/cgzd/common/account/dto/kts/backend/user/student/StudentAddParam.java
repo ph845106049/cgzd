@@ -2,7 +2,6 @@ package com.cgzd.common.account.dto.kts.backend.user.student;
 
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import javax.validation.Valid;

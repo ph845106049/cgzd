@@ -2,11 +2,12 @@ package com.cgzd.domain.account.controller.kts.backend.user;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.json.JSONUtil;
+import com.cgzd.annotate.HttpRequestPrintLog;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
-import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
@@ -14,7 +15,6 @@ import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.StudentDetailVo;
 import com.cgzd.common.account.vo.kts.userdata.StudentSearchVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.base.BaseController;
 import com.cgzd.domain.account.component.kts.KtsBackendDataBorderForRoleComponent;
 import com.cgzd.domain.account.component.kts.KtsOrgUserComponent;
 import com.cgzd.domain.account.config.properties.ImportTemplateProperties;
@@ -23,9 +23,9 @@ import com.cgzd.domain.account.controller.dto.LoginInfoDto;
 import com.cgzd.domain.account.exception.KtsRepeatException;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
+import com.cgzd.domain.account.util.BaseResponseUtil;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -68,12 +68,26 @@ public class StudentBackendController  extends BackendBaseController {
     private KtsOrgUserComponent ktsOrgUserComponent;
     private KtsBackendDataBorderForRoleComponent ktsBackendDataBorderPathForRoleComponent;
     //添加
+    @HttpRequestPrintLog(printHeader = true)
     @PostMapping("/add")
     public BaseResponse<Boolean> add(@RequestBody @Valid StudentAddParam studentAddParam) {
+         final String methodName = "添加学生请求";
+        LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有添加学生权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
+        BaseResponse<Boolean> viewRangeWithinRes = this.isOfficeDataViewRangeWithin(loginInfo, studentAddParam.getOfficeGradeClass(), methodName);
+        if (BaseResponseUtil.isError(viewRangeWithinRes)) {
+              log.warn("[{}] [结束] [viewRangeWithinRes:{}] [studentAddParam:{}]", methodName,JSONUtil.toJsonStr(viewRangeWithinRes),JSONUtil.toJsonStr(studentAddParam));
+            return viewRangeWithinRes;
+        }
 
         if (StringUtils.isEmpty(studentAddParam.getPhone())) {
             studentAddParam.setPhone(null);
         }
+
         BaseResponse<Boolean> baseResponse = backendStudentService.add(studentAddParam);
         return baseResponse;
     }
@@ -143,6 +157,7 @@ public class StudentBackendController  extends BackendBaseController {
         return list;
     }
     //查询
+    @HttpRequestPrintLog(printHeader = true)
     @GetMapping("/get/detail/byUuid")
     public BaseResponse<StudentDetailVo> getDetail(@RequestParam("uuid") Integer uuid) {
         BaseResponse<StudentDetailVo> baseResponse = backendStudentService.getDetail(uuid);
@@ -150,10 +165,24 @@ public class StudentBackendController  extends BackendBaseController {
     }
 
     //修改
+    @HttpRequestPrintLog(printHeader = true)
     @PutMapping("/edit/detail")
     public BaseResponse<Boolean> editDetail(@RequestBody @Valid StudentUpdateParam studentUpdateParam) {
          final String methodName = "请求编辑学生接口";
             log.info("[{}] [请求参数] [studentUpdateParam:{}]", methodName,JSONUtil.toJsonStr(studentUpdateParam));
+
+        LoginInfoDto loginInfo = getLoginInfo();
+        BaseResponse authority = this.isDataAuthority(loginInfo, "没有修改学生权限");
+        if (!CodeConsEnum.SUCCESS_CODE.getCode().equals(authority.getCode())) {
+            log.warn("[{}] [结束] [authority:{}] [loginInfo:{}]", methodName,JSONUtil.toJsonStr(authority),JSONUtil.toJsonStr(loginInfo));
+            return authority;
+        }
+        BaseResponse<Boolean> viewRangeWithinRes = this.isOfficeDataViewRangeWithin(loginInfo, studentUpdateParam.getOfficeGradeClass(), methodName);
+        if (BaseResponseUtil.isError(viewRangeWithinRes)) {
+            log.warn("[{}] [结束] [viewRangeWithinRes:{}] [studentUpdateParam:{}]", methodName,JSONUtil.toJsonStr(viewRangeWithinRes),JSONUtil.toJsonStr(studentUpdateParam));
+            return viewRangeWithinRes;
+        }
+
         if (StringUtils.isEmpty(studentUpdateParam.getPhone())) {
             studentUpdateParam.setPhone(null);
         }

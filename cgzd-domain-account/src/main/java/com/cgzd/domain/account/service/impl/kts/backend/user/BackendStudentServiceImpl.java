@@ -272,14 +272,13 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
         Integer schools = officeGradeClass.getSchools();
         Integer classes = officeGradeClass.getClasses();
         ktsUserData.setOfficeId(schools);
-        //todo: 依赖组织架构
         List<DeptInfoDto> infoByIds = ktsDeptComponent.getDeptInfoByIds(Lists.newArrayList(classes));
         if (CollectionUtils.isEmpty(infoByIds)) {
             Integer userId = ktsUserData.getUserId();
             Integer uuid = ktsUserData.getUuid();
             String errorDesc = "没有找到班级信息";
             BackendException e = new BackendException(errorDesc,userId, uuid, STUDENT_SOURCE.getName());
-            String errorMsg = format("[%s] [异常] [%s] [studentAddParam:%s]", methodName,JSONUtil.toJsonStr(studentAddParam));
+            String errorMsg = format("[%s] [异常] [%s] [studentParam:%s]", methodName,errorDesc,JSONUtil.toJsonStr(studentAddParam));
             log.error(errorMsg, e);
             throw e;
         }
