@@ -35,8 +35,6 @@ public class AccountMqKtsUserDataDisabledStatus implements RocketMQListener<Stri
         List<KtsUserData> userData = objects.toJavaList(KtsUserData.class);
         userData.forEach(item->{
             String key = String.format("%s%s", RedisConstant.EDUXLY_USER_STATUS, item.getUserId());
-//            //暂时解决写死 后面洋波做对应调整
-//            String key = String.format("%s%s", "EDUXLY_USER_STATUS", item.getUserId());
             redisUtil.setCacheObject(key,item.getUserId());
         });
 
