@@ -2,6 +2,7 @@ package com.cgzd.domain.account.util;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @author wangnan
@@ -31,5 +32,17 @@ public class Commons {
             }
         }
         return true;
+    }
+
+    /**
+     *
+     * @param value
+     * @return 当参数为空时，返回一个"[]“字符串 否则直接返回参数值
+     */
+    public static String getEmptyJsonArrayStrWhenValueIsEmpty(String value){
+        if (StringUtils.isEmpty(value)) {
+            return "[]";
+        }
+        return value;
     }
 }

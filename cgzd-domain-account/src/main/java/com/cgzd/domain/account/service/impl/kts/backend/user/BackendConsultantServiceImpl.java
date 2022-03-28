@@ -39,6 +39,7 @@ import com.cgzd.domain.account.service.kts.backend.user.BackendConsultantService
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.BCryptUtils;
+import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
 import com.github.pagehelper.Page;
@@ -331,13 +332,13 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
             userCard = userCardList.get(0);
         }
         if (userCard != null) {
-            String professionalTitle = userCard.getProfessionalTitle();
+            String professionalTitle = Commons.getEmptyJsonArrayStrWhenValueIsEmpty(userCard.getProfessionalTitle());
             List<String> professionalTitles = JSONUtil.toList(professionalTitle, String.class);
             String skills = userCard.getSkills();
             List<String>  skillCodes=JSONUtil.toList(skills, String.class);
             String natural = userCard.getNatural();
             List<String> naturals =JSONUtil.toList(natural, String.class);
-            String train = userCard.getTrain();
+            String train = Commons.getEmptyJsonArrayStrWhenValueIsEmpty(userCard.getTrain());
             List<TrainingBackgroundDo> trainingBackgroundsDos=JSONUtil.toList(train, TrainingBackgroundDo.class);
             List<ConsultantTrainingBackgroundDto> trainingBackgrounds =trainingBackgroundsDos.stream().map(item->{
                 ConsultantTrainingBackgroundDto dto = new ConsultantTrainingBackgroundDto();

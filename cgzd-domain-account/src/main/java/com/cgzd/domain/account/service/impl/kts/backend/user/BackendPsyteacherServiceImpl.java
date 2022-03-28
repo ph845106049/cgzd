@@ -35,6 +35,7 @@ import com.cgzd.domain.account.mapper.kts.KtsHasDictsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserCardsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendPsyteacherService;
+import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
 import com.github.pagehelper.Page;
@@ -298,13 +299,13 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
             userCard = userCardList.get(0);
         }
         if (userCard != null) {
-            String professionalTitle = userCard.getProfessionalTitle();
+            String professionalTitle = Commons.getEmptyJsonArrayStrWhenValueIsEmpty( userCard.getProfessionalTitle());
             List<String> professionalTitles = JSONUtil.toList(professionalTitle, String.class);
-            String skills = userCard.getSkills();
+            String skills =  Commons.getEmptyJsonArrayStrWhenValueIsEmpty( userCard.getSkills());
             List<String>  skillCodes=JSONUtil.toList(skills, String.class);
-            String natural = userCard.getNatural();
+            String natural = Commons.getEmptyJsonArrayStrWhenValueIsEmpty( userCard.getNatural());
             List<String> naturals =JSONUtil.toList(natural, String.class);
-            String train = userCard.getTrain();
+            String train = Commons.getEmptyJsonArrayStrWhenValueIsEmpty( userCard.getTrain());
             List<TrainingBackgroundDo> trainingBackgroundsDos=JSONUtil.toList(train, TrainingBackgroundDo.class);
             List<PsyteacherTrainingBackgroundDto> trainingBackgrounds =trainingBackgroundsDos.stream().map(item->{
                 PsyteacherTrainingBackgroundDto dto = new PsyteacherTrainingBackgroundDto();
