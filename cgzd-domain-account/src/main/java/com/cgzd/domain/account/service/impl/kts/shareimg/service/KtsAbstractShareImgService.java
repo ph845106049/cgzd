@@ -45,16 +45,14 @@ public abstract class KtsAbstractShareImgService {
         // 模板上渲染数据
         drawImage(content, background);
         // 返回新图片byte数组
-        try {
-            ByteArrayOutputStream bs = new ByteArrayOutputStream();
-            ImageOutputStream imOut = ImageIO.createImageOutputStream(bs);
+        ByteArrayOutputStream bs = new ByteArrayOutputStream();
+        try (ImageOutputStream imOut = ImageIO.createImageOutputStream(bs)) {
             ImageIO.write(background, getFormatName(), imOut);
-            return bs.toByteArray();
         } catch (IOException e) {
             e.printStackTrace();
             throw new CgzdBaseException(CodeCons.ERROR_CODE, "生成打卡分享图片失败");
         }
-
+        return bs.toByteArray();
     }
 
     private String getFormatName() {

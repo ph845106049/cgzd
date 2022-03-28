@@ -96,6 +96,7 @@ public class KtsShareImgService {
      * 生成并上传图片，返回图片路径
      */
     private String generateAndUpload(ShareImgContent content) {
+        log.info("开始生成图片，parameter： {}", JSONObject.toJSONString(content));
         // 生成图片
         byte[] bytes = KtsShareImgFactory.generate(content);
         // 拼接图片名
