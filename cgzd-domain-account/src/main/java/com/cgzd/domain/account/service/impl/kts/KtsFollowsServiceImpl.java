@@ -147,22 +147,22 @@ public class KtsFollowsServiceImpl implements KtsFollowsService {
             return Collections.emptyList();
         }
         // 查询关注人用户信息
-        List<Integer> uuids = follows.stream().map(KtsFollows::getUuid).collect(Collectors.toList());
+        List<Integer> uuids = follows.stream().map(KtsFollows::getToId).collect(Collectors.toList());
         Map<Integer, KtsUserDataBaseInfoVo> userMap = getUserMap(uuids);
         // 查询心理老师信息
         Map<Integer, KtsUserCards> userCardMap = getUserCardMap(uuids);
         // 封装返回值
         return follows.stream().map(s -> {
             KtsFollowsH5Vo vo = new KtsFollowsH5Vo();
-            vo.setUuid(s.getUuid());
-            Optional.ofNullable(userMap.get(s.getUuid())).ifPresent(u -> {
+            vo.setUuid(s.getToId());
+            Optional.ofNullable(userMap.get(s.getToId())).ifPresent(u -> {
                 vo.setRealName(u.getRealName());
                 vo.setIsNative(KtsSourceEnum.PSY_TEACHER.getName().equals(u.getSource()) ? 1 : 0);
                 vo.setAvatar(StringUtils.isEmpty(u.getAvatar()) ? defaultAvatar : u.getAvatar());
                 vo.setIsAvailable(Objects.equals(u.getStatus(), Boolean.TRUE) ? 1 : 0);
             });
             // 封装
-            Optional.ofNullable(userCardMap.get(s.getUuid())).ifPresent(u -> {
+            Optional.ofNullable(userCardMap.get(s.getToId())).ifPresent(u -> {
                 vo.setTitle(StringUtils.isEmpty(u.getProfessionalTitle()) ? "[]" : u.getProfessionalTitle());
             });
             vo.setFollowedAt(s.getCreatedAt());
