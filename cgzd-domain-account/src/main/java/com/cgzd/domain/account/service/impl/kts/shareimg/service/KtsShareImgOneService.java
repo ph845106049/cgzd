@@ -20,9 +20,9 @@ public class KtsShareImgOneService extends KtsAbstractShareImgService {
 //        Font regular32 = FontUtil.getFont(FontUtil.FontType.REGULAR, Font.PLAIN, 32);
 //        Font heavy150 = FontUtil.getFont(FontUtil.FontType.HEAVY, Font.PLAIN, 150);
 //        Font heavy36 = FontUtil.getFont(FontUtil.FontType.HEAVY, Font.PLAIN, 36);
-        Font regular32 = new Font("黑体", Font.PLAIN, 32);
-        Font heavy150 = new Font("黑体", Font.PLAIN, 150);
-        Font heavy36 = new Font("黑体", Font.PLAIN, 36);
+        Font regular32 = new Font("思源黑体", Font.PLAIN, 32);
+        Font heavy150 = new Font("思源宋体", Font.PLAIN, 150);
+        Font heavy36 = new Font("思源宋体", Font.PLAIN, 36);
 //        GraphicsEnvironment localGraphicsEnvironment = GraphicsEnvironment.getLocalGraphicsEnvironment();
 //        localGraphicsEnvironment.registerFont(regular32);
 //        localGraphicsEnvironment.registerFont(heavy150);
