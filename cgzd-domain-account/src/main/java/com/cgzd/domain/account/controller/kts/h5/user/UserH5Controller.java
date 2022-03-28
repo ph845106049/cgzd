@@ -22,6 +22,7 @@ import static java.lang.String.format;
  */
 @RestController
 @Slf4j
+@HttpRequestPrintLog(printHeader = true)
 @RequestMapping("/kts/h5/user")
 public class UserH5Controller extends BaseController {
 

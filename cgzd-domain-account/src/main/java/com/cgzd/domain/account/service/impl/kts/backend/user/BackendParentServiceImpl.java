@@ -90,7 +90,7 @@ public class BackendParentServiceImpl extends BackendUserSupport implements Back
         final String methodName = "添加家长";
         ParentStudentInfo studentInfo = parentAddParam.getStudentInfo();
         final String relation = parentAddParam.getRelation();
-        // 检查家长手机号是否存在
+        //判断关系信息是否有效
         if (KtsKinsfolkRelationEnum.getByName(relation) == null) {
             String warn = "无效的关系值";
             log.warn("[{}] [结束] [{}] [parentAddParam:{}]", methodName, JSONUtil.toJsonStr(parentAddParam));
@@ -120,7 +120,6 @@ public class BackendParentServiceImpl extends BackendUserSupport implements Back
             return BaseResponse.error(CodeConsEnum.PARAMS_CODE.getCode(), warn);
         }
         String phone = parentAddParam.getPhone();
-
         //手机号存在直接复用
         KtsUsers ktsUsers = createUserForUserData(phone,true);
         Integer userId = ktsUsers.getId();

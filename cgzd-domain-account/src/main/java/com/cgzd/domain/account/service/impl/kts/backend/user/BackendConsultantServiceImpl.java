@@ -158,8 +158,6 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
     @KtsTransactional
     public BaseResponse<Boolean> add(ConsultantAddParam consultantAddParam) {
          final String methodName = "添加心理咨询师";
-        //todo: 业务合法性检查，例如 手机号是否已存在
-
         KtsUsers adminUser = createAdminUser(consultantAddParam);
         Integer userId = adminUser.getId();
         Integer userDataId = createUserDataForConsultant(consultantAddParam, userId);

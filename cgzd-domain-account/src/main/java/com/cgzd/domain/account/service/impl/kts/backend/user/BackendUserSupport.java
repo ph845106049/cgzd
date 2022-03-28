@@ -205,8 +205,8 @@ public class BackendUserSupport {
      */
     public KtsUsers createAdminUser(String loginName, String password, String phone, KtsSourceEnum sourceEnum, String extMsg) {
         final String methodName = "创建管理员账号";
-        //手机号存在直接复用
-        KtsUsers ktsUsers = createUserForUserData(phone, true);
+        //手机号存不复用
+        KtsUsers ktsUsers = createUserForUserData(phone, false);
         Integer userId = ktsUsers.getId();
         KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(userId, sourceEnum.getName());
         if (ktsUserData != null) {
