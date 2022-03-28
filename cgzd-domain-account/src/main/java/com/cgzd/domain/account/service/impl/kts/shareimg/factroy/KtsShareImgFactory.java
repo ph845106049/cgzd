@@ -21,8 +21,8 @@ public class KtsShareImgFactory {
         KtsShareImgTwoService two = new KtsShareImgTwoService();
         KtsShareImgThreeService three = new KtsShareImgThreeService();
         services.add(one);
-        services.add(two);
-        services.add(three);
+//        services.add(two);
+//        services.add(three);
     }
 
     private static KtsAbstractShareImgService getRandomService() {

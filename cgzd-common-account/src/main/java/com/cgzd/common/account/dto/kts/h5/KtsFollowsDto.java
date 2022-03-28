@@ -36,4 +36,8 @@ public class KtsFollowsDto {
     @NotNull(message = "被关注人不能为空")
     private Integer toId;
 
+    private Integer pageNum;
+
+    private Integer pageSize;
+
 }

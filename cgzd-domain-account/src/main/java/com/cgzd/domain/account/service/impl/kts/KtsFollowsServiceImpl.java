@@ -17,6 +17,7 @@ import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.service.kts.KtsFollowsService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -104,11 +105,12 @@ public class KtsFollowsServiceImpl implements KtsFollowsService {
     }
 
     @Override
-    public List<KtsFollowsH5Vo> getFollowers(KtsFollowsDto dto) {
+    public PageInfo<KtsFollowsH5Vo> getFollowers(KtsFollowsDto dto) {
         // 获取所有关注人
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         List<KtsFollows> follows = ktsFollowsMapper.selectByToId(dto.getToId());
         if (CollectionUtils.isEmpty(follows)) {
-            return Collections.emptyList();
+            return new PageInfo<>(Collections.emptyList());
         }
         // 查询关注人用户信息
         List<Integer> uuids = follows.stream().map(KtsFollows::getUuid).collect(Collectors.toList());
@@ -119,7 +121,7 @@ public class KtsFollowsServiceImpl implements KtsFollowsService {
         KtsFollows follow = ktsFollowsMapper.selectByUuidAndToId(dto.getToId(), dto.getUuid());
         boolean followedMe = follow != null;
         // 封装返回值
-        return follows.stream().map(s -> {
+        List<KtsFollowsH5Vo> vos = follows.stream().map(s -> {
             KtsFollowsH5Vo vo = new KtsFollowsH5Vo();
             vo.setUuid(s.getUuid());
             Optional.ofNullable(userMap.get(s.getUuid())).ifPresent(u -> {
@@ -137,37 +139,45 @@ public class KtsFollowsServiceImpl implements KtsFollowsService {
             }
             return vo;
         }).collect(Collectors.toList());
+        PageInfo<KtsFollowsH5Vo> page = new PageInfo<>(vos);
+        BeanUtils.copyProperties(follows, vos, "list");
+        return page;
     }
 
     @Override
-    public List<KtsFollowsH5Vo> getFollowing(KtsFollowsDto dto) {
+    public PageInfo<KtsFollowsH5Vo> getFollowing(KtsFollowsDto dto) {
         // 获取所有关注人
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         List<KtsFollows> follows = ktsFollowsMapper.selectByUuid(dto.getUuid());
         if (CollectionUtils.isEmpty(follows)) {
-            return Collections.emptyList();
+            return new PageInfo<>(Collections.emptyList());
         }
         // 查询关注人用户信息
-        List<Integer> uuids = follows.stream().map(KtsFollows::getUuid).collect(Collectors.toList());
+        List<Integer> uuids = follows.stream().map(KtsFollows::getToId).collect(Collectors.toList());
         Map<Integer, KtsUserDataBaseInfoVo> userMap = getUserMap(uuids);
         // 查询心理老师信息
         Map<Integer, KtsUserCards> userCardMap = getUserCardMap(uuids);
         // 封装返回值
-        return follows.stream().map(s -> {
+        List<KtsFollowsH5Vo> vos = follows.stream().map(s -> {
             KtsFollowsH5Vo vo = new KtsFollowsH5Vo();
-            vo.setUuid(s.getUuid());
-            Optional.ofNullable(userMap.get(s.getUuid())).ifPresent(u -> {
+            vo.setUuid(s.getToId());
+            Optional.ofNullable(userMap.get(s.getToId())).ifPresent(u -> {
                 vo.setRealName(u.getRealName());
                 vo.setIsNative(KtsSourceEnum.PSY_TEACHER.getName().equals(u.getSource()) ? 1 : 0);
                 vo.setAvatar(StringUtils.isEmpty(u.getAvatar()) ? defaultAvatar : u.getAvatar());
                 vo.setIsAvailable(Objects.equals(u.getStatus(), Boolean.TRUE) ? 1 : 0);
             });
             // 封装
-            Optional.ofNullable(userCardMap.get(s.getUuid())).ifPresent(u -> {
+            Optional.ofNullable(userCardMap.get(s.getToId())).ifPresent(u -> {
                 vo.setTitle(StringUtils.isEmpty(u.getProfessionalTitle()) ? "[]" : u.getProfessionalTitle());
             });
             vo.setFollowedAt(s.getCreatedAt());
             return vo;
         }).collect(Collectors.toList());
+
+        PageInfo<KtsFollowsH5Vo> page = new PageInfo<>(vos);
+        BeanUtils.copyProperties(follows, vos, "list");
+        return page;
     }
 
     private Map<Integer, KtsUserCards> getUserCardMap(List<Integer> uuids) {
@@ -193,7 +203,7 @@ public class KtsFollowsServiceImpl implements KtsFollowsService {
         if (!KtsSourceEnum.CONSULTANT.getName().equals(user.getSource()) &&
                 !KtsSourceEnum.PSY_TEACHER.getName().equals(user.getSource()) &&
                 !KtsSourceEnum.SUPERVISE.getName().equals(user.getSource())) {
-            throw new CgzdBaseException(CodeCons.ERROR_CODE, "参数不正确，此用户不能呗关注");
+            throw new CgzdBaseException(CodeCons.ERROR_CODE, "参数不正确，此用户不能被关注");
         }
     }
 

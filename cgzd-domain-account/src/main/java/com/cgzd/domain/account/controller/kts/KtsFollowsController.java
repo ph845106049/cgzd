@@ -7,6 +7,7 @@ import com.cgzd.common.account.vo.kts.user.KtsFollowsVo;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.kts.KtsFollowsService;
+import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -92,18 +93,21 @@ public class KtsFollowsController {
         return result(() -> BaseResponse.success(ktsFollowsService.isFollowing(dto)));
 
     }
+
     /**
      * h5-获取指定用户的粉丝列表
      *
      * @param uuid 当前登陆人id
      * @param toId 被关注人id
-     * @return success or error
+     * @return PageInfo
      */
     @GetMapping("{toId}/followers")
-    public BaseResponse<List<KtsFollowsH5Vo>> getFollowers(@RequestHeader("userDataUuid") Integer uuid,
-                                                           @PathVariable("toId") Integer toId) {
+    public BaseResponse<PageInfo<KtsFollowsH5Vo>> getFollowers(@RequestHeader("userDataUuid") Integer uuid,
+                                                               @PathVariable("toId") Integer toId,
+                                                               @RequestParam Integer pageNum,
+                                                               @RequestParam Integer pageSize) {
         log.info("get followers, uuid = {}, toId = {}", uuid, toId);
-        KtsFollowsDto dto = KtsFollowsDto.builder().uuid(uuid).toId(toId).build();
+        KtsFollowsDto dto = KtsFollowsDto.builder().uuid(uuid).toId(toId).pageNum(pageNum).pageSize(pageSize).build();
         return result(() -> BaseResponse.success(ktsFollowsService.getFollowers(dto)));
     }
 
@@ -111,12 +115,14 @@ public class KtsFollowsController {
      * h5-获取指定用户关注的人的列表
      *
      * @param uuid 用户id
-     * @return success or error
+     * @return PageInfo
      */
     @GetMapping("{uuid}/followings")
-    public BaseResponse<List<KtsFollowsH5Vo>> getFollowing(@PathVariable("uuid") Integer uuid) {
+    public BaseResponse<PageInfo<KtsFollowsH5Vo>> getFollowing(@PathVariable("uuid") Integer uuid,
+                                                               @RequestParam Integer pageNum,
+                                                               @RequestParam Integer pageSize) {
         log.info("get followings, uuid = {}", uuid);
-        KtsFollowsDto dto = KtsFollowsDto.builder().uuid(uuid).build();
+        KtsFollowsDto dto = KtsFollowsDto.builder().uuid(uuid).pageNum(pageNum).pageSize(pageSize).build();
         return result(() -> BaseResponse.success(ktsFollowsService.getFollowing(dto)));
 
     }
@@ -125,12 +131,14 @@ public class KtsFollowsController {
      * h5-获取某个用户关注的人的列表
      *
      * @param uuid 用户id
-     * @return success or error
+     * @return PageInfo
      */
     @GetMapping("/followings")
-    public BaseResponse<List<KtsFollowsH5Vo>> getCurrentFollowing(@RequestHeader("userDataUuid") Integer uuid) {
+    public BaseResponse<PageInfo<KtsFollowsH5Vo>> getCurrentFollowing(@RequestHeader("userDataUuid") Integer uuid,
+                                                               @RequestParam Integer pageNum,
+                                                               @RequestParam Integer pageSize) {
         log.info("get followings, uuid = {}", uuid);
-        KtsFollowsDto dto = KtsFollowsDto.builder().uuid(uuid).build();
+        KtsFollowsDto dto = KtsFollowsDto.builder().uuid(uuid).pageNum(pageNum).pageSize(pageSize).build();
         return result(() -> BaseResponse.success(ktsFollowsService.getFollowing(dto)));
 
     }
