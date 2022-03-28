@@ -4,8 +4,7 @@ package com.cgzd.domain.account.service.kts;
 import com.cgzd.common.account.dto.kts.h5.KtsFollowsDto;
 import com.cgzd.common.account.vo.kts.user.KtsFollowsH5Vo;
 import com.cgzd.common.account.vo.kts.user.KtsFollowsVo;
-
-import java.util.List;
+import com.github.pagehelper.PageInfo;
 
 /**
  * <p>
@@ -34,7 +33,7 @@ public interface KtsFollowsService {
 
     Boolean isFollowing(KtsFollowsDto dto);
 
-    List<KtsFollowsH5Vo> getFollowers(KtsFollowsDto dto);
+    PageInfo<KtsFollowsH5Vo> getFollowers(KtsFollowsDto dto);
 
-    List<KtsFollowsH5Vo> getFollowing(KtsFollowsDto dto);
+    PageInfo<KtsFollowsH5Vo> getFollowing(KtsFollowsDto dto);
 }

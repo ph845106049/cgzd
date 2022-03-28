@@ -20,10 +20,12 @@ public class KtsShareImgOneService extends KtsAbstractShareImgService {
         Font regular32 = FontUtil.getFont(FontUtil.FontType.REGULAR, Font.PLAIN, 32);
         Font heavy150 = FontUtil.getFont(FontUtil.FontType.HEAVY, Font.PLAIN, 150);
         Font heavy36 = FontUtil.getFont(FontUtil.FontType.HEAVY, Font.PLAIN, 36);
+        Font hei150 = new Font("黑体", Font.PLAIN, 150);
 
         Graphics2D g = background.createGraphics();
         // 设置月日
-        g.setFont(heavy150);
+        g.setFont(hei150);
+//        g.setFont(heavy150);
         g.setColor(new Color(255, 255, 255));
         // 计算文字长度，计算居中的x点坐标
         g.drawString(content.getMonth(), 116, 230);
