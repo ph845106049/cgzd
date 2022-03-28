@@ -1,0 +1,65 @@
+package com.cgzd.domain.account.component.kts;
+
+import cn.hutool.json.JSONUtil;
+import com.cgzd.domain.account.entity.kts.notification.KtsNotifications;
+import com.cgzd.domain.account.mapper.kts.notification.KtsNotificationsMapper;
+import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+import java.util.Date;
+
+/**
+ * @author wangnan
+ * @create 2022/3/28
+ */
+@Slf4j
+@Component
+public class KtsNotificationsComponent {
+    @Resource
+    private KtsNotificationsMapper ktsNotificationsMapper;
+
+    @Data
+    public  static class KtsNotificationsInfo {
+        private String id;
+        private String type;
+        private String notifiableType;
+        private Long notifiableId;
+//        private Date readAt;
+//        private Date createdAt;
+//        private Date updatedAt;
+        private String dataJsonStr;
+        private DataBase dataInfo;
+    }
+    @Data
+    public static  class  DataBase{
+        private  String title;
+        private String cover;
+        private Date created_at;
+        private String target_type;
+        private Integer target_id;
+    }
+
+    public KtsNotificationsInfo getById(String id){
+        KtsNotifications ktsNotifications = ktsNotificationsMapper.selectByPrimaryKey(id);
+        KtsNotificationsInfo info = convertKtsNotificationsInfo(ktsNotifications);
+        return info;
+    }
+
+    private KtsNotificationsInfo convertKtsNotificationsInfo(KtsNotifications notifications) {
+        if (notifications == null) {
+            return null;
+        }
+        String data = notifications.getData();
+        KtsNotificationsInfo info = new KtsNotificationsInfo();
+        info.setId(notifications.getId());
+        info.setType(notifications.getType());
+        info.setNotifiableType(notifications.getNotifiableType());
+        info.setNotifiableId(notifications.getNotifiableId());
+        info.setDataJsonStr(data);
+        DataBase dataBase = JSONUtil.toBean(data, DataBase.class,true);
+        info.setDataInfo(dataBase);
+        return info;
+    }
+}
