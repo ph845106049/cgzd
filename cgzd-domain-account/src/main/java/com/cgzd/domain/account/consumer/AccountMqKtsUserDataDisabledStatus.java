@@ -30,7 +30,7 @@ public class AccountMqKtsUserDataDisabledStatus implements RocketMQListener<Stri
 
     @Override
     public void onMessage(String msg) {
-        log.info("AccountMqKtsUserDataDisabledStatus 消息发送处理消息 onMessage - msg : {}", msg);
+        log.info("接收到的消息 ==========================MQ==========================================> : {}", msg);
         JSONArray objects = JSONArray.parseArray(msg);
         List<KtsUserData> userData = objects.toJavaList(KtsUserData.class);
         userData.forEach(item->{
