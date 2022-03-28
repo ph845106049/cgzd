@@ -25,8 +25,10 @@ public class KtsShareImgOneService extends KtsAbstractShareImgService {
         localGraphicsEnvironment.registerFont(regular32);
         localGraphicsEnvironment.registerFont(heavy150);
         localGraphicsEnvironment.registerFont(heavy36);
-
-        Graphics2D g = background.createGraphics();
+        Graphics2D g = localGraphicsEnvironment.createGraphics(background);
+//        Graphics2D g = background.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         // 设置月日
         g.setFont(hei150);
 //        g.setFont(heavy150);
