@@ -831,7 +831,6 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
         CheckInfo<StudentExcelImportParam> filedCheckInfo = checkImportExcelField(importParams);
         List<ImportErrorRecord<StudentExcelImportParam>> importFieldErrorRecords = filedCheckInfo.getErrorRecordList();
         if (filedCheckInfo.isFail()) {
-          //  String failMsg = filedCheckInfo.getFailMsg();
             progressSaveErrorRecordInfo(filedCheckInfo.getErrorRecordList(), importResultData, userId);
             return BaseResponse.success(importResultData);
         }

@@ -334,9 +334,9 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         if (userCard != null) {
             String professionalTitle = Commons.getEmptyJsonArrayStrWhenValueIsEmpty(userCard.getProfessionalTitle());
             List<String> professionalTitles = JSONUtil.toList(professionalTitle, String.class);
-            String skills = userCard.getSkills();
+            String skills = Commons.getEmptyJsonArrayStrWhenValueIsEmpty(userCard.getSkills());
             List<String>  skillCodes=JSONUtil.toList(skills, String.class);
-            String natural = userCard.getNatural();
+            String natural = Commons.getEmptyJsonArrayStrWhenValueIsEmpty(userCard.getNatural());
             List<String> naturals =JSONUtil.toList(natural, String.class);
             String train = Commons.getEmptyJsonArrayStrWhenValueIsEmpty(userCard.getTrain());
             List<TrainingBackgroundDo> trainingBackgroundsDos=JSONUtil.toList(train, TrainingBackgroundDo.class);
