@@ -135,9 +135,11 @@ public class BackendUserSupport {
                     log.warn("[{}] [结束] [重复] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName, idCard, uuidOfIdCard, userDataUuid);
                     return true;
                 }
+                log.warn("[{}] [完成] [不重复] [身份证号所属uuid与当前一致] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName, idCard, uuidOfIdCard, userDataUuid);
+                return false;
             }
-            log.warn("[{}] [结束] [不重复] [未匹配uuid] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName, idCard, uuidOfIdCard, userDataUuid);
-            return false;
+            log.warn("[{}] [结束] [重复] [未匹配uuid] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName, idCard, uuidOfIdCard, userDataUuid);
+            return true;
         }
         log.info("[{}] [完成] [不重复] [idCard:{}] [dataUUid:{}] [userDataUuid:{}]", methodName, idCard, uuidOfIdCard, userDataUuid);
         return false;
