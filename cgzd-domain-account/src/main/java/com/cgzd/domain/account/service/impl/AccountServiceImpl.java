@@ -676,6 +676,27 @@ public class AccountServiceImpl implements AccountService {
                 }
             }
         }
+
+        //咨询机构
+        sysRole.setRoleName(ZIXUNORG);
+        baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+        if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+            //如果咨询师不为null，看下是否包含当前用户
+            List<SysUser> data = baseResponse.getData();
+            if (!CollectionUtils.isEmpty(data)) {
+                List<Long> scheduleList = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
+                if (scheduleList.contains(userIdL)) {
+                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(SCHEDULE).status(true).build());
+                    if (!CollectionUtils.isEmpty(userData)) {
+                        KtsUserData ktsUserData = userData.get(ZERO);
+                        ktsUsersVO.setUserDataUuid(ZERO);
+                        ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
+                        ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+                    }
+                }
+            }
+        }
+
         //查出咨询师角色下所有人员
         sysRole.setRoleName(ZIXUNSHI);
         baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
@@ -715,25 +736,6 @@ public class AccountServiceImpl implements AccountService {
             }
         }
 
-        //咨询机构
-        sysRole.setRoleName(ZIXUNORG);
-        baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
-        if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
-            //如果咨询师不为null，看下是否包含当前用户
-            List<SysUser> data = baseResponse.getData();
-            if (!CollectionUtils.isEmpty(data)) {
-                List<Long> scheduleList = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
-                if (scheduleList.contains(userIdL)) {
-                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(SCHEDULE).status(true).build());
-                    if (!CollectionUtils.isEmpty(userData)) {
-                        KtsUserData ktsUserData = userData.get(ZERO);
-                        ktsUsersVO.setUserDataUuid(ZERO);
-                        ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
-                        ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
-                    }
-                }
-            }
-        }
 
         //教育局管理员
         List<KtsOrgUsers> bureau = ktsOrgUsersMapper.select(KtsOrgUsers.builder().userId(userId).type(BUREAU).build());
