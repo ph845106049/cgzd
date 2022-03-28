@@ -128,7 +128,7 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
         private List<ImportErrorRecord<E>> errorRecordList = new ArrayList<>();
         private List<TeacherExcelImportParam> validList;
         private boolean isFail;
-        private String failMsg;
+      //  private String failMsg;
 
         public boolean isContainErrorRecord() {
             return CollectionUtils.isNotEmpty(errorRecordList);
@@ -297,7 +297,7 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
         CheckInfo<TeacherExcelImportParam> filedCheckInfo = checkImportExcelField(importParams);
         List<ImportErrorRecord<TeacherExcelImportParam>> importFieldErrorRecords = filedCheckInfo.getErrorRecordList();
         if (filedCheckInfo.isFail()) {
-            String failMsg = filedCheckInfo.getFailMsg();
+         //   String failMsg = filedCheckInfo.getFailMsg();
             progressSaveErrorRecordInfo(filedCheckInfo.getErrorRecordList(), importResultData, backendLoginUserId);
           //  return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), failMsg);
             return BaseResponse.success(importResultData);
@@ -621,38 +621,39 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
             if (Objects.isNull(schoolsId)) {
                 checkInfo.setFail(true);
                 String failMsg = prefixText.concat("学校id为空");
-                checkInfo.setFailMsg(failMsg);
-                break;
+                errorMsg.add(failMsg);
+               // checkInfo.setFailMsg(failMsg);
             }
             if (StringUtils.isEmpty(identity)) {
                 checkInfo.setFail(true);
                 String failMsg = prefixText.concat("身份为空");
-                checkInfo.setFailMsg(failMsg);
-                break;
+                errorMsg.add(failMsg);
+              //  checkInfo.setFailMsg(failMsg);
             }
             if (!identityMap.containsKey(identity)) {
                 checkInfo.setFail(true);
                 String warnMsg = format("无效身份信息。身份信息只能是:%s",StringUtils.join(identityMap.keySet(),"、"));
                 String failMsg = prefixText.concat(warnMsg);
-                checkInfo.setFailMsg(failMsg);
-                break;
+                errorMsg.add(failMsg);
+              //  checkInfo.setFailMsg(failMsg);
             }
         //区域信息验证
             if (CollectionUtils.isEmpty(region)) {
+                isWarn = true;
                 checkInfo.setFail(true);
                 String warnMsg = format("区域信息不能为空");
                 String failMsg = prefixText.concat(warnMsg);
-                checkInfo.setFailMsg(failMsg);
-                break;
+                errorMsg.add(failMsg);
+              //  checkInfo.setFailMsg(failMsg);
             }
             if (region.size() != 3) {
                 checkInfo.setFail(true);
                 String warnMsg = format("区域信息层级不正确");
                 String failMsg = prefixText.concat(warnMsg);
-                checkInfo.setFailMsg(failMsg);
-                break;
+                errorMsg.add(failMsg);
+             //   checkInfo.setFailMsg(failMsg);
             }
-            if (isWarn) {
+            if (isWarn||checkInfo.isFail()) {
                ImportErrorRecord<TeacherExcelImportParam> errorRecord = new ImportErrorRecord();
                 errorRecord.setTarget(importParam);
                 errorRecord.setErrorInfo(errorMsg.toString());
