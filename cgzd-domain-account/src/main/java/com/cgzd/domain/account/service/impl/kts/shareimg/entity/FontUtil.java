@@ -2,6 +2,7 @@ package com.cgzd.domain.account.service.impl.kts.shareimg.entity;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IORuntimeException;
+import cn.hutool.core.io.IoUtil;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.CodeCons;
 import lombok.extern.slf4j.Slf4j;
@@ -25,12 +26,15 @@ public class FontUtil {
 
         InputStream regularStream = getInputStream(fontsPath + "/NotoSansHans-Regular.otf", FontType.REGULAR.name());
         createFont(regularStream, FontType.REGULAR);
+        IoUtil.close(regularStream);
 
         InputStream heavyStream = getInputStream(fontsPath + "/SourceHanSerifSC-Heavy.otf", FontType.HEAVY.name());
         createFont(heavyStream, FontType.HEAVY);
+        IoUtil.close(heavyStream);
 
         InputStream mediumStream = getInputStream(fontsPath + "/SourceHanSerifSC-Medium.otf", FontType.MEDIUM.name());
         createFont(mediumStream, FontType.MEDIUM);
+        IoUtil.close(mediumStream);
 
     }
 

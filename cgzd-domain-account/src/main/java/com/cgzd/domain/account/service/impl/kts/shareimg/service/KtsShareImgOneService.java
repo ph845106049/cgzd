@@ -21,6 +21,10 @@ public class KtsShareImgOneService extends KtsAbstractShareImgService {
         Font heavy150 = FontUtil.getFont(FontUtil.FontType.HEAVY, Font.PLAIN, 150);
         Font heavy36 = FontUtil.getFont(FontUtil.FontType.HEAVY, Font.PLAIN, 36);
         Font hei150 = new Font("黑体", Font.PLAIN, 150);
+        GraphicsEnvironment localGraphicsEnvironment = GraphicsEnvironment.getLocalGraphicsEnvironment();
+        localGraphicsEnvironment.registerFont(regular32);
+        localGraphicsEnvironment.registerFont(heavy150);
+        localGraphicsEnvironment.registerFont(heavy36);
 
         Graphics2D g = background.createGraphics();
         // 设置月日
