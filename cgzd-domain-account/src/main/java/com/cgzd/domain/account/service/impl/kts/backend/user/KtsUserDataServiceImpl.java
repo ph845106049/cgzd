@@ -283,6 +283,9 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     private KtsUserDataBaseInfoVo createKtsUserDataBaseInfoVo(KtsUsers ktsUsers,KtsUserData ktsUserData){
         Integer uuid = ktsUserData.getUuid();
         Integer userId = ktsUserData.getUserId();
+        String source = ktsUserData.getSource();
+        Boolean status = ktsUserData.getStatus();
+        Boolean state = ktsUserData.getState();
         KtsUserDataBaseInfoVo baseInfoVo = new KtsUserDataBaseInfoVo();
         baseInfoVo.setUuid(uuid);
         baseInfoVo.setUserId(userId);
@@ -294,6 +297,9 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         baseInfoVo.setAvatar(ktsUserData.getAvatar());
         baseInfoVo.setOfficeId(ktsUserData.getOfficeId());
         baseInfoVo.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+        baseInfoVo.setSource(source);
+        baseInfoVo.setStatus(status);
+        baseInfoVo.setState(state);
         return baseInfoVo;
     }
 

@@ -20,4 +20,14 @@ public class KtsUserDataBaseInfoVo {
     private Integer officeId;
     // 教育局路径 ,27,32,
     private String officeTreePath;
+    // 用户角色
+    private String source;
+    /**
+     * 账号禁用状态，0：账号被禁用，1：正常
+     */
+    private Boolean status;
+    /**
+     * 用户数据状态，0：用户资料需要完善，1：正常
+     */
+    private Boolean state;
 }

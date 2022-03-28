@@ -172,7 +172,6 @@ public class KtsUserClocksServiceImpl implements KtsUserClocksService {
         return vo;
     }
 
-    @NotNull
     private Map<Integer, KtsUserDataBaseInfoVo> getUserMap(List<Integer> uuids) {
         if (CollectionUtils.isEmpty(uuids)) {
             return Collections.emptyMap();
