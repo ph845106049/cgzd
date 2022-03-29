@@ -130,21 +130,22 @@ public class KtsUserServiceImpl implements KtsUserService {
             log.warn("[{}] [结束] [{}] [userId:{}] [userName:{}]", methodName,userId,userName);
             throw new NullPointerException(String.format("%s userId:%s userName:%s",warnMsg,userId,userName));
         }
-        //
+        //尝试通过登录名获得对应的 user对象
         KtsUsers ktsUsers = getUserByUserName(userName);
+        //存在，若userId相同视为同一个用户 不做更新操作，否则用户名已被占用
         if (ktsUsers != null){
             String username = ktsUsers.getUsername();
-            Integer id = ktsUsers.getId();
-            if (!id.equals(userId)) {
+            Integer idForUserName = ktsUsers.getId();
+            if (!idForUserName.equals(userId)) {
                 String warnMag = "用户名已存在";
                    log.warn("[{}] [结束] [{}] [userId:{}] [userName:{}]", methodName,warnMag,userId,userName);
                 return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(),warnMag);
             }
 
-            log.warn("[{}] [结束] [名称没有发生改变] [[originalUserId:{}] [[originalUserName:{}] [userId:{}] [userName:{}]", methodName,id,username,userId,userName);
+            log.warn("[{}] [结束] [名称没有发生改变] [[originalUserId:{}] [originalUserName:{}] [userId:{}] [userName:{}]", methodName,idForUserName,username,userId,userName);
             return BaseResponse.success(Boolean.TRUE);
         }
-
+        //更新用户名
         KtsUsers updateData = new KtsUsers();
         updateData.setId(userId);
         updateData.setUsername(userName);

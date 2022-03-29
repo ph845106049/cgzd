@@ -205,17 +205,28 @@ public class BackendUserSupport {
      */
     public KtsUsers createAdminUser(String loginName, String password, String phone, KtsSourceEnum sourceEnum, String extMsg) {
         final String methodName = "创建管理员账号";
-        //手机号存不复用
-        KtsUsers ktsUsers = createUserForUserData(phone, false);
-        Integer userId = ktsUsers.getId();
-        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(userId, sourceEnum.getName());
-        if (ktsUserData != null) {
-            String errorMsg = sourceEnum.getDesc().concat("手机号已存在");
-            KtsRepeatException e = new KtsRepeatException(errorMsg);
-            e.setExtMsg(JSONUtil.toJsonStr(extMsg));
-            throw e;
+        Integer userId=0;
+        KtsUsers ktsUsers = ktsUserService.getUsersByPhone(phone);
+        if (ktsUsers != null) {
+            userId = ktsUsers.getId();
+            List<KtsUserData> ktsUserDataList =  userDataService.getUserDataByUserIdWithSources(
+                    userId,
+                    Lists.newArrayList(KtsSourceEnum.PSY_TEACHER.getName(),
+                    KtsSourceEnum.CONSULTANT.getName()
+                    ));
+            // 若可以查到数据说明已经指定的身份中存在此手机号
+            if (CollectionUtils.isNotEmpty(ktsUserDataList)) {
+                String errorMsg = sourceEnum.getDesc().concat("手机号已存在");
+                KtsRepeatException e = new KtsRepeatException(errorMsg);
+                e.setExtMsg(JSONUtil.toJsonStr(extMsg));
+                throw e;
+            }
+        } else {
+            //不存在 新建users对象
+            ktsUsers = new KtsUsers();
+            ktsUsers.setUsername(loginName);
         }
-        //判断登录名是否存在, 若登录名对应的userid与当前一致 说明已存在，因为新建的用还未设置登录名
+        //更新用户名
         BaseResponse<Boolean> baseResponse = ktsUserService.updateUserNameByUserId(userId, loginName);
         if (!Boolean.TRUE.equals(baseResponse.getData())) {
             String errorMsg = "登录名已存在";
@@ -224,13 +235,20 @@ public class BackendUserSupport {
             throw e;
         }
         ktsUsers.setPhone(phone);
-        ktsUsers.setUsername(loginName);
         String hashpw = BCryptUtils.hashpw(password);
         ktsUsers.setPassword(hashpw);
         ktsUsers.setIsAdmin(true);
-        EntityUtil.setEntityUpdateDate(ktsUsers);
-        int i = ktsUsersMapper.updateByPrimaryKeySelective(ktsUsers);
-        log.info("[{}] [完成] [state:{}] [sourceEnum:{}] [ktsUsers:{}] [extMsg:{}]", methodName, i, sourceEnum.getName(), JSONUtil.toJsonStr(ktsUsers), extMsg);
+        //id不为空,更新操作
+        if (Objects.nonNull(ktsUsers.getId())) {
+            EntityUtil.setEntityUpdateDate(ktsUsers);
+            int i = ktsUsersMapper.updateByPrimaryKeySelective(ktsUsers);
+            log.info("[{}] [完成] [更新] [state:{}] [sourceEnum:{}] [ktsUsers:{}] [extMsg:{}]", methodName, i, sourceEnum.getName(), JSONUtil.toJsonStr(ktsUsers), extMsg);
+            return ktsUsers;
+        }
+        //新增
+        EntityUtil.setEntityCreateUpdateDate(ktsUsers);
+        int i = ktsUsersMapper.insertSelective(ktsUsers);
+        log.info("[{}] [完成] [新增] [state:{}] [sourceEnum:{}] [ktsUsers:{}] [extMsg:{}]", methodName, i, sourceEnum.getName(), JSONUtil.toJsonStr(ktsUsers), extMsg);
         return ktsUsers;
     }
 

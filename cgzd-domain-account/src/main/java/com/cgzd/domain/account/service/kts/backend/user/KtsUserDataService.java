@@ -21,6 +21,8 @@ public interface KtsUserDataService {
 
     KtsUserData getUserDataByUserIdWithSource(Integer userDataId);
     KtsUserData getUserDataByUserIdWithSource(Integer userId, String source);
+
+    List<KtsUserData> getUserDataByUserIdWithSources(Integer userId, Collection<String> sources);
     KtsUserDataBaseInfoVo getUserDataBaseInfoByUserId(Integer userId, String source);
 
     KtsUserData getUserDataBaseInfoByIdCardWithSource(String idCard, String source);

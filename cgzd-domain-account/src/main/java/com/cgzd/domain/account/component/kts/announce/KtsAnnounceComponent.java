@@ -17,6 +17,7 @@ import com.cgzd.domain.account.mapper.kts.announce.KtsAnnounceMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.BaseResponseUtil;
+import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -101,6 +102,8 @@ public class KtsAnnounceComponent {
     }
 
     private BaseResponse<Boolean> validApplies(KtsAnnounce ktsAnnounce){
+         final String methodName = "判断能否报名";
+        Integer announceId = ktsAnnounce.getId();
         String type = ktsAnnounce.getType();
         Byte isApply = ktsAnnounce.getIsApply();
         String status = ktsAnnounce.getStatus();
@@ -108,12 +111,14 @@ public class KtsAnnounceComponent {
                 || isApply.intValue()==0
                 || !"published".equals(status)){
             String warnMsg = "此公告禁止报名";
+               log.warn("[{}] [结束] [{}] [announceId:{}] [type:{}] [isApply:{}] [status:{}]", methodName,warnMsg,announceId,type,isApply,status);
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
         Date endTime = ktsAnnounce.getEndTime();
         Date currentDate = new Date();
         if (endTime != null && endTime.before(currentDate)) {
             String warnMsg = "报名活动时间已截止";
+            log.warn("[{}] [结束] [{}] [announceId:{}] [currentDate:{}]", methodName,warnMsg,announceId, DateUtil.dateTimeFormatYyyyMmDdHhMiSss(endTime));
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
 
@@ -122,9 +127,11 @@ public class KtsAnnounceComponent {
         if(applyLimit!=null && applyLimit.intValue()>0){
             if (totalNum + 1 > totalNum) {
                 String warnMsg = "名额已满";
+                log.warn("[{}] [结束] [{}] [announceId:{}] [applyLimit:{}] [totalNum:{}]", methodName,warnMsg,announceId, applyLimit,totalNum);
                 return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
             }
         }
+           log.info("[{}] [完成] [通过] [announceId:{}]", methodName,announceId);
         return BaseResponse.success();
     }
 

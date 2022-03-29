@@ -128,17 +128,37 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
 
     @Override
     public KtsUserData getUserDataByUserIdWithSource(Integer userId, String source) {
+        List<KtsUserData> dataList = getUserDataByUserIdWithSourceRange(userId, Lists.newArrayList(source));
+        if (CollectionUtils.isEmpty(dataList)) {
+            return null;
+        }
+        return dataList.get(0);
+    }
+
+    private List<KtsUserData> getUserDataByUserIdWithSourceRange(Integer userId, Collection<String> sources){
+        if (userId == null || CollectionUtils.isEmpty(sources)) {
+            return null;
+        }
         Example example = new Example(KtsUserData.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("userId", userId);
-        criteria.andEqualTo("source", source);
-        PageHelper.startPage(1, 1);
+        criteria.andIn("source", sources);
+
+        PageHelper.startPage(1, sources.size());
         List<KtsUserData> searchResult = ktsUserDataMapper.selectByExample(example);
         if (CollectionUtils.isEmpty(searchResult)) {
             return null;
         }
-        KtsUserData userData = searchResult.get(0);
-        return userData;
+        return searchResult;
+    }
+
+    @Override
+    public List<KtsUserData> getUserDataByUserIdWithSources(Integer userId, Collection<String> sources) {
+        List<KtsUserData> searchResult = getUserDataByUserIdWithSourceRange(userId, sources);
+        if (CollectionUtils.isEmpty(searchResult)) {
+            return null;
+        }
+        return searchResult;
     }
 
     /**
