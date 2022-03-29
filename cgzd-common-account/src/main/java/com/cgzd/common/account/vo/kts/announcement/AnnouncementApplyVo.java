@@ -12,6 +12,7 @@ import java.util.Date;
 @Data
 public class AnnouncementApplyVo {
 
+    //报名id
     private Integer id ;
     private String notif_id;
     private AnnouncementVo announcement;

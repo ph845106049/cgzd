@@ -6,6 +6,8 @@ import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.h5.UserDataEditReq;
 import com.cgzd.common.account.dto.kts.h5.UserDetailCard;
 import com.cgzd.common.account.dto.kts.h5.UserEmergencyContact;
+import com.cgzd.common.account.vo.PageResult;
+import com.cgzd.common.account.vo.kts.announcement.AnnouncementApplyVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.base.BaseController;
 import com.cgzd.domain.account.component.kts.announce.KtsAnnounceComponent;
@@ -45,4 +47,12 @@ public class UserH5AppliesController extends BaseController {
         return applies;
     }
 
+    @GetMapping("/announcements/my/applies")
+    public BaseResponse<PageResult<AnnouncementApplyVo>> applies(@RequestParam("page") Integer pageNum,
+                                                                 @RequestParam(value = "per_page" ,required = false,defaultValue = "15") Integer pageSize) {
+        final String methodName = "h5我的报名列表";
+        Integer uuid = getHeaderForUserDataUUId();
+        BaseResponse<PageResult<AnnouncementApplyVo>> pageResultBaseResponse = ktsAnnounceComponent.listApplies(uuid, pageNum, pageSize);
+        return pageResultBaseResponse;
+    }
 }

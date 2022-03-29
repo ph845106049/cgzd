@@ -17,4 +17,13 @@
     notif_id
   </sql>
 
+  <select id="getAppliesListByUuid" resultMap="BaseResultMap">
+    select  <include refid="Base_Column_List"/>  from  kts_announce_applies
+    <where>
+      and uuid=#{uuid}
+      and  exists (select id from `kts_announce` where `kts_announce_applies`.`announce_id` = `kts_announce`.`id` and (`deleted_at` is null and `status` = 'published'))
+    </where>
+  </select>
+
+
 </mapper>

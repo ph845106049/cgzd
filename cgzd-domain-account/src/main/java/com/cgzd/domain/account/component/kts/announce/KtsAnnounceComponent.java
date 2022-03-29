@@ -1,6 +1,10 @@
 package com.cgzd.domain.account.component.kts.announce;
 
+import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.account.vo.PageResult;
+import com.cgzd.common.account.vo.kts.announcement.AnnouncementApplyVo;
+import com.cgzd.common.account.vo.kts.announcement.AnnouncementVo;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.kts.KtsNotificationsComponent;
@@ -12,7 +16,9 @@ import com.cgzd.domain.account.mapper.kts.announce.KtsAnnounceAppliesMapper;
 import com.cgzd.domain.account.mapper.kts.announce.KtsAnnounceMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
+import com.cgzd.domain.account.util.BaseResponseUtil;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -20,7 +26,17 @@ import org.springframework.stereotype.Component;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static java.lang.String.format;
 
 /**
  * 教育心理云
@@ -65,6 +81,11 @@ public class KtsAnnounceComponent {
         KtsNotificationsComponent.KtsNotificationsInfo notificationsInfo = notificationsComponent.getById(notificationId);
         KtsNotificationsComponent.DataBase dataInfo = notificationsInfo.getDataInfo();
         Integer announceId = dataInfo.getTarget_id();
+        KtsAnnounce ktsAnnounce = getKtsAnnounceById(announceId);
+        BaseResponse<Boolean> validApplies = validApplies(ktsAnnounce);
+        if (BaseResponseUtil.isError(validApplies)) {
+            return validApplies;
+        }
         KtsAnnounceApplies applies = getApplies(uuid, announceId);
         if (applies != null) {
             Integer appliesId = applies.getId();
@@ -72,11 +93,39 @@ public class KtsAnnounceComponent {
                     methodName,appliesId,announceId,userId,source,notificationId);
             return BaseResponse.success(true);
         }
-       // KtsAnnounce ktsAnnounce = getKtsAnnounceById(announceId);
+
         int appliesId = saveApplies(notificationId, uuid, announceId, phone, userData);
         updateAnnounceTotalNum(announceId,1);
            log.info("[{}] [完成] [appliesId:{}] [announceId:{}] [userId:{}] [source:{}] [notificationId:{}]", methodName,appliesId,announceId,userId,source,notificationId);
         return BaseResponse.success(true);
+    }
+
+    private BaseResponse<Boolean> validApplies(KtsAnnounce ktsAnnounce){
+        String type = ktsAnnounce.getType();
+        Byte isApply = ktsAnnounce.getIsApply();
+        String status = ktsAnnounce.getStatus();
+        if("news".equals(type)
+                || isApply.intValue()==0
+                || !"published".equals(status)){
+            String warnMsg = "此公告禁止报名";
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
+        Date endTime = ktsAnnounce.getEndTime();
+        Date currentDate = new Date();
+        if (endTime != null && endTime.before(currentDate)) {
+            String warnMsg = "报名活动时间已截止";
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
+
+        Integer applyLimit = ktsAnnounce.getApplyLimit();
+        Integer totalNum = ktsAnnounce.getTotalNum();
+        if(applyLimit!=null && applyLimit.intValue()>0){
+            if (totalNum + 1 > totalNum) {
+                String warnMsg = "名额已满";
+                return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+            }
+        }
+        return BaseResponse.success();
     }
 
     /**
@@ -113,6 +162,7 @@ public class KtsAnnounceComponent {
         KtsAnnounce ktsAnnounce = ktsAnnounceMapper.selectByPrimaryKey(id);
         return ktsAnnounce;
     }
+
     private KtsAnnounceApplies getApplies(Integer uuid, Integer announceId) {
         Example example = new Example(KtsAnnounceApplies.class);
         Example.Criteria criteria = example.createCriteria();
@@ -125,4 +175,89 @@ public class KtsAnnounceComponent {
         }
         return list.get(0);
     }
+
+    /**
+     * 根据id批量获得公告信息
+     * @param ids
+     * @return
+     */
+    private List<KtsAnnounce> getListByIds(Collection<Integer> ids) {
+        if (CollectionUtils.isEmpty(ids)) {
+            return new ArrayList<>();
+        }
+        Example example = new Example(KtsAnnounce.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andIn("id", ids);
+        List<KtsAnnounce> ktsAnnounces = ktsAnnounceMapper.selectByExample(example);
+        return ktsAnnounces;
+    }
+
+    private List<AnnouncementApplyVo> convertAnnouncementApplyVoList(List<KtsAnnounceApplies> list) {
+        if (CollectionUtils.isEmpty(list)) {
+            return new ArrayList<>();
+        }
+        List<AnnouncementApplyVo> result = new ArrayList<>(list.size());
+        for (KtsAnnounceApplies applies : list) {
+            AnnouncementApplyVo applyVo = convertAnnouncementApplyVo(applies);
+            result.add(applyVo);
+        }
+        return result;
+    }
+
+    private AnnouncementApplyVo convertAnnouncementApplyVo(KtsAnnounceApplies ktsAnnounceApplies) {
+
+        AnnouncementVo announcementVo = new AnnouncementVo();
+        announcementVo.setId(ktsAnnounceApplies.getAnnounceId());
+
+        AnnouncementApplyVo applyVo = new AnnouncementApplyVo();
+        applyVo.setId(ktsAnnounceApplies.getId());
+        applyVo.setNotif_id(ktsAnnounceApplies.getNotifId());
+        applyVo.setAnnouncement(announcementVo);
+        applyVo.setCreated_at(ktsAnnounceApplies.getCreatedAt());
+        return applyVo;
+    }
+
+    /**
+     *我的报名列表
+     * @param uuid
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    public BaseResponse<PageResult<AnnouncementApplyVo>> listApplies(Integer uuid,Integer pageNum,Integer pageSize){
+         final String methodName = "我的报名列表";
+        Page<KtsAnnounceApplies> page = PageHelper.startPage(pageNum, pageSize, "id desc");
+        List<KtsAnnounceApplies> appliesListByUuid = new ArrayList<>();
+        try {
+               log.info("[{}] [请求参数] [uuid:{}}] [pageNumL{}] [pageSize:{}]", methodName,uuid, pageNum, pageSize);
+            appliesListByUuid = ktsAnnounceAppliesMapper.getAppliesListByUuid(uuid);
+
+        } catch (Exception e) {
+            String errorMsg = format("[%s] [异常] [uuid:%s] [pageNum:%s] [pageSize:%s]", methodName, uuid, pageNum, pageSize);
+            log.error(errorMsg, e);
+        }
+        long total = page.getTotal();
+        List<Integer> announceIdList = appliesListByUuid.stream().map(KtsAnnounceApplies::getAnnounceId).collect(Collectors.toList());
+        List<KtsAnnounce> ktsAnnounces = getListByIds(announceIdList);
+        Map<Integer, KtsAnnounce> announceMap = ktsAnnounces.stream().collect(Collectors.toMap(KtsAnnounce::getId, Function.identity(), (o, n) -> o));
+        List<AnnouncementApplyVo> announcementApplyVos = convertAnnouncementApplyVoList(appliesListByUuid);
+        for (AnnouncementApplyVo announcementApplyVo : announcementApplyVos) {
+            AnnouncementVo announcement = announcementApplyVo.getAnnouncement();
+            Integer announcementId = announcement.getId();
+            KtsAnnounce ktsAnnounce = announceMap.get(announcementId);
+            if (Objects.nonNull(ktsAnnounce)) {
+                announcement.setTitle(ktsAnnounce.getTitle());
+                announcement.setCover(ktsAnnounce.getCover());
+                announcement.setContent(ktsAnnounce.getContent());
+                announcement.setCreated_at(ktsAnnounce.getCreatedAt());
+            }
+
+        }
+        PageResult<AnnouncementApplyVo> resultPage = new PageResult<>();
+        resultPage.setPageDataList(announcementApplyVos);
+        resultPage.setTotal(total);
+           log.info("[{}] [完成] []resultPage:{}] [uuid:{}}] [pageNumL{}] [pageSize:{}]", methodName, JSONUtil.toJsonStr(resultPage),uuid, pageNum, pageSize);
+        return BaseResponse.success(resultPage);
+    }
+
 }
