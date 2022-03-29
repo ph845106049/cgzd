@@ -1,9 +1,12 @@
 package com.cgzd.domain.account.service.kts.backend.user;
 
+import com.cgzd.common.account.dto.kts.feign.user.UserDataSearchParam;
+import com.cgzd.common.account.vo.PageResult;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 
@@ -54,4 +57,6 @@ public interface KtsUserDataService {
      * @return
      */
     String  getDefaultAvatar();
+
+    BaseResponse<PageResult<Integer>> searchUserDataUuidByCondition( UserDataSearchParam searchParam);
 }

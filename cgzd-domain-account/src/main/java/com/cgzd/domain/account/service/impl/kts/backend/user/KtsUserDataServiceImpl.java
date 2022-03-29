@@ -3,6 +3,8 @@ package com.cgzd.domain.account.service.impl.kts.backend.user;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.kts.UserDataBaseInfoSearchDto;
+import com.cgzd.common.account.dto.kts.feign.user.UserDataSearchParam;
+import com.cgzd.common.account.vo.PageResult;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.TransactionCommitHandlerComponent;
@@ -16,10 +18,12 @@ import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.rocketmq.client.producer.SendResult;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -27,6 +31,7 @@ import org.springframework.stereotype.Service;
 import tk.mybatis.mapper.entity.Example;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -35,6 +40,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static java.lang.String.format;
 
 /**
  * @author wangnan
@@ -225,6 +232,45 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
     @Override
     public String getDefaultAvatar() {
         return this.defaultAvatar;
+    }
+
+    @Override
+    public BaseResponse<PageResult<Integer>> searchUserDataUuidByCondition(UserDataSearchParam searchParam) {
+         final String methodName = "根据条件获得userDataUuid";
+        Collection<String> sourceRange = searchParam.getSourceRange();
+        String officeTreePath = searchParam.getOfficeTreePath();
+
+        if (StringUtils.isEmpty(officeTreePath)) {
+            PageResult<Integer> emptyPage = new PageResult<>();
+            String warnMsg = "officeTreePath为空";
+            log.warn("[{}] [结束] [{}] [searchParam:{}]", methodName,warnMsg,JSONUtil.toJsonStr(searchParam));
+            return BaseResponse.success(emptyPage);
+        }
+        Example example = new Example(KtsUserData.class);
+        //只返回uuid字段
+        example.selectProperties("uuid");
+        Example.Criteria criteria = example.createCriteria();
+        if (CollectionUtils.isNotEmpty(searchParam.getSourceRange())) {
+            criteria.andIn("source",sourceRange);
+        }
+        criteria.andLike("officeTreePath",officeTreePath.concat("%"));
+        try {
+            Page<KtsUserData> page = PageHelper.startPage(searchParam.getPageNum(), searchParam.getPageSize(), "uuid asc");
+            List<KtsUserData> ktsUserData = ktsUserDataMapper.selectByExample(example);
+            long total = page.getTotal();
+            List<Integer> uuidList = ktsUserData.stream().map(KtsUserData::getUuid).collect(Collectors.toList());
+            PageResult<Integer> pageResult = new PageResult<>();
+            pageResult.setTotal(total);
+            pageResult.setPageDataList(uuidList);
+               log.info("[{}] [完成] [pageResult:{}] [searchParam:{}]",
+                       methodName,JSONUtil.toJsonStr(pageResult),JSONUtil.toJsonStr(searchParam));
+
+            return BaseResponse.success(pageResult);
+        } catch (Exception e) {
+            String errorMsg = format("[%s] [异常] [searchParam:%s]", methodName,JSONUtil.toJsonStr(searchParam));
+            log.error(errorMsg, e);
+        }
+        return BaseResponse.error(CodeConsEnum.ERROR_CODE.getCode(),"系统异常");
     }
 
     @Override
