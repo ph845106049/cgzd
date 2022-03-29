@@ -1,19 +1,19 @@
 package com.cgzd.domain.account.component.kts.announce;
 
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.component.kts.KtsNotificationsComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.entity.kts.announce.KtsAnnounce;
 import com.cgzd.domain.account.entity.kts.announce.KtsAnnounceApplies;
-import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
 import com.cgzd.domain.account.mapper.kts.announce.KtsAnnounceAppliesMapper;
 import com.cgzd.domain.account.mapper.kts.announce.KtsAnnounceMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.PageHelper;
-import io.swagger.models.auth.In;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -23,7 +23,8 @@ import javax.annotation.Resource;
 import java.util.List;
 
 /**
- * 公告和 公告活动报名
+ * 教育心理云
+ * 公告活动报名
  *
  * @author wangnan
  * @create 2022/3/28
@@ -50,10 +51,13 @@ public class KtsAnnounceComponent {
      * @param notificationId
      */
     @KtsTransactional
-    public void applies(Integer userId, String source, String notificationId) {
+    public BaseResponse<Boolean> applies(Integer userId, String source, String notificationId) {
+         final String methodName = "教育心理云H5报名组件";
         KtsUserDataBaseInfoVo userData = userDataService.getUserDataBaseInfoByUserId(userId, source);
         if (userData == null) {
-            return;
+            String warnMsg = "未获得用户信息";
+                  log.warn("[{}] [结束] [{}] [userId:{}] [source:{}] [notificationId:{}]", methodName,warnMsg,userId,source,notificationId);
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
         Integer uuid = userData.getUuid();
         KtsUsers ktsUsers = ktsUserService.getUserById(userId);
@@ -63,13 +67,28 @@ public class KtsAnnounceComponent {
         Integer announceId = dataInfo.getTarget_id();
         KtsAnnounceApplies applies = getApplies(uuid, announceId);
         if (applies != null) {
-            return ;
+            Integer appliesId = applies.getId();
+            log.info("[{}] [完成] [已报名] [appliesId:{}] [announceId:{}] [userId:{}] [source:{}] [notificationId:{}]",
+                    methodName,appliesId,announceId,userId,source,notificationId);
+            return BaseResponse.success(true);
         }
-        KtsAnnounce ktsAnnounce = getKtsAnnounceById(announceId);
-        saveApplies(notificationId,uuid,announceId,phone,userData);
+       // KtsAnnounce ktsAnnounce = getKtsAnnounceById(announceId);
+        int appliesId = saveApplies(notificationId, uuid, announceId, phone, userData);
         updateAnnounceTotalNum(announceId,1);
+           log.info("[{}] [完成] [appliesId:{}] [announceId:{}] [userId:{}] [source:{}] [notificationId:{}]", methodName,appliesId,announceId,userId,source,notificationId);
+        return BaseResponse.success(true);
     }
-    private void saveApplies(String notificationId,Integer uuid,Integer announceId , String phone,KtsUserDataBaseInfoVo userDataBaseInfoVo){
+
+    /**
+     * 保存报名信息
+     * @param notificationId
+     * @param uuid
+     * @param announceId
+     * @param phone
+     * @param userDataBaseInfoVo
+     * @return  返回报名记录id
+     */
+    private int saveApplies(String notificationId, Integer uuid, Integer announceId, String phone, KtsUserDataBaseInfoVo userDataBaseInfoVo) {
         KtsAnnounceApplies applies = new KtsAnnounceApplies();
         String realName = userDataBaseInfoVo.getRealName();
         String nickName = userDataBaseInfoVo.getNickName();
@@ -81,12 +100,16 @@ public class KtsAnnounceComponent {
         applies.setNotifId(notificationId);
         EntityUtil.setEntityCreateUpdateDate(applies);
         int i = ktsAnnounceAppliesMapper.insertSelective(applies);
+        Integer id = applies.getId();
+        return id;
     }
 
     private void updateAnnounceTotalNum(Integer announceId,int count) {
 
+        int i = ktsAnnounceMapper.computerAppliesTotal(announceId, count);
     }
-    private KtsAnnounce getKtsAnnounceById(Integer id){
+
+    private KtsAnnounce getKtsAnnounceById(Integer id) {
         KtsAnnounce ktsAnnounce = ktsAnnounceMapper.selectByPrimaryKey(id);
         return ktsAnnounce;
     }

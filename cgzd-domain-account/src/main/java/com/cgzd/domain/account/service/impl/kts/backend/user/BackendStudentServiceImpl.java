@@ -14,6 +14,7 @@ import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultD
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentUpdateParam;
 import com.cgzd.common.account.dto.paging.PageResult;
 import com.cgzd.common.account.enums.kts.KtsDeptModelTypeEnum;
+import com.cgzd.common.account.enums.kts.KtsGenderTypeEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
@@ -33,7 +34,7 @@ import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.EntityUtil;
-import com.cgzd.domain.account.util.GenderUtil;
+import com.cgzd.domain.account.util.KtsGenderUtil;
 import com.cgzd.domain.account.util.excel.ExcelData;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
@@ -915,7 +916,7 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
         String realName = studentExcelImportParam.getRealName();
         String gender = studentExcelImportParam.getGender();
         String phone = studentExcelImportParam.getPhone();
-        GenderTypeEnum genderTypeEnum = GenderUtil.getGenderByChineseName(gender, true);
+        KtsGenderTypeEnum genderTypeEnum = KtsGenderUtil.getGenderByChineseName(gender, true);
         String birthdayParam = studentExcelImportParam.getBirthday();
         Date birthdayDate = DateUtil.parseStrToDate(birthdayParam, DateUtil.DATE_FORMAT_YYYYMMDD);;
         String idCard = studentExcelImportParam.getIdCard();

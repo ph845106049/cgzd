@@ -31,4 +31,15 @@ public class BaseController {
         int uuid = NumberUtils.toInt(header);
         return uuid;
     }
+    protected Integer getUserId(){
+        Integer userId = NumberUtils.toInt(getHeader(BaseController.USER_ID));
+        return userId;
+    }
+    protected String getUserSource(){
+
+        String source = getHeader(BaseController.USER_SOURCE);
+        return source;
+
+
+    }
 }

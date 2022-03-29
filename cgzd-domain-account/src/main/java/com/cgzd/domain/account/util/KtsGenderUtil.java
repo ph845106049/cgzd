@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.util;
 
 import com.cgzd.common.Enum.dictionary.GenderTypeEnum;
+import com.cgzd.common.account.enums.kts.KtsGenderTypeEnum;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -13,11 +14,11 @@ import java.util.Map;
  * @create 2022/2/12
  */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class GenderUtil {
-    private static Map<String, GenderTypeEnum> genderMap = new HashMap<>();
+public class KtsGenderUtil {
+    private static Map<String, KtsGenderTypeEnum> genderMap = new HashMap<>();
     static {
-        genderMap.put("男", GenderTypeEnum.MAN);
-        genderMap.put("女", GenderTypeEnum.WOMAN);
+        genderMap.put("男", KtsGenderTypeEnum.MAN);
+        genderMap.put("女", KtsGenderTypeEnum.WOMAN);
     }
 
     /**
@@ -26,9 +27,9 @@ public class GenderUtil {
      * @param  defOther 不存在时  true 否返回 GenderTypeEnum.OTHER
      * @return
      */
-    public static   GenderTypeEnum getGenderByChineseName(String name,boolean defOther){
+    public static   KtsGenderTypeEnum getGenderByChineseName(String name,boolean defOther){
         if (defOther) {
-            return genderMap.getOrDefault(StringUtils.trim(name), GenderTypeEnum.OTHER);
+            return genderMap.getOrDefault(StringUtils.trim(name), KtsGenderTypeEnum.OTHER);
         }
         return genderMap.get(StringUtils.trim(name));
     }

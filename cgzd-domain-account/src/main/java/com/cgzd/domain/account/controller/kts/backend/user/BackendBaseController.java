@@ -47,7 +47,7 @@ public class BackendBaseController {
     public static final String USER_NAME = "username";
     public static final String USER_DATA_UUID = "userDataUuid";
     public static final String BACKEND_OFFICE_TREE_PATH = "officeTreePath";
-    public static final String BACKEND_OFFICE_ID = "officId";
+    public static final String BACKEND_OFFICE_ID = "officeId";
 
     protected String getHeader(String key) {
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
