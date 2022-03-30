@@ -8,8 +8,8 @@ import com.cgzd.common.base.Do.BaseEnum;
  */
 public enum KtsGenderTypeEnum implements BaseEnum {
     MAN(1, "男"),
-    WOMAN(0, "女"),
-    OTHER(2, "未知");
+    WOMAN(2, "女"),
+    OTHER(0, "未知");
 
     private final int code;
     private final String msg;
