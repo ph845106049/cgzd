@@ -32,6 +32,7 @@ import static java.lang.String.format;
  */
 @RestController
 @Slf4j
+@HttpRequestPrintLog(printHeader = true)
 @RequestMapping("/kts/h5/user/applies")
 public class UserH5AppliesController extends BaseController {
 
@@ -42,8 +43,9 @@ public class UserH5AppliesController extends BaseController {
     public BaseResponse<Boolean> applies(@PathVariable("notificationId") String notificationId) {
          final String methodName = "h5活动报名";
         Integer userId = getUserId();
+        Integer uuid = getHeaderForUserDataUUId();
         String userSource = getUserSource();
-        BaseResponse<Boolean> applies = ktsAnnounceComponent.applies(userId, userSource, notificationId);
+        BaseResponse<Boolean> applies = ktsAnnounceComponent.applies(uuid, userSource, notificationId);
         return applies;
     }
 

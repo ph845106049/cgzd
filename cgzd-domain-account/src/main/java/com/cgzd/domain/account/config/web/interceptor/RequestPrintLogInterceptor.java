@@ -35,6 +35,9 @@ public class RequestPrintLogInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         final String methodName = "请求拦截器pre";
+        if (!(handler instanceof HandlerMethod)) {             
+            return true;
+        }
         Method currentMethod = ((HandlerMethod) handler).getMethod();
         HttpRequestPrintLog annotation = getMethod(currentMethod);
         if (annotation == null) {

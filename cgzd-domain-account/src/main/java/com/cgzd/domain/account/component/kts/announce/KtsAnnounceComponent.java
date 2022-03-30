@@ -63,20 +63,21 @@ public class KtsAnnounceComponent {
 
     /**
      * 申请报名
-     * @param userId
+     * @param uuid
      * @param source
      * @param notificationId
      */
     @KtsTransactional
-    public BaseResponse<Boolean> applies(Integer userId, String source, String notificationId) {
+    public BaseResponse<Boolean> applies(Integer uuid, String source, String notificationId) {
          final String methodName = "教育心理云H5报名组件";
-        KtsUserDataBaseInfoVo userData = userDataService.getUserDataBaseInfoByUserId(userId, source);
+        KtsUserDataBaseInfoVo userData = userDataService.getUserDataBaseInfoByUserId(uuid, source);
         if (userData == null) {
             String warnMsg = "未获得用户信息";
-                  log.warn("[{}] [结束] [{}] [userId:{}] [source:{}] [notificationId:{}]", methodName,warnMsg,userId,source,notificationId);
+                  log.warn("[{}] [结束] [{}] [userId:{}] [source:{}] [notificationId:{}]", methodName,warnMsg,uuid,source,notificationId);
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
-        Integer uuid = userData.getUuid();
+        KtsUserDataBaseInfoVo dataBaseInfoVo = userDataService.getUserDataBaseInfoByUuids(uuid);
+        Integer userId = dataBaseInfoVo.getUserId();
         KtsUsers ktsUsers = ktsUserService.getUserById(userId);
         String phone = ktsUsers.getPhone();
         KtsNotificationsComponent.KtsNotificationsInfo notificationsInfo = notificationsComponent.getById(notificationId);
@@ -91,13 +92,13 @@ public class KtsAnnounceComponent {
         if (applies != null) {
             Integer appliesId = applies.getId();
             log.info("[{}] [完成] [已报名] [appliesId:{}] [announceId:{}] [userId:{}] [source:{}] [notificationId:{}]",
-                    methodName,appliesId,announceId,userId,source,notificationId);
+                    methodName,appliesId,announceId,uuid,source,notificationId);
             return BaseResponse.success(true);
         }
 
         int appliesId = saveApplies(notificationId, uuid, announceId, phone, userData);
         updateAnnounceTotalNum(announceId,1);
-           log.info("[{}] [完成] [appliesId:{}] [announceId:{}] [userId:{}] [source:{}] [notificationId:{}]", methodName,appliesId,announceId,userId,source,notificationId);
+           log.info("[{}] [完成] [appliesId:{}] [announceId:{}] [userId:{}] [source:{}] [notificationId:{}]", methodName,appliesId,announceId,uuid,source,notificationId);
         return BaseResponse.success(true);
     }
 

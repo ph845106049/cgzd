@@ -21,7 +21,7 @@ public interface KtsH5UserMapper {
      * @param cardFlag 是否包含名片
      * @return
      */
-    UserDetailCard userDetail(@Param("uuid") String userId, @Param("cardFlag") boolean cardFlag);
+    UserDetailCard  userDetail(@Param("uuid") String userId, @Param("cardFlag") boolean cardFlag);
 
 
     /**

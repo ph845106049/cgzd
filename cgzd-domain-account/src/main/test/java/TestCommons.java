@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.StringJoiner;
 
 /**
@@ -132,11 +133,14 @@ public class TestCommons {
     }
     @Test
     public void testPwdMatch(){
+        String o=null;
+        System.out.println(JSONUtil.toList(o, String.class));
         System.out.println(BCryptUtils.hashpw("123456"));
         StringJoiner stringJoiner = new StringJoiner(",", ",", "");
         stringJoiner.add("12");
 //        System.out.println(stringJoiner);
         System.out.println(KtsUserDataUtil.convertRegionListToTrePath(Lists.newArrayList(1,2,3)));
         System.out.println(KtsUserDataUtil.convertRegionListToTrePath(null));
+        System.out.println(String.class.isAssignableFrom(new Integer(1).getClass()));
     }
 }

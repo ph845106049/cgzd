@@ -22,6 +22,14 @@ public class Commons {
         }
         return true;
     }
+
+    public static boolean isAnyNotEmpty(Object... objs) {
+        return !isAllEmpty(objs);
+    }
+
+    public static boolean isAnyEmpty(Object... objs) {
+        return !isAllNotEmpty(objs);
+    }
     public static boolean isAllNotEmpty(Object... objs) {
         if (objs == null) {
             return false;

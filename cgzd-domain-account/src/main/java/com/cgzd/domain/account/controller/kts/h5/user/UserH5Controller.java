@@ -38,7 +38,7 @@ public class UserH5Controller extends BaseController {
     @HttpRequestPrintLog(printHeader = true)
     @GetMapping("/detail")
     public BaseResponse<UserDetailCard> userDetail() {
-        final String methodName = "获得";
+        final String methodName = "H5获得个人详情";
         String uuid=null;
         String source=null;
         try {

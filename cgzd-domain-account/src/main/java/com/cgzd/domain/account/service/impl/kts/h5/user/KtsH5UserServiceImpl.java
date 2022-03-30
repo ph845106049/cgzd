@@ -1,7 +1,6 @@
 package com.cgzd.domain.account.service.impl.kts.h5.user;
 
 import cn.hutool.json.JSONUtil;
-import com.alibaba.druid.util.StringUtils;
 import com.cgzd.common.account.dto.kts.h5.UserCardSuperviseDuration;
 import com.cgzd.common.account.dto.kts.h5.UserCardTrain;
 import com.cgzd.common.account.dto.kts.h5.UserDataEditReq;
@@ -16,18 +15,24 @@ import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.mapper.kts.KtsH5UserMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.h5.user.KtsH5UserService;
+import com.cgzd.domain.account.util.Commons;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * @author dlkang
@@ -122,14 +127,6 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
 
         return userDetailCard;
     }
-    private void setter(Supplier<? extends Collection> getter, Consumer<String> setter){
-        String defValue = "[]";
-        Collection collection = getter.get();
-        setter.accept(defValue);
-        if (CollectionUtils.isNotEmpty(collection)) {
-            setter.accept(JSONUtil.toJsonStr(collection));
-        }
-    }
     /**
      * 对象转换,前端需要对象
      *
@@ -154,28 +151,66 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
     @KtsTransactional
     @Override
     public void userEdit(UserDataEditReq userDataEditReq) {
-
-
+         final String methodName = "编辑个人信息";
         //更新用户信息
-        ktsH5UserMapper.userDataEdit(userDataEditReq);
+        if(Commons.isAnyNotEmpty(
+                userDataEditReq.getRealname(),
+                userDataEditReq.getSex(),
+                userDataEditReq.getAge(),
+                userDataEditReq.getRegion_code(),
+                userDataEditReq.getAddress(),
+                userDataEditReq.getAvatar()
+                )){
+            ktsH5UserMapper.userDataEdit(userDataEditReq);
 
+        }
+
+        String uuid = userDataEditReq.getUuid();
         String source = ktsH5UserMapper.userSource(userDataEditReq.getUuid());
+
         if (hasCard(source)) {
             //更新卡片信息
-            userDataEditReq.setNaturalStr(Objects.isNull(userDataEditReq.getNatural()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getNatural()));
-            userDataEditReq.setSkillsStr(Objects.isNull(userDataEditReq.getSkills()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getSkills()));
-            userDataEditReq.setProfessionalTitleStr(Objects.isNull(userDataEditReq.getProfessional_title()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getProfessional_title()));
-            userDataEditReq.setCustomProfessionalTitleStr(Objects.isNull(userDataEditReq.getCustom_professional_title()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getCustom_professional_title()));
-            userDataEditReq.setTrainStr(Objects.isNull(userDataEditReq.getTrain()) ? "[]" : JSONUtil.toJsonStr(userDataEditReq.getTrain()));
-            userDataEditReq.setSuperviseDurationStr(Objects.isNull(userDataEditReq.getSupervise_duration()) ? "" : JSONUtil.toJsonStr(userDataEditReq.getSupervise_duration()));
-
+            //上传的资质图片地址集合
+            setterJsonArray(userDataEditReq::getNatural, userDataEditReq::setNaturalStr);
+            //专业技能
+            setterJsonArray(userDataEditReq::getSkills, userDataEditReq::setSkillsStr);
+            //专业职称
+            setterJsonArray(userDataEditReq::getProfessional_title, userDataEditReq::setProfessionalTitleStr);
+            //自定义职称
+            setterJsonArray(userDataEditReq::getCustom_professional_title, userDataEditReq::setCustomProfessionalTitleStr);
+            //培训信息
+            setterJsonArray(userDataEditReq::getTrain, userDataEditReq::setTrainStr);
+            //督导时长
+            if (Objects.nonNull(userDataEditReq.getSupervise_duration())) {
+                String superviseDurationStr = JSONUtil.toJsonStr(userDataEditReq.getSupervise_duration());
+                userDataEditReq.setSuperviseDurationStr(superviseDurationStr);
+            }
             //-----------------计算资料完成率
             //需要填写总数
             userDataEditReq.setCompleteRate(conculateCompleteRate(userDataEditReq, source));
 
             ktsH5UserMapper.userCardEdit(userDataEditReq);
+            log.info("[{}] [完成] [更新userCard表数据]  [source:{}] [uuid:{}] [userDataEditReq:{}]",
+                    methodName, source, uuid, JSONUtil.toJsonStr(userDataEditReq));
+        } else {
+            log.warn("[{}] [结束] [不更新userCard表数据] [source类型不在支持范围内] [source:{}] [uuid:{}]", methodName, source, uuid);
         }
 
+    }
+
+    private void setterJsonArray(Supplier<Collection<?>> getter,Consumer<String> setter) {
+        Collection<?> collection = getter.get();
+        if (Objects.nonNull(collection)) {
+            List<?> list = collection.stream().filter(item -> {
+                //如果是字符串,过滤掉空字符串
+                if (String.class.isAssignableFrom(item.getClass())) {
+                    return StringUtils.isNotEmpty((String) item);
+                }
+                return true;
+            }).collect(Collectors.toList());
+            String jsonStrArray = JSONUtil.toJsonStr(list);
+            setter.accept(jsonStrArray);
+        }
     }
 
     /**
@@ -188,25 +223,25 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
     private int conculateCompleteRate(UserDataEditReq userDataEditReq, String source) {
         int totalCount = 5;
         int fullCount = 0;
-        if (!StringUtils.isEmpty(userDataEditReq.getRealname())) {
+        if (StringUtils.isNotEmpty(userDataEditReq.getRealname())) {
             fullCount++;
         }
-        if (!StringUtils.isEmpty(userDataEditReq.getProfessionalTitleStr())) {
+        if (StringUtils.isNotEmpty(userDataEditReq.getProfessionalTitleStr())) {
             fullCount++;
         }
-        if (!StringUtils.isEmpty(userDataEditReq.getSummary())) {
+        if (StringUtils.isNotEmpty(userDataEditReq.getSummary())) {
             fullCount++;
         }
-        if (!StringUtils.isEmpty(userDataEditReq.getSkillsStr())) {
+        if (StringUtils.isNotEmpty(userDataEditReq.getSkillsStr())) {
             fullCount++;
         }
         if (source.equals(KtsSourceEnum.SUPERVISE.getName())) {
             //督导
-            if (!StringUtils.isEmpty(userDataEditReq.getSuperviseDurationStr())) {
+            if (StringUtils.isNotEmpty(userDataEditReq.getSuperviseDurationStr())) {
                 fullCount++;
             }
         } else {
-            if (!StringUtils.isEmpty(userDataEditReq.getMessage())) {
+            if (StringUtils.isNotEmpty(userDataEditReq.getMessage())) {
                 fullCount++;
             }
         }
