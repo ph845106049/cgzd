@@ -125,6 +125,21 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             }
 
             @Override
+            public BaseResponse<KtsUsersVO> getEduxlySysUserInfo(SysUserInfoDto dto) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<KtsUsersVO> getEduxlyIdcardUserInfo(SysUserInfoDto dto) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(String phone, String source) {
+                return null;
+            }
+
+            @Override
             public BaseResponse<Map<String, Integer>> getCountByUserId(Long userId) {
                 return null;
             }
