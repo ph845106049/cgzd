@@ -120,6 +120,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
              * @return
              */
             @Override
+            public BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto) {
+                return null;
+            }
+
+            @Override
             public BaseResponse<KtsUsersVO> getEduxlySysUserInfo(SysUserInfoDto dto) {
                 return null;
             }
@@ -130,10 +135,7 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             }
 
             @Override
-            public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(String phone,String source) {
-                return null;
-            }
-            public BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto) {
+            public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(String phone, String source) {
                 return null;
             }
 
