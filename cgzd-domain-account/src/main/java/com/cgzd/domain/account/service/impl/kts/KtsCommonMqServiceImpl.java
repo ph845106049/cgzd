@@ -2,7 +2,7 @@ package com.cgzd.domain.account.service.impl.kts;
 
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.kts.KtsHitRecordsMsg;
-import com.cgzd.common.assess.pojo.entity.Answer;
+import com.cgzd.common.assess.pojo.vo.question.AnswerListVO;
 import com.cgzd.common.assess.pojo.vo.question.AppQuestionListVO;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.util.CodeCons;
@@ -155,11 +155,11 @@ public class KtsCommonMqServiceImpl implements KtsCommonMqService {
     }
 
     private void setAnswerInfo(KtsHitRecordsMsg.KtsHitRecordsMsgBuilder builder, List<Integer> targetIds) {
-        List<Answer> answers = ResultUtil.feignResult(answerFeign::selectListByIds, targetIds, "批量查询答案信息");
+        List<AnswerListVO> answers = ResultUtil.feignResult(answerFeign::selectListByIds, targetIds, "批量查询答案信息");
         if (CollectionUtils.isEmpty(answers)) {
             throw new CgzdBaseException(CodeCons.ERROR_CODE, "未识别的答案id:" + targetIds);
         }
-        Answer answer = answers.get(0);
+        AnswerListVO answer = answers.get(0);
         builder.targetTitle(answer.getContent());
         builder.targetPublishedAt(DateUtil.toLocalDateTime(answer.getCreatedAt()));
         builder.targetPublishedBy(0);
