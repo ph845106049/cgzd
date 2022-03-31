@@ -84,6 +84,12 @@ public class KtsAnnounceComponent {
         KtsNotificationsComponent.DataBase dataInfo = notificationsInfo.getDataInfo();
         Integer announceId = dataInfo.getTarget_id();
         KtsAnnounce ktsAnnounce = getKtsAnnounceById(announceId);
+        if (ktsAnnounce == null) {
+            String warnMsg = "公告信息未找到";
+            log.warn("[{}] [结束] [{}] [announceId:{}] [uuid:{}] [source:{}] [notificationId:{}]",
+                    methodName, warnMsg, announceId, uuid, source, notificationId);
+            return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
+        }
         BaseResponse<Boolean> validApplies = validApplies(ktsAnnounce);
         if (BaseResponseUtil.isError(validApplies)) {
             return validApplies;
@@ -91,14 +97,14 @@ public class KtsAnnounceComponent {
         KtsAnnounceApplies applies = getApplies(uuid, announceId);
         if (applies != null) {
             Integer appliesId = applies.getId();
-            log.info("[{}] [完成] [已报名] [appliesId:{}] [announceId:{}] [userId:{}] [source:{}] [notificationId:{}]",
+            log.info("[{}] [完成] [已报名] [appliesId:{}] [announceId:{}] [uuid:{}] [source:{}] [notificationId:{}]",
                     methodName,appliesId,announceId,uuid,source,notificationId);
             return BaseResponse.success(true);
         }
 
         int appliesId = saveApplies(notificationId, uuid, announceId, phone, userData);
         updateAnnounceTotalNum(announceId,1);
-           log.info("[{}] [完成] [appliesId:{}] [announceId:{}] [userId:{}] [source:{}] [notificationId:{}]", methodName,appliesId,announceId,uuid,source,notificationId);
+           log.info("[{}] [完成] [appliesId:{}] [announceId:{}] [uuid:{}] [source:{}] [notificationId:{}]", methodName,appliesId,announceId,uuid,source,notificationId);
         return BaseResponse.success(true);
     }
 

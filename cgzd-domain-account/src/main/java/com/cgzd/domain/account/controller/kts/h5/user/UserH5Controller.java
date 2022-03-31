@@ -92,6 +92,7 @@ public class UserH5Controller extends BaseController {
         log.info("[{}] [请求参数] [headerUserDataUUID:{}] [userDataEditReq:{}]", methodName, uuid, JSONUtil.toJsonStr(userDataEditReq));
         try {
             ktsH5UserService.userEdit(userDataEditReq);
+            log.info("[{}] [完成] [userDataEditReq:{}]", methodName,JSONUtil.toJsonStr(userDataEditReq));
             return BaseResponse.success();
         } catch (Exception e) {
             String errorMsg = format("[%s] [异常] [uuid:%s] [userDataEditReq:%s]", methodName, uuid, JSONUtil.toJsonStr(userDataEditReq));

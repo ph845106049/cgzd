@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.service.impl.kts.h5.user;
 
 import cn.hutool.json.JSONUtil;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.h5.UserCardSuperviseDuration;
 import com.cgzd.common.account.dto.kts.h5.UserCardTrain;
 import com.cgzd.common.account.dto.kts.h5.UserDataEditReq;
@@ -16,6 +17,8 @@ import com.cgzd.domain.account.mapper.kts.KtsH5UserMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.h5.user.KtsH5UserService;
 import com.cgzd.domain.account.util.Commons;
+import com.cgzd.domain.account.util.JacksonUtils;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -116,9 +119,12 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
             log.error("KtsH5UserServiceImpl-userDetail,params[uuid:{}]未查询到数据", uuid);
             throw new CgzdBaseException(CommonErrorEnum.USER_NOT_FOUND.getCode(), CommonErrorEnum.USER_NOT_FOUND.getMsg());
         }
-        userDetailCard.setHas_card(userDetailCard.getSource().equals(KtsSourceEnum.CONSULTANT.getName())
+
+        userDetailCard.setHas_card(
+                userDetailCard.getSource().equals(KtsSourceEnum.CONSULTANT.getName())
                 || userDetailCard.getSource().equals(KtsSourceEnum.PSY_TEACHER.getName())
                 || userDetailCard.getSource().equals(KtsSourceEnum.SUPERVISE.getName()));
+
         ktsDeptComponent.fillPersonalSchoolAboutName(Lists.newArrayList(userDetailCard));
         String dept_name = Optional.ofNullable(userDetailCard.getGradesName()).orElse("") + Optional.ofNullable(userDetailCard.getClassesName()).orElse("");
         userDetailCard.setDept_name(dept_name);
@@ -133,13 +139,41 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
      * @param userDetailCard
      */
     private void extractUserDetailObj(UserDetailCard userDetailCard) {
-        userDetailCard.setSupervise_duration(StringUtils.isEmpty(userDetailCard.getSuperviseDurationStr()) ? null : JSONUtil.toBean(userDetailCard.getSuperviseDurationStr(), UserCardSuperviseDuration.class));
-        userDetailCard.setTrain(StringUtils.isEmpty(userDetailCard.getTrainStr()) ? null : JSONUtil.toList(userDetailCard.getTrainStr(), UserCardTrain.class));
-        userDetailCard.setNatural(StringUtils.isEmpty(userDetailCard.getNaturalStr()) ? null : JSONUtil.toList(userDetailCard.getNaturalStr(), String.class));
-        userDetailCard.setSkill_labels(StringUtils.isEmpty(userDetailCard.getSkillLabelsStr()) ? null : JSONUtil.toList(userDetailCard.getSkillLabelsStr(), String.class));
-        userDetailCard.setSkills(StringUtils.isEmpty(userDetailCard.getSkillsStr()) ? null : JSONUtil.toList(userDetailCard.getSkillsStr(), String.class));
-        userDetailCard.setCustom_professional_title(StringUtils.isEmpty(userDetailCard.getCustomProfessionalTitleStr()) ? null : JSONUtil.toList(userDetailCard.getCustomProfessionalTitleStr(), String.class));
-        userDetailCard.setProfessional_title(StringUtils.isEmpty(userDetailCard.getProfessionalTitleStr()) ? null : JSONUtil.toList(userDetailCard.getProfessionalTitleStr(), String.class));
+        // 督导时长Ob
+        String superviseDurationStr = userDetailCard.getSuperviseDurationStr();
+        if (StringUtils.isNotEmpty(superviseDurationStr)) {
+            userDetailCard.setSupervise_duration(JacksonUtils.toBean(superviseDurationStr, UserCardSuperviseDuration.class));
+        }
+        // 培训信息
+        String trainStr = userDetailCard.getTrainStr();
+        if (StringUtils.isNotEmpty(trainStr)) {
+            userDetailCard.setTrain(JacksonUtils.toBean(trainStr,  new TypeReference<List<UserCardTrain>>(){}));
+        }
+        //资质图片地址
+        String naturalStr = userDetailCard.getNaturalStr();
+        if (StringUtils.isNotEmpty(naturalStr)) {
+            userDetailCard.setNatural( JSONUtil.toList(naturalStr, String.class));
+        }
+        // 专业职称
+        String skillLabelsStr = userDetailCard.getSkillLabelsStr();
+        if (StringUtils.isNotEmpty(skillLabelsStr)){
+            userDetailCard.setSkill_labels(JSONUtil.toList(skillLabelsStr, String.class));
+        }
+        // 专业技能
+        String skillsStr = userDetailCard.getSkillsStr();
+        if (StringUtils.isEmpty(skillsStr)) {
+            userDetailCard.setSkills( JSONUtil.toList(skillsStr, String.class));
+        }
+        // 自定义职称
+        String customProfessionalTitleStr = userDetailCard.getCustomProfessionalTitleStr();
+        if (StringUtils.isEmpty(customProfessionalTitleStr)) {
+            userDetailCard.setCustom_professional_title( JSONUtil.toList(customProfessionalTitleStr, String.class));
+        }
+        //专业职称
+        String professionalTitleStr = userDetailCard.getProfessionalTitleStr();
+        if (StringUtils.isEmpty(professionalTitleStr)) {
+            userDetailCard.setProfessional_title( JSONUtil.toList(professionalTitleStr, String.class));
+        }
     }
 
 
@@ -162,7 +196,7 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
                 userDataEditReq.getAvatar()
                 )){
             ktsH5UserMapper.userDataEdit(userDataEditReq);
-
+               log.info("[{}] [更新个人基本信息] [userDataEditReq:{}]", methodName,JSONUtil.toJsonStr(userDataEditReq));
         }
 
         String uuid = userDataEditReq.getUuid();
@@ -208,7 +242,7 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
                 }
                 return true;
             }).collect(Collectors.toList());
-            String jsonStrArray = JSONUtil.toJsonStr(list);
+            String jsonStrArray = JacksonUtils.toJSONString(list);
             setter.accept(jsonStrArray);
         }
     }
@@ -249,6 +283,51 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
         return Math.round(fullCount / totalCount) * 100;
     }
 
+    /**
+     *
+     * @param realname
+     * @param professionalTitleStr
+     * @param summary
+     * @param skillsStr
+     * @param superviseDurationStr
+     * @param message
+     * @param source
+     * @return
+     */
+    private int conculateCompleteRate(String realname ,
+                                      String professionalTitleStr,
+                                      String summary,
+                                      String skillsStr,
+                                      String superviseDurationStr,
+                                      String message,
+                                      String source) {
+        int totalCount = 5;
+        int fullCount = 0;
+        if (StringUtils.isNotEmpty(realname)) {
+            fullCount++;
+        }
+        if (StringUtils.isNotEmpty(professionalTitleStr)) {
+            fullCount++;
+        }
+        if (StringUtils.isNotEmpty(summary)) {
+            fullCount++;
+        }
+        if (StringUtils.isNotEmpty(skillsStr)) {
+            fullCount++;
+        }
+        if (source.equals(KtsSourceEnum.SUPERVISE.getName())) {
+            //督导
+            if (StringUtils.isNotEmpty(superviseDurationStr)) {
+                fullCount++;
+            }
+        } else {
+            if (StringUtils.isNotEmpty(message)) {
+                fullCount++;
+            }
+        }
+
+        return Math.round(fullCount / totalCount) * 100;
+    }
 
     /**
      * 获取紧急联系人

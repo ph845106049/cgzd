@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import javax.annotation.Resource;
 import java.util.Date;
 
+import static java.lang.String.format;
+
 /**
  * @author wangnan
  * @create 2022/3/28
@@ -41,10 +43,19 @@ public class KtsNotificationsComponent {
         private Integer target_id;
     }
 
-    public KtsNotificationsInfo getById(String id){
-        KtsNotifications ktsNotifications = ktsNotificationsMapper.selectByPrimaryKey(id);
-        KtsNotificationsInfo info = convertKtsNotificationsInfo(ktsNotifications);
-        return info;
+    public KtsNotificationsInfo getById(String id) {
+        final String methodName = "根据id获得通知信息";
+        try {
+            log.info("[{}] [请求参数] [id:{}]", methodName, id);
+            KtsNotifications ktsNotifications = ktsNotificationsMapper.selectByPrimaryKey(id);
+            KtsNotificationsInfo info = convertKtsNotificationsInfo(ktsNotifications);
+            log.info("[{}] [完成] [info:{}] [id:{}] [ktsNotifications:{}]", methodName, JSONUtil.toJsonStr(info), id, JSONUtil.toJsonStr(ktsNotifications));
+            return info;
+        } catch (Exception e) {
+            String errorMsg = format("[%s] [异常] [id:%s]", methodName, id);
+            log.error(errorMsg, e);
+        }
+        return null;
     }
 
     private KtsNotificationsInfo convertKtsNotificationsInfo(KtsNotifications notifications) {

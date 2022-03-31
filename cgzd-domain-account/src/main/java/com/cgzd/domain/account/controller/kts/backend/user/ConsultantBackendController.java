@@ -92,11 +92,8 @@ public class ConsultantBackendController  extends BackendBaseController {
             return authority;
         }
         DataBorderEnum dataBorderEnum = loginInfo.getDataBorderEnum();
-       // consultantsearchparam.setOrgIdRange(null);
         consultantsearchparam.setOfficeTreePath(null);
         if (DataBorderEnum.PATH_TREE.equals(dataBorderEnum) ) {
-//            Collection<Integer> orgRange = loginInfo.getOrgRange();
-//            consultantsearchparam.setOrgIdRange(orgRange);
             String officeTreePath = loginInfo.getOfficeTreePath();
             consultantsearchparam.setOfficeTreePath(officeTreePath);
             log.info("[{}] [指定查询数据范围] [officeTreePath:{}] [userId:{}] [userName:{}]",

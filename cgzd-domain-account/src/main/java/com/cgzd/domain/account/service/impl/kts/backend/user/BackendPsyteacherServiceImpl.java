@@ -6,6 +6,7 @@ import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
 import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.TrainingBackgroundDo;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherInfoParam;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam;
@@ -37,7 +38,9 @@ import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendPsyteacherService;
 import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.cgzd.domain.account.util.JacksonUtils;
 import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
@@ -242,7 +245,7 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
         ktsUserCards.setCompleteRate(100);
         ktsUserCards.setViewNum(0);
         //受训背景
-        ktsUserCards.setTrain(JSONUtil.toJsonStr(trainingBackgroundDoList));
+        ktsUserCards.setTrain(JacksonUtils.toJSONString(trainingBackgroundDoList));
 
         Example where = new Example(KtsUserCards.class);
         Example.Criteria criteria = where.createCriteria();
@@ -306,7 +309,7 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
             String natural = Commons.getEmptyJsonArrayStrWhenValueIsEmpty( userCard.getNatural());
             List<String> naturals =JSONUtil.toList(natural, String.class);
             String train = Commons.getEmptyJsonArrayStrWhenValueIsEmpty( userCard.getTrain());
-            List<TrainingBackgroundDo> trainingBackgroundsDos=JSONUtil.toList(train, TrainingBackgroundDo.class);
+            List<TrainingBackgroundDo> trainingBackgroundsDos= JacksonUtils.toBean(train, new TypeReference<List<TrainingBackgroundDo>>() {});
             List<PsyteacherTrainingBackgroundDto> trainingBackgrounds =trainingBackgroundsDos.stream().map(item->{
                 PsyteacherTrainingBackgroundDto dto = new PsyteacherTrainingBackgroundDto();
                 dto.setStartDate(item.getStart_at());

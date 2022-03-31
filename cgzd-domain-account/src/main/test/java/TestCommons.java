@@ -5,14 +5,17 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam;
+import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.util.JsonUtils;
 import com.cgzd.domain.account.util.BCryptUtils;
+import com.cgzd.domain.account.util.JacksonUtils;
 import com.cgzd.domain.account.util.excel.ExcelData;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
 import org.junit.Test;
 
@@ -23,7 +26,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Objects;
 import java.util.StringJoiner;
 
 /**
@@ -142,5 +144,28 @@ public class TestCommons {
         System.out.println(KtsUserDataUtil.convertRegionListToTrePath(Lists.newArrayList(1,2,3)));
         System.out.println(KtsUserDataUtil.convertRegionListToTrePath(null));
         System.out.println(String.class.isAssignableFrom(new Integer(1).getClass()));
+    }
+
+    @Test
+    public void testB(){
+        String train = "[\n" +
+                "    {\n" +
+                "        \"title\": \"新增一个培训名称\",\n" +
+                "        \"end_at\": \"1648828800000\",\n" +
+                "        \"orgname\": \"啊啊啊啊啊\",\n" +
+                "        \"start_at\": \"1647619200000\"\n" +
+                "    },\n" +
+                "    {\n" +
+                "        \"title\": \"H5培训名称\",\n" +
+                "        \"end_at\": \"2022-05-30\",\n" +
+                "        \"orgname\": \"H5培训机构\",\n" +
+                "        \"start_at\": \"2f022-03-31\"\n" +
+                "    }\n" +
+                "]";
+        List<ConsultantTrainingBackgroundDto> trainingBackgrounds= JacksonUtils.toBean(train, new TypeReference<List<ConsultantTrainingBackgroundDto>>() {});
+//        ConsultantTrainingBackgroundDto trainingBackgroundDto = new ConsultantTrainingBackgroundDto();
+//        trainingBackgroundDto.setEnd_at(new Date());
+        System.out.println(JacksonUtils.toJSONString(trainingBackgrounds));
+
     }
 }

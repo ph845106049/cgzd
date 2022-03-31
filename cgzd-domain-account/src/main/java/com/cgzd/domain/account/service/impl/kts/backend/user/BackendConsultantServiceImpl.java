@@ -41,7 +41,9 @@ import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.BCryptUtils;
 import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.cgzd.domain.account.util.JacksonUtils;
 import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
@@ -273,7 +275,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         ktsUserCards.setCompleteRate(100);
         ktsUserCards.setViewNum(0);
         //受训背景
-        ktsUserCards.setTrain(JSONUtil.toJsonStr(trainingBackgroundDoList));
+        ktsUserCards.setTrain(JacksonUtils.toJSONString(trainingBackgroundDoList));
 
         Example where = new Example(KtsUserCards.class);
         Example.Criteria criteria = where.createCriteria();
@@ -339,7 +341,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
             String natural = Commons.getEmptyJsonArrayStrWhenValueIsEmpty(userCard.getNatural());
             List<String> naturals =JSONUtil.toList(natural, String.class);
             String train = Commons.getEmptyJsonArrayStrWhenValueIsEmpty(userCard.getTrain());
-            List<TrainingBackgroundDo> trainingBackgroundsDos=JSONUtil.toList(train, TrainingBackgroundDo.class);
+            List<TrainingBackgroundDo> trainingBackgroundsDos=JacksonUtils.toBean(train, new TypeReference<List<TrainingBackgroundDo>>() {});
             List<ConsultantTrainingBackgroundDto> trainingBackgrounds =trainingBackgroundsDos.stream().map(item->{
                 ConsultantTrainingBackgroundDto dto = new ConsultantTrainingBackgroundDto();
                 dto.setStartDate(item.getStart_at());
