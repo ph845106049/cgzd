@@ -70,10 +70,10 @@ public class KtsAnnounceComponent {
     @KtsTransactional
     public BaseResponse<Boolean> applies(Integer uuid, String source, String notificationId) {
          final String methodName = "教育心理云H5报名组件";
-        KtsUserDataBaseInfoVo userData = userDataService.getUserDataBaseInfoByUserId(uuid, source);
+        KtsUserDataBaseInfoVo userData = userDataService.getUserDataBaseInfoByUuids(uuid);
         if (userData == null) {
             String warnMsg = "未获得用户信息";
-                  log.warn("[{}] [结束] [{}] [userId:{}] [source:{}] [notificationId:{}]", methodName,warnMsg,uuid,source,notificationId);
+                  log.warn("[{}] [结束] [{}] [uuid:{}] [source:{}] [notificationId:{}]", methodName,warnMsg,uuid,source,notificationId);
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
         KtsUserDataBaseInfoVo dataBaseInfoVo = userDataService.getUserDataBaseInfoByUuids(uuid);
