@@ -399,6 +399,7 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
                     methodName,warnMsg,JSONUtil.toJsonStr(psyteacherUpdateParam));
             return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
         }
+        ktsUserService.updateUserPhoneByUserId(userId,phone);
         updateUserData(uuid, psyteacherUpdateParam);
         saveUserCards(psyteacherUpdateParam,uuid);
         saveHasDicts(psyteacherUpdateParam,uuid);

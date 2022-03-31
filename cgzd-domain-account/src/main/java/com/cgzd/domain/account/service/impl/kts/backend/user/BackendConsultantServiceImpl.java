@@ -393,6 +393,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
                     methodName,warnMsg,JSONUtil.toJsonStr(consultantUpdateParam));
             return BaseResponse.errorWithData(CodeConsEnum.Fail_CODE.getCode(), false,warnMsg);
         }
+        ktsUserService.updateUserPhoneByUserId(userId,phone);
         updateUserData(uuid, consultantUpdateParam);
         saveUserCards(consultantUpdateParam,uuid);
         saveHasDicts(consultantUpdateParam,uuid);
