@@ -4,7 +4,6 @@ import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
-import com.cgzd.common.Enum.dictionary.GenderTypeEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
@@ -592,8 +591,8 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
          final String methodName = "学生信息验证";
         String phone = studentUpdateParam.getPhone();
         if (phone != null) {
-            KtsUsers userInfoOfUuidWithPhone = getUserInfoOfUuidWithPhone(uuid, phone);
-            if (userInfoOfUuidWithPhone == null) {
+            boolean existPhone = existPhone(uuid, phone);
+            if (existPhone) {
                 KtsRepeatException e = new KtsRepeatException("学生手机号已存在");
                 e.setExtMsg(JSONUtil.toJsonStr(studentUpdateParam));
                 throw e;

@@ -25,7 +25,6 @@ import com.cgzd.domain.account.util.EntityUtil;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tk.mybatis.mapper.entity.Example;
@@ -56,24 +55,30 @@ public class BackendUserSupport {
     protected KtsHasDeptsMapper ktsHasDeptsMapper;
 
     /**
-     * 获得手机号与uuid对应的User信息
+     * 判断手机号是否存在
      *
      * @param uuid
      * @param phone
      * @return
      */
-    public KtsUsers getUserInfoOfUuidWithPhone(Integer uuid, String phone) {
+    public boolean existPhone(Integer uuid, String phone) {
+
+        if (phone == null) {
+            return false;
+        }
+        List<KtsUsers> userListOfPhone = ktsUserService.getUsersListByPhone(Lists.newArrayList(phone));
+        if (CollectionUtils.isEmpty(userListOfPhone)) {
+            return false;
+        }
+        KtsUsers ktsUsersOfPhone = userListOfPhone.get(0);
+        Integer usersIdOfPhone = ktsUsersOfPhone.getId();
+
         KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(uuid);
-        Integer userId = ktsUserData.getUserId();
-        KtsUsers users = ktsUserService.getUserById(userId);
-        String phoneOfUuid = users.getPhone();
-        if (phoneOfUuid == null || StringUtils.isEmpty(phone)) {
-            return users;
+        Integer userIdOfUserData = ktsUserData.getUserId();
+        if (usersIdOfPhone.equals(userIdOfUserData)) {
+            return false;
         }
-        if (phoneOfUuid.equals(phone)) {
-            return users;
-        }
-        return null;
+        return true;
     }
 
     /**
