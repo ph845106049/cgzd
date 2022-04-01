@@ -26,6 +26,8 @@ import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
 import com.cgzd.domain.account.service.*;
 import com.cgzd.feign.market.feign.MarketFeign;
+import com.cgzd.feign.order.feign.OrderFeign;
+import com.cgzd.order.common.vo.SysOrderDetailVO;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
@@ -78,7 +80,10 @@ public class AccountServiceImpl implements AccountService {
     private RedisService redisUtil;
 
     @Autowired
-    CommonMqService commonMqService;
+    private CommonMqService commonMqService;
+
+    @Autowired
+    private OrderFeign orderFeign;
     /**
      * 默认用户头像 - 男
      */
@@ -720,6 +725,16 @@ public class AccountServiceImpl implements AccountService {
             return BaseResponse.error(CodeCons.ERROR_CODE, "用户当前已经存在支付订单，只能有一笔消费");
         }
         log.info("APP用户订单消费余额加锁成功：{}", key);
+        //验证订单是否存在就当前订单是否为可支付状态
+        BaseResponse<SysOrderDetailVO> orderDetail = orderFeign.getOrderDetail(userBalanceDTO.getOrderId());
+        log.info("订单信息：{}", orderDetail);
+        if (orderDetail.getCode() != CodeConsEnum.SUCCESS_CODE.getCode() || orderDetail.getData().getPayStatus().equals(PayEnum.PAY_WAIT.getCode())) {
+            log.error("用户订单{}不存在，或者订单状态非待支付状态放弃处理", userBalanceDTO.getOrderId());
+            redisUtil.deleteObject(key);
+            return BaseResponse.error(CodeCons.ERROR_CODE, "用户当前已经存在支付订单，只能有一笔消费");
+        }
+        log.info("用户当前订单状态:{}", orderDetail.getData().getPayStatus());
+
         //获取用户信息
         AppUserInfo appUserInfo = appUserInfoMapper.findById(userBalanceDTO.getUserId());
         log.info("APP用户订单消费当前用户：{}", appUserInfo);
