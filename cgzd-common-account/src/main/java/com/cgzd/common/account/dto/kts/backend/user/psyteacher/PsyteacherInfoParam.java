@@ -47,5 +47,4 @@ public class PsyteacherInfoParam extends PsyteacherBaseParam {
     private String education="";
     //受训背景
     private List<PsyteacherTrainingBackgroundDto> trainingBackgrounds;
-
 }

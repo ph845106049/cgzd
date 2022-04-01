@@ -161,17 +161,17 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
         }
         // 专业技能
         String skillsStr = userDetailCard.getSkillsStr();
-        if (StringUtils.isEmpty(skillsStr)) {
+        if (StringUtils.isNotEmpty(skillsStr)) {
             userDetailCard.setSkills( JSONUtil.toList(skillsStr, String.class));
         }
         // 自定义职称
         String customProfessionalTitleStr = userDetailCard.getCustomProfessionalTitleStr();
-        if (StringUtils.isEmpty(customProfessionalTitleStr)) {
+        if (StringUtils.isNotEmpty(customProfessionalTitleStr)) {
             userDetailCard.setCustom_professional_title( JSONUtil.toList(customProfessionalTitleStr, String.class));
         }
         //专业职称
         String professionalTitleStr = userDetailCard.getProfessionalTitleStr();
-        if (StringUtils.isEmpty(professionalTitleStr)) {
+        if (StringUtils.isNotEmpty(professionalTitleStr)) {
             userDetailCard.setProfessional_title( JSONUtil.toList(professionalTitleStr, String.class));
         }
     }
