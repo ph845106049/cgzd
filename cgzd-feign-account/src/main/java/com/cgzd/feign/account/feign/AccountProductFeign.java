@@ -17,7 +17,7 @@ import java.util.List;
  * @Description <用户账户充值产品>
  * @Copyright <成功之道>
  */
-@FeignClient(value = "cgzd-account", fallbackFactory = AccountFeignFallback.class, path = "/accountProduct", contextId = "account")
+@FeignClient(value = "cgzd-account", fallbackFactory = AccountFeignFallback.class, path = "/accountProduct", contextId = "accountProduct")
 public interface AccountProductFeign {
     @PostMapping("/product/list/v1")
     BaseResponse<List<SysAccountProductVO>> accountProductList(SysAccountProductDTO sysAccountProductDTO);
