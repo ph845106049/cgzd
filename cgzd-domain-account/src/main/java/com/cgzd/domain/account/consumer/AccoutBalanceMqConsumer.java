@@ -1,6 +1,5 @@
 package com.cgzd.domain.account.consumer;
 
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.Enum.PayEnum;
@@ -64,6 +63,7 @@ public class AccoutBalanceMqConsumer implements RocketMQListener<String> {
             throw new Exception("消息内容不完整或者格式不正确");
         }
         String key = String.format(RedisConstants.CGZD_ACCOUNT_BALANCE_STR, userBalanceDTO.getUserId());
+        log.info("用户余额充值结果处理加锁：{}", key);
         //0,消费加锁先
         Boolean setnx = redisUtil.setnx(key, key, 60L, TimeUnit.SECONDS);
         if (!setnx) {
@@ -95,11 +95,13 @@ public class AccoutBalanceMqConsumer implements RocketMQListener<String> {
         //删除缓存
         redisUtil.deleteObject(key);
         //4,调用订单告知支付结果
-        orderFeign.rechargeOrderUpdate(AppRechargeOrderUpdateDto.builder()
+        AppRechargeOrderUpdateDto build = AppRechargeOrderUpdateDto.builder()
                 .orderId(userBalanceDTO.getOrderId())
                 .userId(userBalanceDTO.getUserId())
                 .payAmount(userBalanceDTO.getPayAmount()).payTime(userBalanceDTO.getPayTime())
-                .payStatus(userBalanceDTO.getPayStatus()).build());
+                .payStatus(userBalanceDTO.getPayStatus()).build();
+        log.info("调用订单告知支付结果:{}", build);
+        orderFeign.rechargeOrderUpdate(build);
     }
 
 

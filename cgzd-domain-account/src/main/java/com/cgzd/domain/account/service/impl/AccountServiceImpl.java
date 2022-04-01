@@ -4,6 +4,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.csp.sentinel.util.StringUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.Enum.PayEnum;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
@@ -12,19 +13,18 @@ import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
-import com.cgzd.common.util.RedisService;
-import com.cgzd.common.util.log.LogPrint;
-import com.cgzd.domain.account.constants.RedisConstants;
-import com.cgzd.domain.account.entity.SysAccountBalance;
-import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
-import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
-import com.cgzd.domain.account.entity.AppUserInfo;
-import com.cgzd.domain.account.entity.SysUserInfo;
-import com.cgzd.domain.account.service.*;
-import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.BeanCopierUtil;
 import com.cgzd.common.util.CodeCons;
+import com.cgzd.common.util.RedisService;
+import com.cgzd.common.util.log.LogPrint;
+import com.cgzd.domain.account.constants.RedisConstants;
+import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.domain.account.entity.SysAccountBalance;
+import com.cgzd.domain.account.entity.SysUserInfo;
+import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
+import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
+import com.cgzd.domain.account.service.*;
 import com.cgzd.feign.market.feign.MarketFeign;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -40,7 +40,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -699,6 +698,7 @@ public class AccountServiceImpl implements AccountService {
             log.error("用户信息不存在或已删除！userId {}", userId);
             return BaseResponse.error(10001, "用户信息不存在或已删除");
         }
+        log.info("获取当前用户信息：{}", appUserInfo);
         AppUserBalanceVo build = new AppUserBalanceVo();
         build.setUserId(appUserInfo.getUserId());
         build.setBalance(appUserInfo.getBalance());
@@ -709,21 +709,24 @@ public class AccountServiceImpl implements AccountService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public BaseResponse<Boolean> balanceConsume(SysAccountUserBalanceDTO userBalanceDTO) {
-
         String key = String.format(RedisConstants.CGZD_ACCOUNT_BALANCE_STR, userBalanceDTO.getUserId());
         //0,消费加锁先
+        log.info("APP用户订单消费余额加锁：{}", key);
         Boolean setnx = redisUtil.setnx(key, key, 60L, TimeUnit.SECONDS);
         if (!setnx) {
             log.error("用户当前已经存在支付订单，只能有一笔消费，{}", JSON.toJSONString(userBalanceDTO));
             return BaseResponse.error(CodeCons.ERROR_CODE, "用户当前已经存在支付订单，只能有一笔消费");
         }
+        log.info("APP用户订单消费余额加锁成功：{}", key);
         //获取用户信息
         AppUserInfo appUserInfo = appUserInfoMapper.findById(userBalanceDTO.getUserId());
+        log.info("APP用户订单消费当前用户：{}", appUserInfo);
         if (Objects.isNull(appUserInfo)) {
             log.error("用户信息不存在或已删除！userId {}", userBalanceDTO.getUserId());
             redisUtil.deleteObject(key);
             return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST);
         }
+        log.info("APP用户订单消费当前余额：{}，消费金额", appUserInfo.getBalance(), userBalanceDTO.getPayAmount());
         if (appUserInfo.getBalance() < userBalanceDTO.getPayAmount()) {
             log.error("余额不足无法完成支付{}！userId {}", appUserInfo.getBalance(), userBalanceDTO.getUserId());
             redisUtil.deleteObject(key);
@@ -731,6 +734,7 @@ public class AccountServiceImpl implements AccountService {
         }
         //现有余额 - 消费金额
         Long balance = appUserInfo.getBalance() - userBalanceDTO.getPayAmount();
+        log.info("APP用户订单消费余额剩余：{}", balance);
         AppUserInfo buildUser = AppUserInfo.builder().userId(appUserInfo.getUserId()).balance(balance).build();
 
         //消费时间
@@ -742,10 +746,13 @@ public class AccountServiceImpl implements AccountService {
         /**
          * 保存余额，保存支出流水
          */
+        log.info("APP用户订单消费更新余额：{}，保存消费流水:{}", buildUser, accountBalance);
         sysAccountBalanceService.updateUserBalanceAndSaveAccountBalance(buildUser, accountBalance);
         //删除缓存
+        log.info("APP用户订单消费余额锁清除：{}", key);
         redisUtil.deleteObject(key);
         //异步发送消息告知消费成功
+        log.info("异步发送消息告知消费成功:{}", userBalanceDTO);
         commonMqService.sendAccountBalanceConsumeMsg(userBalanceDTO);
         return BaseResponse.success(true);
     }

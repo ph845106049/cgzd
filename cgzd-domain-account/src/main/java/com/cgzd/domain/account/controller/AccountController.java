@@ -4,10 +4,13 @@ import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysAccountUserBalanceDTO;
-import com.cgzd.common.account.vo.*;
+import com.cgzd.common.account.vo.AppUserBalanceVo;
+import com.cgzd.common.account.vo.AppUserBaseVo;
+import com.cgzd.common.account.vo.AppUserDictVo;
+import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.common.base.header.BaseHeader;
-import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.service.AccountService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -222,12 +225,14 @@ public class AccountController extends BaseHeader {
     @ApiOperation(value = "APP用户根据userId获取用户账户余额", notes = "APP用户根据userId获取用户账户余额")
     @GetMapping("/balance/byUserId/v1/{userId}")
     public BaseResponse<AppUserBalanceVo> balanceByUserId(@PathVariable("userId") Long userId) {
+        log.info("APP用户根据userId获取用户账户余额：{}", userId);
         return accountService.balanceByUserId(userId);
     }
 
     @ApiOperation(value = "APP用户订单消费余额", notes = "APP用户订单消费余额")
     @PostMapping("/balance/consume/v1/")
     public BaseResponse<Boolean> balanceConsume(@RequestBody @Validated SysAccountUserBalanceDTO userBalanceDTO) {
+        log.info("APP用户订单消费余额：{}", userBalanceDTO);
         return accountService.balanceConsume(userBalanceDTO);
     }
 }
