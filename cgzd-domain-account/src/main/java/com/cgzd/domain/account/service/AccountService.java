@@ -7,9 +7,7 @@ import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysUserInfo;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 import java.util.Map;

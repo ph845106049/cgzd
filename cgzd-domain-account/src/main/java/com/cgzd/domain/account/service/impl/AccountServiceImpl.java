@@ -148,6 +148,7 @@ public class AccountServiceImpl implements AccountService {
      * @param oldMobile 旧手机号
      * @return
      */
+    @Override
     public BaseResponse updateSysUserMobile(String mobile, String oldMobile) {
         //参数不合格 直接返回
         if (ObjectUtil.isEmpty(mobile) || ObjectUtil.isEmpty(oldMobile)) {
@@ -302,6 +303,7 @@ public class AccountServiceImpl implements AccountService {
      * @param appUserBaseInfoDto
      * @return
      */
+    @Override
     public BaseResponse updateUserInfo(AppUserBaseInfoDto appUserBaseInfoDto) {
         List<AppUserInfo> appUserInfoByUserIdList = appUserInfoMapper.findAppUserInfoByUserIdList(Lists.newArrayList(appUserBaseInfoDto.getUserId()));
         if (appUserInfoByUserIdList == null || appUserInfoByUserIdList.size() == 0) {

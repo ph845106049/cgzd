@@ -1,6 +1,5 @@
 package com.cgzd.domain.account.service;
 
-import com.cgzd.common.account.dto.SysAccountProductDTO;
 import com.cgzd.common.account.dto.SysAccountUserBalanceDTO;
 
 /**

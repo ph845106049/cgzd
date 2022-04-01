@@ -33,6 +33,7 @@ public class AppUserSettingServiceImpl implements AppUserSettingService {
      * @param userId
      * @return
      */
+    @Override
     public BaseResponse<AppUserSettingVo> getSettingInfo(Long userId){
         AppUserSettingVo appUserSettingVo = new AppUserSettingVo();
         AppUserSettingVo settingInfo = appUserSettingMapper.getSettingInfo(userId);
@@ -47,6 +48,7 @@ public class AppUserSettingServiceImpl implements AppUserSettingService {
      * @param appUserSettingDto
      * @return
      */
+    @Override
     public BaseResponse saveSettingInfo(AppUserSettingDto appUserSettingDto){
         AppUserSettingVo settingInfo = appUserSettingMapper.getSettingInfo(appUserSettingDto.getUserId());
         if(null == settingInfo){

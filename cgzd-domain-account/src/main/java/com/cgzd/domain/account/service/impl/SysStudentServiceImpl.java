@@ -13,7 +13,10 @@ import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.common.market.pojo.vo.account.CounselorInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.util.*;
+import com.cgzd.common.util.CodeCons;
+import com.cgzd.common.util.DateUtil;
+import com.cgzd.common.util.ResultUtil;
+import com.cgzd.common.util.SensitiveInfoUtil;
 import com.cgzd.common.util.bean.BeanUtils;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysStudent;
@@ -451,6 +454,7 @@ public class SysStudentServiceImpl implements SysStudentService {
      * @param dto
      * @return
      */
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public BaseResponse updateStudentNameAndCard(SysStudentNameCardDto dto) {
         List<AppUserInfo> appUserInfoByUserIdList = appUserInfoMapper.findAppUserInfoByUserIdList(Lists.newArrayList(Long.parseLong(dto.getUserId())));
@@ -473,6 +477,7 @@ public class SysStudentServiceImpl implements SysStudentService {
      * @param readFlags   1：已读学员  0：历史学员
      * @return
      */
+    @Override
     public BaseResponse<PageInfo<MessageStudentVo>> getStudentList(Integer pageNo, Integer pageSize, String phoneOrName, List<String> readFlags) {
         Integer readFlag = getReadFlag(readFlags);
         PageInfo<MessageStudentVo> pageInfo = PageHelper.startPage(pageNo, pageSize).doSelectPageInfo(
@@ -501,6 +506,7 @@ public class SysStudentServiceImpl implements SysStudentService {
     }
 
 
+    @Override
     public BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList) {
         List<MessageStudentVo> list = sysStudentMapper.getStudentListAll(idList);
         return BaseResponse.success(list);
