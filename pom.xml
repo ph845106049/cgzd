@@ -29,6 +29,7 @@
         <seata.version>1.0.0</seata.version>
         <lombok.version>1.18.10</lombok.version>
         <cgzd.version>1.0-SNAPSHOT</cgzd.version>
+        <cgzd.order.feign.version>1.0.1-SNAPSHOT</cgzd.order.feign.version>
         <mysql.version>8.0.22</mysql.version>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
@@ -171,6 +172,11 @@
                 <groupId>com.cgzd</groupId>
                 <artifactId>cgzd-feign-teaching</artifactId>
                 <version>${cgzd.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cgzd</groupId>
+                <artifactId>cgzd-feign-order</artifactId>
+                <version>${cgzd.order.feign.version}</version>
             </dependency>
 
         </dependencies>

@@ -1,6 +1,7 @@
 package com.cgzd.feign.account.fallback;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
+import com.cgzd.common.account.dto.SysAccountUserBalanceDTO;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
@@ -126,9 +127,16 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
 
             @Override
             public BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(AppUserInfoDto dto) {
-                 return null;
+                return null;
             }
+
+            @Override
             public BaseResponse<Map<String, Integer>> getCountByUserId(Long userId) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<Boolean> balanceConsume(SysAccountUserBalanceDTO userBalanceDTO) {
                 return null;
             }
 

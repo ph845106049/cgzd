@@ -119,5 +119,8 @@ public class AppUserInfo implements Serializable {
      * 证件号码
      */
     private String cardId;
-
+    /**
+     * 用户余额
+     */
+    private Long balance;
 }

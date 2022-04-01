@@ -5,7 +5,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
-
 /**
  * @author zxz
  * @Version v1.0
@@ -19,6 +18,6 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @EnableFeignClients
 public class AccountApplication {
     public static void main(String[] args) {
-        ApplicationMainStartStyleUtil.run(AccountApplication.class,args);
+        ApplicationMainStartStyleUtil.run(AccountApplication.class, args);
     }
 }

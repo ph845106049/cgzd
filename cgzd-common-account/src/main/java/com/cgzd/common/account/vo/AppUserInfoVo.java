@@ -95,4 +95,9 @@ public class AppUserInfoVo {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date updateTime;
 
+    /**
+     * 用户余额
+     */
+    private Integer balance;
+
 }

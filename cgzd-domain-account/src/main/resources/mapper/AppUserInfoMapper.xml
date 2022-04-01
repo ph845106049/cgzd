@@ -55,7 +55,8 @@
 		create_user AS createUser,
 		create_time AS createTime,
 		update_user AS updateUser,
-		update_time AS updateUser
+		update_time AS updateUser,
+		balance AS balance
     </sql>
 
     <select id="getUserInfo" resultType="com.cgzd.domain.account.entity.AppUserInfo">
@@ -347,6 +348,9 @@
             <if test="updateTime != null">
                 update_time = #{updateTime},
             </if>
+            <if test="balance != null">
+                balance = #{balance},
+            </if>
         </set>
         WHERE user_id = #{userId}
     </update>
@@ -434,6 +438,9 @@
             </if>
             <if test="updateTime != null">
                 update_time = #{updateTime},
+            </if>
+            <if test="balance != null">
+                balance = #{balance},
             </if>
         </set>
         WHERE user_name = #{username}

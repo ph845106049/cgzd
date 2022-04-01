@@ -1,5 +1,8 @@
 package com.cgzd.domain.account.service;
 
+import com.cgzd.common.account.dto.SysAccountProductDTO;
+import com.cgzd.common.account.dto.SysAccountUserBalanceDTO;
+
 /**
  * 发送mq服务类
  */
@@ -10,4 +13,5 @@ public interface CommonMqService {
      */
     void sendOpenPermissionMsg(Long userId);
 
+    void sendAccountBalanceConsumeMsg(SysAccountUserBalanceDTO dto);
 }
