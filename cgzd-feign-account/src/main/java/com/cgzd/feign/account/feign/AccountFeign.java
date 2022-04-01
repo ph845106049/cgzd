@@ -172,5 +172,6 @@ public interface AccountFeign {
      * @param userIds
      * @return
      */
+    @PostMapping("/get/getUsernamesList/v1")
     BaseResponse<List<SysUserDictVo>> getUsernamesList(@RequestBody Set<Long> userIds);
 }

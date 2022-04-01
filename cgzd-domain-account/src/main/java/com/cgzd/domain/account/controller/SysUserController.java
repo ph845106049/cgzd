@@ -102,7 +102,7 @@ public class SysUserController {
      * @Author: hongyu.guo
      * @Date: 2022/4/1 18:05
      */
-    @PostMapping("/get/getUsernames/v1")
+    @PostMapping("/get/getUsernamesList/v1")
     BaseResponse<List<SysUserDictVo>> getUsernamesList(@RequestBody Set<Long> userIds) {
         ArrayList<Long> userList = Lists.newArrayList(userIds);
         return accountService.getUsernames(userList);
