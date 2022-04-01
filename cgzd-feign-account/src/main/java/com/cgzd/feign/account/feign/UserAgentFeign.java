@@ -53,5 +53,4 @@ public interface UserAgentFeign {
     BaseResponse<List<SysUserDictVo>> getUserNames(@RequestParam("agentUserIds") List<Long> agentUserIds);
 
 
-
 }
