@@ -8,7 +8,6 @@
 
 package com.cgzd.domain.account.service.impl;
 
-import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysAccountBalance;
 import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
@@ -31,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Slf4j
 public class SysAccountBalanceServiceImpl implements ISysAccountBalanceService {
+    private final static int LINE = 1;
     @Autowired
     private SysAccountBalanceMapper balanceMapper;
 
@@ -47,7 +47,8 @@ public class SysAccountBalanceServiceImpl implements ISysAccountBalanceService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateUserBalanceAndSaveAccountBalance(AppUserInfo userInfo, SysAccountBalance balance) {
-        if (appUserInfoMapper.update(userInfo) == 1 && balanceMapper.saveSysAccountBalance(balance) == 1) {
+        log.info("充值修改余额和保存流水处理:{},{}", userInfo, balance);
+        if (appUserInfoMapper.update(userInfo) == LINE && balanceMapper.saveSysAccountBalance(balance) == LINE) {
             return true;
         }
         log.error("充值修改余额和保存流水处理失败，数据回滚;user{},流水{}", userInfo, balance);
