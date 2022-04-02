@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.service.impl;
 
+import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.csp.sentinel.util.StringUtil;
 import com.alibaba.fastjson.JSON;
@@ -717,37 +718,43 @@ public class AccountServiceImpl implements AccountService {
     @Transactional(rollbackFor = Exception.class)
     public BaseResponse<Boolean> balanceConsume(SysAccountUserBalanceDTO userBalanceDTO) {
         String key = String.format(RedisConstants.CGZD_ACCOUNT_BALANCE_STR, userBalanceDTO.getUserId());
-        //0,消费加锁先
-        log.info("APP用户订单消费余额加锁：{}", key);
-        Boolean setnx = redisUtil.setnx(key, key, 60L, TimeUnit.SECONDS);
-        if (!setnx) {
-            log.error("用户当前已经存在支付订单，只能有一笔消费，{}", JSON.toJSONString(userBalanceDTO));
-            return BaseResponse.error(CodeCons.ERROR_CODE, "用户当前已经存在支付订单，只能有一笔消费");
-        }
-        log.info("APP用户订单消费余额加锁成功：{}", key);
-        //验证订单是否存在就当前订单是否为可支付状态
-        BaseResponse<SysOrderDetailVO> orderDetail = orderFeign.getOrderDetail(userBalanceDTO.getOrderId());
-        log.info("订单信息：{}", orderDetail);
-        if (orderDetail.getCode() != CodeConsEnum.SUCCESS_CODE.getCode() || orderDetail.getData().getPayStatus().equals(PayEnum.PAY_WAIT.getCode())) {
-            log.error("用户订单{}不存在，或者订单状态非待支付状态放弃处理", userBalanceDTO.getOrderId());
-            redisUtil.deleteObject(key);
-            return BaseResponse.error(CodeCons.ERROR_CODE, "用户当前已经存在支付订单，只能有一笔消费");
-        }
-        log.info("用户当前订单状态:{}", orderDetail.getData().getPayStatus());
+        AppUserInfo appUserInfo = null;
+        try {
+            //0,消费加锁先
+            log.info("APP用户订单消费余额加锁：{}", key);
+            Boolean setnx = redisUtil.setnx(key, key, 60L, TimeUnit.SECONDS);
+            if (!setnx) {
+                log.error("用户当前已经存在支付订单，只能有一笔消费，{}", JSON.toJSONString(userBalanceDTO));
+                return BaseResponse.error(CodeCons.ERROR_CODE, "用户当前已经存在支付订单，只能有一笔消费");
+            }
+            log.info("APP用户订单消费余额加锁成功：{}", key);
+            //验证订单是否存在就当前订单是否为可支付状态
+            BaseResponse<SysOrderDetailVO> orderDetail = orderFeign.getOrderDetail(userBalanceDTO.getOrderId());
+            log.info("订单信息：{}", orderDetail);
+            if (orderDetail.getCode() != CodeConsEnum.SUCCESS_CODE.getCode() || !orderDetail.getData().getPayStatus().equals(PayEnum.PAY_WAIT.getCode())) {
+                log.error("用户订单{}不存在，或者订单状态非待支付状态放弃处理", userBalanceDTO.getOrderId());
+                redisUtil.deleteObject(key);
+                return BaseResponse.error(CodeCons.ERROR_CODE, "用户订单{" + userBalanceDTO.getOrderId() + "}不存在，或者订单状态非待支付状态放弃处理");
+            }
+            log.info("用户当前订单状态:{}", orderDetail.getData().getPayStatus());
 
-        //获取用户信息
-        AppUserInfo appUserInfo = appUserInfoMapper.findById(userBalanceDTO.getUserId());
-        log.info("APP用户订单消费当前用户：{}", appUserInfo);
-        if (Objects.isNull(appUserInfo)) {
-            log.error("用户信息不存在或已删除！userId {}", userBalanceDTO.getUserId());
-            redisUtil.deleteObject(key);
-            return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST);
-        }
-        log.info("APP用户订单消费当前余额：{}，消费金额", appUserInfo.getBalance(), userBalanceDTO.getPayAmount());
-        if (appUserInfo.getBalance() < userBalanceDTO.getPayAmount()) {
-            log.error("余额不足无法完成支付{}！userId {}", appUserInfo.getBalance(), userBalanceDTO.getUserId());
-            redisUtil.deleteObject(key);
-            return BaseResponse.error(CodeCons.ERROR_CODE, "余额不足无法完成支付");
+            //获取用户信息
+            appUserInfo = appUserInfoMapper.findById(userBalanceDTO.getUserId());
+            log.info("APP用户订单消费当前用户：{}", appUserInfo);
+            if (Objects.isNull(appUserInfo)) {
+                log.error("用户信息不存在或已删除！userId {}", userBalanceDTO.getUserId());
+                redisUtil.deleteObject(key);
+                return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST);
+            }
+            log.info("APP用户订单消费当前余额：{}，消费金额", appUserInfo.getBalance(), userBalanceDTO.getPayAmount());
+            if (appUserInfo.getBalance() < userBalanceDTO.getPayAmount()) {
+                log.error("余额不足无法完成支付{}！userId {}", appUserInfo.getBalance(), userBalanceDTO.getUserId());
+                redisUtil.deleteObject(key);
+                return BaseResponse.error(CodeCons.ERROR_CODE, "余额不足无法完成支付");
+            }
+        } catch (Exception e) {
+            log.error("系统直接调用发生了异常，{}", ExceptionUtil.getMessage(e));
+            return BaseResponse.error(CodeConsEnum.ERROR_CODE);
         }
         //现有余额 - 消费金额
         Long balance = appUserInfo.getBalance() - userBalanceDTO.getPayAmount();

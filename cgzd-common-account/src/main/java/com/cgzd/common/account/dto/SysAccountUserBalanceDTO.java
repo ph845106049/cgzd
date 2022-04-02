@@ -9,6 +9,7 @@
 package com.cgzd.common.account.dto;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
@@ -30,7 +31,7 @@ public class SysAccountUserBalanceDTO implements Serializable {
     /**
      * 订单号
      */
-    @NotNull
+    @NotNull(message = "订单号不能为空")
     @JsonProperty("mainId")
     @JSONField(name = "mainId")
     private Long orderId;
@@ -38,13 +39,13 @@ public class SysAccountUserBalanceDTO implements Serializable {
     /**
      * 用户编号
      */
-    @NotNull
+    @NotNull(message = "用户userId不能为空")
     private Long userId;
 
     /**
      * 消费金额 单位是分
      */
-    @NotNull
+    @NotNull(message = "消费金额不能为空")
     @Min(0)
     private Long payAmount;
 
@@ -56,6 +57,7 @@ public class SysAccountUserBalanceDTO implements Serializable {
     /**
      * 消费时间
      */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime payTime;
 
 }
