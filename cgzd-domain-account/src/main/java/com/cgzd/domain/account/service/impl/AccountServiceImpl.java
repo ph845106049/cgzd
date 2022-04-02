@@ -660,12 +660,13 @@ public class AccountServiceImpl implements AccountService {
         Integer userId = ktsUsersVO.getId();
         Long userIdL = Long.valueOf(userId);
         SysRole sysRole = new SysRole();
-
+        log.info("userId={} ", userId);
         BaseResponse<List<SysUser>> baseResponse;
         //如果是超管 officId&officeTreePath
         sysRole.setRoleName(ADMIN);
         baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
         if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+            log.info("超管={} ", baseResponse.toString());
             List<SysUser> data = baseResponse.getData();
             if (!CollectionUtils.isEmpty(data)) {
                 List<Long> collect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
@@ -676,11 +677,11 @@ public class AccountServiceImpl implements AccountService {
                 }
             }
         }
-
         //咨询机构
         sysRole.setRoleName(ZIXUNORG);
         baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
         if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+            log.info("咨询机构={} ", baseResponse);
             //如果咨询师不为null，看下是否包含当前用户
             List<SysUser> data = baseResponse.getData();
             if (!CollectionUtils.isEmpty(data)) {
@@ -702,6 +703,7 @@ public class AccountServiceImpl implements AccountService {
         baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
         if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
             //如果咨询师不为null，看下是否包含当前用户
+            log.info("咨询师={} ", baseResponse);
             List<SysUser> data = baseResponse.getData();
             if (!CollectionUtils.isEmpty(data)) {
                 List<Long> collect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
@@ -721,6 +723,7 @@ public class AccountServiceImpl implements AccountService {
         sysRole.setRoleName(PSYCHOLOGY_TEACHER);
         baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
         if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+            log.info("心里老师={} ", baseResponse);
             List<SysUser>  data = baseResponse.getData();
             if (!CollectionUtils.isEmpty(data)) {
                 List<Long> psyteacherCollect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
@@ -759,6 +762,7 @@ public class AccountServiceImpl implements AccountService {
                 ktsUsersVO.setOfficeTreePath(ktsOffice.getTreePath());
             }
         }
+        log.info("最终结果={} ", JSONObject.toJSONString(ktsUsersVO));
         return ktsUsersVO;
     }
 
