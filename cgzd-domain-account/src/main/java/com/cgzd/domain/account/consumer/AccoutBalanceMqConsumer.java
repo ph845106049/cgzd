@@ -96,8 +96,9 @@ public class AccoutBalanceMqConsumer implements RocketMQListener<String> {
         redisUtil.deleteObject(key);
         //4,调用订单告知支付结果
         AppRechargeOrderUpdateDto build = AppRechargeOrderUpdateDto.builder()
-                .orderId(userBalanceDTO.getOrderId())
+                .mainId(userBalanceDTO.getOrderId())
                 .userId(userBalanceDTO.getUserId())
+                .iosOrderId(userBalanceDTO.getIosOrderId())
                 .payAmount(userBalanceDTO.getPayAmount()).payTime(userBalanceDTO.getPayTime())
                 .payStatus(userBalanceDTO.getPayStatus()).build();
         log.info("调用订单告知支付结果:{}", build);

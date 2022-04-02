@@ -60,4 +60,9 @@ public class SysAccountUserBalanceDTO implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime payTime;
 
+    /**
+     * IOS 订单ID
+     */
+    private String iosOrderId;
+
 }
