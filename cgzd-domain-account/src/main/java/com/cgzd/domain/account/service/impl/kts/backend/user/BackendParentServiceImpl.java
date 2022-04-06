@@ -27,6 +27,7 @@ import com.cgzd.domain.account.entity.kts.KtsUserEdu;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.mapper.kts.KtsParentChildrenMapper;
+import com.cgzd.domain.account.mapper.kts.KtsUserEduMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendParentService;
 import com.cgzd.domain.account.service.kts.backend.user.BackendStudentService;
 import com.cgzd.domain.account.util.Commons;
@@ -73,6 +74,8 @@ public class BackendParentServiceImpl extends BackendUserSupport implements Back
     private KtsRegionComponent ktsRegionComponent;
     @Resource
     private KtsParentChildrenMapper ktsParentChildrenMapper;
+    @Resource
+    protected KtsUserEduMapper ktsUserEduMapper;
     @Resource
     private BackendStudentService backendStudentService;
     private final static  KtsSourceEnum PARENT_SOURCE=KtsSourceEnum.PARENT;
@@ -127,7 +130,31 @@ public class BackendParentServiceImpl extends BackendUserSupport implements Back
         Integer parentUuid = createUserDataForParent(parentAddParam, userId);
         // 创建学生与家长关联关系
         createRelationParentWithStudent(parentUuid, studentUuid, relation);
+
+        cloneUserEduInfoForStudent(userId,parentUuid, studentUuid);
+
         return BaseResponse.success();
+    }
+
+    private void cloneUserEduInfoForStudent(Integer parentUserId,Integer parentUuid,Integer studentUuid){
+         final String methodName = "复制学生的userEdu信息给家长";
+        Example example = new Example(KtsUserEdu.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("uuid", studentUuid);
+        Page<KtsUserEdu> page = PageHelper.startPage(1, 1);
+        log.info("[{}] [通过学生uuid查询edu信息] [parentUserId:{}] [parentUuid:{}] [studentUuid:{}]",
+                methodName,parentUserId,parentUuid,studentUuid);
+        List<KtsUserEdu> ktsUserEdus = ktsUserEduMapper.selectByExample(example);
+        log.info("[{}] [查询总数:{}] [通过学生uuid查询edu信息] [parentUserId:{}] [parentUuid:{}] [studentUuid:{}]",
+                methodName,page.getTotal(),parentUserId,parentUuid,studentUuid);
+
+        KtsUserEdu parentCloneStudentUserEdu = ktsUserEdus.get(0);
+        parentCloneStudentUserEdu.setId(null);
+        parentCloneStudentUserEdu.setUserId(parentUserId);
+        parentCloneStudentUserEdu.setUuid(parentUuid);
+        EntityUtil.setEntityCreateUpdateDate(parentCloneStudentUserEdu);
+        int state = ktsUserEduMapper.insertSelective(parentCloneStudentUserEdu);
+        log.info("[{}] [addState:{}] [studentUuid:{}] [studentUserEdu:{}]", methodName,state,studentUuid,JSONUtil.toJsonStr(parentCloneStudentUserEdu));
     }
 
     /**
