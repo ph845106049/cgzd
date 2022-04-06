@@ -25,6 +25,7 @@ public class KtsMeditationRecordsConsumer implements RocketMQListener<String> {
 
     @Override
     public void onMessage(String message) {
+        // TODO 幂等处理
         log.info("消费用户查看冥想历史记录-start，message = {}", message);
         JSONObject json = JSONObject.parseObject(message);
         Integer userId = json.getInteger("userId");
