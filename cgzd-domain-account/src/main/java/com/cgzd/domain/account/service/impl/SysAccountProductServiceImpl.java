@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +44,8 @@ public class SysAccountProductServiceImpl implements ISysAccountProductService {
     @Override
     public List<SysAccountProductVO> accountProductList(SysAccountProductDTO sysAccountProductDTO) {
 
-        Integer productId = sysAccountProductDTO.getProductId() != null ? sysAccountProductDTO.getProductId() : 0;
+        String productId = StringUtils.isEmpty(sysAccountProductDTO.getProductId()) ?
+                "0" : sysAccountProductDTO.getProductId();
         String key = String.format(RedisConstants.CGZD_ACCOUNT_PRODUCT_LIST, sysAccountProductDTO.getPageNum(),
                 sysAccountProductDTO.getPageSize(), productId);
         //获取缓存

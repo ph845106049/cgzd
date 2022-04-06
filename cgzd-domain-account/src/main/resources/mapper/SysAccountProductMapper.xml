@@ -8,7 +8,7 @@
           This element was generated on Thu Mar 31 11:51:12 CST 2022.
         -->
         <id column="id" property="id" jdbcType="BIGINT"/>
-        <result column="product_id" property="productId" jdbcType="INTEGER"/>
+        <result column="product_id" property="productId" jdbcType="VARCHAR"/>
         <result column="product_name" property="productName" jdbcType="VARCHAR"/>
         <result column="price" property="price" jdbcType="BIGINT"/>
         <result column="exchange_radio" property="exchangeRadio" jdbcType="TINYINT"/>
@@ -29,7 +29,7 @@
             resultType="com.cgzd.common.account.vo.SysAccountProductVO">
         SELECT product_id, product_name, price, exchange_radio, weight,remark FROM sys_account_product
         <where>
-            <if test="productId!=null and productId!=0 ">
+            <if test="productId!=null and productId!='' ">
                 and product_id = #{productId}
             </if>
             <if test="productName!=null and productName!='' ">

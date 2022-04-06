@@ -9,7 +9,6 @@
 package com.cgzd.common.account.dto;
 
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
@@ -26,7 +25,7 @@ public class SysAccountProductDTO extends BaseDTO implements Serializable {
     /**
      * 产品id
      */
-    private Integer productId;
+    private String productId;
 
     /**
      * 产品名称

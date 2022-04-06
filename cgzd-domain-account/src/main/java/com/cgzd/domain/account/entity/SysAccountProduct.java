@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 /**
  * 用户账户和币充值产品
@@ -25,7 +24,7 @@ public class SysAccountProduct implements Serializable {
     /**
      * 产品id
      */
-    private Integer productId;
+    private String productId;
 
     /**
      * 产品名称

@@ -27,7 +27,7 @@ public class SysAccountProductVO implements Serializable {
     /**
      * 产品id
      */
-    private Integer productId;
+    private String productId;
 
     /**
      * 产品名称
