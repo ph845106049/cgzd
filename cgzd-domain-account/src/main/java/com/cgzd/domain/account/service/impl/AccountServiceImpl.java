@@ -722,6 +722,7 @@ public class AccountServiceImpl implements AccountService {
         //心里老师
         sysRole.setRoleName(PSYCHOLOGY_TEACHER);
         baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+        log.info("心里老师={} ", baseResponse);
         if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
             List<SysUser>  data = baseResponse.getData();
             if (!CollectionUtils.isEmpty(data)) {
