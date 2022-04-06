@@ -9,6 +9,6 @@ import java.util.List;
 @Mapper
 public interface KtsUserDataMapper extends tk.mybatis.mapper.common.Mapper<KtsUserData>{
 
-    @Select("SELECT * FROM kts_user_data WHERE idcard =#{idcard} AND source =#{source} AND status = 1 AND deleted_at IS NOT NULL")
+    @Select("SELECT * FROM kts_user_data WHERE idcard =#{idcard} AND source =#{source} AND status = 1 AND deleted_at IS NULL")
     List<KtsUserData> selectByIdcardSourceStateDelete(String idcard,String source);
 }
