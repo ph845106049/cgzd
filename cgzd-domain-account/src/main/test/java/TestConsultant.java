@@ -12,6 +12,7 @@ import java.util.List;
 
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantAddParam;
+import org.apache.commons.lang3.ObjectUtils;
 import org.junit.Test;
 
 import static java.lang.System.out;
@@ -59,8 +60,6 @@ public class TestConsultant {
         consultantAddParam.setBirthday(new Date());
         consultantAddParam.setRegionCodes(Lists.newArrayList(110000,110100,110105));
         consultantAddParam.setAvatar("");
-
-
          out.println(JSONUtil.toJsonStr(consultantAddParam));
     }
     @Test

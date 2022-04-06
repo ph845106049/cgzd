@@ -1,7 +1,6 @@
 package com.cgzd.domain.account.service.impl.kts.h5.user;
 
 import cn.hutool.json.JSONUtil;
-import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.h5.UserCardSuperviseDuration;
 import com.cgzd.common.account.dto.kts.h5.UserCardTrain;
 import com.cgzd.common.account.dto.kts.h5.UserDataEditReq;
@@ -18,11 +17,10 @@ import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.h5.user.KtsH5UserService;
 import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.JacksonUtils;
+import com.cgzd.domain.account.util.kts.ConsultantUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +31,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -221,7 +218,7 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
             }
             //-----------------计算资料完成率
             //需要填写总数
-            userDataEditReq.setCompleteRate(conculateCompleteRate(userDataEditReq, source));
+            userDataEditReq.setCompleteRate(consultantCompleteRate(userDataEditReq, source));
 
             ktsH5UserMapper.userCardEdit(userDataEditReq);
             log.info("[{}] [完成] [更新userCard表数据]  [source:{}] [uuid:{}] [userDataEditReq:{}]",
@@ -254,80 +251,19 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
      * @param source
      * @return
      */
-    private int conculateCompleteRate(UserDataEditReq userDataEditReq, String source) {
-        int totalCount = 5;
-        int fullCount = 0;
-        if (StringUtils.isNotEmpty(userDataEditReq.getRealname())) {
-            fullCount++;
-        }
-        if (StringUtils.isNotEmpty(userDataEditReq.getProfessionalTitleStr())) {
-            fullCount++;
-        }
-        if (StringUtils.isNotEmpty(userDataEditReq.getSummary())) {
-            fullCount++;
-        }
-        if (StringUtils.isNotEmpty(userDataEditReq.getSkillsStr())) {
-            fullCount++;
-        }
-        if (source.equals(KtsSourceEnum.SUPERVISE.getName())) {
-            //督导
-            if (StringUtils.isNotEmpty(userDataEditReq.getSuperviseDurationStr())) {
-                fullCount++;
-            }
-        } else {
-            if (StringUtils.isNotEmpty(userDataEditReq.getMessage())) {
-                fullCount++;
-            }
-        }
-
-        return Math.round(fullCount / totalCount) * 100;
+    private int consultantCompleteRate(UserDataEditReq userDataEditReq, String source) {
+        String realname = userDataEditReq.getRealname();
+        String professionalTitleStr = userDataEditReq.getProfessionalTitleStr();
+        String summary = userDataEditReq.getSummary();
+        String skillsStr = userDataEditReq.getSkillsStr();
+        String superviseDurationStr = userDataEditReq.getSuperviseDurationStr();
+        String message = userDataEditReq.getMessage();
+        int rate = ConsultantUtils.consultantCompleteRate(realname, professionalTitleStr, summary, skillsStr, superviseDurationStr,
+                message, source);
+        return rate;
     }
 
-    /**
-     *
-     * @param realname
-     * @param professionalTitleStr
-     * @param summary
-     * @param skillsStr
-     * @param superviseDurationStr
-     * @param message
-     * @param source
-     * @return
-     */
-    private int conculateCompleteRate(String realname ,
-                                      String professionalTitleStr,
-                                      String summary,
-                                      String skillsStr,
-                                      String superviseDurationStr,
-                                      String message,
-                                      String source) {
-        int totalCount = 5;
-        int fullCount = 0;
-        if (StringUtils.isNotEmpty(realname)) {
-            fullCount++;
-        }
-        if (StringUtils.isNotEmpty(professionalTitleStr)) {
-            fullCount++;
-        }
-        if (StringUtils.isNotEmpty(summary)) {
-            fullCount++;
-        }
-        if (StringUtils.isNotEmpty(skillsStr)) {
-            fullCount++;
-        }
-        if (source.equals(KtsSourceEnum.SUPERVISE.getName())) {
-            //督导
-            if (StringUtils.isNotEmpty(superviseDurationStr)) {
-                fullCount++;
-            }
-        } else {
-            if (StringUtils.isNotEmpty(message)) {
-                fullCount++;
-            }
-        }
 
-        return Math.round(fullCount / totalCount) * 100;
-    }
 
     /**
      * 获取紧急联系人

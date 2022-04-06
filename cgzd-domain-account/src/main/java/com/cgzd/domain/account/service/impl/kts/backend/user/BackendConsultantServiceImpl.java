@@ -42,6 +42,7 @@ import com.cgzd.domain.account.util.BCryptUtils;
 import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.EntityUtil;
 import com.cgzd.domain.account.util.JacksonUtils;
+import com.cgzd.domain.account.util.kts.ConsultantUtils;
 import com.cgzd.domain.account.util.kts.KtsUserDataUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.pagehelper.Page;
@@ -164,10 +165,12 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         KtsUsers adminUser = createAdminUser(consultantAddParam);
         Integer userId = adminUser.getId();
         Integer userDataId = createUserDataForConsultant(consultantAddParam, userId);
+        String realName = consultantAddParam.getRealName();
+
         //用户与字典关系
         saveHasDicts(consultantAddParam,userDataId);
         //创建咨询师名片
-        saveUserCards(consultantAddParam,userDataId);
+        saveUserCards(realName,consultantAddParam,userDataId);
         String trackInfo =methodName.concat(format("-userId:%s",userId));
         //只有在事务成功提交后执行
         transactionHandlerComponent.handle(() -> {
@@ -221,7 +224,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
      * 创建咨询师的名片信息
      * @param consultantInfoParam
      */
-    private void saveUserCards(ConsultantInfoParam consultantInfoParam, Integer userDataId) {
+    private void saveUserCards(String realName,ConsultantInfoParam consultantInfoParam, Integer userDataId) {
         //机构Id
         Integer orgId = consultantInfoParam.getOrgId();
         String orgName = ktsOrgComponent.getOrgName(orgId);
@@ -251,6 +254,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
             skillLabels.add(ktsDictsItemVo.getName());
             skillIdList.add(ktsDictsItemVo.getId());
         }
+
         KtsUserCards ktsUserCards = new KtsUserCards();
         ktsUserCards.setUuid(userDataId);
 
@@ -263,7 +267,8 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         //教育背景
         ktsUserCards.setEducation(education);
         //专业技能 对应字典表的code值
-        ktsUserCards.setSkills(JSONUtil.toJsonStr(skills));
+        String skillsJson = JSONUtil.toJsonStr(skills);
+        ktsUserCards.setSkills(skillsJson);
         //专业技能 对应字典表的name
         ktsUserCards.setSkillLabels(JSONUtil.toJsonStr(skillLabels));
         //专业职称
@@ -271,8 +276,9 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         ktsUserCards.setCustomProfessionalTitle(professionalTitlesJson);
         //上传的资质图片URL地址
         ktsUserCards.setNatural(JSONUtil.toJsonStr(naturals));
-        //todo: 待了解计算公式在做调整
-        ktsUserCards.setCompleteRate(100);
+        int completeRate = ConsultantUtils.consultantCompleteRate(realName, professionalTitlesJson, summary, skillsJson, "",
+                message, KtsSourceEnum.CONSULTANT.getName());
+        ktsUserCards.setCompleteRate(completeRate);
         ktsUserCards.setViewNum(0);
         //受训背景
         ktsUserCards.setTrain(JacksonUtils.toJSONString(trainingBackgroundDoList));
@@ -286,10 +292,9 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         if (CollectionUtils.isEmpty(searchList)) {
             EntityUtil.setEntityCreateUpdateDate(ktsUserCards);
             int i = ktsUserCardsMapper.insertSelective(ktsUserCards);
-        }else{
+        } else {
             int i = ktsUserCardsMapper.updateByExampleSelective(ktsUserCards, where);
         }
-
 
     }
 
@@ -376,6 +381,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
         Integer userId = userData.getUserId();
         String loginName = consultantUpdateParam.getLoginName();
+        String realName = consultantUpdateParam.getRealName();
         //更新登录名
         BaseResponse<Boolean> baseResponse = ktsUserService.updateUserNameByUserId(userId, loginName);
         if (!Boolean.TRUE.equals(baseResponse.getData())) {
@@ -395,7 +401,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         }
         ktsUserService.updateUserPhoneByUserId(userId,phone);
         updateUserData(uuid, consultantUpdateParam);
-        saveUserCards(consultantUpdateParam,uuid);
+        saveUserCards(realName,consultantUpdateParam,uuid);
         saveHasDicts(consultantUpdateParam,uuid);
         return BaseResponse.success(true);
     }
