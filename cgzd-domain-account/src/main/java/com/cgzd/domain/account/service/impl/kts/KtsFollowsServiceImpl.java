@@ -165,7 +165,7 @@ public class KtsFollowsServiceImpl implements KtsFollowsService {
                 vo.setRealName(u.getRealName());
                 vo.setIsNative(KtsSourceEnum.PSY_TEACHER.getName().equals(u.getSource()) ? 1 : 0);
                 vo.setAvatar(StringUtils.isEmpty(u.getAvatar()) ? defaultAvatar : u.getAvatar());
-                vo.setIsAvailable(Objects.equals(u.getStatus(), Boolean.TRUE) ? 1 : 0);
+                vo.setIsAvailable(Objects.equals(u.getStatus(), Boolean.TRUE) ? 0 : 1);
             });
             // 封装
             Optional.ofNullable(userCardMap.get(s.getToId())).ifPresent(u -> {

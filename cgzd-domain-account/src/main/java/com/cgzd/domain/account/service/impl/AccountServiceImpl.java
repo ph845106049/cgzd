@@ -722,8 +722,8 @@ public class AccountServiceImpl implements AccountService {
         //心里老师
         sysRole.setRoleName(PSYCHOLOGY_TEACHER);
         baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+        log.info("心里老师={} ", baseResponse);
         if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
-            log.info("心里老师={} ", baseResponse);
             List<SysUser>  data = baseResponse.getData();
             if (!CollectionUtils.isEmpty(data)) {
                 List<Long> psyteacherCollect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
@@ -786,7 +786,7 @@ public class AccountServiceImpl implements AccountService {
         //通过查询 教育云用户表 获得用户信息
         KtsUsersVO ktsUsersVO = new KtsUsersVO();
         //校验来源
-        List<KtsUserData> select = ktsUserDataMapper.select(KtsUserData.builder().idcard(dto.getUserName()).source(dto.getSource()).build());
+        List<KtsUserData> select = ktsUserDataMapper.selectByIdcardSourceStateDelete(dto.getUserName(),dto.getSource());
         if (CollectionUtils.isEmpty(select)) {
             return ktsUsersVO;
         }
