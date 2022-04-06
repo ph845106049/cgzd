@@ -27,8 +27,11 @@
     </sql>
     <select id="getAccountProductList" parameterType="com.cgzd.common.account.dto.SysAccountProductDTO"
             resultType="com.cgzd.common.account.vo.SysAccountProductVO">
-        SELECT product_id, product_name, price, exchange_radio, weight,remark FROM sys_account_product
+        SELECT id,product_id, product_name, price, exchange_radio, weight,remark FROM sys_account_product
         <where>
+            <if test="id!=null and id!='' ">
+                and id = #{id}
+            </if>
             <if test="productId!=null and productId!='' ">
                 and product_id = #{productId}
             </if>

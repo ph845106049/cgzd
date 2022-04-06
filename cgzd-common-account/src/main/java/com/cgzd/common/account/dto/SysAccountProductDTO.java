@@ -22,6 +22,12 @@ import java.io.Serializable;
  */
 @Data
 public class SysAccountProductDTO extends BaseDTO implements Serializable {
+
+    /**
+     * 主键id
+     */
+    private String id;
+
     /**
      * 产品id
      */

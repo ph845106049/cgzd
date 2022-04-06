@@ -24,6 +24,11 @@ import java.io.Serializable;
 @Data
 @NoArgsConstructor
 public class SysAccountProductVO implements Serializable {
+
+    /**
+     * id
+     */
+    private Long id;
     /**
      * 产品id
      */
