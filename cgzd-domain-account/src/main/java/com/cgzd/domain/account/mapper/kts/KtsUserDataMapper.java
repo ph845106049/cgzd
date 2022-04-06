@@ -2,6 +2,7 @@ package com.cgzd.domain.account.mapper.kts;
 
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -16,5 +17,5 @@ public interface KtsUserDataMapper extends tk.mybatis.mapper.common.Mapper<KtsUs
      * @version 1.0
      */
     @Select("SELECT * FROM kts_user_data WHERE idcard =#{idcard} AND source =#{source} AND status = 1 AND deleted_at IS NULL")
-    List<KtsUserData> selectByIdcardSourceStateDelete(String idcard,String source);
+    List<KtsUserData> selectByIdcardSourceStateDelete(@Param("idcard") String idcard, @Param("source")String source);
 }
