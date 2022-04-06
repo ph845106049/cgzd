@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author zxz
@@ -203,7 +204,11 @@ public interface AccountFeign {
     @GetMapping("/get/getCount/{userId}")
     BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId);
 
-
-
-
+    /**
+     * 批量查询用户名称
+     * @param userIds
+     * @return
+     */
+    @PostMapping("/get/getUsernamesList/v1")
+    BaseResponse<List<SysUserDictVo>> getUsernamesList(@RequestBody Set<Long> userIds);
 }

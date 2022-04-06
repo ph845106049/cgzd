@@ -11,6 +11,7 @@ import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.SysUserInfo;
 import com.cgzd.domain.account.service.AccountService;
+import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,7 +22,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -96,6 +99,19 @@ public class SysUserController {
     @GetMapping("/get/getUsernames/v1")
     BaseResponse<List<SysUserDictVo>> getUsernames(@RequestParam("userIds") List<Long> userIds) {
         return accountService.getUsernames(userIds);
+    }
+
+    /**
+     * @Description 批量查询用户名称
+     * @param: userIds
+     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.List<com.cgzd.common.account.vo.SysUserDictVo>>
+     * @Author: hongyu.guo
+     * @Date: 2022/4/1 18:05
+     */
+    @PostMapping("/get/getUsernamesList/v1")
+    BaseResponse<List<SysUserDictVo>> getUsernamesList(@RequestBody Set<Long> userIds) {
+        ArrayList<Long> userList = Lists.newArrayList(userIds);
+        return accountService.getUsernames(userList);
     }
 
     private <T> BaseResponse<T> result(Supplier<BaseResponse<T>> supplier) {
