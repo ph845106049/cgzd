@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -129,6 +130,11 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
                  return null;
             }
             public BaseResponse<Map<String, Integer>> getCountByUserId(Long userId) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<List<SysUserDictVo>> getUsernamesList(Set<Long> userIds) {
                 return null;
             }
 
