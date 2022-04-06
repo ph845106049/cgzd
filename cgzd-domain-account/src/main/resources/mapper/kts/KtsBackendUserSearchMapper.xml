@@ -97,7 +97,7 @@
                 </foreach>
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
-            and `kts_user_data`.deleted_at is not null
+            and `kts_user_data`.deleted_at is  null
         </where>
     </sql>
     
@@ -143,7 +143,7 @@
                 </foreach>
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
-            and `kts_user_data`.deleted_at is not null
+            and `kts_user_data`.deleted_at is  null
         </where>
     </sql>
 
@@ -232,7 +232,7 @@
                 and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
-            and `kts_user_data`.deleted_at is not null
+            and `kts_user_data`.deleted_at is  null
         </where>
     </select>
 
@@ -298,7 +298,7 @@
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
             and    kts_parent_children.parent_uuid=`kts_user_data`.`uuid`
-            and    `kts_user_data`.deleted_at is not null
+            and    `kts_user_data`.deleted_at is  null
         </where>
     </select>
 
@@ -357,7 +357,7 @@
                 and   kts_user_data.realname like concat(#{realName},'%')
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
-            and `kts_user_data`.deleted_at is not null
+            and `kts_user_data`.deleted_at is  null
         </where>
     </select>
 
@@ -398,7 +398,7 @@
                 </foreach>
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
-            and `kts_user_data`.deleted_at is not null
+            and `kts_user_data`.deleted_at is  null
         </where>
     </select>
 
@@ -425,7 +425,7 @@
                 and   kts_user_data.realname like concat(#{realName},'%')
             </if>
             and   `kts_user_data`.`user_id` = `kts_users`.`id`
-            and `kts_user_data`.deleted_at is not null
+            and `kts_user_data`.deleted_at is  null
         </where>
     </select>
 
