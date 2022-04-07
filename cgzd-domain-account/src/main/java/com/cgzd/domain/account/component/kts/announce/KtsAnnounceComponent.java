@@ -131,14 +131,14 @@ public class KtsAnnounceComponent {
 
         Integer applyLimit = ktsAnnounce.getApplyLimit();
         Integer totalNum = ktsAnnounce.getTotalNum();
-        if(applyLimit!=null && applyLimit.intValue()>0){
-            if (totalNum + 1 > totalNum) {
+        if(applyLimit != null && applyLimit > 0){
+            if (totalNum + 1 > applyLimit) {
                 String warnMsg = "名额已满";
                 log.warn("[{}] [结束] [{}] [announceId:{}] [applyLimit:{}] [totalNum:{}]", methodName,warnMsg,announceId, applyLimit,totalNum);
                 return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
             }
         }
-           log.info("[{}] [完成] [通过] [announceId:{}]", methodName,announceId);
+        log.info("[{}] [完成] [通过] [announceId:{}]", methodName,announceId);
         return BaseResponse.success();
     }
 
