@@ -73,7 +73,7 @@ public class AccoutBalanceMqConsumer implements RocketMQListener<String> {
         log.info("用户{}加锁成功", userBalanceDTO.getUserId());
         //获取用户
         BaseResponse<AppUserBalanceVo> userInfo = accountService.balanceByUserId(userBalanceDTO.getUserId());
-        if (null != userInfo && userInfo.getCode() == CodeConsEnum.SUCCESS_CODE.getCode()) {
+        if (null == userInfo || userInfo.getCode() != CodeConsEnum.SUCCESS_CODE.getCode()) {
             log.error("用户不存在，userid = {}", userBalanceDTO.getUserId());
             redisUtil.deleteObject(key);
             throw new Exception("用户不存在，userid = " + userBalanceDTO.getUserId());
