@@ -44,10 +44,10 @@ public class SysAccountProductServiceImpl implements ISysAccountProductService {
     @Override
     public List<SysAccountProductVO> accountProductList(SysAccountProductDTO sysAccountProductDTO) {
 
-        String productId = StringUtils.isEmpty(sysAccountProductDTO.getId()) ?
-                "0" : sysAccountProductDTO.getProductId();
+        String id = StringUtils.isEmpty(sysAccountProductDTO.getId()) ?
+                "0" : sysAccountProductDTO.getId();
         String key = String.format(RedisConstants.CGZD_ACCOUNT_PRODUCT_LIST, sysAccountProductDTO.getPageNum(),
-                sysAccountProductDTO.getPageSize(), productId);
+                sysAccountProductDTO.getPageSize(), id);
         //获取缓存
         List<SysAccountProductVO> cacheList = redisUtil.getCacheList(key);
         if (!CollectionUtils.isEmpty(cacheList)) {
