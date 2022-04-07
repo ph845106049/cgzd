@@ -154,6 +154,11 @@ public class KtsDeptComponent {
         }
         try {
             List<Integer> ids = deptIds.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
+            if (CollectionUtils.isEmpty(ids)) {
+                log.warn("[{}] [结束] [有效参数为空]  [deptIds:{}] [ids:{}]",
+                        methodName,  JSONUtil.toJsonStr(deptIds),JSONUtil.toJsonStr(ids));
+                return new ArrayList<>();
+            }
             Example example = new Example(KtsDepts.class);
             Example.Criteria criteria = example.createCriteria();
             criteria.andIn("id",ids);

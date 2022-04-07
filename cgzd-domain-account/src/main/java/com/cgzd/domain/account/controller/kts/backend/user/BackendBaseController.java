@@ -160,15 +160,20 @@ public class BackendBaseController {
         }
         //忽略 none状态
         Map<Integer, String> queryIdMapOfGradeWithClass = new LinkedHashMap<>();
-        queryIdMapOfGradeWithClass.put(gradeId,"年级");
-        queryIdMapOfGradeWithClass.put(classId,"班级");
+        if (gradeId != null) {
+            queryIdMapOfGradeWithClass.put(gradeId,"年级");
+        }
+        if (classId != null) {
+            queryIdMapOfGradeWithClass.put(classId,"班级");
+        }
         List<DeptInfoDto> deptListOfGradeWithClass = ktsDeptComponent.getDeptInfoByIds(queryIdMapOfGradeWithClass.keySet());
-        if (CollectionUtils.isEmpty(deptListOfGradeWithClass)) {
+        if (MapUtils.isNotEmpty(queryIdMapOfGradeWithClass) &&  CollectionUtils.isEmpty(deptListOfGradeWithClass)) {
             String warnMsg = "无效的年级和班级信息";
             log.warn("[{}] [{}] [结束] [{}] [{}] [schoolId:{}] [gradeId:{}] [classId:{}] [infoDto:{}]",
                     methodName, operationDesc, schoolName, warnMsg, schoolId, gradeId, classId, JSONUtil.toJsonStr(loginInfoDto));
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
         }
+
         for (DeptInfoDto dept : deptListOfGradeWithClass) {
             Integer deptId = dept.getId();
             Integer pid = dept.getPid();

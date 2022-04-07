@@ -32,6 +32,7 @@ import tk.mybatis.mapper.entity.Example;
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * @author wangnan
@@ -283,8 +284,8 @@ public class BackendUserSupport {
     }
 
     public void createHshDepts(Integer userDataId, SchoolDto schoolDto) {
-        Integer classes = schoolDto.getClasses();
-        Integer grades = schoolDto.getGrades();
+        Integer classes = Optional.ofNullable(schoolDto.getClasses()).orElse(0);
+        Integer grades =Optional.ofNullable( schoolDto.getGrades()).orElse(0);
         List<Integer> deptIds = Lists.newArrayList(classes, grades);
         for (Integer deptId : deptIds) {
             KtsHasDepts ktsHasDepts = new KtsHasDepts();

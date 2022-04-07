@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.annotate.HttpRequestPrintLog;
 import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentExcelImportParam;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
@@ -27,6 +28,7 @@ import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -67,7 +69,7 @@ public class StudentBackendController  extends BackendBaseController {
     //添加
     @HttpRequestPrintLog(printHeader = true)
     @PostMapping("/add")
-    public BaseResponse<Boolean> add(@RequestBody @Valid StudentAddParam studentAddParam) {
+    public BaseResponse<Boolean> add(@RequestBody @Validated(SchoolDto.MarkSchoolStudent.class) StudentAddParam studentAddParam) {
          final String methodName = "添加学生请求";
         LoginInfoDto loginInfo = getLoginInfo();
         BaseResponse authority = this.isDataAuthority(loginInfo, "没有添加学生权限");
@@ -164,7 +166,7 @@ public class StudentBackendController  extends BackendBaseController {
     //修改
 
     @PutMapping("/edit/detail")
-    public BaseResponse<Boolean> editDetail(@RequestBody @Valid StudentUpdateParam studentUpdateParam) {
+    public BaseResponse<Boolean> editDetail(@RequestBody @Validated(SchoolDto.MarkSchoolStudent.class) StudentUpdateParam studentUpdateParam) {
          final String methodName = "请求编辑学生接口";
             log.info("[{}] [请求参数] [studentUpdateParam:{}]", methodName,JSONUtil.toJsonStr(studentUpdateParam));
 
