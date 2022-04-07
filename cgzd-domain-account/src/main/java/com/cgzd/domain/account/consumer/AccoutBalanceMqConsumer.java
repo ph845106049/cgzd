@@ -58,7 +58,7 @@ public class AccoutBalanceMqConsumer implements RocketMQListener<String> {
         log.info("用户余额充值结果处理MQ，消息内容，{}", message);
         SysAccountUserBalanceDTO userBalanceDTO = JSONObject.parseObject(message, SysAccountUserBalanceDTO.class);
         //检查必要参数是否为空
-        if (null != userBalanceDTO && !checkPara(userBalanceDTO)) {
+        if (null == userBalanceDTO || !checkPara(userBalanceDTO)) {
             log.error("消息内容不完整或者格式不正确，{}", message);
             throw new Exception("消息内容不完整或者格式不正确");
         }
