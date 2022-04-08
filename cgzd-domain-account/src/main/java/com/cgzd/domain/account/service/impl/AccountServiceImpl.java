@@ -736,7 +736,7 @@ public class AccountServiceImpl implements AccountService {
                 redisUtil.deleteObject(key);
                 return BaseResponse.error(CodeCons.ERROR_CODE, "用户订单{" + userBalanceDTO.getOrderId() + "}不存在");
             }
-            if (!orderDetail.getData().getOrderStatus().equals(PayEnum.PAY_WAIT.getCode())) {
+            if (orderDetail.getData().getOrderStatus().intValue() != 2) {
                 log.error("订单状态非待支付状态放弃处理", userBalanceDTO.getOrderId());
                 redisUtil.deleteObject(key);
                 return BaseResponse.error(CodeCons.ERROR_CODE, "订单状态非待支付状态放弃处理");
