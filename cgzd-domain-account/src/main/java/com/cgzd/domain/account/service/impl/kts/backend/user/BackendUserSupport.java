@@ -271,19 +271,20 @@ public class BackendUserSupport {
     }
 
     public void updateHasDepts(Integer uuid, SchoolDto officeGradeClass) {
-        Integer grades = officeGradeClass.getGrades();
-        Integer classes = officeGradeClass.getClasses();
+         final String methodName = "编辑HahDepts信息";
         Example example = new Example(KtsHasDepts.class);
         Example.Criteria criteria = example.createCriteria();
         criteria
                 .andEqualTo("modelId", uuid)
                 .andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
-
+        //删除已有的
         int i = ktsHasDeptsMapper.deleteByExample(example);
-        createHshDepts(uuid, officeGradeClass);
+           log.info("[{}] [删除已有数据] [delState:{}] [uuid:{}] [officeGradeClass:{}]", methodName,i,uuid,JSONUtil.toJsonStr(officeGradeClass));
+        createHasDepts(uuid, officeGradeClass);
     }
 
-    public void createHshDepts(Integer userDataId, SchoolDto schoolDto) {
+    public void createHasDepts(Integer userDataId, SchoolDto schoolDto) {
+         final String methodName = "添加hasDepts";
         Integer classes = Optional.ofNullable(schoolDto.getClasses()).orElse(0);
         Integer grades =Optional.ofNullable( schoolDto.getGrades()).orElse(0);
         List<Integer> deptIds = Lists.newArrayList(classes, grades);
@@ -292,7 +293,10 @@ public class BackendUserSupport {
             ktsHasDepts.setDeptId(deptId);
             ktsHasDepts.setModelType(KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
             ktsHasDepts.setModelId(userDataId.longValue());
+               log.info("[{}] [参数] [ktsHasDepts:{}] [userDataId:{}]", methodName,JSONUtil.toJsonStr(ktsHasDepts),userDataId);
             int i = ktsHasDeptsMapper.insertSelective(ktsHasDepts);
+            log.info("[{}] [完成] [参数] [state:{}] [ktsHasDepts:{}] [userDataId:{}]", methodName,i,JSONUtil.toJsonStr(ktsHasDepts),userDataId);
         }
+
     }
 }

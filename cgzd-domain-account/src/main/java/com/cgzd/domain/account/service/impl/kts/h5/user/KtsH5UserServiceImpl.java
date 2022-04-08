@@ -11,6 +11,7 @@ import com.cgzd.common.account.enums.kts.CommonErrorEnum;
 import com.cgzd.common.account.enums.kts.KtsSourceEnum;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
+import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.mapper.kts.KtsH5UserMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
@@ -22,6 +23,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -50,6 +52,8 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
     private KtsUserDataService userDataService;
     @Resource
     private KtsDeptComponent ktsDeptComponent;
+    @Resource
+    private KtsRegionComponent ktsRegionComponent;
     /**
      * 通过userId、userSource获取用户详情
      *
@@ -173,7 +177,25 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
         }
     }
 
+    private void fillRegionInfo(UserDataEditReq ktsUserData) {
+         final String methodName = "填充个人信息区域信息";
+        String uuid = ktsUserData.getUuid();
+        String region_code = ktsUserData.getRegion_code();
+        Integer regionCode = NumberUtils.toInt(region_code);
+        KtsRegionComponent.KtsRegionsItemInfo itemInfo = ktsRegionComponent.getRegionsInfoByCode(regionCode);
+        if (Objects.isNull(itemInfo)) {
+            log.warn("[{}] [结束] [没有获得区域信息] [region_code:{}] [uuid:{}] [ktsUserData:{}]", methodName, region_code, uuid,JSONUtil.toJsonStr(ktsUserData));
+            return ;
+        }
+        String treeName = itemInfo.getTreeName();
+        String treePath = itemInfo.getTreePath();
+            ktsUserData.setRegionTreePath(treePath);
+            ktsUserData.setRegionTreeName(treeName);
+        log.info("[{}] [完成] [treeName:{}] [treePath:{}] [region_code:{}] [uuid:{}] [ktsUserData:{}]",
+                methodName, treeName,treePath,region_code, uuid,JSONUtil.toJsonStr(ktsUserData));
 
+
+    }
     /**
      * 用户信息修改
      *
@@ -192,6 +214,7 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
                 userDataEditReq.getAddress(),
                 userDataEditReq.getAvatar()
                 )){
+            fillRegionInfo(userDataEditReq);
             ktsH5UserMapper.userDataEdit(userDataEditReq);
                log.info("[{}] [更新个人基本信息] [userDataEditReq:{}]", methodName,JSONUtil.toJsonStr(userDataEditReq));
         }

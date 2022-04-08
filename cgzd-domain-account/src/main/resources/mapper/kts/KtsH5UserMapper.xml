@@ -106,6 +106,8 @@
             <if test="sex!=null">sex=#{sex},</if>
             <if test="age!=null">age=#{age},</if>
             <if test="region_code!=null">region_code=#{region_code},</if>
+            <if test="regionTreePath!=null">region_tree_path=#{regionTreePath},</if>
+            <if test="regionTreeName!=null">region_tree_name=#{regionTreeName},</if>
             <if test="address!=null">address=#{address},</if>
             <if test="avatar!=null">avatar=#{avatar},</if>
             updated_at=now()

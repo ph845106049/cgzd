@@ -5,6 +5,7 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.dictionary.vo.kts.KtsRegionsItemVo;
 import com.cgzd.feign.kts.feign.KtsRegionsFeign;
 import com.google.common.collect.Lists;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,14 @@ import static java.lang.String.format;
 @Component
 public class KtsRegionComponent {
 
+    @Data
+    public  static  class  KtsRegionsItemInfo{
+        private Integer code;
+        private String name;
+        private String treePath;
+        private String treeName;
+
+    }
     @Resource
     private KtsRegionsFeign ktsRegionsFeign;
     public static interface FillRegionInfo {
@@ -68,6 +77,23 @@ public class KtsRegionComponent {
         return list.get(0);
     }
 
+    public KtsRegionsItemInfo getRegionsInfoByCode(Integer code){
+        KtsRegionsItemVo itemVo = getByCode(code);
+        KtsRegionsItemInfo info = convertKtsRegionsItemInfo(itemVo);
+        return info;
+    }
+
+    private  KtsRegionsItemInfo convertKtsRegionsItemInfo(KtsRegionsItemVo vo){
+        if (Objects.isNull(vo)) {
+            return null;
+        }
+        KtsRegionsItemInfo info = new KtsRegionsItemInfo();
+        info.setCode(vo.getCode());
+        info.setName(vo.getName());
+        info.setTreePath(vo.getTreePath());
+        info.setTreeName(vo.getTreeName());
+        return info;
+    }
     public void fillRegionName(Integer regionCode, FillRegionInfo regionInfo) {
         if (regionInfo == null || regionCode == null) {
             return;

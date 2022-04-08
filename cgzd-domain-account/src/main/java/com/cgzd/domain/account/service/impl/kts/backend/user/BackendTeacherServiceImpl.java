@@ -4,7 +4,6 @@ import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.Enum.CodeConsEnum;
-import com.cgzd.common.Enum.dictionary.GenderTypeEnum;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherBaseParam;
@@ -155,7 +154,7 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
         // 添加学生与学校班级关系
         saveUserDataEdu(userDataId, userId, officeGradeClass);
 
-        createHshDepts(userDataId, officeGradeClass);
+        createHasDepts(userDataId, officeGradeClass);
         return BaseResponse.success(true);
     }
 
@@ -531,7 +530,7 @@ public class BackendTeacherServiceImpl  extends BackendUserSupport implements Ba
         List<KtsHasDepts> ktsHasDepts = ktsHasDeptsMapper.selectByExample(example);
         if (CollectionUtils.isEmpty(ktsHasDepts)) {
             //添加操作
-            createHshDepts(uuid, officeGradeClass);
+            createHasDepts(uuid, officeGradeClass);
             return;
         }
         //目前业务场景不应出现下标越界

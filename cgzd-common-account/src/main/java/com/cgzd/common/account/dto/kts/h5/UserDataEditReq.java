@@ -30,6 +30,21 @@ public class UserDataEditReq {
      * 区域code
      */
     private String region_code;
+    private Integer regionCode;
+    /**
+     * 区域路径
+     *
+     *
+     * @mbg.generated Wed Jan 19 11:07:51 CST 2022
+     */
+    private String regionTreePath;
+    /**
+     * 区域全称
+     *
+     *
+     * @mbg.generated Wed Jan 19 11:07:51 CST 2022
+     */
+    private String regionTreeName;
     /**
      * 详细地址
      */

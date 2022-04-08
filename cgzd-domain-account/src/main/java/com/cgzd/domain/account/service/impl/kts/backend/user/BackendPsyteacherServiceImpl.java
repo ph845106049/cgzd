@@ -6,7 +6,6 @@ import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.dept.DeptInfoDto;
 import com.cgzd.common.account.dto.kts.backend.office.OfficeInfoDto;
 import com.cgzd.common.account.dto.kts.backend.user.TrainingBackgroundDo;
-import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherInfoParam;
 import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam;
@@ -137,7 +136,7 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
         saveUserCards(psyteacherAddParam,userDataId);
 
         String trackInfo =methodName.concat(format("-userId:%s",userId));
-        createHshDepts(userDataId,officeGradeClass);
+        createHasDepts(userDataId,officeGradeClass);
         //只有在事务成功提交后执行
         transactionHandlerComponent.handle(() -> {
             BaseResponse baseResponse = ktsRoleComponent.grantUserPsyteacherRole(userId);

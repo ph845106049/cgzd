@@ -173,7 +173,7 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
         // 删除已存在的 学生与班级、年级关系
         //   delHashDepts(userDataId);
         // 添加学生与班级、年级关系
-        createHshDepts(userDataId, officeGradeClass);
+        createHasDepts(userDataId, officeGradeClass);
         return BaseResponse.success(true);
     }
 
@@ -526,7 +526,7 @@ public class BackendStudentServiceImpl extends  BackendUserSupport implements Ba
                 .andEqualTo("modelType", KtsDeptModelTypeEnum.APP_MODELS_USER_USERDATA.getName());
 
         int i = ktsHasDeptsMapper.deleteByExample(example);
-        createHshDepts(uuid,officeGradeClass);
+        createHasDepts(uuid,officeGradeClass);
     }
 
     private void updateUserEdu(StudentUpdateParam studentUpdateParam) {
