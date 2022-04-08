@@ -729,12 +729,17 @@ public class AccountServiceImpl implements AccountService {
             }
             log.info("APP用户订单消费余额加锁成功：{}", key);
             //验证订单是否存在就当前订单是否为可支付状态
-            BaseResponse<SysOrderDetailVO> orderDetail = orderFeign.getOrderDetail(userBalanceDTO.getOrderId());
+            BaseResponse<SysOrderDetailVO> orderDetail = orderFeign.getOrderDetailByMainId(userBalanceDTO.getOrderId());
             log.info("订单信息：{}", orderDetail);
-            if (orderDetail.getCode() != CodeConsEnum.SUCCESS_CODE.getCode() || !orderDetail.getData().getPayStatus().equals(PayEnum.PAY_WAIT.getCode())) {
-                log.error("用户订单{}不存在，或者订单状态非待支付状态放弃处理", userBalanceDTO.getOrderId());
+            if (orderDetail.getCode() != CodeConsEnum.SUCCESS_CODE.getCode()) {
+                log.error("用户订单{}不存在", userBalanceDTO.getOrderId());
                 redisUtil.deleteObject(key);
-                return BaseResponse.error(CodeCons.ERROR_CODE, "用户订单{" + userBalanceDTO.getOrderId() + "}不存在，或者订单状态非待支付状态放弃处理");
+                return BaseResponse.error(CodeCons.ERROR_CODE, "用户订单{" + userBalanceDTO.getOrderId() + "}不存在");
+            }
+            if (!orderDetail.getData().getOrderStatus().equals(PayEnum.PAY_WAIT.getCode())) {
+                log.error("订单状态非待支付状态放弃处理", userBalanceDTO.getOrderId());
+                redisUtil.deleteObject(key);
+                return BaseResponse.error(CodeCons.ERROR_CODE, "订单状态非待支付状态放弃处理");
             }
             log.info("用户当前订单状态:{}", orderDetail.getData().getPayStatus());
 
