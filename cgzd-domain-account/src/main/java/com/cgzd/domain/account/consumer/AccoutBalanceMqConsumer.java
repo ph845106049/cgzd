@@ -86,6 +86,7 @@ public class AccoutBalanceMqConsumer implements RocketMQListener<String> {
             AppUserInfo appUserInfo = initAppUserInfo(infoVo, userBalanceDTO);
             SysAccountBalance accountBalance = SysAccountBalance.initSysAccountBalance(userBalanceDTO,
                     infoVo.getUserId(), uniqueService.getSnowKey());
+            accountBalance.setId(uniqueService.getSnowKey());
             accountBalance.setRemark("用户充值流水");
             log.info("更新用户余额:{},保存流水:{}", appUserInfo, accountBalance);
             sysAccountBalanceService.updateUserBalanceAndSaveAccountBalance(appUserInfo, accountBalance);

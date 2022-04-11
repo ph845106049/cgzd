@@ -772,6 +772,7 @@ public class AccountServiceImpl implements AccountService {
         SysAccountBalance accountBalance = SysAccountBalance.initSysAccountBalance(userBalanceDTO, userBalanceDTO.getUserId(), uniqueService.getSnowKey());
         //支出类型
         accountBalance.setSourceType(2);
+        accountBalance.setId(uniqueService.getSnowKey());
         /**
          * 保存余额，保存支出流水
          */
