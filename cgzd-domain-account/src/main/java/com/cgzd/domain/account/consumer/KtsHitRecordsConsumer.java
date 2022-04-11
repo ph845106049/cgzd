@@ -40,7 +40,7 @@ public class KtsHitRecordsConsumer implements RocketMQListener<String> {
         // TODO 幂等性
 
         // 查询用户信息
-        KtsUserData user = ktsUserDataService.getUserDataByUserIdWithSource(uuid);
+        KtsUserData user = ktsUserDataService.getUserDataByUserId(uuid);
         if (user == null) {
             log.info("消费用户点击记录-未识别的用户id：" + uuid);
             return;

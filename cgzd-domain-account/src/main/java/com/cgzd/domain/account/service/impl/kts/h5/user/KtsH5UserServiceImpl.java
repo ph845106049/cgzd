@@ -13,8 +13,12 @@ import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
+import com.cgzd.domain.account.entity.kts.KtsUserData;
+import com.cgzd.domain.account.entity.kts.KtsUserEmergency;
+import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.kts.KtsH5UserMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.service.kts.h5.user.KtsH5UserService;
 import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.JacksonUtils;
@@ -51,9 +55,12 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
     @Resource
     private KtsUserDataService userDataService;
     @Resource
+    private KtsUserService ktsUserService;
+    @Resource
     private KtsDeptComponent ktsDeptComponent;
     @Resource
     private KtsRegionComponent ktsRegionComponent;
+
     /**
      * 通过userId、userSource获取用户详情
      *
@@ -297,22 +304,55 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
      */
     @Override
     public UserEmergencyContact queryEmergencyContact(String uuid) {
+         final String methodName = "查询紧急联系人信息";
+        Integer uuidInt = NumberUtils.toInt(uuid);
 
-        UserEmergencyContact userEmergencyContact = ktsH5UserMapper.queryEmergencyContact(uuid);
+        final UserEmergencyContact userEmergencyContact = new UserEmergencyContact();
+        userEmergencyContact.setUuid(uuid);
 
-        if (!Objects.isNull(userEmergencyContact) && !StringUtils.isEmpty(userEmergencyContact.getEmergencyInfoStr())) {
-            if (userEmergencyContact.getEmergencyInfoStr().startsWith("{")) {
+        KtsUserEmergency ktsUserEmergency = ktsH5UserMapper.queryEmergencyContact(uuidInt);
+           log.info("[{}] [紧急联系人信息] [ktsUserEmergency:{}]", methodName,JSONUtil.toJsonStr(ktsUserEmergency));
+        //
+        if (!Objects.isNull(ktsUserEmergency) && !StringUtils.isEmpty(ktsUserEmergency.getEmergencyInfo())) {
+
+            //设置备注
+            userEmergencyContact.setNote(ktsUserEmergency.getNote());
+            //设置联系人json内容
+            userEmergencyContact.setEmergencyInfoStr(ktsUserEmergency.getEmergencyInfo());
+            String emergencyInfoJson = ktsUserEmergency.getEmergencyInfo();
+            //对象
+            if (emergencyInfoJson.startsWith("{")) {
                 userEmergencyContact.setEmergency_info(
                         new ArrayList<UserEmergencyInfo>() {{
-                            add(JSONUtil.toBean(userEmergencyContact.getEmergencyInfoStr(), UserEmergencyInfo.class));
+                            add(JSONUtil.toBean(emergencyInfoJson, UserEmergencyInfo.class));
                         }}
                 );
             }
-            if (userEmergencyContact.getEmergencyInfoStr().startsWith("[")) {
-                userEmergencyContact.setEmergency_info(JSONUtil.toList(userEmergencyContact.getEmergencyInfoStr(), UserEmergencyInfo.class));
+            //数组
+          else  if (emergencyInfoJson.startsWith("[")) {
+                userEmergencyContact.setEmergency_info(JSONUtil.toList(emergencyInfoJson, UserEmergencyInfo.class));
+            } else {
+                log.warn("[{}] [紧急联系人json信息为空] [ktsUserEmergency:{}]", methodName,JSONUtil.toJsonStr(ktsUserEmergency));
             }
         }
 
+        KtsUserData ktsUserData = userDataService.getUserDataByUserId(uuidInt);
+
+        if (Objects.nonNull(ktsUserData)) {
+            Integer userId = ktsUserData.getUserId();
+            KtsUsers ktsUsers = ktsUserService.getUserById(userId);
+            if (Objects.nonNull(ktsUsers)) {
+                userEmergencyContact.setPhone(ktsUsers.getPhone());
+            }
+
+            userEmergencyContact.setRealname(ktsUserData.getRealname());
+            userEmergencyContact.setAddress(ktsUserData.getAddress());
+
+            if (Objects.nonNull(ktsUserData.getAge())) {
+                userEmergencyContact.setAge(ktsUserData.getAge().intValue());
+            }
+        }
+           log.info("[{}] [完成] [uuid:{}] [userEmergencyContact:{}]", methodName,uuid,JSONUtil.toJsonStr(userEmergencyContact));
         return userEmergencyContact;
     }
 }

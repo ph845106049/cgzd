@@ -466,7 +466,7 @@ public class BackendParentServiceImpl extends BackendUserSupport implements Back
     public BaseResponse<ParentDetailVo> getDetail(Integer parentUuid) {
         final String methodName = "根据家长的uuid查询详情";
         log.info("[{}] [请求参数] [parentUuid:{}]", methodName, parentUuid);
-        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(parentUuid);
+        KtsUserData ktsUserData = userDataService.getUserDataByUserId(parentUuid);
         if (Objects.isNull(ktsUserData)) {
             String warnMsg = "未找到uuid数据";
             log.warn("[{}] [结束] [{}] [parentUuid:{}]", methodName, warnMsg, parentUuid);
@@ -539,7 +539,7 @@ public class BackendParentServiceImpl extends BackendUserSupport implements Back
         final String methodName = "家长管理更新手机号检查";
         Integer uuid = updateParam.getUuid();
         String phoneParam = updateParam.getPhone();
-        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserId(uuid);
         if (Objects.isNull(userData)) {
             String warn = "未找到家长id对应的信息";
             log.warn("[{}] [结束] [{}] [updateParam:{}]", methodName, JSONUtil.toJsonStr(updateParam));
@@ -611,7 +611,7 @@ public class BackendParentServiceImpl extends BackendUserSupport implements Back
         updateData.setIdcard(parentUpdateParam.getIdCard());
         fillRegionInfo(updateData, parentUpdateParam);
         int i = ktsUserDataMapper.updateByPrimaryKeySelective(updateData);
-        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(uuid);
+        KtsUserData ktsUserData = userDataService.getUserDataByUserId(uuid);
         Integer userId = ktsUserData.getUserId();
         ktsUserService.updateUserPhoneByUserId(userId,phone);
     }

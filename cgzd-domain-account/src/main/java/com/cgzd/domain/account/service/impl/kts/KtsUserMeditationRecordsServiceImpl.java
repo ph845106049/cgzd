@@ -121,7 +121,7 @@ public class KtsUserMeditationRecordsServiceImpl implements KtsUserMeditationRec
         Integer sum = ktsUserMeditationRecordsMapper.sumListenTime(uuid, TargetTypeEnum.MEDITATION.getCode());
         sum = sum == null ? 0 : sum;
         // 查询用户信息
-        KtsUserData user = userDataService.getUserDataByUserIdWithSource(uuid);
+        KtsUserData user = userDataService.getUserDataByUserId(uuid);
         if (user == null) {
             throw new CgzdBaseException(CodeCons.ERROR_CODE,"用户不存在");
         }

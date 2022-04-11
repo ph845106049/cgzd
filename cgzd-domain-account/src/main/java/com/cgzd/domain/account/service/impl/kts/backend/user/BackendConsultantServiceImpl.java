@@ -29,15 +29,10 @@ import com.cgzd.domain.account.entity.kts.KtsHasDicts;
 import com.cgzd.domain.account.entity.kts.KtsUserCards;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
-import com.cgzd.domain.account.exception.KtsRepeatException;
 import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
 import com.cgzd.domain.account.mapper.kts.KtsHasDictsMapper;
 import com.cgzd.domain.account.mapper.kts.KtsUserCardsMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
-import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.service.kts.backend.user.BackendConsultantService;
-import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
-import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.BCryptUtils;
 import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.EntityUtil;
@@ -49,7 +44,6 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import lombok.Data;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.annotation.Lazy;
@@ -307,7 +301,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
     public BaseResponse<ConsultantDetailVo> getDetail(Integer consultantUuid) {
         final String methodName = "根据咨询师的uuid查询详情";
         log.info("[{}] [请求参数] [consultantUuid:{}]", methodName, consultantUuid);
-        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(consultantUuid);
+        KtsUserData ktsUserData = userDataService.getUserDataByUserId(consultantUuid);
         if (Objects.isNull(ktsUserData)) {
             String warnMsg = "未找到uuid数据";
             log.warn("[{}] [结束] [{}] [consultantUuid:{}]", methodName, warnMsg, consultantUuid);
@@ -378,7 +372,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
     public BaseResponse<Boolean> editDetail(ConsultantUpdateParam consultantUpdateParam) {
          final String methodName = "编辑咨询师信息";
         Integer uuid = consultantUpdateParam.getUuid();
-        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserId(uuid);
         Integer userId = userData.getUserId();
         String loginName = consultantUpdateParam.getLoginName();
         String realName = consultantUpdateParam.getRealName();
@@ -564,7 +558,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
     @Override
     public BaseResponse<Boolean> resetPassword(Integer uuid) {
          final String methodName = "咨询师重置密码";
-        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserId(uuid);
         if (userData == null) {
             String warmMsg = "被重置的用户信息未找到";
                log.warn("[{}] [结束] [{}] [uuid:{}]", methodName,warmMsg,uuid);

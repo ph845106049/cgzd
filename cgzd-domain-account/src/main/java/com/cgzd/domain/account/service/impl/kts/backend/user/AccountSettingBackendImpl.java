@@ -47,7 +47,7 @@ public class AccountSettingBackendImpl implements AccountSettingBackendService {
     @KtsTransactional
     public BaseResponse<Boolean> settingAccountInfo(Integer uuid, SettingAccountInfoParam settingParam) {
          final String methodName = "教育心理云后台编辑账户信息";
-        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserId(uuid);
         if (userData==null) {
             String warnMsg = "用户数据未找到";
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);
@@ -141,7 +141,7 @@ public class AccountSettingBackendImpl implements AccountSettingBackendService {
 
     @Override
     public BaseResponse<KtsAccountSettingVo> getAccountInfo(Integer uuid) {
-        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserId(uuid);
         if (userData==null) {
             String warnMsg = "用户数据未找到";
             return BaseResponse.error(CodeConsEnum.Fail_CODE.getCode(), warnMsg);

@@ -269,7 +269,7 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
     public BaseResponse<PsyteacherDetailVo> getDetail(Integer consultantUuid) {
         final String methodName = "根据心理老师的uuid查询详情";
         log.info("[{}] [请求参数] [consultantUuid:{}]", methodName, consultantUuid);
-        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(consultantUuid);
+        KtsUserData ktsUserData = userDataService.getUserDataByUserId(consultantUuid);
         if (Objects.isNull(ktsUserData)) {
             String warnMsg = "未找到uuid数据";
             log.warn("[{}] [结束] [{}] [consultantUuid:{}]", methodName, warnMsg, consultantUuid);
@@ -371,7 +371,7 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
          final String methodName = "编辑心理老师信息";
         Integer uuid = psyteacherUpdateParam.getUuid();
         SchoolDto officeGradeClass = psyteacherUpdateParam.getOfficeGradeClass();
-        KtsUserData userData = userDataService.getUserDataByUserIdWithSource(uuid);
+        KtsUserData userData = userDataService.getUserDataByUserId(uuid);
         Integer userId = userData.getUserId();
         String loginName = psyteacherUpdateParam.getLoginName();
         String phone = psyteacherUpdateParam.getPhone();

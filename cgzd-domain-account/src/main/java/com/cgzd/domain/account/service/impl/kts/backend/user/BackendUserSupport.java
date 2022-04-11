@@ -74,7 +74,7 @@ public class BackendUserSupport {
         KtsUsers ktsUsersOfPhone = userListOfPhone.get(0);
         Integer usersIdOfPhone = ktsUsersOfPhone.getId();
 
-        KtsUserData ktsUserData = userDataService.getUserDataByUserIdWithSource(uuid);
+        KtsUserData ktsUserData = userDataService.getUserDataByUserId(uuid);
         Integer userIdOfUserData = ktsUserData.getUserId();
         if (usersIdOfPhone.equals(userIdOfUserData)) {
             return false;

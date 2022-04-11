@@ -43,7 +43,18 @@
         <result column="supervise_duration" property="superviseDurationStr"/>
     </resultMap>
 
-
+    <resultMap id="ktsUserEmergencyResult" type="com.cgzd.domain.account.entity.kts.KtsUserEmergency">
+        <id column="id" jdbcType="INTEGER" property="id" />
+        <result column="uuid" jdbcType="INTEGER" property="uuid" />
+        <result column="realname" jdbcType="VARCHAR" property="realname" />
+        <result column="phone" jdbcType="VARCHAR" property="phone" />
+        <result column="age" jdbcType="TINYINT" property="age" />
+        <result column="address" jdbcType="VARCHAR" property="address" />
+        <result column="note" jdbcType="VARCHAR" property="note" />
+        <result column="emergency_info" jdbcType="VARCHAR" property="emergencyInfo" />
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt" />
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
+    </resultMap>
     <!--获取source-->
     <select id="userSource" resultType="java.lang.String">
         select source from  kts_user_data where uuid=#{uuid}
@@ -137,18 +148,12 @@
     </update>
 
     <!--获取紧急联系人-->
-    <select id="queryEmergencyContact" resultType="com.cgzd.common.account.dto.kts.h5.UserEmergencyContact">
+    <select id="queryEmergencyContact" resultMap="ktsUserEmergencyResult">
         select
-            uuid,
-            realname,
-            phone,
-            age,
-            address,
-            note,
-            emergency_info emergencyInfoStr
+            id, uuid, realname, phone, age, address, note, emergency_info,created_at, updated_at
         from kts_user_emergency
         where uuid=#{uuid}
-        order by created_at desc limit 1
+        order by id desc limit 1
     </select>
 
 </mapper>

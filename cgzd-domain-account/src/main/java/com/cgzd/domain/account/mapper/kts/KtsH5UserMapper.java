@@ -3,6 +3,8 @@ package com.cgzd.domain.account.mapper.kts;
 import com.cgzd.common.account.dto.kts.h5.UserDataEditReq;
 import com.cgzd.common.account.dto.kts.h5.UserDetailCard;
 import com.cgzd.common.account.dto.kts.h5.UserEmergencyContact;
+import com.cgzd.common.account.dto.kts.h5.UserEmergencyContactDto;
+import com.cgzd.domain.account.entity.kts.KtsUserEmergency;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -50,5 +52,5 @@ public interface KtsH5UserMapper {
      * @param uuid
      * @return
      */
-    UserEmergencyContact queryEmergencyContact(@Param("uuid") String uuid);
+    KtsUserEmergency queryEmergencyContact(@Param("uuid") Integer uuid);
 }

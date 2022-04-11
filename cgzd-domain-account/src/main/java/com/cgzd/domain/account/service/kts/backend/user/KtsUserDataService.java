@@ -6,7 +6,6 @@ import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 
-import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 
@@ -19,7 +18,7 @@ public interface KtsUserDataService {
     List<KtsUserDataBaseInfoVo> getUserDataBaseInfoListByUuids(Collection<Integer> uuids);
     KtsUserDataBaseInfoVo getUserDataBaseInfoByUuids(Integer uuid);
 
-    KtsUserData getUserDataByUserIdWithSource(Integer userDataId);
+    KtsUserData getUserDataByUserId(Integer userDataId);
     KtsUserData getUserDataByUserIdWithSource(Integer userId, String source);
 
     List<KtsUserData> getUserDataByUserIdWithSources(Integer userId, Collection<String> sources);

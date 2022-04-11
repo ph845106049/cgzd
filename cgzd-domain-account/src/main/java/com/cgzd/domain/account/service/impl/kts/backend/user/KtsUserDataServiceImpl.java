@@ -113,7 +113,7 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
 
 
     @Override
-    public KtsUserData getUserDataByUserIdWithSource(Integer userDataId) {
+    public KtsUserData getUserDataByUserId(Integer userDataId) {
         Example example = new Example(KtsUserData.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("uuid", userDataId);
