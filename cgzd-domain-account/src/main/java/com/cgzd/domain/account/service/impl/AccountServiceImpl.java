@@ -881,9 +881,10 @@ public class AccountServiceImpl implements AccountService {
             Long userId = appUserInfo.getUserId();
             // 通过openId绑定手机号
             AppUserInfo tmp = new AppUserInfo();
-//            tmp.setUpdateUser(userId.toString());
-//            tmp.setUpdateTime(new Date());
             BeanUtils.copyProperties(dto, tmp);
+            tmp.setNickName(StringUtils.isNotBlank(appUserInfo.getNickName())?appUserInfo.getNickName():dto.getNickName());
+            tmp.setSex(StringUtils.isNotBlank(appUserInfo.getSex())?appUserInfo.getSex():dto.getSex());
+            tmp.setAvatar(StringUtils.isNotBlank(appUserInfo.getAvatar())?appUserInfo.getAvatar():dto.getAvatar());
             tmp.setUserId(userId);
             appUserInfoMapper.update(tmp);
             AppUserInfoVo vo = new AppUserInfoVo();
