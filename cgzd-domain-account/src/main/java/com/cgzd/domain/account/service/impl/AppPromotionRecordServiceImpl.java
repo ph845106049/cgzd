@@ -93,7 +93,8 @@ public class AppPromotionRecordServiceImpl implements AppPromotionRecordService 
         }
         //调用market服务
         try {
-            CustomerUserDto customerUserDto = CustomerUserDto.builder().phone(userDto.getPhone()).activityId(userDto.getActivityId()).channelId(userDto.getChannelId()).build();
+            CustomerUserDto customerUserDto = CustomerUserDto.builder().phone(userDto.getPhone()).activityId(userDto.getActivityId())
+                    .channelId(userDto.getChannelId()).businessType(userDto.getBusinessType()).build();
             BaseResponse<Map<String, String>> baseResponse = marketFeign.createMeasurementCustomer(customerUserDto);
             log.info("调用market服务，baseResponse：{}",baseResponse);
             if (Objects.nonNull(baseResponse) && !CollectionUtils.isEmpty(baseResponse.getData())) {
