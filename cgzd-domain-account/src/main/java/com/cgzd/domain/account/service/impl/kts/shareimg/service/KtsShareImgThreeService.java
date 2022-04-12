@@ -17,11 +17,16 @@ public class KtsShareImgThreeService extends KtsAbstractShareImgService {
 
     @Override
     public void drawImage(ShareImgContent content, BufferedImage background) {
-        Font regular32 = FontUtil.getFont(FontUtil.FontType.REGULAR, Font.PLAIN, 32);
-        Font heavy150 = FontUtil.getFont(FontUtil.FontType.HEAVY, Font.PLAIN, 150);
-        Font heavy36 = FontUtil.getFont(FontUtil.FontType.HEAVY, Font.PLAIN, 36);
+//        Font regular32 = FontUtil.getFont(FontUtil.FontType.REGULAR, Font.PLAIN, 32);
+//        Font heavy150 = FontUtil.getFont(FontUtil.FontType.HEAVY, Font.PLAIN, 150);
+//        Font heavy36 = FontUtil.getFont(FontUtil.FontType.HEAVY, Font.PLAIN, 36);
+        Font regular32 = new Font("思源黑体", Font.PLAIN, 32);
+        Font heavy150 = new Font("思源宋体", Font.PLAIN, 150);
+        Font heavy36 = new Font("思源宋体", Font.PLAIN, 36);
 
         Graphics2D g = background.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         // 设置月日
         g.setFont(heavy150);
         g.setColor(new Color(255, 255, 255));

@@ -3,14 +3,8 @@ package com.cgzd.common.account.vo.kts.user;
 import com.cgzd.common.assess.pojo.vo.question.AppQuestionListVO;
 import com.cgzd.knowledge.vo.kts.KtsArticlesH5FeignVo;
 import com.cgzd.knowledge.vo.kts.KtsMeditationH5FeignVo;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
-
-import java.time.LocalDateTime;
-import java.util.Date;
-import java.util.List;
 
 /**
  * <p>

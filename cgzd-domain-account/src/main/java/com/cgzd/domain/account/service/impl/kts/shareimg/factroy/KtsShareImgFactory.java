@@ -13,7 +13,7 @@ import java.util.List;
 
 public class KtsShareImgFactory {
 
-    private static List<KtsAbstractShareImgService> services;
+    private static final List<KtsAbstractShareImgService> services;
 
     static {
         services = new ArrayList<>();
@@ -21,8 +21,8 @@ public class KtsShareImgFactory {
         KtsShareImgTwoService two = new KtsShareImgTwoService();
         KtsShareImgThreeService three = new KtsShareImgThreeService();
         services.add(one);
-//        services.add(two);
-//        services.add(three);
+        services.add(two);
+        services.add(three);
     }
 
     private static KtsAbstractShareImgService getRandomService() {
