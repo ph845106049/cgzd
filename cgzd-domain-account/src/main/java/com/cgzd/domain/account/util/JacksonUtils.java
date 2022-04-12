@@ -13,6 +13,7 @@ import com.google.common.collect.Lists;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
@@ -146,9 +147,15 @@ public class JacksonUtils {
     }
 
     public static JSONArray parseToJSONArray(String str) {
+         final String methodName = "json转json数组对象";
         JSONArray jsonArray = null;
         if (StringUtils.isNotBlank(str)) {
-            jsonArray = JSONArray.parseArray(str);
+            try {
+                jsonArray = JSONArray.parseArray(str);
+            } catch (Exception e) {
+                String errorMsg = format("[%s] [异常] [str:%s]", methodName,str);
+                log.error(errorMsg, e);
+            }
         }
         return jsonArray;
     }
@@ -166,6 +173,9 @@ public class JacksonUtils {
 
     public static <T> T toBean(String json, TypeReference<T> type) {
         final String methodName = "toBean";
+        if (StringUtils.isBlank(json)) {
+            return null;
+        }
         final ObjectMapper objectMapper = factoryObjectMapper();
         try {
             return objectMapper.readValue(json, type);

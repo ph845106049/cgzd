@@ -269,13 +269,15 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         ktsUserCards.setProfessionalTitle(professionalTitlesJson);
         ktsUserCards.setCustomProfessionalTitle(professionalTitlesJson);
         //上传的资质图片URL地址
-        ktsUserCards.setNatural(JSONUtil.toJsonStr(naturals));
+        String naturalsJsonArray = JSONUtil.toJsonStr(naturals);
+        ktsUserCards.setNatural(naturalsJsonArray);
         int completeRate = ConsultantUtils.consultantCompleteRate(realName, professionalTitlesJson, summary, skillsJson, "",
-                message, KtsSourceEnum.CONSULTANT.getName());
+                message,naturalsJsonArray,education,KtsSourceEnum.CONSULTANT.getName());
         ktsUserCards.setCompleteRate(completeRate);
-        ktsUserCards.setViewNum(0);
+        //ktsUserCards.setViewNum(0);
         //受训背景
-        ktsUserCards.setTrain(JacksonUtils.toJSONString(trainingBackgroundDoList));
+        String trainJsonArray = JacksonUtils.toJSONString(trainingBackgroundDoList);
+        ktsUserCards.setTrain(trainJsonArray);
 
         Example where = new Example(KtsUserCards.class);
         Example.Criteria criteria = where.createCriteria();

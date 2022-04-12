@@ -13,10 +13,12 @@ import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.domain.account.component.kts.KtsDeptComponent;
 import com.cgzd.domain.account.component.kts.KtsRegionComponent;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
+import com.cgzd.domain.account.entity.kts.KtsUserCards;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
 import com.cgzd.domain.account.entity.kts.KtsUserEmergency;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.mapper.kts.KtsH5UserMapper;
+import com.cgzd.domain.account.service.kts.backend.user.KtsUserCardsService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.service.kts.h5.user.KtsH5UserService;
@@ -60,6 +62,8 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
     private KtsDeptComponent ktsDeptComponent;
     @Resource
     private KtsRegionComponent ktsRegionComponent;
+    @Resource
+    private KtsUserCardsService userCardsService;
 
     /**
      * 通过userId、userSource获取用户详情
@@ -80,7 +84,6 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
                log.warn("[{}] [结束] [没有找到用户信息] [uuid:{}] [cardFlag:{}]", methodName,uuid, cardFlag);
             return new UserDetailCard();
         }
-
           log.info("[{}] [uuid:{}] [userSource:{}]  [userDetailCard:{}]",
                   methodName,JSONUtil.toJsonStr(userDetailCard),uuid,userSource,JSONUtil.toJsonStr(userDetailCard));
         String realname = userDetailCard.getRealname();
@@ -282,14 +285,32 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
      * @return
      */
     private int consultantCompleteRate(UserDataEditReq userDataEditReq, String source) {
+        String uuid = userDataEditReq.getUuid();
+        Integer uuidInt = NumberUtils.toInt(uuid);
+        KtsUserCards userCards = userCardsService.getKtsUserCardsById(uuidInt);
+        KtsUserData ktsUserData = userDataService.getUserDataByUserId(uuidInt);
         String realname = userDataEditReq.getRealname();
+        if (Objects.nonNull(ktsUserData)) {
+            realname = StringUtils.defaultIfEmpty(realname, ktsUserData.getRealname());
+        }
         String professionalTitleStr = userDataEditReq.getProfessionalTitleStr();
         String summary = userDataEditReq.getSummary();
         String skillsStr = userDataEditReq.getSkillsStr();
         String superviseDurationStr = userDataEditReq.getSuperviseDurationStr();
         String message = userDataEditReq.getMessage();
+        String naturalStr = userDataEditReq.getNaturalStr();
+        String education = userDataEditReq.getEducation();
+        if (Objects.nonNull(userCards)) {
+            professionalTitleStr = StringUtils.defaultIfEmpty(professionalTitleStr, userCards.getProfessionalTitle());
+            summary = StringUtils.defaultIfEmpty(summary, userCards.getSummary());
+            skillsStr = StringUtils.defaultIfEmpty(skillsStr, userCards.getSkills());
+            superviseDurationStr = StringUtils.defaultIfEmpty(superviseDurationStr, userCards.getSuperviseDuration());
+            message = StringUtils.defaultIfEmpty(message, userCards.getMessage());
+            naturalStr = StringUtils.defaultIfEmpty(naturalStr, userCards.getNatural());
+            education = StringUtils.defaultIfEmpty(education, userCards.getEducation());
+        }
         int rate = ConsultantUtils.consultantCompleteRate(realname, professionalTitleStr, summary, skillsStr, superviseDurationStr,
-                message, source);
+                message,naturalStr,education, source);
         return rate;
     }
 

@@ -5,6 +5,7 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.cgzd.common.account.dto.kts.backend.SchoolDto;
 import com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam;
+import com.cgzd.common.account.dto.kts.backend.user.TrainingBackgroundDo;
 import com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantTrainingBackgroundDto;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentAddParam;
 import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
@@ -166,6 +167,14 @@ public class TestCommons {
 //        ConsultantTrainingBackgroundDto trainingBackgroundDto = new ConsultantTrainingBackgroundDto();
 //        trainingBackgroundDto.setEnd_at(new Date());
         System.out.println(JacksonUtils.toJSONString(trainingBackgrounds));
+    }
 
+    @Test
+    public void testJson() {
+        String json =null;
+        List<TrainingBackgroundDo> trainingBackgroundsDos=JacksonUtils.toBean("", new TypeReference<List<TrainingBackgroundDo>>() {});
+        System.out.println(trainingBackgroundsDos);
+        System.out.println(JSONUtil.toList(json, String.class));
+        System.out.println(JSONUtil.toList("", String.class));
     }
 }

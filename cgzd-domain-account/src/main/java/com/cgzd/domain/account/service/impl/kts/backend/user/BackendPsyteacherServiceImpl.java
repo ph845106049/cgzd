@@ -135,6 +135,8 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
         //创建咨询师名片
         saveUserCards(psyteacherAddParam,userDataId);
 
+        saveUserDataEdu(userDataId,userId,officeGradeClass);
+
         String trackInfo =methodName.concat(format("-userId:%s",userId));
         createHasDepts(userDataId,officeGradeClass);
         //只有在事务成功提交后执行
@@ -402,6 +404,7 @@ public class BackendPsyteacherServiceImpl extends BackendUserSupport implements 
         updateUserData(uuid, psyteacherUpdateParam);
         saveUserCards(psyteacherUpdateParam,uuid);
         saveHasDicts(psyteacherUpdateParam,uuid);
+        saveUserDataEdu(uuid,userId,officeGradeClass);
         updateHasDepts(uuid,officeGradeClass);
         return BaseResponse.success(true);
     }
