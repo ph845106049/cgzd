@@ -5,6 +5,7 @@ import com.cgzd.domain.account.entity.kts.notification.KtsNotifications;
 import com.cgzd.domain.account.mapper.kts.notification.KtsNotificationsMapper;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -53,6 +54,10 @@ public class KtsNotificationsComponent {
 
     public KtsNotificationsInfo getById(String id) {
         final String methodName = "根据id获得通知信息";
+        if (StringUtils.isEmpty(id)) {
+               log.warn("[{}] [结束] [参数为空]", methodName);
+            return null;
+        }
         try {
             log.info("[{}] [请求参数] [id:{}]", methodName, id);
             KtsNotifications ktsNotifications = ktsNotificationsMapper.selectByPrimaryKey(id);

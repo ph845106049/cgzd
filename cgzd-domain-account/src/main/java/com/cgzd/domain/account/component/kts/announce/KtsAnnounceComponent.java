@@ -14,6 +14,7 @@ import com.cgzd.domain.account.component.kts.KtsNotificationsComponent;
 import com.cgzd.domain.account.component.mq.producer.kts.KtsNotificationPublishedProducer;
 import com.cgzd.domain.account.component.mq.producer.kts.message.KtsNotificationPublishedMessage;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
+import com.cgzd.domain.account.constants.PoolBeanNameKey;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.entity.kts.announce.KtsAnnounce;
 import com.cgzd.domain.account.entity.kts.announce.KtsAnnounceApplies;
@@ -22,8 +23,10 @@ import com.cgzd.domain.account.mapper.kts.announce.KtsAnnounceMapper;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserDataService;
 import com.cgzd.domain.account.service.kts.backend.user.KtsUserService;
 import com.cgzd.domain.account.util.BaseResponseUtil;
+import com.cgzd.domain.account.util.Commons;
 import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.EntityUtil;
+import com.cgzd.domain.account.util.ExecutorPoolUtil;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +35,7 @@ import org.apache.rocketmq.client.producer.SendResult;
 import org.springframework.stereotype.Component;
 import tk.mybatis.mapper.entity.Example;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -39,6 +43,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -73,17 +79,149 @@ public class KtsAnnounceComponent {
     private RedisComponent redisComponent;
     @Resource
     private SmsComponent smsComponent;
+
+    @Resource(name = PoolBeanNameKey.KTS_NOTIFY_POOL)
+    private Executor notifyExecutor;
+    @Resource(name = PoolBeanNameKey.KTS_SMS_POOL)
+    private Executor smsExecutor;
+    private ExecutorPoolUtil smsExecutorPoolUtil;
+    private ExecutorPoolUtil notifyExecutorPoolUtil;
     // 活动开始前通知
     private final static String smsTemplateCode = "SMS_237200555";
+    @PostConstruct
+    public void init(){
+        smsExecutorPoolUtil = new ExecutorPoolUtil(smsExecutor);
+        notifyExecutorPoolUtil = new ExecutorPoolUtil(notifyExecutor);
+    }
+
     private  Page<KtsAnnounce> queryAnnounceList(Date queryStartBegin, Integer pageNum, Integer pageSize) {
         Example example = new Example(KtsAnnounce.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andGreaterThanOrEqualTo("startTime",queryStartBegin);
-        criteria.andLessThan("endTime",queryStartBegin);
+        criteria.andGreaterThan("endTime",queryStartBegin);
         criteria.andEqualTo("type","activity");
         Page<KtsAnnounce> page = PageHelper.startPage(pageNum, pageSize);
         List<KtsAnnounce> ktsAnnounces = ktsAnnounceMapper.selectByExample(example);
         return page;
+    }
+
+    private Page<KtsAnnounceApplies> queryAppliesList(Integer announceId,Integer pageNum, Integer pageSize) {
+        Example example = new Example(KtsAnnounceApplies.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andEqualTo("announceId",announceId);
+        Page<KtsAnnounceApplies> page = PageHelper.startPage(pageNum, pageSize);
+        ktsAnnounceAppliesMapper.selectByExample(example);
+        return page;
+    }
+    /**
+     * 活动开始前N小时短信提醒
+     *  消息： 您报名的XXX活动将在N小时后开始，请准时参加
+     * @param date
+     * @param hours
+     */
+    public void taskSmsRemind(Date date, final Integer hours) {
+         final String methodName = "活动开始前N小时短信提醒";
+        Date queryStartBegin = DateUtil.addHour(date, hours);
+        Date queryStartEnd = DateUtil.addMinute(queryStartBegin, 15);
+        Commons.pageForeach((pageNum, pageSize) -> {
+            Page<KtsAnnounce> page = queryAnnounceList(queryStartBegin, pageNum, pageSize);
+            return page;
+        }, pageResponse -> {
+            List<KtsAnnounce> searchDataList = pageResponse.getResult();
+            if (CollectionUtils.isNotEmpty(searchDataList)) {
+                searchDataList.forEach(item->{
+                    Integer id = item.getId();
+                    Date startTime = item.getStartTime();
+                    Date endTime = item.getEndTime();
+
+                    notifyExecutorPoolUtil.execute(methodName,()->{
+
+                    });
+                });
+
+            }
+            return CollectionUtils.isNotEmpty(searchDataList);
+        }, 1, 100);
+    }
+
+    /**
+     * 活动开始前N小时站内通知
+     *  消息：活动24小时前的站内消息是：  "您报名的xxx活动将在24小时后开始，请准时参加"
+     * @param date
+     * @param hours
+     */
+    public void taskNotifyRemind(Date date, Integer hours) {
+         final String methodName = "活动开始前N小时站内通知";
+        Date queryStartBegin = DateUtil.addHour(date, hours);
+        long maxInterval = TimeUnit.MILLISECONDS.convert(15, TimeUnit.MINUTES);
+        Commons.pageForeach((pageNum, pageSize) -> {
+            Page<KtsAnnounce> page = queryAnnounceList(queryStartBegin,  pageNum, pageSize);
+            return page;
+        }, pageResponse -> {
+            List<KtsAnnounce> searchDataList = pageResponse.getResult();
+            if (CollectionUtils.isNotEmpty(searchDataList)) {
+                searchDataList.forEach(item->{
+                    Date startTime = item.getStartTime();
+                    Date endTime = item.getEndTime();
+                    Integer announceId = item.getId();
+                    String title = item.getTitle();
+                    Byte isApply = item.getIsApply();
+                    long interval =Math.abs(startTime.getTime()-queryStartBegin.getTime());
+                    if (interval >= maxInterval) {
+                        log.warn("[{}] [丢弃] [活动开始时间间隔大于阈值] [announceId:{}] [title:{}] [startTime:{}] [startTimeFormat:{}] [queryStartBegin:{}] [maxInterval:{}]",
+                                methodName, announceId, title, startTime.getTime(), DateUtil.parseDateToStrDefFormat(startTime),  queryStartBegin.getTime(), maxInterval);
+                        return;
+                    }
+                    notifyExecutorPoolUtil.execute(methodName, () -> {
+                        log.info("[{}] [发送站内消息] [announceId:{}] [title:{}] [isApply:{}] [startTime:{}]", methodName, announceId, title, isApply,
+                                DateUtil.parseDateToStrDefFormat(startTime), DateUtil.parseDateToStrDefFormat(endTime));
+                        sendNotify(announceId, hours, startTime);
+                    });
+                });
+            }
+            return CollectionUtils.isNotEmpty(searchDataList);
+        }, 1, 100);
+    }
+
+    private void sendNotify(final Integer announceId,Integer hours,  Date startTime){
+         final String methodName = "发送活动站内消息活动前N小时";
+        Commons.pageForeach((pageNum, pageSize)->{
+            Page<KtsAnnounceApplies> page = queryAppliesList(announceId, pageNum, pageSize);
+            return page;
+        }, pageResponse->{
+            List<KtsAnnounceApplies> result = pageResponse.getResult();
+            if(CollectionUtils.isEmpty(result)){
+                return false;
+            }
+            result.forEach(item->{
+                String notifId = item.getNotifId();
+                Integer uuid = item.getUuid();
+
+                String key = format("24hourBefore:announceId:%s:uuid:%s", announceId, uuid);
+                String wrapperPrefixKey = redisComponent.getWrapperPrefixKey(key);
+                boolean set = redisComponent.setIfAbsent(wrapperPrefixKey, "set", 1, TimeUnit.DAYS);
+                if (!set) {
+                       log.warn("[{}] [忽略] [重复发送] [wrapperPrefixKey:{}]", methodName,wrapperPrefixKey);
+                        return ;
+                }
+                KtsNotificationsComponent.KtsNotificationsInfo notificationsInfo = notificationsComponent.getById(notifId);
+                if (notificationsInfo == null) {
+                        log.warn("[{}] [结束] [通知消息未获得] [notifId:{}] [uuid:{}] [announceId:{}]",
+                                methodName,notifId,uuid,announceId);
+                    return ;
+                }
+                KtsNotificationsComponent.DataBase dataInfo = notificationsInfo.getDataInfo();
+                String title = dataInfo.getTitle();
+                // 消息：活动24小时前的站内消息是：  "您报名的xxx活动将在24小时后开始，请准时参加
+                String msg = String.format("您报名的%s活动将在24小时后开始，请准时参加",title);
+                KtsNotificationPublishedMessage message = createKtsNotificationPublishedMessage(uuid,dataInfo,msg);
+                SendResult sendResult = publishedProducer.syncSend(message);
+                   log.info("[{}] [活动名:{}] [startTime:{}] [sendResult:{}] [message:{}]",
+                           methodName,title,  DateUtil.parseDateToStrDefFormat(startTime),
+                           JSONUtil.toJsonStr(sendResult),JSONUtil.toJsonStr(message));
+            });
+            return true;
+        },1,100);
     }
 
     /**

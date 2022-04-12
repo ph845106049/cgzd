@@ -35,7 +35,7 @@ public class RedisComponent {
 
     public boolean setIfAbsent(String key,String value , long timeout,TimeUnit timeUnit) {
         final Boolean isAllowSet = stringRedisTemplate.opsForValue().setIfAbsent(key, value,
-                timeout, TimeUnit.SECONDS);
+                timeout, timeUnit);
         return isAllowSet;
     }
 

@@ -1,6 +1,7 @@
 package com.cgzd.domain.account.util;
 
 import com.cgzd.common.market.Enum.WeekEnum;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 
 import java.sql.Timestamp;
@@ -220,6 +221,9 @@ public class DateUtil {
      * @return
      */
     public static String parseDateToStrDefFormat(Date time) {
+        if (time==null) {
+            return null;
+        }
         DateFormat dateFormat = new SimpleDateFormat(DateUtil.DATE_TIME_FORMAT_YYYY_MM_DD_HH_MI_SS);
         return dateFormat.format(time);
     }
