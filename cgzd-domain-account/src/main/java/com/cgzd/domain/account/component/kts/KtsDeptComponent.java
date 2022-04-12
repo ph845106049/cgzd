@@ -302,6 +302,11 @@ public class KtsDeptComponent {
                 searchDataList.forEach(item -> {
                     long uuid = item.getUuid().longValue();
                     Integer schoolsId = item.getSchoolsId();
+                    OfficeInfoDto officeInfoDto = officeInfoMap.get(schoolsId);
+                    if (Objects.nonNull(officeInfoDto)) {
+                        String name = officeInfoDto.getName();
+                        item.setSchoolsName(name);
+                    }
                     List<KtsHasDepts> ktsHasDepts = modelIdGroup.get(uuid);
                     if (CollectionUtils.isEmpty(ktsHasDepts)) {
                         return;
@@ -321,11 +326,7 @@ public class KtsDeptComponent {
                         } else if (KtsDeptComponent.TYPE_GRADE.equals(type)) {
                             item.setGradesName(deptName);
                         }
-                        OfficeInfoDto officeInfoDto = officeInfoMap.get(schoolsId);
-                        if (Objects.nonNull(officeInfoDto)) {
-                            String name = officeInfoDto.getName();
-                            item.setSchoolsName(name);
-                        }
+
                     }
                 });
             }
