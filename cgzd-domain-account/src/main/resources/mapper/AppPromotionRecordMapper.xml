@@ -203,7 +203,7 @@
 
 
     <select id="selectByAppUserIdAndActivityId" resultType="int">
-        select count(1) from app_promotion_record  where app_user_id = #{appUserId}
+        select count(1) from app_promotion_record  where app_user_id = #{appUserId} and read_status = 1
     </select>
 </mapper>
 
