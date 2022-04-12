@@ -2,6 +2,7 @@
 <configuration>
     <property name="encoding" value="UTF-8"/>
     <property name="FORMAT" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} %line - %X{TraceId:-} %X{mqTopic:-} %X{mqMsgId:-} %m%n" />
+    <property name="LOG_FILE_NAME" value="account" />
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
     <encoder>
         <pattern>
@@ -10,7 +11,7 @@
     </encoder>
     </appender>
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${logging.path}/account.log</file>
+        <file>${logging.path}/${LOG_FILE_NAME}.log</file>
         <Append>true</Append>
         <prudent>false</prudent>
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
@@ -19,7 +20,7 @@
             </pattern>
         </encoder>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${logging.path}/account.log.%d{yyyy-MM-dd}.%i</fileNamePattern>>
+            <fileNamePattern>${logging.path}/${LOG_FILE_NAME}.log.%d{yyyy-MM-dd}.%i</fileNamePattern>>
             <maxFileSize>256MB</maxFileSize>
             <maxHistory>15</maxHistory>
             <totalSizeCap>32GB</totalSizeCap>
