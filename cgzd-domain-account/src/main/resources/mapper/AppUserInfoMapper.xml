@@ -31,7 +31,8 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        user_id AS userId,
+        user_id
+        AS userId,
 		dept_id AS deptId,
 		user_name AS username,
 		full_name AS fullName,
@@ -354,6 +355,15 @@
         </set>
         WHERE user_id = #{userId}
     </update>
+    <update id="updateUserBalance" parameterType="com.cgzd.domain.account.entity.AppUserInfo">
+        UPDATE app_user_info
+        <set>
+            <if test="balance != null">
+                balance = #{balance},
+            </if>
+        </set>
+        WHERE user_id = #{userId} and balance = #{nowBlance}
+    </update>
 
     <update id="updateAppUserInfo" parameterType="com.cgzd.domain.account.entity.AppUserInfo">
         UPDATE app_user_info
@@ -520,17 +530,18 @@
 
     <select id="findByFullName" resultType="com.cgzd.common.account.vo.AppUserDictVo">
         select aui.full_name as username,
-               aui.user_id
+        aui.user_id
         from app_user_info aui
         where aui.is_del = 0
-          <if test="name != null and name != ''">
-              and aui.full_name like concat('%', #{name}, '%')
-          </if>
+        <if test="name != null and name != ''">
+            and aui.full_name like concat('%', #{name}, '%')
+        </if>
 
     </select>
 
     <select id="findById" resultType="com.cgzd.domain.account.entity.AppUserInfo">
-        SELECT <include refid="Base_Column_List"/>
+        SELECT
+        <include refid="Base_Column_List"/>
         FROM app_user_info
         WHERE user_id = #{userId}
     </select>
@@ -544,12 +555,12 @@
     </select>
 
     <update id="updateLogout">
-		update app_user_info
-		set status = 1,
-			is_del = 1,
-			update_time = NOW()
-		where user_id = #{userId}
-		</update>
+        update app_user_info
+        set status      = 1,
+            is_del      = 1,
+            update_time = NOW()
+        where user_id = #{userId}
+    </update>
 
     <select id="getUserByOpenId" resultType="com.cgzd.common.account.vo.AppUserInfoVo">
         select

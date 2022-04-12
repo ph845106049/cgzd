@@ -1,5 +1,7 @@
 package com.cgzd.domain.account.consumer;
 
+import cn.hutool.core.exceptions.ExceptionUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.Enum.PayEnum;
@@ -15,13 +17,14 @@ import com.cgzd.domain.account.service.ISysAccountBalanceService;
 import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.feign.order.feign.OrderFeign;
 import com.cgzd.order.common.dto.AppRechargeOrderUpdateDto;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 
@@ -52,49 +55,74 @@ public class AccoutBalanceMqConsumer implements RocketMQListener<String> {
     @Autowired
     private OrderFeign orderFeign;
 
-    @SneakyThrows
     @Override
+    @Transactional
     public void onMessage(String message) {
         log.info("用户余额充值结果处理MQ，消息内容，{}", message);
-        SysAccountUserBalanceDTO userBalanceDTO = JSONObject.parseObject(message, SysAccountUserBalanceDTO.class);
-        //检查必要参数是否为空
-        if (null == userBalanceDTO || !checkPara(userBalanceDTO)) {
-            log.error("消息内容不完整或者格式不正确，{}", message);
-            throw new Exception("消息内容不完整或者格式不正确");
+        String orderKey = null;
+        try {
+            SysAccountUserBalanceDTO userBalanceDTO = JSONObject.parseObject(message, SysAccountUserBalanceDTO.class);
+            //检查必要参数是否为空
+            if (null == userBalanceDTO || !checkPara(userBalanceDTO)) {
+                log.error("消息内容不完整或者格式不正确，{}", message);
+                throw new RuntimeException("消息内容不完整或者格式不正确");
+            }
+            orderKey = String.format(RedisConstants.CGZD_ACCOUNT_ORDER_STR,
+                    userBalanceDTO.getOrderId());
+            if (Objects.nonNull(redisUtil.getCacheObject(orderKey))) {
+                log.error("用户当前已处理过余额充值订单，只能消费一次,重复消费订单，{},{}", orderKey, JSON.toJSONString(userBalanceDTO));
+                return;
+            }
+            log.info("用户余额充值结果处理加锁：{}", orderKey);
+            //0,消费加锁先
+            Boolean setnx = redisUtil.setnx(orderKey, orderKey, 60L, TimeUnit.SECONDS);
+            if (!setnx) {
+                log.error("用户当前充值已经在处理同时只能有一笔充值，{}", message);
+            }
+            log.info("用户{}加锁成功", userBalanceDTO.getUserId());
+            //获取用户
+            BaseResponse<AppUserBalanceVo> userInfo = accountService.balanceByUserId(userBalanceDTO.getUserId());
+            if (Objects.isNull(userInfo) || userInfo.getCode() != CodeConsEnum.SUCCESS_CODE.getCode()) {
+                log.error("用户不存在，userid = {}", userBalanceDTO.getUserId());
+                throw new RuntimeException("用户不存在，userid = " + userBalanceDTO.getUserId());
+            }
+            AppUserBalanceVo infoVo = userInfo.getData();
+            log.info("获取用户成功：{},用户姓名：{},当前余额:{}", infoVo.getUserId(), infoVo.getUserName(), infoVo.getBalance());
+            //1,消费支付结果
+            //事务处理 //1.1,增加账户余额 1.2,增加流水
+            if (userBalanceDTO.getPayStatus().equals(PayEnum.PAY_SUCCESS.getCode())) {
+                //用户信息
+                AppUserInfo appUserInfo = initAppUserInfo(infoVo, userBalanceDTO);
+                //用户当前余额
+                appUserInfo.setNowBlance(infoVo.getBalance());
+                SysAccountBalance accountBalance = SysAccountBalance.initSysAccountBalance(userBalanceDTO,
+                        infoVo.getUserId(), uniqueService.getSnowKey());
+                accountBalance.setId(uniqueService.getSnowKey());
+                accountBalance.setRemark("用户充值流水");
+                log.info("更新用户余额:{},保存流水:{}", appUserInfo, accountBalance);
+                sysAccountBalanceService.updateUserBalanceAndSaveAccountBalance(appUserInfo, accountBalance);
+            } else {
+                log.info("用户充值结果非成功状态，余额流水不做处理,{}", message);
+            }
+            //4,调用订单告知支付结果
+            rechargeOrderStatus(userBalanceDTO);
+            //防止重复消费存储已消费订单 ，24H
+            redisUtil.setCacheObject(orderKey, orderKey, 24L, TimeUnit.HOURS);
+        } catch (Exception e) {
+            if (Objects.nonNull(orderKey)) {
+                redisUtil.deleteObject(orderKey);
+            }
+            log.error("处理过程中出现异常，记录错误信息，{}", ExceptionUtil.getMessage(e));
+            throw e;
         }
-        String key = String.format(RedisConstants.CGZD_ACCOUNT_BALANCE_STR, userBalanceDTO.getUserId());
-        log.info("用户余额充值结果处理加锁：{}", key);
-        //0,消费加锁先
-        Boolean setnx = redisUtil.setnx(key, key, 60L, TimeUnit.SECONDS);
-        if (!setnx) {
-            log.error("用户当前充值已经在处理同时只能有一笔充值，{}", message);
-            throw new Exception("用户当前充值已经在处理同时只能有一笔充值，" + message);
-        }
-        log.info("用户{}加锁成功", userBalanceDTO.getUserId());
-        //获取用户
-        BaseResponse<AppUserBalanceVo> userInfo = accountService.balanceByUserId(userBalanceDTO.getUserId());
-        if (null == userInfo || userInfo.getCode() != CodeConsEnum.SUCCESS_CODE.getCode()) {
-            log.error("用户不存在，userid = {}", userBalanceDTO.getUserId());
-            redisUtil.deleteObject(key);
-            throw new Exception("用户不存在，userid = " + userBalanceDTO.getUserId());
-        }
-        AppUserBalanceVo infoVo = userInfo.getData();
-        log.info("获取用户成功：{},用户姓名：{},当前余额:{}", infoVo.getUserId(), infoVo.getUserName(), infoVo.getBalance());
-        //1,消费支付结果
-        //事务处理 //1.1,增加账户余额 1.2,增加流水
-        if (userBalanceDTO.getPayStatus().equals(PayEnum.PAY_SUCCESS.getCode())) {
-            AppUserInfo appUserInfo = initAppUserInfo(infoVo, userBalanceDTO);
-            SysAccountBalance accountBalance = SysAccountBalance.initSysAccountBalance(userBalanceDTO,
-                    infoVo.getUserId(), uniqueService.getSnowKey());
-            accountBalance.setId(uniqueService.getSnowKey());
-            accountBalance.setRemark("用户充值流水");
-            log.info("更新用户余额:{},保存流水:{}", appUserInfo, accountBalance);
-            sysAccountBalanceService.updateUserBalanceAndSaveAccountBalance(appUserInfo, accountBalance);
-        } else {
-            log.info("用户充值结果非成功状态，余额流水不做处理,{}", message);
-        }
-        //删除缓存
-        redisUtil.deleteObject(key);
+    }
+
+    /**
+     * 通知订单支付结果
+     *
+     * @param userBalanceDTO
+     */
+    private void rechargeOrderStatus(SysAccountUserBalanceDTO userBalanceDTO) {
         //4,调用订单告知支付结果
         AppRechargeOrderUpdateDto build = AppRechargeOrderUpdateDto.builder()
                 .mainId(userBalanceDTO.getOrderId())
@@ -105,7 +133,6 @@ public class AccoutBalanceMqConsumer implements RocketMQListener<String> {
         log.info("调用订单告知支付结果:{}", build);
         orderFeign.rechargeOrderUpdate(build);
     }
-
 
     /**
      * 检查消息中必要的内容是否为空

@@ -46,25 +46,33 @@ public interface AppUserInfoMapper {
 	 */
 	AppUserInfo findByOpenId(@Param("openId") String openId);
 
-	int insertUserInfo(AppUserInfo appUserInfo);
+    int insertUserInfo(AppUserInfo appUserInfo);
 
-	/**
-	 * 修改C端用户信息
-	 *
-	 * @param appUserInfo
-	 * @return
-	 */
+    /**
+     * 修改C端用户信息
+     *
+     * @param appUserInfo
+     * @return
+     */
     int update(AppUserInfo appUserInfo);
 
-	/**
-	 * 修改C端用户信息
-	 *
-	 * @param appUserInfo
-	 * @return
-	 */
+    /**
+     * 更新用户余额
+     *
+     * @param appUserInfo
+     * @return
+     */
+    int updateUserBalance(AppUserInfo appUserInfo);
+
+    /**
+     * 修改C端用户信息
+     *
+     * @param appUserInfo
+     * @return
+     */
     int updateAppUserInfo(AppUserInfo appUserInfo);
 
-	/**
+    /**
 	 * 根据用户名绑定手机号
 	 *
 	 * @param appUserInfo

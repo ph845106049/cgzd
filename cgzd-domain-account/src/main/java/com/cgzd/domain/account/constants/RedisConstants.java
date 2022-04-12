@@ -8,8 +8,6 @@
 
 package com.cgzd.domain.account.constants;
 
-import sun.management.resources.agent;
-
 /**
  * @author lichangtong
  * @Version v1.0
@@ -27,5 +25,6 @@ public class RedisConstants {
     /**
      * 用户余额充值时用户锁
      */
-    public static final String CGZD_ACCOUNT_BALANCE_STR = "cgzd:account:balance:%s:str";
+    public static final String CGZD_ACCOUNT_BALANCE_ORDER_STR = "cgzd:account:balance:%s:%s:str";
+    public static final String CGZD_ACCOUNT_ORDER_STR = "cgzd:account:balance:%s:str";
 }

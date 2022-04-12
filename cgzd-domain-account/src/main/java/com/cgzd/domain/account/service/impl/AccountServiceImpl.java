@@ -715,75 +715,78 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public BaseResponse<Boolean> balanceConsume(SysAccountUserBalanceDTO userBalanceDTO) {
-        String key = String.format(RedisConstants.CGZD_ACCOUNT_BALANCE_STR, userBalanceDTO.getUserId());
+        //用户 + 消费订单锁
+        // String key = String.format(RedisConstants.CGZD_ACCOUNT_BALANCE_ORDER_STR, userBalanceDTO.getUserId(),
+        //         userBalanceDTO.getOrderId());
+        //订单锁
+        String orderKey = String.format(RedisConstants.CGZD_ACCOUNT_ORDER_STR, userBalanceDTO.getOrderId());
         AppUserInfo appUserInfo = null;
         try {
             //0,消费加锁先
-            log.info("APP用户订单消费余额加锁：{}", key);
-            Boolean setnx = redisUtil.setnx(key, key, 60L, TimeUnit.SECONDS);
+            log.info("APP用户订单消费余额加锁：{}", orderKey);
+            Boolean setnx = redisUtil.setnx(orderKey, orderKey, 60L, TimeUnit.SECONDS);
             if (!setnx) {
-                log.error("用户当前已经存在支付订单，只能有一笔消费，{}", JSON.toJSONString(userBalanceDTO));
+                log.error("用户当前已经在处理该订单，只能有一个消费者处理，{},{}", orderKey, JSON.toJSONString(userBalanceDTO));
                 return BaseResponse.error(CodeCons.ERROR_CODE, "用户当前已经存在支付订单，只能有一笔消费");
             }
-            log.info("APP用户订单消费余额加锁成功：{}", key);
+            log.info("APP用户订单消费余额加锁成功：{}", orderKey);
             //验证订单是否存在就当前订单是否为可支付状态
             BaseResponse<SysOrderDetailVO> orderDetail = orderFeign.getOrderDetailByMainId(userBalanceDTO.getOrderId());
             log.info("订单信息：{}", orderDetail);
             if (orderDetail.getCode() != CodeConsEnum.SUCCESS_CODE.getCode()) {
                 log.error("用户订单{}不存在", userBalanceDTO.getOrderId());
-                redisUtil.deleteObject(key);
                 return BaseResponse.error(CodeCons.ERROR_CODE, "用户订单{" + userBalanceDTO.getOrderId() + "}不存在");
             }
             if (orderDetail.getData().getOrderStatus().intValue() != 2) {
                 log.error("订单状态非待支付状态放弃处理", userBalanceDTO.getOrderId());
-                redisUtil.deleteObject(key);
                 return BaseResponse.error(CodeCons.ERROR_CODE, "订单状态非待支付状态放弃处理");
             }
             log.info("用户当前订单状态:{}", orderDetail.getData().getPayStatus());
-
             //获取用户信息
             appUserInfo = appUserInfoMapper.findById(userBalanceDTO.getUserId());
             log.info("APP用户订单消费当前用户：{}", appUserInfo);
             if (Objects.isNull(appUserInfo)) {
                 log.error("用户信息不存在或已删除！userId {}", userBalanceDTO.getUserId());
-                redisUtil.deleteObject(key);
                 return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST);
             }
             log.info("APP用户订单消费当前余额：{}，消费金额", appUserInfo.getBalance(), userBalanceDTO.getPayAmount());
             if (appUserInfo.getBalance() < userBalanceDTO.getPayAmount()) {
                 log.error("余额不足无法完成支付{}！userId {}", appUserInfo.getBalance(), userBalanceDTO.getUserId());
-                redisUtil.deleteObject(key);
                 return BaseResponse.error(CodeCons.ERROR_CODE, "余额不足无法完成支付");
             }
+            //现有余额 - 消费金额
+            Long balance = appUserInfo.getBalance() - userBalanceDTO.getPayAmount();
+            log.info("APP用户订单消费余额剩余：{}", balance);
+            AppUserInfo buildUser = AppUserInfo.builder().userId(appUserInfo.getUserId())
+                    .nowBlance(appUserInfo.getBalance())
+                    .balance(balance)
+                    .build();
+
+            //消费时间
+            userBalanceDTO.setPayTime(LocalDateTime.now());
+            userBalanceDTO.setPayStatus(PayEnum.PAY_SUCCESS.getCode());
+            SysAccountBalance accountBalance = SysAccountBalance.initSysAccountBalance(userBalanceDTO,
+                    userBalanceDTO.getUserId(), uniqueService.getSnowKey());
+            //支出类型
+            accountBalance.setSourceType(2);
+            accountBalance.setId(uniqueService.getSnowKey());
+            /**
+             * 保存余额，保存支出流水
+             */
+            log.info("APP用户订单消费更新余额：{}，保存消费流水:{}", buildUser, accountBalance);
+            sysAccountBalanceService.updateUserBalanceAndSaveAccountBalance(buildUser, accountBalance);
+            //异步发送消息告知消费成功
+            log.info("异步发送消息告知消费成功:{}", userBalanceDTO);
+            commonMqService.sendAccountBalanceConsumeMsg(userBalanceDTO);
+            //订单消费成功暂存24H,防止重复消费
+            redisUtil.setCacheObject(orderKey, orderKey, 24L, TimeUnit.HOURS);
         } catch (Exception e) {
+            redisUtil.deleteObject(orderKey);
             log.error("系统直接调用发生了异常，{}", ExceptionUtil.getMessage(e));
             return BaseResponse.error(CodeConsEnum.ERROR_CODE);
         }
-        //现有余额 - 消费金额
-        Long balance = appUserInfo.getBalance() - userBalanceDTO.getPayAmount();
-        log.info("APP用户订单消费余额剩余：{}", balance);
-        AppUserInfo buildUser = AppUserInfo.builder().userId(appUserInfo.getUserId()).balance(balance).build();
-
-        //消费时间
-        userBalanceDTO.setPayTime(LocalDateTime.now());
-        userBalanceDTO.setPayStatus(PayEnum.PAY_SUCCESS.getCode());
-        SysAccountBalance accountBalance = SysAccountBalance.initSysAccountBalance(userBalanceDTO, userBalanceDTO.getUserId(), uniqueService.getSnowKey());
-        //支出类型
-        accountBalance.setSourceType(2);
-        accountBalance.setId(uniqueService.getSnowKey());
-        /**
-         * 保存余额，保存支出流水
-         */
-        log.info("APP用户订单消费更新余额：{}，保存消费流水:{}", buildUser, accountBalance);
-        sysAccountBalanceService.updateUserBalanceAndSaveAccountBalance(buildUser, accountBalance);
-        //删除缓存
-        log.info("APP用户订单消费余额锁清除：{}", key);
-        redisUtil.deleteObject(key);
-        //异步发送消息告知消费成功
-        log.info("异步发送消息告知消费成功:{}", userBalanceDTO);
-        commonMqService.sendAccountBalanceConsumeMsg(userBalanceDTO);
         return BaseResponse.success(true);
     }
 }

@@ -13,7 +13,6 @@ import com.cgzd.domain.account.entity.SysAccountBalance;
 import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.primary.SysAccountBalanceMapper;
 import com.cgzd.domain.account.service.ISysAccountBalanceService;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -43,15 +42,14 @@ public class SysAccountBalanceServiceImpl implements ISysAccountBalanceService {
         return balanceMapper.saveSysAccountBalance(entity);
     }
 
-    @SneakyThrows
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean updateUserBalanceAndSaveAccountBalance(AppUserInfo userInfo, SysAccountBalance balance) {
+    public boolean updateUserBalanceAndSaveAccountBalance(AppUserInfo userInfo, SysAccountBalance balance) throws RuntimeException {
         log.info("充值修改余额和保存流水处理:{},{}", userInfo, balance);
-        if (appUserInfoMapper.update(userInfo) == LINE && balanceMapper.saveSysAccountBalance(balance) == LINE) {
+        if (appUserInfoMapper.updateUserBalance(userInfo) == LINE && balanceMapper.saveSysAccountBalance(balance) == LINE) {
             return true;
         }
         log.error("充值修改余额和保存流水处理失败，数据回滚;user{},流水{}", userInfo, balance);
-        throw new Exception("充值修改余额和保存流水处理失败，数据回滚");
+        throw new RuntimeException("充值修改余额和保存流水处理失败，数据回滚");
     }
 }

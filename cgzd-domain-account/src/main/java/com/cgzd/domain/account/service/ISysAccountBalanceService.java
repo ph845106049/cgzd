@@ -1,7 +1,5 @@
 package com.cgzd.domain.account.service;
 
-import com.cgzd.common.account.vo.AppUserInfoVo;
-import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysAccountBalance;
 
@@ -28,5 +26,5 @@ public interface ISysAccountBalanceService {
      * @param userInfo
      * @param balance
      */
-    boolean updateUserBalanceAndSaveAccountBalance(AppUserInfo userInfo, SysAccountBalance balance);
+    boolean updateUserBalanceAndSaveAccountBalance(AppUserInfo userInfo, SysAccountBalance balance) throws RuntimeException;
 }
