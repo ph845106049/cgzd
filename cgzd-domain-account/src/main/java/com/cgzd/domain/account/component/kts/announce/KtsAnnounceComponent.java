@@ -7,7 +7,12 @@ import com.cgzd.common.account.vo.kts.announcement.AnnouncementApplyVo;
 import com.cgzd.common.account.vo.kts.announcement.AnnouncementVo;
 import com.cgzd.common.account.vo.kts.userdata.KtsUserDataBaseInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.component.RedisComponent;
+import com.cgzd.domain.account.component.SmsComponent;
+import com.cgzd.domain.account.component.TransactionCommitHandlerComponent;
 import com.cgzd.domain.account.component.kts.KtsNotificationsComponent;
+import com.cgzd.domain.account.component.mq.producer.kts.KtsNotificationPublishedProducer;
+import com.cgzd.domain.account.component.mq.producer.kts.message.KtsNotificationPublishedMessage;
 import com.cgzd.domain.account.config.datesource.KtsTransactional;
 import com.cgzd.domain.account.entity.kts.KtsUsers;
 import com.cgzd.domain.account.entity.kts.announce.KtsAnnounce;
@@ -23,6 +28,7 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.rocketmq.client.producer.SendResult;
 import org.springframework.stereotype.Component;
 import tk.mybatis.mapper.entity.Example;
 
@@ -35,7 +41,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static java.lang.String.format;
 
@@ -60,6 +65,26 @@ public class KtsAnnounceComponent {
     private KtsUserService ktsUserService;
     @Resource
     private KtsNotificationsComponent notificationsComponent;
+    @Resource
+    private KtsNotificationPublishedProducer publishedProducer;
+    @Resource
+    private TransactionCommitHandlerComponent transactionCommitHandlerComponent;
+    @Resource
+    private RedisComponent redisComponent;
+    @Resource
+    private SmsComponent smsComponent;
+    // 活动开始前通知
+    private final static String smsTemplateCode = "SMS_237200555";
+    private  Page<KtsAnnounce> queryAnnounceList(Date queryStartBegin, Integer pageNum, Integer pageSize) {
+        Example example = new Example(KtsAnnounce.class);
+        Example.Criteria criteria = example.createCriteria();
+        criteria.andGreaterThanOrEqualTo("startTime",queryStartBegin);
+        criteria.andLessThan("endTime",queryStartBegin);
+        criteria.andEqualTo("type","activity");
+        Page<KtsAnnounce> page = PageHelper.startPage(pageNum, pageSize);
+        List<KtsAnnounce> ktsAnnounces = ktsAnnounceMapper.selectByExample(example);
+        return page;
+    }
 
     /**
      * 申请报名
@@ -99,15 +124,53 @@ public class KtsAnnounceComponent {
             Integer appliesId = applies.getId();
             log.info("[{}] [完成] [已报名] [appliesId:{}] [announceId:{}] [uuid:{}] [source:{}] [notificationId:{}]",
                     methodName,appliesId,announceId,uuid,source,notificationId);
+
             return BaseResponse.success(true);
         }
 
         int appliesId = saveApplies(notificationId, uuid, announceId, phone, userData);
         updateAnnounceTotalNum(announceId,1);
            log.info("[{}] [完成] [appliesId:{}] [announceId:{}] [uuid:{}] [source:{}] [notificationId:{}]", methodName,appliesId,announceId,uuid,source,notificationId);
+        //发送通知MQ
+        transactionCommitHandlerComponent.handle(()->{
+            String msg = String.format("您已成功报名%s活动", dataInfo.getTitle());
+            KtsNotificationPublishedMessage message = createKtsNotificationPublishedMessage(uuid,dataInfo,msg);
+            SendResult sendResult = publishedProducer.syncSend(message);
+            log.info("[{}] [通过通知MQ发送报名成功MQ] [sendResult:{}] [message:{}]", methodName,JSONUtil.toJsonStr(sendResult),JSONUtil.toJsonStr(message));
+        },methodName);
         return BaseResponse.success(true);
     }
 
+    /**
+     * 创建MQ消息体
+     * @param uuid
+     * @param dataInfo
+     * @return
+     */
+    private KtsNotificationPublishedMessage createKtsNotificationPublishedMessage(final Integer uuid, final KtsNotificationsComponent.DataBase dataInfo,String msg) {
+        KtsNotificationPublishedMessage message = KtsNotificationPublishedMessage.generatorMessage();
+        KtsNotificationPublishedMessage.MessageNotifyDtoDTO messageNotifyDtoDTO = new KtsNotificationPublishedMessage.MessageNotifyDtoDTO();
+        KtsNotificationsComponent.DataBase.OtherData other_data = dataInfo.getOther_data();
+        messageNotifyDtoDTO.setTargetId(dataInfo.getTarget_id());
+        if (Objects.nonNull(other_data)) {
+            KtsNotificationPublishedMessage.MessageNotifyDtoDTO.MessageOtherDataDTO messageOtherDataDTO = new KtsNotificationPublishedMessage.MessageNotifyDtoDTO.MessageOtherDataDTO();
+
+            messageOtherDataDTO.setId(other_data.getId());
+            messageOtherDataDTO.setIsJump(other_data.getIs_jump());
+
+            messageNotifyDtoDTO.setOtherData(messageOtherDataDTO);
+            messageNotifyDtoDTO.setIsJump(other_data.getIs_jump());
+        }
+        messageNotifyDtoDTO.setTargetType(dataInfo.getTarget_type());
+        messageNotifyDtoDTO.setTitle(msg);
+        messageNotifyDtoDTO.setContent(dataInfo.getContent());
+        messageNotifyDtoDTO.setCover(dataInfo.getCover());
+        messageNotifyDtoDTO.setCreatedAt(dataInfo.getCreated_at());
+
+        message.setNotifyDto(messageNotifyDtoDTO);
+        message.setNotifiableId(uuid);
+        return message;
+    }
     private BaseResponse<Boolean> validApplies(KtsAnnounce ktsAnnounce){
          final String methodName = "判断能否报名";
         Integer announceId = ktsAnnounce.getId();

@@ -1,3 +1,4 @@
+import cn.hutool.core.io.FastByteArrayOutputStream;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.json.JSONArray;
@@ -20,8 +21,11 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
 import org.junit.Test;
 
+import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Date;
@@ -170,11 +174,20 @@ public class TestCommons {
     }
 
     @Test
-    public void testJson() {
-        String json =null;
-        List<TrainingBackgroundDo> trainingBackgroundsDos=JacksonUtils.toBean("", new TypeReference<List<TrainingBackgroundDo>>() {});
-        System.out.println(trainingBackgroundsDos);
-        System.out.println(JSONUtil.toList(json, String.class));
-        System.out.println(JSONUtil.toList("", String.class));
+    public void testJson() throws FileNotFoundException {
+//        String json =null;
+//        List<TrainingBackgroundDo> trainingBackgroundsDos=JacksonUtils.toBean("", new TypeReference<List<TrainingBackgroundDo>>() {});
+//        System.out.println(trainingBackgroundsDos);
+//        System.out.println(JSONUtil.toList(json, String.class));
+//        System.out.println(JSONUtil.toList("", String.class));
+       // String read = IoUtil.read(new FileReader("d:/1.txt"), true);
+      //  System.out.println(read);
+        JSONArray jsonArray = JSONUtil.readJSONArray(new File("d:/1.txt"), Charset.forName("utf-8"));
+        jsonArray.forEach(item->{
+            JSONObject jsonObject=(cn.hutool.json.JSONObject)item;
+            System.out.println(jsonObject.get("title"));
+        });
     }
+
+
 }

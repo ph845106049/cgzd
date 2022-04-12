@@ -49,11 +49,14 @@ public abstract class AbstractRocketMqProducer<E> {
         long sendTimeout = rocketMQTemplate.getProducer().getSendMsgTimeout();
         try {
             if (timeoutMillis > 0) {
+                log.info("[{}] [超时时间采用参数指定的] [timeoutMillis:{}] [producerSendMsgTimeout:{}]", methodName, timeoutMillis, sendTimeout);
                 sendTimeout = timeoutMillis;
+            } else {
+                log.info("[{}] [超时时间采用系统配置的的] [producerSendMsgTimeout:{}]", methodName, sendTimeout);
             }
             SendResult sendResult = rocketMQTemplate.syncSend(destination, message, sendTimeout);
-            log.info("[{}] [完成] [topic:{}] [tag:{}] [destination:{}] [messageKey:{}] [sendTimeout:{}][message:{}]",
-                    methodName, topic, tag, destination, messageKey, sendTimeout, JSONUtil.toJsonStr(payload));
+            log.info("[{}] [完成] [sendResult:{}] [topic:{}] [tag:{}] [destination:{}] [messageKey:{}] [sendTimeout:{}][message:{}]",
+                    methodName, sendResult,topic, tag, destination, messageKey, sendTimeout, JSONUtil.toJsonStr(payload));
             return sendResult;
         } catch (Exception e) {
             String errorMsg = format("[%s] [异常] [topic:%s] [tag:%s] [destination:%s] [messageKey:%s] [sendTimeout:%s] [message:%s]",

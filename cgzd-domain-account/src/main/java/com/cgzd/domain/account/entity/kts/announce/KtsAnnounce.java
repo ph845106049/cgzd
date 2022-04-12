@@ -39,7 +39,7 @@ public class KtsAnnounce {
      * @mbg.generated Mon Mar 28 21:38:51 CST 2022
      */
     @Column(name="office_id")
-    
+
     private Integer officeId;
 
     /**

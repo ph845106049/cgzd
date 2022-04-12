@@ -8,7 +8,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.Date;
 
 import static java.lang.String.format;
 
@@ -36,11 +35,20 @@ public class KtsNotificationsComponent {
     }
     @Data
     public static  class  DataBase{
+
+        @Data
+        public static  class OtherData{
+                private Integer id ;
+                private String is_jump;
+        }
+
         private  String title;
         private String cover;
-        private Date created_at;
+        private String content;
+        private String created_at;
         private String target_type;
         private Integer target_id;
+        private OtherData other_data;
     }
 
     public KtsNotificationsInfo getById(String id) {

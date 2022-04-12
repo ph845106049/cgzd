@@ -17,7 +17,11 @@ import java.util.concurrent.TimeUnit;
 public class RedisComponent {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+    private String appName = "cgzd-account";
 
+    public String getWrapperPrefixKey(String key) {
+        return String.format("%s:%s", appName, key);
+    }
     public void setKeyStringValue(String key, String value, long timeout, TimeUnit timeUnit){
         ValueOperations<String, String> stringStringValueOperations = stringRedisTemplate.opsForValue();
         stringStringValueOperations.set(key, value, timeout, timeUnit);
@@ -28,4 +32,11 @@ public class RedisComponent {
         String v = stringStringValueOperations.get(key);
         return v;
     }
+
+    public boolean setIfAbsent(String key,String value , long timeout,TimeUnit timeUnit) {
+        final Boolean isAllowSet = stringRedisTemplate.opsForValue().setIfAbsent(key, value,
+                timeout, TimeUnit.SECONDS);
+        return isAllowSet;
+    }
+
 }
