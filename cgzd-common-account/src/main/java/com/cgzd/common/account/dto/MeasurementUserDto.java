@@ -39,7 +39,7 @@ public class MeasurementUserDto {
     /**
      * 活动Id
      */
-    @NotNull(message = "活动Id不能为空",groups = {getAppUser.class,getReward.class})
+    @NotNull(message = "活动Id不能为空",groups = {getAppUser.class})
     private Long activityId;
 
     /**

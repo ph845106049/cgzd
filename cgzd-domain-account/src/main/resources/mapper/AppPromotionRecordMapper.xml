@@ -198,12 +198,12 @@
     <update id="updateByAppUserIdAndActivityId">
         update app_promotion_record
         <include refid="update_Column"/>
-        where app_user_id = #{appUserId} and activity_id = #{activityId}
+        where app_user_id = #{appUserId}
     </update>
 
 
     <select id="selectByAppUserIdAndActivityId" resultType="int">
-        select count(1) from app_promotion_record  where app_user_id = #{appUserId} and activity_id = #{activityId}
+        select count(1) from app_promotion_record  where app_user_id = #{appUserId}
     </select>
 </mapper>
 
