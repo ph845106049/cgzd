@@ -25,7 +25,7 @@ public class MeasurementUserVo {
 
 
     /**
-     * 是否弹窗（0：弹窗；1：不弹）
+     * 是否弹窗（1：弹窗；0：不弹）
      */
     private Integer rewardFlag;
 }

@@ -116,7 +116,7 @@ public class AppPromotionRecordServiceImpl implements AppPromotionRecordService 
      */
     @Override
     public BaseResponse<MeasurementUserVo> getReward(MeasurementUserDto userDto) {
-        //根据app用户Id和活动记录查询该用户是否在本次活动奖励中，是前端进行弹窗
+        //根据app用户Id查询该用户是否在本次活动奖励中，是前端进行弹窗
         AppPromotionRecord record = AppPromotionRecord.builder().appUserId(userDto.getAppUserId()).build();
         int count = recordMapper.selectByAppUserIdAndActivityId(record);
         return BaseResponse.success(MeasurementUserVo.builder().rewardFlag(count).build());
@@ -131,7 +131,7 @@ public class AppPromotionRecordServiceImpl implements AppPromotionRecordService 
      */
     @Override
     public void saveReadFlag(MeasurementUserDto userDto) {
-        //通过appId和活动Id修改数据更新测评推广记录的读取状态为已读
+        //通过appId修改数据更新测评推广记录的读取状态为已读
         userDto.setReadStatus(ReadEnum.UNREAD.getCode());
         AppPromotionRecord record = AppPromotionRecord.builder().appUserId(userDto.getAppUserId())
                 .readStatus(ReadEnum.UNREAD.getCode()).updateTime(LocalDateTime.now()).build();
