@@ -19,7 +19,7 @@
             </pattern>
         </encoder>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${logging.path}/market.log.%d{yyyy-MM-dd}.%i</fileNamePattern>>
+            <fileNamePattern>${logging.path}/account.log.%d{yyyy-MM-dd}.%i</fileNamePattern>>
             <maxFileSize>256MB</maxFileSize>
             <maxHistory>15</maxHistory>
             <totalSizeCap>32GB</totalSizeCap>
