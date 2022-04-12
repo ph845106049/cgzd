@@ -271,13 +271,13 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         //上传的资质图片URL地址
         String naturalsJsonArray = JSONUtil.toJsonStr(naturals);
         ktsUserCards.setNatural(naturalsJsonArray);
-        int completeRate = ConsultantUtils.consultantCompleteRate(realName, professionalTitlesJson, summary, skillsJson, "",
-                message,naturalsJsonArray,education,KtsSourceEnum.CONSULTANT.getName());
-        ktsUserCards.setCompleteRate(completeRate);
-        //ktsUserCards.setViewNum(0);
         //受训背景
         String trainJsonArray = JacksonUtils.toJSONString(trainingBackgroundDoList);
         ktsUserCards.setTrain(trainJsonArray);
+        int completeRate = ConsultantUtils.consultantCompleteRate(professionalTitlesJson, summary, skillsJson, "",
+                message,naturalsJsonArray,education,trainJsonArray,KtsSourceEnum.CONSULTANT.getName());
+        ktsUserCards.setCompleteRate(completeRate);
+
 
         Example where = new Example(KtsUserCards.class);
         Example.Criteria criteria = where.createCriteria();

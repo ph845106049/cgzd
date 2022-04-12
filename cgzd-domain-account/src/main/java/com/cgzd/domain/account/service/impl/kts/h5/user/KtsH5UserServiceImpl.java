@@ -288,11 +288,11 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
         String uuid = userDataEditReq.getUuid();
         Integer uuidInt = NumberUtils.toInt(uuid);
         KtsUserCards userCards = userCardsService.getKtsUserCardsById(uuidInt);
-        KtsUserData ktsUserData = userDataService.getUserDataByUserId(uuidInt);
-        String realname = userDataEditReq.getRealname();
-        if (Objects.nonNull(ktsUserData)) {
-            realname = StringUtils.defaultIfEmpty(realname, ktsUserData.getRealname());
-        }
+       // KtsUserData ktsUserData = userDataService.getUserDataByUserId(uuidInt);
+        //  String realname = userDataEditReq.getRealname();
+//        if (Objects.nonNull(ktsUserData)) {
+//            realname = StringUtils.defaultIfEmpty(realname, ktsUserData.getRealname());
+//        }
         String professionalTitleStr = userDataEditReq.getProfessionalTitleStr();
         String summary = userDataEditReq.getSummary();
         String skillsStr = userDataEditReq.getSkillsStr();
@@ -300,6 +300,7 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
         String message = userDataEditReq.getMessage();
         String naturalStr = userDataEditReq.getNaturalStr();
         String education = userDataEditReq.getEducation();
+        String trainStr = userDataEditReq.getTrainStr();
         if (Objects.nonNull(userCards)) {
             professionalTitleStr = StringUtils.defaultIfEmpty(professionalTitleStr, userCards.getProfessionalTitle());
             summary = StringUtils.defaultIfEmpty(summary, userCards.getSummary());
@@ -308,9 +309,10 @@ public class KtsH5UserServiceImpl implements KtsH5UserService {
             message = StringUtils.defaultIfEmpty(message, userCards.getMessage());
             naturalStr = StringUtils.defaultIfEmpty(naturalStr, userCards.getNatural());
             education = StringUtils.defaultIfEmpty(education, userCards.getEducation());
+            trainStr = StringUtils.defaultIfEmpty(trainStr, userCards.getTrain());
         }
-        int rate = ConsultantUtils.consultantCompleteRate(realname, professionalTitleStr, summary, skillsStr, superviseDurationStr,
-                message,naturalStr,education, source);
+        int rate = ConsultantUtils.consultantCompleteRate( professionalTitleStr, summary, skillsStr, superviseDurationStr,
+                message,naturalStr,education, trainStr,source);
         return rate;
     }
 
