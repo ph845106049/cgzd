@@ -29,7 +29,10 @@ public class KtsAnnounceTaskController {
     public BaseResponse  taskNotifyRemind(@RequestParam(value = "manualDate",required = false) Long manualDate,
                                           @RequestParam(value = "manualHours",required = false) Integer manualHours){
          final String methodName = "定时任务触发-站内通知";
-        Date  date = new Date(manualDate);
+        Date  date = new Date();
+        if (manualDate != null) {
+            date = new Date(manualDate);
+        }
         Integer hours=manualHours;
         if (hours == null) {
             hours=24;
@@ -52,7 +55,10 @@ public class KtsAnnounceTaskController {
     public BaseResponse  taskSmsRemind(@RequestParam(value = "manualDate",required = false) Long manualDate,
                                           @RequestParam(value = "manualHours",required = false) Integer manualHours){
         final String methodName = "定时任务触发-短信通知";
-        Date  date = new Date(manualDate);
+        Date  date = new Date();
+        if (manualDate != null) {
+            date = new Date(manualDate);
+        }
         Integer hours=manualHours;
         if (hours == null) {
             hours=3;
