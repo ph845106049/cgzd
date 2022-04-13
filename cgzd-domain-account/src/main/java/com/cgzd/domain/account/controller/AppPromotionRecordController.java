@@ -41,7 +41,6 @@ public class AppPromotionRecordController {
      */
     @GetMapping("/getActivityEndDate")
     public BaseResponse<Boolean> getActivityEndDate() {
-        System.out.println(activityEndDate);
         LocalDate now = LocalDate.now();
         LocalDate parse = LocalDate.parse(activityEndDate);
         //false表示已结束
