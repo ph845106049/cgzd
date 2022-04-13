@@ -161,7 +161,7 @@
         <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-common-account</artifactId>
-            <version>KTS-1.0-SNAPSHOT</version>
+            <version>1.0.2-RELEASE</version>
         </dependency>
 
         <dependency>
@@ -183,6 +183,7 @@
         <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-feign-dictionary</artifactId>
+            <version>1.0.0-RELEASE</version>
         </dependency>
 
         <dependency>
@@ -221,20 +222,14 @@
 
         <dependency>
             <groupId>com.cgzd</groupId>
-            <artifactId>cgzd-feign-dictionary</artifactId>
-            <version>KTS-1.0-SNAPSHOT</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.cgzd</groupId>
             <artifactId>cgzd-feign-knowledge</artifactId>
-            <version>KTS-1.0-SNAPSHOT</version>
+            <version>1.0.0-RELEASE</version>
         </dependency>
 
         <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-feign-resources</artifactId>
-            <version>KTS-1.0-SNAPSHOT</version>
+            <version>1.0.0-RELEASE</version>
         </dependency>
 
         <dependency>

@@ -46,8 +46,8 @@
 
         <dependency>
             <groupId>com.cgzd</groupId>
-            <artifactId>cgzd-common-knowledge</artifactId>
-            <version>KTS-1.0-SNAPSHOT</version>
+                <artifactId>cgzd-common-knowledge</artifactId>
+            <version>1.0.0-RELEASE</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.springframework/spring-beans -->
