@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Collection;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -94,5 +95,19 @@ public class Commons {
         }
 
 
+    }
+
+
+    /**
+     * 获得数量
+     *
+     * @param collection
+     * @return 返回0表示 参数为null或者集合为空
+     */
+    public static int getCollectionSize(Collection collection) {
+        if (collection == null) {
+            return 0;
+        }
+        return collection.size();
     }
 }

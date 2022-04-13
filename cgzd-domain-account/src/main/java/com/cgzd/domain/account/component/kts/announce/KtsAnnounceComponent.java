@@ -97,6 +97,7 @@ public class KtsAnnounceComponent {
     }
 
     private  Page<KtsAnnounce> queryAnnounceList(Date queryStartBegin, Integer pageNum, Integer pageSize) {
+         final String methodName = "查询活动列表";
         Example example = new Example(KtsAnnounce.class);
         Date nowDate = new Date();
         Example.Criteria criteria = example.createCriteria();
@@ -108,15 +109,22 @@ public class KtsAnnounceComponent {
         criteria.andEqualTo("type","activity");
         Page<KtsAnnounce> page = PageHelper.startPage(pageNum, pageSize);
         List<KtsAnnounce> ktsAnnounces = ktsAnnounceMapper.selectByExample(example);
+        int resultSize = Commons.getCollectionSize(page.getResult());
+        log.info("[{}] [完成] [total:{}] [resultSize:{}] [queryStartBegin:{}] [queryStartBeginFormat:{}] [pageNum:{}] [pageSize:{}]",
+                methodName,page.getTotal(),resultSize,queryStartBegin.getTime(), DateUtil.parseDateToStrDefFormat(queryStartBegin), pageNum,pageSize);
         return page;
     }
 
     private Page<KtsAnnounceApplies> queryAppliesList(Integer announceId,Integer pageNum, Integer pageSize) {
+         final String methodName = "根据公告id获得报名人数";
         Example example = new Example(KtsAnnounceApplies.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("announceId",announceId);
         Page<KtsAnnounceApplies> page = PageHelper.startPage(pageNum, pageSize);
         ktsAnnounceAppliesMapper.selectByExample(example);
+        int resultSize = Commons.getCollectionSize(page.getResult());
+        log.info("[{}] [完成] [total:{}] [resultSize:{}] [announceId:{}] [pageNum:{}] [pageSize:{}]",
+                   methodName,page.getTotal(),resultSize,announceId,pageNum,pageSize);
         return page;
     }
 
@@ -246,11 +254,14 @@ public class KtsAnnounceComponent {
     private void sendNotify(final Integer announceId,Integer hours,  Date startTime){
          final String methodName = "发送活动站内消息活动前N小时";
         Commons.pageForeach((pageNum, pageSize)->{
+               log.info("[{}] [请求参数] [announceId:{}] [pageNum:{}] [pageSize:{}]", methodName,announceId,pageNum,pageSize);
             Page<KtsAnnounceApplies> page = queryAppliesList(announceId, pageNum, pageSize);
             return page;
         }, pageResponse->{
+
             List<KtsAnnounceApplies> result = pageResponse.getResult();
             if(CollectionUtils.isEmpty(result)){
+                   log.warn("[{}] [结束] [结果集为空] [announceId:{}]", methodName,announceId);
                 return false;
             }
             result.forEach(item->{
