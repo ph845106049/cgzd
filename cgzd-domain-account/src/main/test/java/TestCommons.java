@@ -13,6 +13,7 @@ import com.cgzd.common.account.dto.kts.backend.user.parent.ParentStudentInfo;
 import com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam;
 import com.cgzd.common.util.JsonUtils;
 import com.cgzd.domain.account.util.BCryptUtils;
+import com.cgzd.domain.account.util.DateUtil;
 import com.cgzd.domain.account.util.JacksonUtils;
 import com.cgzd.domain.account.util.excel.ExcelData;
 import com.cgzd.domain.account.util.excel.ExportExcelUtils;
@@ -21,6 +22,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
 import org.junit.Test;
 
+import javax.persistence.TableGenerator;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -29,9 +31,13 @@ import java.io.FileReader;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.StringJoiner;
+
+import static com.cgzd.domain.account.util.DateUtil.DATE_TIME_FORMAT_YYYY_MM_DD_HH_MI;
 
 /**
  * @author wangnan
@@ -182,12 +188,24 @@ public class TestCommons {
 //        System.out.println(JSONUtil.toList("", String.class));
        // String read = IoUtil.read(new FileReader("d:/1.txt"), true);
       //  System.out.println(read);
-        JSONArray jsonArray = JSONUtil.readJSONArray(new File("d:/1.txt"), Charset.forName("utf-8"));
-        jsonArray.forEach(item->{
-            JSONObject jsonObject=(cn.hutool.json.JSONObject)item;
-            System.out.println(jsonObject.get("title"));
-        });
+//        JSONArray jsonArray = JSONUtil.readJSONArray(new File("d:/1.txt"), Charset.forName("utf-8"));
+//        jsonArray.forEach(item->{
+//            JSONObject jsonObject=(cn.hutool.json.JSONObject)item;
+//            System.out.println(jsonObject.get("title"));
+//        });
+        Map<String, String> map = new HashMap<>();
+        map.put("title","111");
+        map.put("hour","24");
+        String s = JSONUtil.toJsonStr(map);
+        map.put("content",s);
+        System.out.println(JSONUtil.toJsonStr(map));
     }
 
+    @Test
+    public void testDate(){
+        String dateFormatStr = "2022-05-11 00:00:00";
+        Date date = DateUtil.parseStrToDate(dateFormatStr, DATE_TIME_FORMAT_YYYY_MM_DD_HH_MI);
+        System.out.println(DateUtil.addHour(date,-3).getTime());
+    }
 
 }

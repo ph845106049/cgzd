@@ -26,6 +26,13 @@ public interface KtsUserDataService {
 
     KtsUserData getUserDataBaseInfoByIdCardWithSource(String idCard, String source);
     KtsUserData getUserDataBaseInfoByIdCard(String idCard);
+
+    /**
+     * 通过uuid获得手机号
+     * @param uuid
+     * @return
+     */
+    String getPhoneByUuid(Integer uuid);
     /**
      * 设置状态
      * @param uuid

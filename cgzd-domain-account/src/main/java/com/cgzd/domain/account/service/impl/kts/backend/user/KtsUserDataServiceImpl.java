@@ -37,6 +37,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -222,6 +223,28 @@ public class KtsUserDataServiceImpl implements KtsUserDataService {
         }
         KtsUserData userData = searchResult.get(0);
         return userData;
+    }
+
+    /**
+     * 通过uuid获得手机号
+     *
+     * @param uuid
+     * @return
+     */
+    @Override
+    public String getPhoneByUuid(Integer uuid) {
+        KtsUserData ktsUserData = getUserDataByUserId(uuid);
+        if (Objects.isNull(ktsUserData)) {
+            return null;
+        }
+        Integer userId = ktsUserData.getUserId();
+        List<KtsUsers> ktsUsersList = getUserListByIds(Lists.newArrayList(userId));
+        if (CollectionUtils.isEmpty(ktsUsersList)) {
+            return null;
+        }
+        KtsUsers ktsUsers = ktsUsersList.get(0);
+        String phone = ktsUsers.getPhone();
+        return phone;
     }
 
     @Override

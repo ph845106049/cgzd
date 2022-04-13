@@ -31,6 +31,7 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.rocketmq.client.producer.SendResult;
 import org.springframework.stereotype.Component;
 import tk.mybatis.mapper.entity.Example;
@@ -40,6 +41,7 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -96,8 +98,12 @@ public class KtsAnnounceComponent {
 
     private  Page<KtsAnnounce> queryAnnounceList(Date queryStartBegin, Integer pageNum, Integer pageSize) {
         Example example = new Example(KtsAnnounce.class);
+        Date nowDate = new Date();
         Example.Criteria criteria = example.createCriteria();
-        criteria.andGreaterThanOrEqualTo("startTime",queryStartBegin);
+        //查询条件，查询即将开始的活动  queryStartBegin>=startTime<nowDate
+        criteria.andGreaterThan("startTime",nowDate);
+        criteria.andLessThanOrEqualTo("startTime",queryStartBegin);
+
         criteria.andGreaterThan("endTime",queryStartBegin);
         criteria.andEqualTo("type","activity");
         Page<KtsAnnounce> page = PageHelper.startPage(pageNum, pageSize);
@@ -113,6 +119,7 @@ public class KtsAnnounceComponent {
         ktsAnnounceAppliesMapper.selectByExample(example);
         return page;
     }
+
     /**
      * 活动开始前N小时短信提醒
      *  消息： 您报名的XXX活动将在N小时后开始，请准时参加
@@ -122,23 +129,33 @@ public class KtsAnnounceComponent {
     public void taskSmsRemind(Date date, final Integer hours) {
          final String methodName = "活动开始前N小时短信提醒";
         Date queryStartBegin = DateUtil.addHour(date, hours);
-        Date queryStartEnd = DateUtil.addMinute(queryStartBegin, 15);
+        long maxInterval = TimeUnit.MILLISECONDS.convert(15, TimeUnit.MINUTES);
+           log.info("[{}] [date:{}] [queryStartBegin:{}] [hours:{}]", methodName,date.getTime(),queryStartBegin.getTime(),hours);
         Commons.pageForeach((pageNum, pageSize) -> {
-            Page<KtsAnnounce> page = queryAnnounceList(queryStartBegin, pageNum, pageSize);
+            Page<KtsAnnounce> page = queryAnnounceList(queryStartBegin,  pageNum, pageSize);
             return page;
         }, pageResponse -> {
             List<KtsAnnounce> searchDataList = pageResponse.getResult();
             if (CollectionUtils.isNotEmpty(searchDataList)) {
                 searchDataList.forEach(item->{
-                    Integer id = item.getId();
                     Date startTime = item.getStartTime();
                     Date endTime = item.getEndTime();
-
-                    notifyExecutorPoolUtil.execute(methodName,()->{
-
+                    Integer announceId = item.getId();
+                    String title = item.getTitle();
+                    Byte isApply = item.getIsApply();
+                    long interval =Math.abs(startTime.getTime()-queryStartBegin.getTime());
+                    if (interval >= maxInterval) {
+                        log.warn("[{}] [丢弃] [活动开始时间间隔大于阈值] [announceId:{}] [title:{}] [startTime:{}] [startTimeFormat:{}] [queryStartBegin:{}] [maxInterval:{}]",
+                                methodName, announceId, title, startTime.getTime(),
+                                DateUtil.parseDateToStrDefFormat(startTime),  queryStartBegin.getTime(), maxInterval);
+                        return;
+                    }
+                    notifyExecutorPoolUtil.execute(methodName, () -> {
+                        log.info("[{}] [发送站内消息] [announceId:{}] [title:{}] [isApply:{}] [startTime:{}]", methodName, announceId, title, isApply,
+                                DateUtil.parseDateToStrDefFormat(startTime), DateUtil.parseDateToStrDefFormat(endTime));
+                        sendSms(announceId, hours, startTime,title);
                     });
                 });
-
             }
             return CollectionUtils.isNotEmpty(searchDataList);
         }, 1, 100);
@@ -154,6 +171,7 @@ public class KtsAnnounceComponent {
          final String methodName = "活动开始前N小时站内通知";
         Date queryStartBegin = DateUtil.addHour(date, hours);
         long maxInterval = TimeUnit.MILLISECONDS.convert(15, TimeUnit.MINUTES);
+        log.info("[{}] [date:{}] [queryStartBegin:{}] [hours:{}]", methodName,date.getTime(),queryStartBegin.getTime(),hours);
         Commons.pageForeach((pageNum, pageSize) -> {
             Page<KtsAnnounce> page = queryAnnounceList(queryStartBegin,  pageNum, pageSize);
             return page;
@@ -183,6 +201,48 @@ public class KtsAnnounceComponent {
         }, 1, 100);
     }
 
+    private void sendSms(final Integer announceId,Integer hours,  Date startTime,String title){
+        final String methodName = "发送活动前N小时短信通知";
+        Commons.pageForeach((pageNum, pageSize)->{
+            Page<KtsAnnounceApplies> page = queryAppliesList(announceId, pageNum, pageSize);
+            return page;
+        }, pageResponse->{
+            List<KtsAnnounceApplies> result = pageResponse.getResult();
+            if(CollectionUtils.isEmpty(result)){
+                return false;
+            }
+            result.forEach(applies->{
+                Integer uuid = applies.getUuid();
+                String phoneNumber = applies.getPhoneNumber();
+                String key = format("sms3hourBefore:announceId:%s:uuid:%s", announceId, uuid);
+                String wrapperPrefixKey = redisComponent.getWrapperPrefixKey(key);
+                boolean set = redisComponent.setIfAbsent(wrapperPrefixKey, "set", 1, TimeUnit.DAYS);
+                if (!set) {
+                    log.warn("[{}] [忽略] [重复发送] [wrapperPrefixKey:{}]", methodName,wrapperPrefixKey);
+                    return ;
+                }
+
+                if (StringUtils.isEmpty(phoneNumber)) {
+                    log.warn("[{}] [报名表手机号为空] [尝试从users表获得手机号]  [wrapperPrefixKey:{}]", methodName,wrapperPrefixKey);
+                    String phone = userDataService.getPhoneByUuid(uuid);
+                    if (StringUtils.isEmpty(phone)) {
+                        log.warn("[{}] [忽略] [尝试从users表获得手机号] [手机号为空]  [wrapperPrefixKey:{}]", methodName,wrapperPrefixKey);
+                        return;
+                    }
+                    phoneNumber = phone;
+                    return ;
+                }
+                Map<String, String> paramMap = new HashMap<>();
+                paramMap.put("title", title);
+                paramMap.put("hour", "3");
+                smsComponent.sendForKts(phoneNumber,JSONUtil.toJsonStr(paramMap),smsTemplateCode);
+                log.info("[{}] [活动名:{}] [startTime:{}] [paramMap:{}]",
+                        methodName,title,  DateUtil.parseDateToStrDefFormat(startTime),
+                        JSONUtil.toJsonStr(paramMap));
+            });
+            return true;
+        },1,100);
+    }
     private void sendNotify(final Integer announceId,Integer hours,  Date startTime){
          final String methodName = "发送活动站内消息活动前N小时";
         Commons.pageForeach((pageNum, pageSize)->{
