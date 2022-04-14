@@ -4,9 +4,15 @@ import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
-import com.cgzd.common.account.vo.*;
+import com.cgzd.common.account.vo.AppUserBaseVo;
+import com.cgzd.common.account.vo.AppUserDictVo;
+import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.KtsUsersVO;
+import com.cgzd.common.account.vo.PageResult;
+import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
+import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysUserInfo;
 
 import java.util.List;
@@ -195,14 +201,26 @@ public interface AccountService {
 
 	/**
 	 * 根据条件查询sysUser
-	 * @param searchParamDto
 	 * @return
 	 */
+	KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto);
+
+
+	/**
+	 * 根据身份证获取 教育云用户的信息
+	 * @param dto
+	 * @return
+	 */
+	KtsUsersVO getEduxlyIdcardUserInfo(SysUserInfoDto dto);
+
+
+	/**
+	 * 教育云 根据手机获取用户信息
+	 * @param phone
+	 * @return
+	 */
+	KtsUsersVO getEduxlyPhoneInfo(String phone,String source);
 	BaseResponse<PageResult<SysUserDictVo>> searchSysUser(SysUserSearchParamDto searchParamDto);
-
-	BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto);
-
-	BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(AppUserInfoDto dto);
 
 	/**
 	 * @Description 根据用户Id查询数据库中是否存在该用户
@@ -212,5 +230,10 @@ public interface AccountService {
 	 * @Date: 2022/2/23 10:05
 	 */
 	BaseResponse<Map<String,Integer>> getCountByUserId(Long userId);
+
+	BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto appUserInfoDto);
+
+	BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(AppUserInfoDto dto);
+
 
 }

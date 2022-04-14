@@ -2,7 +2,6 @@ package com.cgzd.domain.account.service;
 
 import java.util.List;
 
-
 /**
  * 主键获取工具类
  */

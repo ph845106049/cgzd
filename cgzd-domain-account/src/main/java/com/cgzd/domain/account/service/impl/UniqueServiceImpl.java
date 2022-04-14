@@ -14,12 +14,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 主键获取
  * @author cgzd
  * @version 1.0
  * @ClassName: UniqueServiceImpl
  * @description: TODO
  * @date 2022/3/8 16:38
- * 主键获取
  */
 @Service
 public class UniqueServiceImpl implements UniqueService {
@@ -50,3 +50,4 @@ public class UniqueServiceImpl implements UniqueService {
         return key.getKeys().stream().map(Long::parseLong).collect(Collectors.toList());
     }
 }
+

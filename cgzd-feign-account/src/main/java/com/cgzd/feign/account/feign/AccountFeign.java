@@ -147,7 +147,38 @@ public interface AccountFeign {
      */
     @PostMapping("/search/sysUser/v1")
     BaseResponse<PageResult<SysUserDictVo>> searchSysUser(@RequestBody @Valid SysUserSearchParamDto searchParamDto);
+    /**
+     * 教育云身份证登录 根据用户名获取 教育云pc用户登录信息
+     * @param dto
+     * @return
+     */
+    @PostMapping("/get/EduxlysysUser/v1")
+    BaseResponse<KtsUsersVO> getEduxlySysUserInfo(@RequestBody SysUserInfoDto dto);
 
+    /**
+     * 教育云身份证登录
+     * @param dto
+     * @return
+     */
+    @PostMapping("/get/getEduxlyIdcardUserInfo/v1")
+    BaseResponse<KtsUsersVO> getEduxlyIdcardUserInfo(@RequestBody SysUserInfoDto dto);
+
+
+    /**
+     * 教育云 手机号验证码登录
+     * @param phone
+     * @return
+     */
+    @GetMapping("/get/getEduxlyPhoneInfo/v1")
+    BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(@RequestParam(value = "phone") String phone, @RequestParam(value = "source") String source);
+    /**
+     * @description: 获取登录信息
+     * @author cgzd
+     * @date 2022/3/7 15:10
+     * @version 1.0
+     */
+    @PostMapping("/getKtsUserInfo/v1")
+    BaseResponse<AppUserInfoVo> getKtsUserInfo(@RequestBody AppUserInfoDto dto);
     /**
      * @description: 根据openid查询用户
      * @author cgzd
@@ -164,6 +195,12 @@ public interface AccountFeign {
     @PostMapping("/bindWechaTPhoneNum/v1")
     BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(@RequestBody AppUserInfoDto dto);
     
+     /* @Description 根据用户Id查询数据库中是否存在改用户
+     * @param: userId
+     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
+     * @Author: hongyu.guo
+     * @Date: 2022/2/23 10:12
+     */
     @GetMapping("/get/getCount/{userId}")
     BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId);
 

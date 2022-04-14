@@ -161,6 +161,7 @@
         <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-common-account</artifactId>
+            <version>1.0.2-RELEASE</version>
         </dependency>
 
         <dependency>
@@ -182,6 +183,7 @@
         <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-feign-dictionary</artifactId>
+            <version>1.0.0-RELEASE</version>
         </dependency>
 
         <dependency>
@@ -193,9 +195,63 @@
             <artifactId>cgzd-ruoyi-api-system</artifactId>
             <version>3.1.0-SNAPSHOT</version>
         </dependency>
+
+        <!--添加tk-mapper依赖-->
+        <dependency>
+            <groupId>tk.mybatis</groupId>
+            <artifactId>mapper-spring-boot-starter</artifactId>
+            <version>2.1.5</version>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.22</version>
+            <scope>provided</scope>
+        </dependency>
+        <!--        <dependency>-->
+        <!--            <groupId>com.cgzd</groupId>-->
+        <!--            <artifactId>cgzd-ruoyi-api-system-transition</artifactId>-->
+        <!--            <version>3.1.0-SNAPSHOT</version>-->
+        <!--        </dependency>-->
+
         <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-feign-unique</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.cgzd</groupId>
+            <artifactId>cgzd-feign-knowledge</artifactId>
+            <version>1.0.0-RELEASE</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.cgzd</groupId>
+            <artifactId>cgzd-feign-resources</artifactId>
+            <version>1.0.0-RELEASE</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>cgzd-ruoyi-api-system-transition</artifactId>
+            <groupId>com.cgzd</groupId>
+            <version>3.1.0-SNAPSHOT</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.cloud</groupId>
+                    <artifactId>spring-cloud-openfeign-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.assess</groupId>
+            <artifactId>cgzd-feign-assess</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.cgzd</groupId>
+            <artifactId>cgzd-feign-file</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
     </dependencies>
@@ -205,7 +261,7 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>2.6.2</version>
+                <version>2.6.1</version>
                 <executions>
                     <execution>
                         <goals>
