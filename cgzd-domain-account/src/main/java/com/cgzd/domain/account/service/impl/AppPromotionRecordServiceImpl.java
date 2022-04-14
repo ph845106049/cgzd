@@ -4,10 +4,12 @@ import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.MeasurementUserDto;
 import com.cgzd.common.account.enums.ReadEnum;
 import com.cgzd.common.account.vo.MeasurementUserVo;
+import com.cgzd.common.constant.redis.RedisConstant;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.market.pojo.dto.CustomerUserDto;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.CodeCons;
+import com.cgzd.common.util.RedisService;
 import com.cgzd.domain.account.entity.AppPromotionRecord;
 import com.cgzd.domain.account.mapper.primary.AppPromotionRecordMapper;
 import com.cgzd.domain.account.service.AppPromotionRecordService;
@@ -23,6 +25,7 @@ import org.springframework.util.CollectionUtils;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @Classname AppPromotionRecordServiceImpl
@@ -40,6 +43,13 @@ public class AppPromotionRecordServiceImpl implements AppPromotionRecordService 
     private final MessageFeign messageFeign;
 
     private final MarketFeign marketFeign;
+
+    private final RedisService redisUtil;
+
+    /**
+     * redis过期时间
+     */
+    private final Long OVERDUE = 60L;
 
     /**
      * 心里云
@@ -69,6 +79,9 @@ public class AppPromotionRecordServiceImpl implements AppPromotionRecordService 
         BaseResponse response = messageFeign.code(smsCodeDTO);
         if (Objects.nonNull(response) && response.getCode() == CodeCons.SUCCESS_CODE) {
             log.info("手机号发送验证码成功，codeDTO：{}", smsCodeDTO);
+            // 验证码写入redis
+            String key = String.format("%s%s", RedisConstant.LOGIN_VERIFICATION_CODE_KEY, phone);
+            redisUtil.setCacheObject(key, code, OVERDUE, TimeUnit.SECONDS);
             return;
         }
         throw new CgzdBaseException(CodeConsEnum.SEND_CODE_ERROR);
