@@ -569,7 +569,7 @@ public class BackendConsultantServiceImpl extends BackendUserSupport implements 
         Integer userId = userData.getUserId();
         String realname = userData.getRealname();
         KtsUsers ktsUsers = new KtsUsers();
-        String resetPassword = "admin";
+        String resetPassword = "123456";
         String hashpw = BCryptUtils.hashpw(resetPassword);
         ktsUsers.setPassword(hashpw);
         EntityUtil.setEntityUpdateDate(ktsUsers);
