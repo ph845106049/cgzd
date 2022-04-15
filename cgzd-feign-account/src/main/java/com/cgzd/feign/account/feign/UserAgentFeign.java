@@ -43,14 +43,14 @@ public interface UserAgentFeign {
      * @param id id
      * @return success or error
      */
-    @GetMapping("/get/v1/{id}")
-    BaseResponse<SysUserAgentVo> getSysUserAgentById(@PathVariable("id") Long id);
-
-    /**
-     * 根据id列表查询代理商用户
-     */
-    @GetMapping("/getUserNames/v1")
-    BaseResponse<List<SysUserDictVo>> getUserNames(@RequestParam("agentUserIds") List<Long> agentUserIds);
+//    @GetMapping("/get/v1/{id}")
+//    BaseResponse<SysUserAgentVo> getSysUserAgentById(@PathVariable("id") Long id);
+//
+//    /**
+//     * 根据id列表查询代理商用户
+//     */
+//    @GetMapping("/getUserNames/v1")
+//    BaseResponse<List<SysUserDictVo>> getUserNames(@RequestParam("agentUserIds") List<Long> agentUserIds);
 
 
 }

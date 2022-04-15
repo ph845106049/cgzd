@@ -13,6 +13,7 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.AccountService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import com.cgzd.domain.account.service.kts.backend.user.LoginService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -235,4 +236,20 @@ public class AccountController extends BaseHeader {
         log.info("APP用户订单消费余额：{}", userBalanceDTO);
         return accountService.balanceConsume(userBalanceDTO);
     }
+
+    @Autowired
+    private LoginService loginService;
+
+
+    /**
+     * @description: 获取登录信息
+     * @author cgzd
+     * @date 2022/3/7 15:10
+     * @version 1.0
+     */
+    @PostMapping("/getKtsUserInfo/v1")
+    public BaseResponse<AppUserInfoVo> getKtsUserInfo(@RequestBody AppUserInfoDto dto) {
+        return loginService.getKtsUserInfo(dto);
+    }
+
 }

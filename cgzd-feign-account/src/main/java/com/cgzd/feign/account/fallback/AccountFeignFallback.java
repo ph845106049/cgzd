@@ -4,7 +4,12 @@ import com.cgzd.common.account.dto.AppUserInfoDto;
 import com.cgzd.common.account.dto.SysAccountUserBalanceDTO;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
-import com.cgzd.common.account.vo.*;
+import com.cgzd.common.account.vo.AppUserInfoVo;
+import com.cgzd.common.account.vo.KtsUsersVO;
+import com.cgzd.common.account.vo.PageResult;
+import com.cgzd.common.account.vo.SysUserDictVo;
+import com.cgzd.common.account.vo.SysUserInfoResultVo;
+import com.cgzd.common.account.vo.SysUserItemVo;
 import com.cgzd.common.pojo.account.entity.SysUserInfo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.feign.AccountFeign;
@@ -14,6 +19,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -112,7 +118,7 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             /**
              * 根据条件查询sysUser
              *
-             * @param searchParamDto
+             * @param
              * @return
              */
             @Override
@@ -120,6 +126,30 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
                 return null;
             }
 
+            @Override
+            public BaseResponse<KtsUsersVO> getEduxlySysUserInfo(SysUserInfoDto dto) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<KtsUsersVO> getEduxlyIdcardUserInfo(SysUserInfoDto dto) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<KtsUsersVO> getEduxlyPhoneInfo(String phone, String source) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<Map<String, Integer>> getCountByUserId(Long userId) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<AppUserInfoVo> getKtsUserInfo(AppUserInfoDto dto) {
+                return null;
+            }
             @Override
             public BaseResponse<AppUserInfoVo> getUserByOpenId(AppUserInfoDto dto) {
                 return null;
@@ -131,7 +161,7 @@ public class AccountFeignFallback implements FallbackFactory<AccountFeign> {
             }
 
             @Override
-            public BaseResponse<Map<String, Integer>> getCountByUserId(Long userId) {
+            public BaseResponse<List<SysUserDictVo>> getUsernamesList(Set<Long> userIds) {
                 return null;
             }
 

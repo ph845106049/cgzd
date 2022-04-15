@@ -1,0 +1,56 @@
+package com.cgzd.domain.account.service.kts.backend.user;
+
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherAddParam;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherExcelImportParam;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto;
+import com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherUpdateParam;
+import com.cgzd.common.account.dto.paging.PageResult;
+import com.cgzd.common.account.vo.kts.userdata.ImportResultData;
+import com.cgzd.common.account.vo.kts.userdata.PsyteacherDetailVo;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
+import java.io.OutputStream;
+import java.util.List;
+
+/**
+ * @author dlkang
+ * @create 2022/3/2 18:33
+ * @description
+ */
+public interface BackendPsyteacherService {
+
+    /**
+     * 添加教室
+     * @param studentAddParam
+     * @return
+     */
+    BaseResponse<Boolean> add(@Validated PsyteacherAddParam studentAddParam);
+
+    /**
+     * 获得详情
+     * @param uuid
+     */
+    BaseResponse<PsyteacherDetailVo> getDetail(Integer uuid);
+
+    /**
+     * 编辑
+     *
+     * @param studentUpdateParam
+     * @return
+     */
+    BaseResponse<Boolean> editDetail(@RequestBody @Valid  @NotNull(message = "进行编辑咨询师信息的参数不能为空") PsyteacherUpdateParam studentUpdateParam);
+
+    /**
+     * 搜索
+     * @param PsyteacherSearchParam
+     * @return
+     */
+    BaseResponse<PageResult<PsyteacherSearchResultDto>> query(@RequestBody @Valid PsyteacherSearchParam PsyteacherSearchParam);
+
+}

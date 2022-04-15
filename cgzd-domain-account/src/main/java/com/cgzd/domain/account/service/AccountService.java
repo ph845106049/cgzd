@@ -242,5 +242,29 @@ public interface AccountService {
      * @return
      */
     BaseResponse<Boolean> balanceConsume(SysAccountUserBalanceDTO userBalanceDTO);
+	/**
+	 * 根据条件查询sysUser
+	 * @return
+	 */
+	KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto);
+
+
+	/**
+	 * 根据身份证获取 教育云用户的信息
+	 * @param dto
+	 * @return
+	 */
+	KtsUsersVO getEduxlyIdcardUserInfo(SysUserInfoDto dto);
+
+
+	/**
+	 * 教育云 根据手机获取用户信息
+	 * @param phone
+	 * @return
+	 */
+	KtsUsersVO getEduxlyPhoneInfo(String phone,String source);
+
+
+
 
 }

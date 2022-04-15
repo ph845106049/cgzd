@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.cgzd.domain.account.mapper.kts.KtsHitRecordsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="baseResultMap" type="com.cgzd.domain.account.entity.kts.KtsHitRecords">
+        <id column="id" property="id" />
+        <result column="office_id" property="officeId" />
+        <result column="office_tree_path" property="officeTreePath" />
+        <result column="source" property="source" />
+        <result column="uuid" property="uuid" />
+        <result column="user_region_name" property="userRegionName" />
+        <result column="user_region_tree_name" property="userRegionTreeName" />
+        <result column="user_region_code" property="userRegionCode" />
+        <result column="user_region_tree_path" property="userRegionTreePath" />
+        <result column="target_type" property="targetType" />
+        <result column="target_id" property="targetId" />
+        <result column="target_title" property="targetTitle" />
+        <result column="target_sub_type" property="targetSubType" />
+        <result column="target_sub_id" property="targetSubId" />
+        <result column="target_published_at" property="targetPublishedAt" />
+        <result column="target_published_by" property="targetPublishedBy" />
+        <result column="agent" property="agent" />
+        <result column="ip" property="ip" />
+        <result column="created_at" property="createdAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="base_column_list">
+    `id`,
+    `office_id`,
+    `office_tree_path`,
+    `source`,
+    `uuid`,
+    `user_region_name`,
+    `user_region_tree_name`,
+    `user_region_code`,
+    `user_region_tree_path`,
+    `target_type`,
+    `target_id`,
+    `target_title`,
+    `target_sub_type`,
+    `target_sub_id`,
+    `target_published_at`,
+    `target_published_by`,
+    `agent`,
+    `ip`,
+    `created_at`
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO kts_hit_records (
+            `id`,
+            `office_id`,
+            `office_tree_path`,
+            `source`,
+            `uuid`,
+            `user_region_name`,
+            `user_region_tree_name`,
+            `user_region_code`,
+            `user_region_tree_path`,
+            `target_type`,
+            `target_id`,
+            `target_title`,
+            `target_sub_type`,
+            `target_sub_id`,
+            `target_published_at`,
+            `target_published_by`,
+            `agent`,
+            `ip`,
+            `created_at`
+        )
+        VALUES (
+            #{id},
+            #{officeId},
+            #{officeTreePath},
+            #{source},
+            #{uuid},
+            #{userRegionName},
+            #{userRegionTreeName},
+            #{userRegionCode},
+            #{userRegionTreePath},
+            #{targetType},
+            #{targetId},
+            #{targetTitle},
+            #{targetSubType},
+            #{targetSubId},
+            #{targetPublishedAt},
+            #{targetPublishedBy},
+            #{agent},
+            #{ip},
+            #{createdAt}
+        )
+    </insert>
+
+    <insert id="insertSelective">
+        INSERT INTO kts_hit_records
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            <if test="officeId != null">
+                `office_id`,
+            </if>
+            <if test="officeTreePath != null">
+                `office_tree_path`,
+            </if>
+            <if test="source != null">
+                `source`,
+            </if>
+            <if test="uuid != null">
+                `uuid`,
+            </if>
+            <if test="userRegionName != null">
+                `user_region_name`,
+            </if>
+            <if test="userRegionTreeName != null">
+                `user_region_tree_name`,
+            </if>
+            <if test="userRegionCode != null">
+                `user_region_code`,
+            </if>
+            <if test="userRegionTreePath != null">
+                `user_region_tree_path`,
+            </if>
+            <if test="targetType != null">
+                `target_type`,
+            </if>
+            <if test="targetId != null">
+                `target_id`,
+            </if>
+            <if test="targetTitle != null">
+                `target_title`,
+            </if>
+            <if test="targetSubType != null">
+                `target_sub_type`,
+            </if>
+            <if test="targetSubId != null">
+                `target_sub_id`,
+            </if>
+            <if test="targetPublishedAt != null">
+                `target_published_at`,
+            </if>
+            <if test="targetPublishedBy != null">
+                `target_published_by`,
+            </if>
+            <if test="agent != null">
+                `agent`,
+            </if>
+            <if test="ip != null">
+                `ip`,
+            </if>
+            <if test="createdAt != null">
+                `created_at`
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <if test="officeId != null">
+                #{officeId},
+            </if>
+            <if test="officeTreePath != null">
+                #{officeTreePath},
+            </if>
+            <if test="source != null">
+                #{source},
+            </if>
+            <if test="uuid != null">
+                #{uuid},
+            </if>
+            <if test="userRegionName != null">
+                #{userRegionName},
+            </if>
+            <if test="userRegionTreeName != null">
+                #{userRegionTreeName},
+            </if>
+            <if test="userRegionCode != null">
+                #{userRegionCode},
+            </if>
+            <if test="userRegionTreePath != null">
+                #{userRegionTreePath},
+            </if>
+            <if test="targetType != null">
+                #{targetType},
+            </if>
+            <if test="targetId != null">
+                #{targetId},
+            </if>
+            <if test="targetTitle != null">
+                #{targetTitle},
+            </if>
+            <if test="targetSubType != null">
+                #{targetSubType},
+            </if>
+            <if test="targetSubId != null">
+                #{targetSubId},
+            </if>
+            <if test="targetPublishedAt != null">
+                #{targetPublishedAt},
+            </if>
+            <if test="targetPublishedBy != null">
+                #{targetPublishedBy},
+            </if>
+            <if test="agent != null">
+                #{agent},
+            </if>
+            <if test="ip != null">
+                #{ip},
+            </if>
+            <if test="createdAt != null">
+                #{createdAt}
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateById">
+        update kts_hit_records
+        <set>
+            <trim suffixOverrides=",">
+                <if test="id != null">
+                    `id` = #{id},
+                </if>
+                <if test="officeId != null">
+                    `office_id` = #{officeId},
+                </if>
+                <if test="officeTreePath != null">
+                    `office_tree_path` = #{officeTreePath},
+                </if>
+                <if test="source != null">
+                    `source` = #{source},
+                </if>
+                <if test="uuid != null">
+                    `uuid` = #{uuid},
+                </if>
+                <if test="userRegionName != null">
+                    `user_region_name` = #{userRegionName},
+                </if>
+                <if test="userRegionTreeName != null">
+                    `user_region_tree_name` = #{userRegionTreeName},
+                </if>
+                <if test="userRegionCode != null">
+                    `user_region_code` = #{userRegionCode},
+                </if>
+                <if test="userRegionTreePath != null">
+                    `user_region_tree_path` = #{userRegionTreePath},
+                </if>
+                <if test="targetType != null">
+                    `target_type` = #{targetType},
+                </if>
+                <if test="targetId != null">
+                    `target_id` = #{targetId},
+                </if>
+                <if test="targetTitle != null">
+                    `target_title` = #{targetTitle},
+                </if>
+                <if test="targetSubType != null">
+                    `target_sub_type` = #{targetSubType},
+                </if>
+                <if test="targetSubId != null">
+                    `target_sub_id` = #{targetSubId},
+                </if>
+                <if test="targetPublishedAt != null">
+                    `target_published_at` = #{targetPublishedAt},
+                </if>
+                <if test="targetPublishedBy != null">
+                    `target_published_by` = #{targetPublishedBy},
+                </if>
+                <if test="agent != null">
+                    `agent` = #{agent},
+                </if>
+                <if test="ip != null">
+                    `ip` = #{ip},
+                </if>
+                <if test="createdAt != null">
+                    `created_at` = #{createdAt},
+                </if>
+            </trim>
+        </set>
+        where id = #{id}
+    </update>
+
+     <select id="count" resultType="java.lang.Integer">
+        select count(id) from kts_hit_records where id = #{id}
+    </select>
+
+    <select id="selectById" resultMap="baseResultMap">
+        select
+        <include refid="base_column_list"/>
+        from kts_hit_records
+        where id = #{id}
+    </select>
+
+</mapper>

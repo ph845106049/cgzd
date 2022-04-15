@@ -23,31 +23,44 @@ import com.cgzd.domain.account.constants.RedisConstants;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysAccountBalance;
 import com.cgzd.domain.account.entity.SysUserInfo;
+import com.cgzd.domain.account.entity.kts.KtsOffice;
+import com.cgzd.domain.account.entity.kts.KtsUserData;
+import com.cgzd.domain.account.entity.kts.KtsUsers;
+import com.cgzd.domain.account.entity.kts.org.KtsOrgUsers;
+import com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper;
+import com.cgzd.domain.account.mapper.kts.KtsOfficeMapper;
+import com.cgzd.domain.account.mapper.kts.KtsUserDataMapper;
+import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
+import com.cgzd.domain.account.mapper.kts.org.KtsOrgUsersMapper;
 import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
 import com.cgzd.domain.account.service.*;
 import com.cgzd.feign.market.feign.MarketFeign;
 import com.cgzd.feign.order.feign.OrderFeign;
 import com.cgzd.order.common.vo.SysOrderDetailVO;
+import com.cgzd.xinli.feign.XinLIRoleFeign;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.ruoyi.system.api.domain.SysRole;
+import com.ruoyi.system.api.domain.SysUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-
 
 /**
  * @author user
@@ -59,6 +72,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@RefreshScope
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class AccountServiceImpl implements AccountService {
 
@@ -71,6 +85,18 @@ public class AccountServiceImpl implements AccountService {
     private final MarketFeign marketFeign;
 
     private final SysUserAgentService sysUserAgentService;
+
+    @Resource
+    private KtsUsersMapper ktsUsersMapper;
+
+    @Resource
+    private KtsUserDataMapper ktsUserDataMapper;
+
+    private final KtsOrgUsersMapper ktsOrgUsersMapper;
+
+    private final KtsOfficeMapper ktsOfficeMapper;
+
+    private final XinLIRoleFeign xinLIRoleFeign;
 
     private final UniqueService uniqueService;
 
@@ -103,7 +129,21 @@ public class AccountServiceImpl implements AccountService {
     @Value("${avatar.default.unKnowAvatar}")
     private String unKnowAvatar;
 
+    private final String ZIXUNSHI = "咨询师";
+    private final String CONSULTANT = "consultant";
+    private final String PSYCHOLOGY_TEACHER = "心理老师";
+    private final String PSYTEACHER = "psyteacher";
+    private final String ZIXUNORG = "咨询机构";
+    private final String SCHEDULE = "schedule";
 
+    private final String BUREAU = "bureau";
+    private final String SCHOOL = "school";
+
+
+
+    private final String ADMIN = "role::administrator";
+    private final Integer ZERO = 0;
+    private final String ZEROStr = "0";
     /**
      * 查询用户信息
      *
@@ -236,6 +276,7 @@ public class AccountServiceImpl implements AccountService {
      */
     @Override
     public BaseResponse<AppUserInfoVo> saveOrUpdate(AppUserInfoDto appUserInfoDTO) {
+        log.info("更新或者保存用户信息,appUserInfoDTO:{}", JSON.toJSONString(appUserInfoDTO));
         AppUserInfo appUserInfo = null;
         if ("0".equals(appUserInfoDTO.getUserType())) {
             // 如果是通过手机号码登录的用户, 检查是否绑定过微信登录
@@ -251,7 +292,7 @@ public class AccountServiceImpl implements AccountService {
             }
 
         } else if ("1".equals(appUserInfoDTO.getUserType()) || "4".equals(appUserInfoDTO.getUserType())) {
-            // 如果是微信登录的用户, 通过openId查询
+            // 如果是微信登录的用户, 通过openId查询 或 电话查询
             appUserInfo = appUserInfoMapper.findByOpenId(appUserInfoDTO.getOpenId());
 
         } else if ("5".equals(appUserInfoDTO.getUserType())) {
@@ -348,7 +389,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public BaseResponse<AppUserInfoVo> bindPhoneNum(AppUserInfoDto dto) {
         // 先查询是否通过该手机号已经登录过, 存在直接修改; 不存在新增
-        AppUserInfo appUserInfo = appUserInfoMapper.findByUsername(dto.getPhoneNumber());
+        AppUserInfo appUserInfo = appUserInfoMapper.findUserByPhone(dto.getPhoneNumber());
         if (Objects.nonNull(appUserInfo)) {
             Long userId = appUserInfo.getUserId();
             // 通过openId绑定手机号
@@ -605,6 +646,197 @@ public class AccountServiceImpl implements AccountService {
 
 
     @Override
+    public KtsUsersVO getEduxlySysUserInfo(SysUserInfoDto dto) {
+        log.info("查询用户信息 sysUserInfoDTO={} ", dto);
+        //通过查询 教育云用户表 获得用户信息
+
+        KtsUsersVO ktsUsersVO = new KtsUsersVO();
+        //校验来源
+//        if (CollectionUtils.isEmpty(userInfo) || this.checkSource(userInfo.get(ZERO).getId(),"sysAdmin")) {
+//            return ktsUsersVO;
+//        }
+
+        if ("sysAdmin".equals(dto.getSource())) {
+            List<KtsUsers>  userInfo = ktsUsersMapper.select(KtsUsers.builder().username(dto.getPhoneNum()).isAdmin(true).build());
+            if (!CollectionUtils.isEmpty(userInfo)) {
+                KtsUsers ktsUsers = userInfo.get(ZERO);
+                BeanUtils.copyProperties(ktsUsers,ktsUsersVO);
+                ktsUsersVO.setUserDataUuid(ZERO);
+                ktsUsersVO.setOfficeId(ZERO);
+                ktsUsersVO.setOfficeTreePath(ZEROStr);
+                ktsUsersVO.setStatus(ktsUsers.getStatus()?"1":"0");
+            }else {
+                return ktsUsersVO;
+            }
+        }
+        Integer userId = ktsUsersVO.getId();
+        Long userIdL = Long.valueOf(userId);
+        SysRole sysRole = new SysRole();
+        log.info("userId={} ", userId);
+        BaseResponse<List<SysUser>> baseResponse;
+        //如果是超管 officId&officeTreePath
+        sysRole.setRoleName(ADMIN);
+        baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+        if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+            log.info("超管={} ", baseResponse.toString());
+            List<SysUser> data = baseResponse.getData();
+            if (!CollectionUtils.isEmpty(data)) {
+                List<Long> collect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
+                if (collect.contains(userIdL)) {
+                    ktsUsersVO.setUserDataUuid(ZERO);
+                    ktsUsersVO.setOfficeId(ZERO);
+                    ktsUsersVO.setOfficeTreePath(ZEROStr);
+                }
+            }
+        }
+        //咨询机构
+        sysRole.setRoleName(ZIXUNORG);
+        baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+        if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+            log.info("咨询机构={} ", baseResponse);
+            //如果咨询师不为null，看下是否包含当前用户
+            List<SysUser> data = baseResponse.getData();
+            if (!CollectionUtils.isEmpty(data)) {
+                List<Long> scheduleList = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
+                if (scheduleList.contains(userIdL)) {
+                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(SCHEDULE).status(true).build());
+                    if (!CollectionUtils.isEmpty(userData)) {
+                        KtsUserData ktsUserData = userData.get(ZERO);
+                        ktsUsersVO.setUserDataUuid(ZERO);
+                        ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
+                        ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+                    }
+                }
+            }
+        }
+
+        //查出咨询师角色下所有人员
+        sysRole.setRoleName(ZIXUNSHI);
+        baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+        if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+            //如果咨询师不为null，看下是否包含当前用户
+            log.info("咨询师={} ", baseResponse);
+            List<SysUser> data = baseResponse.getData();
+            if (!CollectionUtils.isEmpty(data)) {
+                List<Long> collect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
+                if (collect.contains(userIdL)) {
+                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(CONSULTANT).status(true).build());
+                    if (!CollectionUtils.isEmpty(userData)) {
+                        KtsUserData ktsUserData = userData.get(ZERO);
+                        ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
+                        ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
+                        ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+                    }
+                }
+            }
+        }
+
+        //心里老师
+        sysRole.setRoleName(PSYCHOLOGY_TEACHER);
+        baseResponse = xinLIRoleFeign.getUsersByUserId(sysRole);
+        log.info("心里老师={} ", baseResponse);
+        if (Objects.nonNull(baseResponse) && baseResponse.getCode() == CodeCons.SUCCESS_CODE) {
+            List<SysUser>  data = baseResponse.getData();
+            if (!CollectionUtils.isEmpty(data)) {
+                List<Long> psyteacherCollect = data.stream().map(SysUser::getUserId).collect(Collectors.toList());
+                if (psyteacherCollect.contains(userIdL)) {
+                    List<KtsUserData> userData = ktsUserDataMapper.select(KtsUserData.builder().userId(userId).source(PSYTEACHER).status(true).build());
+                    if (!CollectionUtils.isEmpty(userData)) {
+                        KtsUserData ktsUserData = userData.get(ZERO);
+                        ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
+                        ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
+                        ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+                    }
+                }
+            }
+        }
+
+
+        //教育局管理员
+        List<KtsOrgUsers> bureau = ktsOrgUsersMapper.select(KtsOrgUsers.builder().userId(userId).type(BUREAU).build());
+        if (!CollectionUtils.isEmpty(bureau)) {
+            List<KtsOffice> ktsOfficeList = ktsOfficeMapper.select(KtsOffice.builder().id(bureau.get(ZERO).getTypeId()).type(BUREAU).build());
+            if (!CollectionUtils.isEmpty(ktsOfficeList)) {
+                KtsOffice ktsOffice = ktsOfficeList.get(ZERO);
+                ktsUsersVO.setUserDataUuid(ZERO);
+                ktsUsersVO.setOfficeId(ktsOffice.getId());
+                ktsUsersVO.setOfficeTreePath(ktsOffice.getTreePath());
+            }
+        }
+        //学校管理员
+        List<KtsOrgUsers> school = ktsOrgUsersMapper.select(KtsOrgUsers.builder().userId(userId).type(SCHOOL).build());
+        if (!CollectionUtils.isEmpty(school)) {
+            List<KtsOffice> ktsOfficeList = ktsOfficeMapper.select(KtsOffice.builder().id(school.get(ZERO).getTypeId()).type(SCHOOL).build());
+            if (!CollectionUtils.isEmpty(ktsOfficeList)) {
+                KtsOffice ktsOffice = ktsOfficeList.get(ZERO);
+                ktsUsersVO.setUserDataUuid(ZERO);
+                ktsUsersVO.setOfficeId(ktsOffice.getId());
+                ktsUsersVO.setOfficeTreePath(ktsOffice.getTreePath());
+            }
+        }
+        log.info("最终结果={} ", JSONObject.toJSONString(ktsUsersVO));
+        return ktsUsersVO;
+    }
+
+
+    //校验该用户的来源是否存在
+    private boolean checkSource(Integer userId, String source) {
+        //校验用户来源类型是否存在
+        KtsUserData ktsUserData = new KtsUserData();
+        ktsUserData.setUserId(userId);
+        ktsUserData.setSource(source);
+        ktsUserData.setState(true);
+        List<KtsUserData> userSourceList = ktsUserDataMapper.select(ktsUserData);
+
+        return CollectionUtils.isEmpty(userSourceList);
+    }
+
+
+    @Override
+    public KtsUsersVO getEduxlyIdcardUserInfo(SysUserInfoDto dto) {
+        log.info("查询用户信息 sysUserInfoDTO={} ", dto);
+        //通过查询 教育云用户表 获得用户信息
+        KtsUsersVO ktsUsersVO = new KtsUsersVO();
+        //校验来源
+        List<KtsUserData> select = ktsUserDataMapper.selectByIdcardSourceStateDelete(dto.getUserName(),dto.getSource());
+        if (CollectionUtils.isEmpty(select)) {
+            return ktsUsersVO;
+        }
+        KtsUserData ktsUserData = select.get(ZERO);
+        ktsUsersVO.setUsername(ktsUserData.getIdcard());
+        ktsUsersVO.setPassword(dto.getPassword());
+        ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
+        ktsUsersVO.setOfficeId(ktsUserData.getOfficeId());
+        ktsUsersVO.setOfficeTreePath(ktsUserData.getOfficeTreePath());
+        ktsUsersVO.setId(ktsUserData.getUserId());
+        ktsUsersVO.setStatus(ktsUserData.getStatus()?"1":"0");
+        return ktsUsersVO;
+    }
+    @Resource
+    private KtsBackendUserSearchMapper userDao;
+    @Override
+    public KtsUsersVO getEduxlyPhoneInfo(String phone,String source) {
+        log.info("查询用户信息 phone={},source={} ", phone,source);
+        //通过查询 教育云用户表 获得用户信息
+        KtsUsersVO ktsUsersVO = new KtsUsersVO();
+        List<KtsUsers> userInfo = ktsUsersMapper.select(KtsUsers.builder().phone(phone).build());
+        log.info("查询用户信息结果 userInfo={}", userInfo);
+        if (CollectionUtils.isEmpty(userInfo)) {
+            return ktsUsersVO;
+        }
+        List<KtsUserData> select = ktsUserDataMapper.select(KtsUserData.builder().userId(userInfo.get(ZERO).getId()).source(source).build());
+        BeanUtils.copyProperties(userInfo.get(0),ktsUsersVO);
+        ktsUsersVO.setUserDataUuid(ZERO);
+        if (!CollectionUtils.isEmpty(select)) {
+            KtsUserData ktsUserData = select.get(ZERO);
+            ktsUsersVO.setStatus(ktsUserData.getStatus()?"1":"0");
+            if (CONSULTANT.equals(source) || PSYTEACHER.equals(source)) {
+                ktsUsersVO.setUserDataUuid(ktsUserData.getUuid());
+            }
+        }
+
+        return ktsUsersVO;
+   }
     public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(AppUserInfoDto dto) {
         AppUserInfoVo appUserInfoVo = registerAppUserInfo(dto);
         return BaseResponse.success(appUserInfoVo);
@@ -628,6 +860,14 @@ public class AccountServiceImpl implements AccountService {
         return BaseResponse.success(pageResult);
     }
 
+    /**
+     * @Description 根据用户Id查询数据库中是否存在该用户
+     * @param: userId
+     * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
+     * @Author: hongyu.guo
+     * @Date: 2022/2/23 10:05
+     */
+
 
     @Override
     @LogPrint
@@ -637,7 +877,12 @@ public class AccountServiceImpl implements AccountService {
             log.info("用户信息不存在 {}", JSONObject.toJSONString(appUserInfoDto));
             return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST);
         }
+        AppUserInfo appUserInfo = new AppUserInfo();
+        BeanUtils.copyProperties(appUserInfoDto,appUserInfo);
+        appUserInfo.setUserId(appUserInfoVo.getUserId());
+        appUserInfoMapper.updateAppUserInfoByUserId(appUserInfo);
         return BaseResponse.success(appUserInfoVo);
+
     }
 
     @Override
@@ -648,9 +893,10 @@ public class AccountServiceImpl implements AccountService {
             Long userId = appUserInfo.getUserId();
             // 通过openId绑定手机号
             AppUserInfo tmp = new AppUserInfo();
-//            tmp.setUpdateUser(userId.toString());
-//            tmp.setUpdateTime(new Date());
             BeanUtils.copyProperties(dto, tmp);
+            tmp.setNickName(StringUtils.isNotBlank(appUserInfo.getNickName())?appUserInfo.getNickName():dto.getNickName());
+            tmp.setSex(StringUtils.isNotBlank(appUserInfo.getSex())?appUserInfo.getSex():dto.getSex());
+            tmp.setAvatar(StringUtils.isNotBlank(appUserInfo.getAvatar())?appUserInfo.getAvatar():dto.getAvatar());
             tmp.setUserId(userId);
             appUserInfoMapper.update(tmp);
             AppUserInfoVo vo = new AppUserInfoVo();
@@ -661,8 +907,8 @@ public class AccountServiceImpl implements AccountService {
         appUserInfo = new AppUserInfo();
         BeanUtils.copyProperties(dto, appUserInfo);
         appUserInfo.setUserId(uniqueService.getSnowKey());
-        appUserInfo.setUsername(dto.getOpenId());
-        appUserInfo.setPassword(dto.getOpenId());
+        appUserInfo.setUsername(dto.getUnionId());
+        appUserInfo.setPassword(dto.getUnionId());
         appUserInfo.setOpenId(dto.getOpenId());
         appUserInfo.setScanOpenId(dto.getScanOpenId());
         appUserInfo.setPhoneNumber(dto.getPhoneNumber());

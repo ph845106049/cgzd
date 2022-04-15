@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.cgzd.domain.account.mapper.kts.KtsUserClocksMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="baseResultMap" type="com.cgzd.domain.account.entity.kts.KtsUserClocks">
+        <id column="id" property="id"/>
+        <result column="uuid" property="uuid"/>
+        <result column="target_type" property="targetType"/>
+        <result column="target_id" property="targetId"/>
+        <result column="content" property="content"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="base_column_list">
+        `id`,
+    `uuid`,
+    `target_type`,
+    `target_id`,
+    `content`,
+    `created_at`,
+    `updated_at`
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO kts_user_clocks (`id`,
+                                     `uuid`,
+                                     `target_type`,
+                                     `target_id`,
+                                     `content`,
+                                     `created_at`,
+                                     `updated_at`)
+        VALUES (#{id},
+                #{uuid},
+                #{targetType},
+                #{targetId},
+                #{content},
+                #{createdAt},
+                #{updatedAt})
+    </insert>
+
+    <insert id="insertSelective">
+        INSERT INTO kts_user_clocks
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                `id`,
+            </if>
+            <if test="uuid != null">
+                `uuid`,
+            </if>
+            <if test="targetType != null">
+                `target_type`,
+            </if>
+            <if test="targetId != null">
+                `target_id`,
+            </if>
+            <if test="content != null">
+                `content`,
+            </if>
+            <if test="createdAt != null">
+                `created_at`,
+            </if>
+            <if test="updatedAt != null">
+                `updated_at`
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id},
+            </if>
+            <if test="uuid != null">
+                #{uuid},
+            </if>
+            <if test="targetType != null">
+                #{targetType},
+            </if>
+            <if test="targetId != null">
+                #{targetId},
+            </if>
+            <if test="content != null">
+                #{content},
+            </if>
+            <if test="createdAt != null">
+                #{createdAt},
+            </if>
+            <if test="updatedAt != null">
+                #{updatedAt}
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateById">
+        update kts_user_clocks
+        <set>
+            <trim suffixOverrides=",">
+                <if test="id != null">
+                    `id` = #{id},
+                </if>
+                <if test="uuid != null">
+                    `uuid` = #{uuid},
+                </if>
+                <if test="targetType != null">
+                    `target_type` = #{targetType},
+                </if>
+                <if test="targetId != null">
+                    `target_id` = #{targetId},
+                </if>
+                <if test="content != null">
+                    `content` = #{content},
+                </if>
+                <if test="createdAt != null">
+                    `created_at` = #{createdAt},
+                </if>
+                <if test="updatedAt != null">
+                    `updated_at` = #{updatedAt},
+                </if>
+            </trim>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="count" resultType="java.lang.Integer">
+        select count(id)
+        from kts_user_clocks
+        where id = #{id}
+    </select>
+
+    <select id="selectById" resultMap="baseResultMap">
+        select
+        <include refid="base_column_list"/>
+        from kts_user_clocks
+        where id = #{id}
+    </select>
+    <select id="selectByTargetIdAndType" resultMap="baseResultMap">
+        select
+        <include refid="base_column_list"/>
+        from kts_user_clocks
+        where target_type = #{targetType} and target_id = #{targetId}
+    </select>
+
+</mapper>

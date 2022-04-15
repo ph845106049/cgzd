@@ -95,6 +95,9 @@ public class AppUserInfoDto implements Serializable {
     private Boolean isDel;
 
     private String wechatCode;
+
+    // 微信登录类型：1:微信登录；2:扫码登录；3:公众号登录
+    private String wechatType;
     // 备注
     private String remark;
 
@@ -118,5 +121,8 @@ public class AppUserInfoDto implements Serializable {
     // 更新时间
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date updateTime;
+
+    //登录用户来源 学生、老师、家长、校长、心理老师、咨询师、机构管理员、督导
+    private String source;
 
 }

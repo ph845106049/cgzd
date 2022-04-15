@@ -545,6 +545,11 @@
         FROM app_user_info
         WHERE user_id = #{userId}
     </select>
+    <select id="findUserByPhone" resultType="com.cgzd.domain.account.entity.AppUserInfo">
+        select
+        <include refid="Base_Column_List"/>
+        from app_user_info where is_del = 0 and phone_number = #{phone}
+    </select>
 
     <select id="findByUnionId" resultType="com.cgzd.domain.account.entity.AppUserInfo">
         SELECT
@@ -567,15 +572,96 @@
         <include refid="Base_Column_List"/>
         from app_user_info
         where is_del = 0
-        <if test="openId != null">
-            and open_id = #{openId}
-        </if>
-        <if test="scanOpenId != null">
-            and scan_open_id = #{scanOpenId}
-        </if>
-        <if test="tencentOpenId != null">
-            and tencent_open_id = #{tencentOpenId}
+        <if test="unionId != null">
+            and union_id = #{unionId}
         </if>
     </select>
 
+    <update id="updateAppUserInfoByUserId" parameterType="com.cgzd.domain.account.entity.AppUserInfo">
+        UPDATE app_user_info
+        <set>
+            <if test="userId != null">
+                user_id = #{userId},
+            </if>
+            <if test="deptId != null">
+                dept_id = #{deptId},
+            </if>
+            <if test="username != null">
+                user_name = #{username},
+            </if>
+            <if test="fullName != null">
+                full_name = #{fullName},
+            </if>
+            <if test="nickName != null">
+                nick_name = #{nickName},
+            </if>
+            <if test="userType != null">
+                user_type = #{userType},
+            </if>
+            <if test="email != null">
+                email = #{email},
+            </if>
+            <if test="phoneNumber != null">
+                phone_number = #{phoneNumber},
+            </if>
+            <if test="sex != null">
+                sex = #{sex},
+            </if>
+            <if test="avatar != null">
+                avatar = #{avatar},
+            </if>
+            <if test="password != null">
+                password = #{password},
+            </if>
+            <if test="openId != null">
+                open_id = #{openId},
+            </if>
+            <if test="scanOpenId != null">
+                scan_open_id = #{scanOpenId},
+            </if>
+            <if test="tencentOpenId != null">
+                tencent_open_id = #{tencentOpenId},
+            </if>
+            <if test="unionId != null">
+                union_id = #{unionId},
+            </if>
+            <if test="province != null">
+                province = #{province},
+            </if>
+            <if test="city != null">
+                city = #{city},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="isDel != null">
+                is_del = #{isDel},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+            <if test="loginIp != null">
+                login_ip = #{loginIp},
+            </if>
+            <if test="loginDate != null">
+                login_date = #{loginDate},
+            </if>
+            <if test="createUser != null">
+                create_user = #{createUser},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="updateUser != null">
+                update_user = #{updateUser},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </set>
+        WHERE user_id = #{userId}
+    </update>
 </mapper>
