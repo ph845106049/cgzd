@@ -556,15 +556,15 @@ public class SysStudentServiceImpl implements SysStudentService {
     }
 
     private List<SysCounselorInfoVo> getSysCounselorInfos(List<Long> userIds) {
-         final String methodName = "通过appUserId批量获得顾问信息";
+        final String methodName = "通过appUserId批量获得顾问信息";
         if (CollectionUtils.isEmpty(userIds)) {
-               log.warn("[{}] [结束] [参数为空]", methodName);
+            log.warn("[{}] [结束] [参数为空]", methodName);
             return Collections.emptyList();
         }
         // 查询顾问信息
         List<CounselorInfoVo> counselorInfoVos = null;
         try {
-               log.info("[{}] [请求参数] [userIds:{}]", methodName,JSONUtil.toJsonStr(userIds));
+            log.info("[{}] [请求参数] [userIds:{}]", methodName, JSONUtil.toJsonStr(userIds));
             //这里进行异常捕获是为了在查询不到顾问的情况下，界面也能正常显示，不提示错误信息
             counselorInfoVos = ResultUtil.feignResult(marketFeign::getCounselorInfos, userIds, "查询顾问信息");
         } catch (Exception e) {
@@ -573,7 +573,7 @@ public class SysStudentServiceImpl implements SysStudentService {
             log.error(errorMsg, e);
         }
         if (CollectionUtils.isEmpty(counselorInfoVos)) {
-            log.warn("[{}] [结束] [结果为空] [userIds:{}]", methodName,JSONUtil.toJsonStr(userIds));
+            log.warn("[{}] [结束] [结果为空] [userIds:{}]", methodName, JSONUtil.toJsonStr(userIds));
             return Collections.emptyList();
         }
         List<SysCounselorInfoVo> collect = counselorInfoVos.stream().map(s -> {
@@ -583,7 +583,7 @@ public class SysStudentServiceImpl implements SysStudentService {
             result.setCounselorName(s.getCounselorName());
             return result;
         }).collect(Collectors.toList());
-             log.info("[{}] [完成] [结果数量:{}] [userIds:{}]", methodName,collect.size(),JSONUtil.toJsonStr(userIds));
+        log.info("[{}] [完成] [结果数量:{}] [userIds:{}]", methodName, collect.size(), JSONUtil.toJsonStr(userIds));
         return collect;
     }
 }
