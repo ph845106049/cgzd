@@ -38,15 +38,15 @@ public class UserAgentFeignFallback implements FallbackFactory<UserAgentFeign> {
                 return null;
             }
 
-//            @Override
-//            public BaseResponse<SysUserAgentVo> getSysUserAgentById(Long id) {
-//                return null;
-//            }
-//
-//            @Override
-//            public BaseResponse<List<SysUserDictVo>> getUserNames(List<Long> agentUserIds) {
-//                return null;
-//            }
+            @Override
+            public BaseResponse<SysUserAgentVo> getSysUserAgentById(Long id) {
+                return null;
+            }
+
+            @Override
+            public BaseResponse<List<SysUserDictVo>> getUserNames(List<Long> agentUserIds) {
+                return null;
+            }
 
         };
     }
