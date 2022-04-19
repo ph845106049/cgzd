@@ -9,6 +9,7 @@
 package com.cgzd.common.account.dto;
 
 import lombok.Data;
+import lombok.ToString;
 
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
@@ -22,6 +23,7 @@ import java.io.Serializable;
  * @Copyright <成功之道>
  */
 @Data
+@ToString
 public class BaseDTO implements Serializable {
 
     /**

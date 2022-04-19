@@ -1,18 +1,19 @@
 package com.cgzd.domain.account.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.cgzd.common.account.dto.*;
 import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.account.dto.*;
 import com.cgzd.common.account.vo.MessageStudentVo;
 import com.cgzd.common.account.vo.SysCounselorInfoVo;
 import com.cgzd.common.account.vo.SysStudentItemVo;
 import com.cgzd.common.account.vo.SysStudentVo;
-import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.base.RequestInfoUtil;
-import com.cgzd.common.util.CodeCons;
-import com.cgzd.domain.account.service.SysStudentService;
+import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.common.util.CodeCons;
+import com.cgzd.domain.account.service.SysStudentService;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -44,7 +44,7 @@ public class SysStudentController extends BaseHeader {
      */
     @PostMapping("/system/create/student/v1")
     public BaseResponse<SysStudentVo> createStudent(@RequestBody @Validated PayAddStudentDto payAddStudentDto) {
-        log.info("创建学员, userInfo = {}",payAddStudentDto);
+        log.info("创建学员, userInfo = {}", JSON.toJSONString(payAddStudentDto));
         return result(() -> BaseResponse.success(sysStudentService.createStudent(payAddStudentDto)));
     }
 

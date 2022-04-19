@@ -2,7 +2,6 @@ package com.cgzd.domain.account.mapper.primary;
 
 import com.cgzd.common.account.dto.SysAccountProductDTO;
 import com.cgzd.common.account.vo.SysAccountProductVO;
-import com.cgzd.domain.account.entity.SysAccountProduct;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;

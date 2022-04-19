@@ -12,6 +12,7 @@ import com.alibaba.fastjson.annotation.JSONField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
+import lombok.ToString;
 
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
@@ -27,6 +28,7 @@ import java.time.LocalDateTime;
  * @Copyright <成功之道>
  */
 @Data
+@ToString
 public class SysAccountUserBalanceDTO implements Serializable {
     /**
      * 订单号
