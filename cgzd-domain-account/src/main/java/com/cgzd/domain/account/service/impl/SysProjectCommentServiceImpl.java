@@ -96,7 +96,7 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	public BaseResponse<Boolean> add(AppProjectCommentDto appProjectCommentDto) throws Exception{
 
         String userId = Optional.ofNullable(getHeaderUserId()).orElse("");
-
+		log.info("新增项目评价，userId:{}",userId);
 		if(userId.isEmpty())
 		{
 			throw new CgzdBaseException("请先登录");
@@ -190,9 +190,8 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 	@Override
 	@LogPrint
 	public BaseResponse<PageInfo<AppProjectCommentVo>> list(String projectId, AppCommentQueryDto queryDto) throws Exception{
-
 		String userId = getHeaderUserId();
-
+		log.info("app端获取评价列表接口,userId:{}",userId);
 		if (Objects.isNull(projectId)) {
 			throw new CgzdBaseException("项目ID不能为空");
 		}
