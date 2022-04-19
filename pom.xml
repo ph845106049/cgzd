@@ -29,7 +29,7 @@
         <seata.version>1.0.0</seata.version>
         <lombok.version>1.18.10</lombok.version>
         <cgzd.version>1.0-SNAPSHOT</cgzd.version>
-        <cgzd.order.feign.version>1.0.3-RELEASE</cgzd.order.feign.version>
+        <cgzd.order.feign.version>1.0.4-RELEASE</cgzd.order.feign.version>
         <mysql.version>8.0.22</mysql.version>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
