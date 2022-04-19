@@ -900,7 +900,7 @@ public class AccountServiceImpl implements AccountService {
             tmp.setUserId(userId);
             appUserInfoMapper.update(tmp);
             AppUserInfoVo vo = new AppUserInfoVo();
-            BeanUtils.copyProperties(vo, tmp);
+            BeanUtils.copyProperties(tmp, vo);
             return BaseResponse.success(vo);
         }
         // 该手机号没有登录过, 通过openId修改
