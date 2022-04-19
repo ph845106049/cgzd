@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cgzd.domain.account.mapper.kts.KtsBackendUserSearchMapper">
+
+
+    <resultMap id="PersonalSearchBaseResultDtoResult"   type="com.cgzd.common.account.dto.kts.backend.user.PersonalSearchBaseResultDto">
+        <result property="uuid" column="uuid"/>
+        <result property="realName" column="realname"/>
+        <result property="regionTreeName" column="region_tree_name"/>
+        <result property="idCard" column="idcard" />
+        <result property="phone" column="phone"/> <!-- kts_users -->
+        <result property="status" column="status"/>
+
+    </resultMap>
+
+<resultMap id="StudentSearchDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
+    <result property="studentNo" column="student_no"/>
+    <result property="schoolsId" column="office_id"/>
+</resultMap>
+    <resultMap id="TeacherSearchDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
+        <result property="schoolsId" column="office_id"/>
+        <result property="identity" column="source"/>
+    </resultMap>
+    <resultMap id="ParentSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
+
+    </resultMap>
+
+    <resultMap id="ConsultantSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
+        <result column="loginName" property="loginName"/>
+        <result property="gender" column="gender"/>
+        <result property="birthday" column="birthday"/>
+    </resultMap>
+
+    <resultMap id="PsyteacherSearchResultDtoResult" type="com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchResultDto" extends="PersonalSearchBaseResultDtoResult">
+        <result property="schoolsId" column="office_id"/>
+    </resultMap>
+
+    <sql id="userdata_search_column">
+        kts_user_data.`uuid` as "uuid",
+        kts_user_data.`realname` as "realname",
+        kts_user_data.`student_no` as "student_no",
+        kts_user_data.`region_tree_name` as "region_tree_name",
+        kts_user_data.`idcard` as "idcard",
+        kts_user_data.`office_id` as "office_id",
+        kts_user_data.`status` as "status",
+        kts_user_data.created_at as "createTime",
+        kts_user_data.source as "source",
+        kts_user_data.sex as "gender",
+        kts_user_data.birthday as "birthday"
+    </sql>
+
+    <sql id="users_search_column">
+        kts_users.`phone` as "phone",
+        kts_users.`username` as "loginName"
+    </sql>
+
+    <sql id="student_search_non_condation_column">
+        kts_user_data.`uuid` as "uuid",
+        kts_user_data.`realname` as "realname",
+        kts_user_data.`student_no` as "student_no",
+        kts_user_data.`region_tree_name` as "region_tree_name",
+        kts_user_data.`idcard` as "idcard",
+        kts_user_data.`status` as "status",
+
+        kts_users.`phone` as 'phone'
+
+    </sql>
+
+    <sql id="searchUserDataWithUsersSql">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/> from  kts_user_data , kts_users
+        <where>
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
+            <if test="schools !=null">
+                and kts_user_data.office_id=#{schools}
+            </if>
+            <if test="regionTreePath !=null and regionTreePath.length()>0">
+                and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+            <!-- 用来控制数据查询范围-->
+            <if test="officeTreePath!=null and officeTreePath.length()>0">
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+            </if>
+            <if test="keyword !=null and keyword.length()>0">
+                and (  kts_user_data.realname like concat(#{keyword},'%') or
+                kts_user_data.student_no like concat(#{keyword},'%') or
+                kts_users.phone like concat(#{keyword},'%')
+                )
+            </if>
+            <if test="uuids!=null and uuids.size()>0">
+                and  `kts_user_data`.`uuid` in
+                <foreach collection="uuids" item="uuid" open="(" separator="," close=")">
+                    #{uuid}
+                </foreach>
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+            and `kts_user_data`.deleted_at is  null
+        </where>
+    </sql>
+    
+    <select id="searchStudentUserDataWithUsers"
+            resultMap="StudentSearchDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
+       <include refid="searchUserDataWithUsersSql"/>
+    </select>
+
+    <sql id="searchUserDataWithUsersAndHasDepts">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
+        from  kts_user_data , kts_users
+        <where>
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
+            <if test="schools !=null">
+                and kts_user_data.office_id=#{schools}
+            </if>
+            <if test="regionTreePath !=null and regionTreePath.length()>0">
+                and region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+            <if test="keyword !=null and keyword.length()>0">
+                and (  kts_user_data.realname like concat(#{keyword},'%') or
+                kts_user_data.student_no like concat(#{keyword},'%') or
+                kts_users.phone like concat(#{keyword},'%')
+                )
+            </if>
+            <!-- 用来控制数据查询范围-->
+            <if test="officeTreePath!=null and officeTreePath.length()>0">
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+            </if>
+            <if test="gradeOrClass!=null">
+              and  kts_user_data.uuid in(select dept_uuid from  (select model_id as 'dept_uuid' from kts_has_depts  where
+                kts_has_depts.model_type='App\\Models\\User\\UserData'
+                and  kts_has_depts.dept_id =#{gradeOrClass}) as x )
+            </if>
+            <if test="uuids!=null and uuids.size()>0">
+                and  `kts_user_data`.`uuid` in
+                <foreach collection="uuids" item="uuid" open="(" separator="," close=")">
+                    #{uuid}
+                </foreach>
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+            and `kts_user_data`.deleted_at is  null
+        </where>
+    </sql>
+
+    <select id="searchStudentUserDataWithUsersAndHasDepts"
+            resultMap="StudentSearchDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.student.StudentSearchParam">
+        <include refid="searchUserDataWithUsersAndHasDepts"/>
+    </select>
+
+    <select id="selectByPhone" resultType="com.cgzd.common.account.vo.AppUserInfoVo">
+        SELECT
+            b.uuid AS userDataUuid,
+            b.user_id AS userId,
+            b.office_tree_path AS officeTreePath,
+            b.office_id AS officId
+        FROM
+            kts_users a,
+            kts_user_data b
+        WHERE
+            a.phone = #{phoneNumber}
+            AND b.source = #{source}
+            AND b.user_id = a.id
+            AND a.deleted_at IS NULL
+    </select>
+
+    <select id="selectByPhoneAndStatus" resultType="com.cgzd.domain.account.entity.kts.KtsUsers">
+        SELECT
+            id,
+            username,
+            nickname,
+            avatar,
+            phone,
+            idcard,
+            phone_verified_at,
+            email,
+            email_verified_at,
+            PASSWORD,
+            STATUS,
+            is_admin,
+            created_ip,
+            created_by,
+            last_at,
+            last_ip,
+            last_api_source,
+            last_admin_source,
+            remember_token,
+            created_at,
+            updated_at,
+            deleted_at,
+            office_id,
+            office_tree_path,
+            platform
+        FROM
+            kts_users
+        WHERE
+            phone = #{phone}
+    </select>
+
+
+    <!-- 人员基本信息-->
+    <select id="searchBaseUserDataWithUsers"
+            resultMap="PersonalSearchBaseResultDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.SearchBaseParam">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
+               from  kts_user_data , kts_users
+        <where>
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
+            <if test="schools !=null">
+                and kts_user_data.office_id=#{schools}
+            </if>
+            <if test="regionTreePath !=null and regionTreePath.length()>0">
+                and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+
+            <if test="keyword !=null and keyword.length()>0">
+                and (  kts_user_data.realname like concat(#{keyword},'%') or
+                kts_user_data.student_no like concat(#{keyword},'%') or
+                kts_users.phone like concat(#{keyword},'%')
+                )
+            </if>
+            <if test="officeTreePath!=null and officeTreePath.length()>0">
+                <!-- 控制数据可见范围 -->
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+            and `kts_user_data`.deleted_at is  null
+        </where>
+    </select>
+
+
+    <!-- 查询家长列表-->
+    <select id="searchParentBaseDataWithUsers"
+            resultMap="PersonalSearchBaseResultDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.parent.ParentSearchParam">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
+        from  kts_user_data , kts_users ,kts_parent_children
+        <where>
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
+            <if test="schools !=null">
+                and kts_user_data.office_id=#{schools}
+            </if>
+            <if test="regionTreePath !=null and regionTreePath.length()>0">
+                and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+            <if test="keyword !=null and keyword.length()>0">
+                and (  kts_user_data.realname like concat(#{keyword},'%') or
+                kts_users.phone like concat(#{keyword},'%')
+                )
+            </if>
+            <if test="officeTreePath!=null">
+                <!-- 控制数据可见范围 -->
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+            </if>
+            <if test="classes!=null or grades!=null or schools!=null">
+               and exists (
+                SELECT 1  FROM
+                        kts_user_data AS stu ,
+                        kts_users as u,
+                        kts_parent_children  as child_parent
+            <if test="gradeOrClass!=null or schools!=null">
+                        ,kts_has_depts as stu_dpt
+            </if>
+                 WHERE
+                 stu.user_id=u.id
+                 and kts_parent_children.children_uuid=stu.uuid
+                AND     kts_parent_children.children_uuid=stu.uuid
+                <if test="keyword !=null and keyword.length()>0">
+                    and (  stu.realname like concat(#{keyword},'%') or
+                    u.phone like concat(#{keyword},'%')
+                    )
+                </if>
+
+                <if test="gradeOrClass!=null or schools!=null">
+                    and     stu_dpt.model_type='App\\Models\\User\\UserData'
+                    and     stu_dpt.model_id=stu.uuid
+                    <if test="gradeOrClass!=null">
+                        and stu_dpt.`dept_id`=#{gradeOrClass}
+                    </if>
+                    <if test="schools!=null">
+                        and stu_dpt.dept_id in(select did from (  select id as "did" from kts_depts as d where d.office_id=#{schools} ) as x  )
+                    </if>
+
+                </if>
+
+                )
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+            and    kts_parent_children.parent_uuid=`kts_user_data`.`uuid`
+            and    `kts_user_data`.deleted_at is  null
+        </where>
+    </select>
+
+    <select id="searchTeacherUserDataWithUsers"
+            resultMap="TeacherSearchDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam">
+        <include refid="searchUserDataWithUsersSql"/>
+    </select>
+
+    <select id="searchTeacherUserDataWithUsersAndHasDepts"
+            resultMap="TeacherSearchDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.teacher.TeacherSearchParam">
+        <include refid="searchUserDataWithUsersAndHasDepts"/>
+    </select>
+
+    <!-- 咨询师-->
+    <select id="searchConsultantUserDataWithUsers"
+            resultMap="ConsultantSearchResultDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.consultant.ConsultantSearchParam">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
+        from  kts_user_data , kts_users
+        <where>
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
+
+            <if test="officeTreePath!=null or orgId!=null">
+                and exists (
+                select
+                *
+                from
+                `kts_user_cards`
+                where
+                `kts_user_data`.`uuid` = `kts_user_cards`.`uuid`
+                <if test="orgId!=null">
+                    and `org_id` =#{orgId}
+                </if>
+                <if test="officeTreePath!=null">
+                <!-- 控制数据可见范围 -->
+                    and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+                </if>
+                )
+            </if>
+            <if test="regionTreePath !=null and regionTreePath.length()>0">
+                and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+
+            <if test="status!=null">
+                and kts_user_data.`status`=#{status}
+            </if>
+            <if test="phone !=null and phone.length()>0">
+                and kts_users.`phone`=#{phone}
+            </if>
+            <if test="realName !=null and realName.length()>0">
+                and   kts_user_data.realname like concat(#{realName},'%')
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+            and `kts_user_data`.deleted_at is  null
+        </where>
+    </select>
+
+
+    <select id="searchPsyteacherUserDataWithUsersAndHasDepts"
+            resultMap="PsyteacherSearchResultDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/>
+        from  kts_user_data , kts_users
+        <where>
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
+            <if test="schools !=null">
+                and kts_user_data.office_id=#{schools}
+            </if>
+            <if test="regionTreePath !=null and regionTreePath !=''">
+                and region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+            <if test="realName !=null and realName !=''">
+                and   kts_user_data.realname like concat(#{realName},'%')
+            </if>
+            <!-- 用来控制数据查询范围-->
+            <if test="officeTreePath!=null">
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+            </if>
+
+            <if test="gradeOrClass!=null">
+                and  kts_user_data.uuid in(select dept_uuid from  (select model_id as "dept_uuid" from kts_has_depts  where
+                kts_has_depts.model_type='App\\Models\\User\\UserData'
+                and  kts_has_depts.dept_id =#{gradeOrClass}) as x )
+            </if>
+            <if test="uuids!=null and uuids.size()>0">
+                and  `kts_user_data`.`uuid` in
+                <foreach collection="uuids" item="uuid" open="(" separator="," close=")">
+                    #{uuid}
+                </foreach>
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+            and `kts_user_data`.deleted_at is  null
+        </where>
+    </select>
+
+    <select id="searchPsyteacherUserDataWithUsers"
+            resultMap="PsyteacherSearchResultDtoResult"
+            parameterType="com.cgzd.common.account.dto.kts.backend.user.psyteacher.PsyteacherSearchParam">
+        select <include refid="userdata_search_column"/>, <include refid="users_search_column"/> from  kts_user_data , kts_users
+        <where>
+            and `source` in
+            <foreach collection="sources" item="source" open="(" separator="," close=")">
+                #{source}
+            </foreach>
+            <if test="schools !=null">
+                and kts_user_data.office_id=#{schools}
+            </if>
+            <!-- 用来控制数据查询范围-->
+            <if test="officeTreePath!=null">
+                and kts_user_data.office_tree_path like concat(#{officeTreePath},'%')
+            </if>
+            <if test="regionTreePath !=null and regionTreePath !=''">
+                and kts_user_data.region_tree_path like concat(#{regionTreePath},'%')
+            </if>
+            <if test="realName !=null and realName !=''">
+                and   kts_user_data.realname like concat(#{realName},'%')
+            </if>
+            and   `kts_user_data`.`user_id` = `kts_users`.`id`
+            and `kts_user_data`.deleted_at is  null
+        </where>
+    </select>
+
+</mapper>

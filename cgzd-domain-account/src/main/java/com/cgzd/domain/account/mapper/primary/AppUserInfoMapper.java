@@ -119,12 +119,14 @@ public interface AppUserInfoMapper {
 	AppUserInfo findById(@Param("userId") Long userId);
 
 
+
     AppUserInfoVo getUserByOpenId(AppUserInfoDto dto);
 
 	/**
 	 * 查询是否存在使用该手机的用户  手机或微信字段
 	 */
 	AppUserInfo findUserByPhone(@Param("phone") String phone);
+
 
 	/**
 	 * 根据unionId获取C端用户对象
@@ -134,4 +136,5 @@ public interface AppUserInfoMapper {
 	 */
 	AppUserInfo findByUnionId(@Param("unionId") String unionId);
 
+	int updateAppUserInfoByUserId(AppUserInfo appUserInfo);
 }

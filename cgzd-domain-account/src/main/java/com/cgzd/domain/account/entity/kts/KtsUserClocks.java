@@ -1,0 +1,61 @@
+package com.cgzd.domain.account.entity.kts;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * <p>
+ * 实体类
+ * </p>
+ *
+ * @author haoran.wu
+ * @since 2022-03-17
+ */
+@Data
+@Accessors(chain = true)
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class KtsUserClocks implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private Integer id;
+
+    /**
+    * 用户ID
+    */
+    private Integer uuid;
+
+    /**
+    * 对象类型
+    */
+    private String targetType;
+
+    /**
+    * 对象ID
+    */
+    private Integer targetId;
+
+    /**
+    * 内容
+    */
+    private String content;
+
+    /**
+    * 创建时间
+    */
+    private LocalDateTime createdAt;
+
+    /**
+    * 最近一次修改时间
+    */
+    private LocalDateTime updatedAt;
+
+}

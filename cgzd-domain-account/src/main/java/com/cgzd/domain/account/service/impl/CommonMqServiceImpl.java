@@ -24,6 +24,8 @@ public class CommonMqServiceImpl implements CommonMqService {
     @Value("${topic.addTeachMessageTopic}")
     private String addTeachMessageTopic;
 
+
+
     @Override
     public void sendOpenPermissionMsg(Long userId) {
         SysUserAgent user = sysUserAgentMapper.selectById(userId);

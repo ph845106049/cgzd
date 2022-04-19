@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cgzd.domain.account.mapper.kts.announce.KtsAnnounceMapper">
+  <resultMap id="BaseResultMap" type="com.cgzd.domain.account.entity.kts.announce.KtsAnnounce">
+
+    <id column="id" jdbcType="INTEGER" property="id" />
+    <result column="office_id" jdbcType="INTEGER" property="officeId" />
+    <result column="office_tree_path" jdbcType="VARCHAR" property="officeTreePath" />
+    <result column="type" jdbcType="CHAR" property="type" />
+    <result column="title" jdbcType="VARCHAR" property="title" />
+    <result column="local" jdbcType="VARCHAR" property="local" />
+    <result column="is_apply" jdbcType="TINYINT" property="isApply" />
+    <result column="apply_limit" jdbcType="INTEGER" property="applyLimit" />
+    <result column="total_num" jdbcType="INTEGER" property="totalNum" />
+    <result column="start_time" jdbcType="TIMESTAMP" property="startTime" />
+    <result column="end_time" jdbcType="TIMESTAMP" property="endTime" />
+    <result column="cover" jdbcType="VARCHAR" property="cover" />
+    <result column="status" jdbcType="CHAR" property="status" />
+    <result column="created_by" jdbcType="INTEGER" property="createdBy" />
+    <result column="hits" jdbcType="INTEGER" property="hits" />
+    <result column="contact" jdbcType="VARCHAR" property="contact" />
+    <result column="address" jdbcType="VARCHAR" property="address" />
+    <result column="created_at" jdbcType="TIMESTAMP" property="createdAt" />
+    <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
+    <result column="deleted_at" jdbcType="TIMESTAMP" property="deletedAt" />
+    <result column="is_sync" jdbcType="TINYINT" property="isSync" />
+  </resultMap>
+
+<!--  <resultMap extends="BaseResultMap" id="ResultMapWithBLOBs" type="com.cgzd.common.market.pojo.entity.KtsAnnounceWithBLOBs">-->
+<!--    <result column="content" jdbcType="LONGVARCHAR" property="content" />-->
+<!--    <result column="job_data" jdbcType="LONGVARCHAR" property="jobData" />-->
+<!--  </resultMap>-->
+
+  <sql id="Base_Column_List">
+    id, office_id, office_tree_path, type, title, local, is_apply, apply_limit, total_num,
+    start_time, end_time, cover, status, created_by, hits, contact, address, created_at, 
+    updated_at, deleted_at, is_sync
+  </sql>
+
+  <update id="computerAppliesTotal">
+    update kts_announce set total_num=total_num+#{count},updated_at=now()
+    where
+    id=#{announceId} and total_num+#{count}>=0
+  </update>
+
+</mapper>
