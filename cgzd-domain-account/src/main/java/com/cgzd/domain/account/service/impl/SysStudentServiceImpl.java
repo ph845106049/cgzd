@@ -13,7 +13,10 @@ import com.cgzd.common.market.pojo.vo.CustomerInfoVO;
 import com.cgzd.common.market.pojo.vo.CustomerLinkmanVO;
 import com.cgzd.common.market.pojo.vo.account.CounselorInfoVo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.util.*;
+import com.cgzd.common.util.CodeCons;
+import com.cgzd.common.util.DateUtil;
+import com.cgzd.common.util.ResultUtil;
+import com.cgzd.common.util.SensitiveInfoUtil;
 import com.cgzd.common.util.bean.BeanUtils;
 import com.cgzd.domain.account.entity.AppUserInfo;
 import com.cgzd.domain.account.entity.SysStudent;
@@ -451,6 +454,7 @@ public class SysStudentServiceImpl implements SysStudentService {
      * @param dto
      * @return
      */
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public BaseResponse updateStudentNameAndCard(SysStudentNameCardDto dto) {
         List<AppUserInfo> appUserInfoByUserIdList = appUserInfoMapper.findAppUserInfoByUserIdList(Lists.newArrayList(Long.parseLong(dto.getUserId())));
@@ -473,6 +477,7 @@ public class SysStudentServiceImpl implements SysStudentService {
      * @param readFlags   1：已读学员  0：历史学员
      * @return
      */
+    @Override
     public BaseResponse<PageInfo<MessageStudentVo>> getStudentList(Integer pageNo, Integer pageSize, String phoneOrName, List<String> readFlags) {
         Integer readFlag = getReadFlag(readFlags);
         PageInfo<MessageStudentVo> pageInfo = PageHelper.startPage(pageNo, pageSize).doSelectPageInfo(
@@ -501,6 +506,7 @@ public class SysStudentServiceImpl implements SysStudentService {
     }
 
 
+    @Override
     public BaseResponse<List<MessageStudentVo>> getStudentListAll(List<Long> idList) {
         List<MessageStudentVo> list = sysStudentMapper.getStudentListAll(idList);
         return BaseResponse.success(list);
@@ -550,15 +556,15 @@ public class SysStudentServiceImpl implements SysStudentService {
     }
 
     private List<SysCounselorInfoVo> getSysCounselorInfos(List<Long> userIds) {
-         final String methodName = "通过appUserId批量获得顾问信息";
+        final String methodName = "通过appUserId批量获得顾问信息";
         if (CollectionUtils.isEmpty(userIds)) {
-               log.warn("[{}] [结束] [参数为空]", methodName);
+            log.warn("[{}] [结束] [参数为空]", methodName);
             return Collections.emptyList();
         }
         // 查询顾问信息
         List<CounselorInfoVo> counselorInfoVos = null;
         try {
-               log.info("[{}] [请求参数] [userIds:{}]", methodName,JSONUtil.toJsonStr(userIds));
+            log.info("[{}] [请求参数] [userIds:{}]", methodName, JSONUtil.toJsonStr(userIds));
             //这里进行异常捕获是为了在查询不到顾问的情况下，界面也能正常显示，不提示错误信息
             counselorInfoVos = ResultUtil.feignResult(marketFeign::getCounselorInfos, userIds, "查询顾问信息");
         } catch (Exception e) {
@@ -567,7 +573,7 @@ public class SysStudentServiceImpl implements SysStudentService {
             log.error(errorMsg, e);
         }
         if (CollectionUtils.isEmpty(counselorInfoVos)) {
-            log.warn("[{}] [结束] [结果为空] [userIds:{}]", methodName,JSONUtil.toJsonStr(userIds));
+            log.warn("[{}] [结束] [结果为空] [userIds:{}]", methodName, JSONUtil.toJsonStr(userIds));
             return Collections.emptyList();
         }
         List<SysCounselorInfoVo> collect = counselorInfoVos.stream().map(s -> {
@@ -577,7 +583,7 @@ public class SysStudentServiceImpl implements SysStudentService {
             result.setCounselorName(s.getCounselorName());
             return result;
         }).collect(Collectors.toList());
-             log.info("[{}] [完成] [结果数量:{}] [userIds:{}]", methodName,collect.size(),JSONUtil.toJsonStr(userIds));
+        log.info("[{}] [完成] [结果数量:{}] [userIds:{}]", methodName, collect.size(), JSONUtil.toJsonStr(userIds));
         return collect;
     }
 }

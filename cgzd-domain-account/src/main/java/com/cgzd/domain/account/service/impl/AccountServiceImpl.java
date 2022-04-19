@@ -1,28 +1,27 @@
 package com.cgzd.domain.account.service.impl;
 
+import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.csp.sentinel.util.StringUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.Enum.CodeConsEnum;
+import com.cgzd.common.Enum.PayEnum;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
+import com.cgzd.common.account.dto.SysAccountUserBalanceDTO;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
-import com.cgzd.common.account.vo.AppUserBaseVo;
-import com.cgzd.common.account.vo.AppUserDictVo;
-import com.cgzd.common.account.vo.AppUserInfoVo;
-import com.cgzd.common.account.vo.KtsUsersVO;
-import com.cgzd.common.account.vo.PageResult;
-import com.cgzd.common.account.vo.SysUserDictVo;
-import com.cgzd.common.account.vo.SysUserInfoResultVo;
-import com.cgzd.common.account.vo.SysUserItemVo;
+import com.cgzd.common.account.vo.*;
 import com.cgzd.common.market.pojo.dto.CustomerUserRelationInsertDTO;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.BeanCopierUtil;
 import com.cgzd.common.util.CodeCons;
+import com.cgzd.common.util.RedisService;
 import com.cgzd.common.util.log.LogPrint;
+import com.cgzd.domain.account.constants.RedisConstants;
 import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.domain.account.entity.SysAccountBalance;
 import com.cgzd.domain.account.entity.SysUserInfo;
 import com.cgzd.domain.account.entity.kts.KtsOffice;
 import com.cgzd.domain.account.entity.kts.KtsUserData;
@@ -35,10 +34,10 @@ import com.cgzd.domain.account.mapper.kts.KtsUsersMapper;
 import com.cgzd.domain.account.mapper.kts.org.KtsOrgUsersMapper;
 import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.primary.SysUserInfoDao;
-import com.cgzd.domain.account.service.AccountService;
-import com.cgzd.domain.account.service.SysUserAgentService;
-import com.cgzd.domain.account.service.UniqueService;
+import com.cgzd.domain.account.service.*;
 import com.cgzd.feign.market.feign.MarketFeign;
+import com.cgzd.feign.order.feign.OrderFeign;
+import com.cgzd.order.common.vo.SysOrderDetailVO;
 import com.cgzd.xinli.feign.XinLIRoleFeign;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -48,26 +47,20 @@ import com.ruoyi.system.api.domain.SysRole;
 import com.ruoyi.system.api.domain.SysUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-
 
 /**
  * @author user
@@ -106,6 +99,18 @@ public class AccountServiceImpl implements AccountService {
     private final XinLIRoleFeign xinLIRoleFeign;
 
     private final UniqueService uniqueService;
+
+    @Autowired
+    private ISysAccountBalanceService sysAccountBalanceService;
+
+    @Autowired
+    private RedisService redisUtil;
+
+    @Autowired
+    private CommonMqService commonMqService;
+
+    @Autowired
+    private OrderFeign orderFeign;
     /**
      * 默认用户头像 - 男
      */
@@ -147,12 +152,12 @@ public class AccountServiceImpl implements AccountService {
      */
     @Override
     public SysUserInfoResultVo getSysUserInfo(SysUserInfoDto sysUserInfoDTO) {
-        log.info("查询用户信息 sysUserInfoDTO={} ", sysUserInfoDTO);
+        log.info("查询用户信息 sysUserInfoDTO={} ", JSON.toJSONString(sysUserInfoDTO));
         if (StringUtils.isNotBlank(sysUserInfoDTO.getPhoneNum())) {
             sysUserInfoDTO.setUserName(sysUserInfoDao.selectUserNameByPhone(sysUserInfoDTO.getPhoneNum()));
         }
         SysUserInfo userInfo = sysUserInfoDao.getUserInfo(sysUserInfoDTO);
-        log.info("查询用户信息结果 userInfo={}", userInfo);
+        log.info("查询用户信息结果 userInfo={}", JSON.toJSONString(userInfo));
         if (userInfo == null) {
             return new SysUserInfoResultVo();
         }
@@ -189,6 +194,7 @@ public class AccountServiceImpl implements AccountService {
      * @param oldMobile 旧手机号
      * @return
      */
+    @Override
     public BaseResponse updateSysUserMobile(String mobile, String oldMobile) {
         //参数不合格 直接返回
         if (ObjectUtil.isEmpty(mobile) || ObjectUtil.isEmpty(oldMobile)) {
@@ -205,7 +211,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public AppUserInfoVo getAppUserInfo(AppUserInfoDto appUserInfoDTO) {
-        log.info("查询用户信息 appUserInfoDTO={} ", appUserInfoDTO);
+        log.info("查询用户信息 appUserInfoDTO={} ", JSON.toJSONString(appUserInfoDTO));
         AppUserInfo userInfo = appUserInfoMapper.getUserInfo(appUserInfoDTO);
         AppUserInfoVo appUserInfoVO = new AppUserInfoVo();
         if (Objects.nonNull(userInfo)) {
@@ -289,9 +295,9 @@ public class AccountServiceImpl implements AccountService {
             // 如果是微信登录的用户, 通过openId查询 或 电话查询
             appUserInfo = appUserInfoMapper.findByOpenId(appUserInfoDTO.getOpenId());
 
-        }else if("5".equals(appUserInfoDTO.getUserType())){
+        } else if ("5".equals(appUserInfoDTO.getUserType())) {
             appUserInfo = appUserInfoMapper.findByUnionId(appUserInfoDTO.getUnionId());
-            if(Objects.nonNull(appUserInfo)){
+            if (Objects.nonNull(appUserInfo)) {
 
                 appUserInfo.setTencentOpenId(appUserInfoDTO.getTencentOpenId());
                 appUserInfoDTO.setUsername(appUserInfo.getUsername());
@@ -340,17 +346,19 @@ public class AccountServiceImpl implements AccountService {
 
     /**
      * 更新用户基本信息
+     *
      * @param appUserBaseInfoDto
      * @return
      */
-    public BaseResponse updateUserInfo(AppUserBaseInfoDto appUserBaseInfoDto){
+    @Override
+    public BaseResponse updateUserInfo(AppUserBaseInfoDto appUserBaseInfoDto) {
         List<AppUserInfo> appUserInfoByUserIdList = appUserInfoMapper.findAppUserInfoByUserIdList(Lists.newArrayList(appUserBaseInfoDto.getUserId()));
-        if(appUserInfoByUserIdList == null || appUserInfoByUserIdList.size()==0){
-            return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST.getCode(),CodeConsEnum.USER_ID_NOT_EXIST.getMsg());
+        if (appUserInfoByUserIdList == null || appUserInfoByUserIdList.size() == 0) {
+            return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST.getCode(), CodeConsEnum.USER_ID_NOT_EXIST.getMsg());
         }
         AppUserInfo appUserInfo = new AppUserInfo();
-        BeanUtils.copyProperties(appUserBaseInfoDto,appUserInfo);
-        int updateResult  = appUserInfoMapper.update(appUserInfo);
+        BeanUtils.copyProperties(appUserBaseInfoDto, appUserInfo);
+        int updateResult = appUserInfoMapper.update(appUserInfo);
         return BaseResponse.success(updateResult);
     }
 
@@ -591,18 +599,20 @@ public class AccountServiceImpl implements AccountService {
 
     /**
      * 根据手机号查询用户信息
+     *
      * @param phone
      * @return
      */
-   public BaseResponse<SysUserInfo> getSysUserByPhone(String phone){
-       SysUserInfo sysUserInfo = sysUserInfoDao.getSysUserByPhone(phone);
-       return BaseResponse.success(sysUserInfo);
+    @Override
+    public BaseResponse<SysUserInfo> getSysUserByPhone(String phone) {
+        SysUserInfo sysUserInfo = sysUserInfoDao.getSysUserByPhone(phone);
+        return BaseResponse.success(sysUserInfo);
     }
 
     @Override
     public BaseResponse logout(String userId) {
         log.info("APP用户注销 userId {}", userId);
-        if(StringUtil.isBlank(userId)){
+        if (StringUtil.isBlank(userId)) {
             log.error("登录用户信息获取失败！userId {}", userId);
             return BaseResponse.error(10001, "登录用户信息获取失败,请重新登录！");
         }
@@ -629,7 +639,7 @@ public class AccountServiceImpl implements AccountService {
             log.error("用户信息不存在或已删除！userId {}", userId);
             return BaseResponse.error(10001, "用户信息不存在或已删除");
         }
-        AppUserInfoVo appUserInfoVo= new AppUserInfoVo();
+        AppUserInfoVo appUserInfoVo = new AppUserInfoVo();
         BeanUtils.copyProperties(appUserInfo, appUserInfoVo);
         return BaseResponse.success(appUserInfoVo);
     }
@@ -865,7 +875,7 @@ public class AccountServiceImpl implements AccountService {
         AppUserInfoVo appUserInfoVo = appUserInfoMapper.getUserByOpenId(appUserInfoDto);
         if (Objects.isNull(appUserInfoVo)) {
             log.info("用户信息不存在 {}", JSONObject.toJSONString(appUserInfoDto));
-            return BaseResponse.error(10001, "用户信息不存在");
+            return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST);
         }
         AppUserInfo appUserInfo = new AppUserInfo();
         BeanUtils.copyProperties(appUserInfoDto,appUserInfo);
@@ -890,12 +900,12 @@ public class AccountServiceImpl implements AccountService {
             tmp.setUserId(userId);
             appUserInfoMapper.update(tmp);
             AppUserInfoVo vo = new AppUserInfoVo();
-            BeanUtils.copyProperties(vo, tmp);
+            BeanUtils.copyProperties(tmp, vo);
             return BaseResponse.success(vo);
         }
         // 该手机号没有登录过, 通过openId修改
         appUserInfo = new AppUserInfo();
-        BeanUtils.copyProperties(dto,appUserInfo);
+        BeanUtils.copyProperties(dto, appUserInfo);
         appUserInfo.setUserId(uniqueService.getSnowKey());
         appUserInfo.setUsername(dto.getUnionId());
         appUserInfo.setPassword(dto.getUnionId());
@@ -920,7 +930,6 @@ public class AccountServiceImpl implements AccountService {
     }
 
 
-
     /**
      * @Description 根据用户Id查询数据库中是否存在该用户
      * @param: userId
@@ -929,11 +938,101 @@ public class AccountServiceImpl implements AccountService {
      * @Date: 2022/2/23 10:05
      */
     @Override
-    public BaseResponse<Map<String,Integer>> getCountByUserId(Long userId) {
-        int count  = sysUserInfoDao.getCountByUserId(userId);
-        HashMap<String,Integer> map = Maps.newHashMap();
-        map.put("count",count);
+    public BaseResponse<Map<String, Integer>> getCountByUserId(Long userId) {
+        int count = sysUserInfoDao.getCountByUserId(userId);
+        HashMap<String, Integer> map = Maps.newHashMap();
+        map.put("count", count);
         return BaseResponse.success(map);
     }
 
+    @Override
+    public BaseResponse<AppUserBalanceVo> balanceByUserId(Long userId) {
+        AppUserInfo appUserInfo = appUserInfoMapper.findById(userId);
+        if (Objects.isNull(appUserInfo)) {
+            log.error("用户信息不存在或已删除！userId {}", userId);
+            return BaseResponse.error(10001, "用户信息不存在或已删除");
+        }
+        log.info("获取当前用户信息：{}", appUserInfo);
+        AppUserBalanceVo build = new AppUserBalanceVo();
+        build.setUserId(appUserInfo.getUserId());
+        build.setBalance(appUserInfo.getBalance());
+        build.setUserName(appUserInfo.getUsername());
+        return BaseResponse.success(build);
+    }
+
+    @Override
+    @Transactional
+    public BaseResponse<Boolean> balanceConsume(SysAccountUserBalanceDTO userBalanceDTO) {
+        //用户 + 消费订单锁
+        // String key = String.format(RedisConstants.CGZD_ACCOUNT_BALANCE_ORDER_STR, userBalanceDTO.getUserId(),
+        //         userBalanceDTO.getOrderId());
+        //订单锁
+        String orderKey = String.format(RedisConstants.CGZD_ACCOUNT_ORDER_STR, userBalanceDTO.getOrderId());
+        AppUserInfo appUserInfo = null;
+        try {
+            //0,消费加锁先
+            log.info("APP用户订单消费余额加锁：{}", orderKey);
+            Boolean setnx = redisUtil.setnx(orderKey, orderKey, 60L, TimeUnit.SECONDS);
+            if (!setnx) {
+                log.error("用户当前已经在处理该订单，只能有一个消费者处理，{},{}", orderKey, JSON.toJSONString(userBalanceDTO));
+                return BaseResponse.error(CodeCons.ERROR_CODE, "用户当前已经存在支付订单，只能有一笔消费");
+            }
+            log.info("APP用户订单消费余额加锁成功：{}", orderKey);
+            //验证订单是否存在就当前订单是否为可支付状态
+            BaseResponse<SysOrderDetailVO> orderDetail = orderFeign.getOrderDetailByMainId(userBalanceDTO.getOrderId());
+            log.info("订单信息：{}", orderDetail);
+            if (orderDetail.getCode() != CodeConsEnum.SUCCESS_CODE.getCode()) {
+                log.error("用户订单{}不存在", userBalanceDTO.getOrderId());
+                return BaseResponse.error(CodeCons.ERROR_CODE, "用户订单{" + userBalanceDTO.getOrderId() + "}不存在");
+            }
+            if (orderDetail.getData().getOrderStatus().intValue() != 2) {
+                log.error("订单状态非待支付状态放弃处理", userBalanceDTO.getOrderId());
+                return BaseResponse.error(CodeCons.ERROR_CODE, "订单状态非待支付状态放弃处理");
+            }
+            log.info("用户当前订单状态:{}", orderDetail.getData().getPayStatus());
+            //获取用户信息
+            appUserInfo = appUserInfoMapper.findById(userBalanceDTO.getUserId());
+            log.info("APP用户订单消费当前用户：{}", appUserInfo);
+            if (Objects.isNull(appUserInfo)) {
+                log.error("用户信息不存在或已删除！userId {}", userBalanceDTO.getUserId());
+                return BaseResponse.error(CodeConsEnum.USER_ID_NOT_EXIST);
+            }
+            log.info("APP用户订单消费当前余额：{}，消费金额", appUserInfo.getBalance(), userBalanceDTO.getPayAmount());
+            if (appUserInfo.getBalance() < userBalanceDTO.getPayAmount()) {
+                log.error("余额不足无法完成支付{}！userId {}", appUserInfo.getBalance(), userBalanceDTO.getUserId());
+                return BaseResponse.error(CodeCons.ERROR_CODE, "余额不足无法完成支付");
+            }
+            //现有余额 - 消费金额
+            Long balance = appUserInfo.getBalance() - userBalanceDTO.getPayAmount();
+            log.info("APP用户订单消费余额剩余：{}", balance);
+            AppUserInfo buildUser = AppUserInfo.builder().userId(appUserInfo.getUserId())
+                    .nowBlance(appUserInfo.getBalance())
+                    .balance(balance)
+                    .build();
+
+            //消费时间
+            userBalanceDTO.setPayTime(LocalDateTime.now());
+            userBalanceDTO.setPayStatus(PayEnum.PAY_SUCCESS.getCode());
+            SysAccountBalance accountBalance = SysAccountBalance.initSysAccountBalance(userBalanceDTO,
+                    userBalanceDTO.getUserId(), uniqueService.getSnowKey());
+            //支出类型
+            accountBalance.setSourceType(2);
+            accountBalance.setId(uniqueService.getSnowKey());
+            /**
+             * 保存余额，保存支出流水
+             */
+            log.info("APP用户订单消费更新余额：{}，保存消费流水:{}", buildUser, accountBalance);
+            sysAccountBalanceService.updateUserBalanceAndSaveAccountBalance(buildUser, accountBalance);
+            //异步发送消息告知消费成功
+            log.info("异步发送消息告知消费成功:{}", userBalanceDTO);
+            commonMqService.sendAccountBalanceConsumeMsg(userBalanceDTO);
+            //订单消费成功暂存24H,防止重复消费
+            redisUtil.setCacheObject(orderKey, orderKey, 24L, TimeUnit.HOURS);
+        } catch (Exception e) {
+            redisUtil.deleteObject(orderKey);
+            log.error("系统直接调用发生了异常，{}", ExceptionUtil.getMessage(e));
+            return BaseResponse.error(CodeConsEnum.ERROR_CODE);
+        }
+        return BaseResponse.success(true);
+    }
 }

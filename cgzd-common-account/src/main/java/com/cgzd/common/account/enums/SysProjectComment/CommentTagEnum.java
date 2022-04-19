@@ -2,6 +2,7 @@ package com.cgzd.common.account.enums.SysProjectComment;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -65,18 +66,17 @@ public enum CommentTagEnum {
             return false;
         }
 
-        List<String> _ids = new ArrayList<>();
+        List<String> stringList = new ArrayList<>();
 
         for(CommentTagEnum item : values())
         {
-            _ids.add(String.valueOf(item.getId()));
+            stringList.add(String.valueOf(item.getId()));
         }
 
 
 
         for(String id : ids){
-            if(!_ids.contains(id))
-            {
+            if (!stringList.contains(id)) {
                 return false;
             }
         }

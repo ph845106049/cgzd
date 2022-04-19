@@ -648,17 +648,17 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		return projectCommentDto;
 	}
 
-    /**
-     * 增加点赞数量
-     * @param id
-     * @return
-     */
-	public Boolean incrementUpNum(String id)
-    {
+	/**
+	 * 增加点赞数量
+	 *
+	 * @param id
+	 * @return
+	 */
+	@Override
+	public Boolean incrementUpNum(String id) {
 		SysProjectCommentEntity projectCommentEntity = SysProjectCommentMapper.findByIdForApp(id);
 
-		if(Objects.isNull(projectCommentEntity))
-		{
+		if (Objects.isNull(projectCommentEntity)) {
 			throw new CgzdBaseException("评价详情不存在");
 		}
 
@@ -668,23 +668,23 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 				curUpNum,
 				projectCommentEntity.getUpNum())
 				> ZERO;
-    }
+	}
 
-    /**
-     * 减少点赞数量
-     * @param id
-     * @return
-     */
-    public Boolean decrementUpNum(String id)
-    {
+	/**
+	 * 减少点赞数量
+	 *
+	 * @param id
+	 * @return
+	 */
+	@Override
+	public Boolean decrementUpNum(String id) {
 		SysProjectCommentEntity projectCommentEntity = SysProjectCommentMapper.findByIdForApp(id);
 
-		if(Objects.isNull(projectCommentEntity))
-		{
+		if (Objects.isNull(projectCommentEntity)) {
 			throw new CgzdBaseException("评价详情不存在");
 		}
 
-		Integer curUpNum = projectCommentEntity.getUpNum() <= 1 ? 0 : projectCommentEntity.getUpNum()-1;
+		Integer curUpNum = projectCommentEntity.getUpNum() <= 1 ? 0 : projectCommentEntity.getUpNum() - 1;
 		return SysProjectCommentMapper.setUpNum(
 				id,
 				curUpNum,

@@ -115,9 +115,17 @@ public class AppUserInfo implements Serializable {
 
     /**
      * 冗余字段
-     *
+     * <p>
      * 证件号码
      */
     private String cardId;
+    /**
+     * 用户余额
+     */
+    private Long balance;
 
+    /**
+     * 当前用户余额 乐观锁处理
+     */
+    private Long nowBlance;
 }

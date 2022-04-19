@@ -12,13 +12,12 @@ import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.common.util.CodeCons;
 import com.cgzd.common.util.RedisService;
 import com.cgzd.common.util.ruoyi.RuoYiSecurityUtils;
-import com.cgzd.domain.account.mapper.primary.SysUserAgentMapper;
 import com.cgzd.domain.account.entity.SysUserAgent;
+import com.cgzd.domain.account.mapper.primary.SysUserAgentMapper;
 import com.cgzd.domain.account.service.CommonMqService;
 import com.cgzd.domain.account.service.SysUserAgentService;
 import com.cgzd.domain.account.service.UniqueService;
 import com.cgzd.message.dto.sms.SmsCodeDTO;
-
 import com.cgzd.message.feign.MessageFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -55,7 +54,7 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
     /**
      * 密码校验正则（必须含有数字和字母）
      */
-    private static final Pattern p = Pattern.compile("^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]+$");
+    private static final Pattern P = Pattern.compile("^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]+$");
     /**
      * sql执行结果行数为0
      */
@@ -214,7 +213,7 @@ public class SysUserAgentServiceImpl implements SysUserAgentService {
         if (password.length() < 6 || password.length() > 16) {
             throw new CgzdBaseException(CodeCons.ERROR_CODE, "密码长度必须为6~16位");
         }
-        Matcher matcher = p.matcher(password);
+        Matcher matcher = P.matcher(password);
         if (!matcher.matches()) {
             throw new CgzdBaseException(CodeCons.ERROR_CODE, "密码必须同时包含数字和字母");
         }
