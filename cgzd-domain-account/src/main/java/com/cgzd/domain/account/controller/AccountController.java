@@ -1,13 +1,20 @@
 package com.cgzd.domain.account.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.cgzd.common.account.dto.AppUserBaseInfoDto;
 import com.cgzd.common.account.dto.AppUserInfoDto;
-import com.cgzd.common.account.vo.*;
+import com.cgzd.common.account.dto.SysAccountUserBalanceDTO;
+import com.cgzd.common.account.vo.AppUserBalanceVo;
+import com.cgzd.common.account.vo.AppUserBaseVo;
+import com.cgzd.common.account.vo.AppUserDictVo;
+import com.cgzd.common.account.vo.AppUserInfoVo;
 import com.cgzd.common.base.header.BaseHeader;
-import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.domain.account.service.AccountService;
 import com.cgzd.domain.account.service.kts.backend.user.LoginService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -29,6 +36,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/account")
 @RefreshScope
+@Api(value = "账户服务")
 public class AccountController extends BaseHeader {
 
     @Autowired
@@ -56,6 +64,7 @@ public class AccountController extends BaseHeader {
 
     /**
      * 更新用户基本信息
+     *
      * @param appUserBaseInfoDto
      * @return
      */
@@ -78,7 +87,7 @@ public class AccountController extends BaseHeader {
      */
     @PostMapping("/bindPhoneNum/v1")
     public BaseResponse<AppUserInfoVo> bindPhoneNum(@RequestBody AppUserInfoDto dto) {
-        log.info("account服务用户绑定手机号码 phoneNumber -> {}", dto);
+        log.info("account服务用户绑定手机号码 phoneNumber -> {}", JSON.toJSONString(dto));
         return accountService.bindPhoneNum(dto);
     }
 
@@ -107,7 +116,7 @@ public class AccountController extends BaseHeader {
      */
     @PostMapping("/registerAppUserInfoByCRM/v1")
     public BaseResponse<AppUserInfoVo> registerAppUserInfoByCRM(@RequestBody AppUserInfoDto dto) {
-        log.info("account服务crm系统创建的用户信息同步 dto -> {}", dto);
+        log.info("account服务crm系统创建的用户信息同步 dto -> {}", JSON.toJSONString(dto));
         return accountService.registerAppUserInfoByCRM(dto);
     }
 
@@ -116,7 +125,7 @@ public class AccountController extends BaseHeader {
      */
     @PostMapping("/registerAppUserInfoByAgent/v1")
     public BaseResponse<AppUserInfoVo> registerAppUserInfoByAgent(@RequestBody AppUserInfoDto dto) {
-        log.info("代理商预制订单时创建APP用户信息 dto -> {}", dto);
+        log.info("代理商预制订单时创建APP用户信息 dto -> {}", JSON.toJSONString(dto));
         return accountService.registerAppUserInfoByAgent(dto);
     }
 
@@ -183,7 +192,7 @@ public class AccountController extends BaseHeader {
      */
     @PostMapping("/getUserByOpenId/v1")
     public BaseResponse<AppUserInfoVo> getUserByOpenId(@RequestBody AppUserInfoDto dto) {
-        log.info("微信通过openID查询参数 -> {}",JSONObject.toJSONString(dto));
+        log.info("微信通过openID查询参数 -> {}", JSONObject.toJSONString(dto));
         return accountService.getUserByOpenId(dto);
     }
 
@@ -205,8 +214,28 @@ public class AccountController extends BaseHeader {
      * @Date: 2022/2/23 10:04
      */
     @GetMapping("/get/getCount/{userId}")
-    public BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId){
+    public BaseResponse<Map<String, Integer>> getCountByUserId(@PathVariable("userId") Long userId) {
         return accountService.getCountByUserId(userId);
+    }
+
+    /**
+     * APP用户根据userId获取用户账户余额
+     *
+     * @param userId 用户id
+     * @return 返回用户信息
+     */
+    @ApiOperation(value = "APP用户根据userId获取用户账户余额", notes = "APP用户根据userId获取用户账户余额")
+    @GetMapping("/balance/byUserId/v1/{userId}")
+    public BaseResponse<AppUserBalanceVo> balanceByUserId(@PathVariable("userId") Long userId) {
+        log.info("APP用户根据userId获取用户账户余额：{}", userId);
+        return accountService.balanceByUserId(userId);
+    }
+
+    @ApiOperation(value = "APP用户订单消费余额", notes = "APP用户订单消费余额")
+    @PostMapping("/balance/consume/v1/")
+    public BaseResponse<Boolean> balanceConsume(@RequestBody @Validated SysAccountUserBalanceDTO userBalanceDTO) {
+        log.info("APP用户订单消费余额：{}", JSON.toJSONString(userBalanceDTO));
+        return accountService.balanceConsume(userBalanceDTO);
     }
 
     @Autowired

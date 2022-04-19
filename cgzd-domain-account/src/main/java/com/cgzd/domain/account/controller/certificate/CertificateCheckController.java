@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.controller.certificate;
 
+import com.alibaba.fastjson.JSON;
 import com.cgzd.common.Enum.CodeConsEnum;
 import com.cgzd.common.account.dto.certificate.CertificateCheckCheckDTO;
 import com.cgzd.common.account.dto.certificate.CertificateCheckInsertDTO;
@@ -40,7 +41,7 @@ public class CertificateCheckController extends BaseHeader {
      */
     @PostMapping(value = "insert/v1")
     public BaseResponse insert(@RequestBody @Validated CertificateCheckInsertDTO dto) {
-        log.info("CertificateCheckController insert - dto : {}", dto);
+        log.info("CertificateCheckController insert - dto : {}", JSON.toJSONString(dto));
         return certificateCheckService.insert(dto);
     }
 
@@ -52,7 +53,7 @@ public class CertificateCheckController extends BaseHeader {
      */
     @PutMapping(value = "check/v1")
     public BaseResponse check(@RequestBody @Validated CertificateCheckCheckDTO dto) {
-        log.info("CertificateCheckController check - dto : {}", dto);
+        log.info("CertificateCheckController check - dto : {}", JSON.toJSONString(dto));
         return certificateCheckService.check(dto);
     }
 
@@ -115,7 +116,7 @@ public class CertificateCheckController extends BaseHeader {
      */
     @PostMapping(value = "page/list/v1")
     public BaseResponse<PageInfo<CertificateCheckVO>> pageList(@RequestBody @Validated CertificateCheckQueryDTO queryDTO) {
-        log.info("CertificateCheckController pageList - queryDTO : {}", queryDTO);
+        log.info("CertificateCheckController pageList - queryDTO : {}", JSON.toJSONString(queryDTO));
         return certificateCheckService.pageList(queryDTO);
     }
 

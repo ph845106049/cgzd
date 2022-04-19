@@ -31,6 +31,6 @@ import org.springframework.context.annotation.FilterType;
 @EnableFeignClients
 public class AccountApplication {
     public static void main(String[] args) {
-        ApplicationMainStartStyleUtil.run(AccountApplication.class,args);
+        ApplicationMainStartStyleUtil.run(AccountApplication.class, args);
     }
 }

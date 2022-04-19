@@ -5,43 +5,44 @@ import com.cgzd.common.account.dto.AppProjectCommentDto;
 import com.cgzd.common.account.dto.projectcomment.AppCommentQueryDto;
 import com.cgzd.common.account.dto.projectcomment.SysCommentAuditDto;
 import com.cgzd.common.account.dto.projectcomment.SysCommentQueryDto;
+import com.cgzd.common.account.enums.SysProjectComment.AuditFlagEnum;
+import com.cgzd.common.account.enums.SysProjectComment.CommentTagEnum;
 import com.cgzd.common.account.vo.AppProjectCommentTagVo;
 import com.cgzd.common.account.vo.AppProjectCommentVo;
 import com.cgzd.common.account.vo.SysProjectCommentVo;
+import com.cgzd.common.base.header.BaseHeader;
 import com.cgzd.common.exception.CgzdBaseException;
+import com.cgzd.common.pojo.base.vo.BaseResponse;
+import com.cgzd.common.util.log.LogPrint;
 import com.cgzd.common.util.ruoyi.StringUtils;
 import com.cgzd.dictionary.vo.warning.EarlyWarningWordHitVO;
 import com.cgzd.domain.account.constants.PageInfoCons;
+import com.cgzd.domain.account.convert.AppProjectCommentConvert;
+import com.cgzd.domain.account.convert.SysProjectCommentConvert;
+import com.cgzd.domain.account.entity.AppUserInfo;
+import com.cgzd.domain.account.entity.SysProjectCommentEntity;
+import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
 import com.cgzd.domain.account.mapper.primary.AppUserInfoMapper;
 import com.cgzd.domain.account.mapper.primary.SysProjectCommentMapper;
 import com.cgzd.domain.account.mapper.primary.SysProjectCommentTagMapper;
-import com.cgzd.common.base.header.BaseHeader;
-import com.cgzd.common.pojo.base.vo.BaseResponse;
-import com.cgzd.common.util.log.LogPrint;
-import com.cgzd.domain.account.entity.SysProjectCommentEntity;
 import com.cgzd.domain.account.service.SysProjectCommentService;
 import com.cgzd.domain.account.service.UniqueService;
-import com.cgzd.teaching.feign.TeachingProjectFeign;
+import com.cgzd.feign.tag.feign.WarningFeign;
+import com.cgzd.knowledge.UpsFeign;
+import com.cgzd.knowledge.vo.UpsAppFeignVo;
 import com.cgzd.learning.feign.UserLessonRecordFeign;
+import com.cgzd.teaching.feign.TeachingProjectFeign;
+import com.cgzd.teaching.vo.project.ProjectInfoVO;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
-import com.cgzd.domain.account.entity.SysProjectCommentTagEntity;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.cgzd.knowledge.UpsFeign;
-import com.cgzd.feign.tag.feign.WarningFeign;
-import com.cgzd.knowledge.vo.UpsAppFeignVo;
-import com.cgzd.teaching.vo.project.ProjectInfoVO;
-import org.springframework.transaction.annotation.Transactional;
-import com.cgzd.common.account.enums.SysProjectComment.AuditFlagEnum;
-import com.cgzd.common.account.enums.SysProjectComment.CommentTagEnum;
-import javax.annotation.Resource;
-import com.cgzd.domain.account.convert.AppProjectCommentConvert;
-import com.cgzd.domain.account.convert.SysProjectCommentConvert;
-import com.cgzd.domain.account.entity.AppUserInfo;
 
 /**
  * app项目评价service impl
@@ -648,17 +649,17 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 		return projectCommentDto;
 	}
 
-    /**
-     * 增加点赞数量
-     * @param id
-     * @return
-     */
-	public Boolean incrementUpNum(String id)
-    {
+	/**
+	 * 增加点赞数量
+	 *
+	 * @param id
+	 * @return
+	 */
+	@Override
+	public Boolean incrementUpNum(String id) {
 		SysProjectCommentEntity projectCommentEntity = SysProjectCommentMapper.findByIdForApp(id);
 
-		if(Objects.isNull(projectCommentEntity))
-		{
+		if (Objects.isNull(projectCommentEntity)) {
 			throw new CgzdBaseException("评价详情不存在");
 		}
 
@@ -668,23 +669,23 @@ public  class SysProjectCommentServiceImpl extends BaseHeader implements SysProj
 				curUpNum,
 				projectCommentEntity.getUpNum())
 				> ZERO;
-    }
+	}
 
-    /**
-     * 减少点赞数量
-     * @param id
-     * @return
-     */
-    public Boolean decrementUpNum(String id)
-    {
+	/**
+	 * 减少点赞数量
+	 *
+	 * @param id
+	 * @return
+	 */
+	@Override
+	public Boolean decrementUpNum(String id) {
 		SysProjectCommentEntity projectCommentEntity = SysProjectCommentMapper.findByIdForApp(id);
 
-		if(Objects.isNull(projectCommentEntity))
-		{
+		if (Objects.isNull(projectCommentEntity)) {
 			throw new CgzdBaseException("评价详情不存在");
 		}
 
-		Integer curUpNum = projectCommentEntity.getUpNum() <= 1 ? 0 : projectCommentEntity.getUpNum()-1;
+		Integer curUpNum = projectCommentEntity.getUpNum() <= 1 ? 0 : projectCommentEntity.getUpNum() - 1;
 		return SysProjectCommentMapper.setUpNum(
 				id,
 				curUpNum,

@@ -89,7 +89,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
             //新增插入
             Integer insert = certificateCheckMapper.insert(certificateCheckDO);
             if (insert > ROWS_ZERO) {
-                log.info("CertificateCheckServiceImpl insert - DO : {}", certificateCheckDO);
+                log.info("CertificateCheckServiceImpl insert - DO : {}", JSON.toJSONString(certificateCheckDO));
                 return BaseResponse.success();
             }
         } else {
@@ -99,7 +99,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
             //更新修改
             Integer update = certificateCheckMapper.update(certificateCheckDO);
             if (update > ROWS_ZERO) {
-                log.info("CertificateCheckServiceImpl update - DO : {}", certificateCheckDO);
+                log.info("CertificateCheckServiceImpl update - DO : {}", JSON.toJSONString(certificateCheckDO));
                 return BaseResponse.success();
             }
         }
@@ -129,7 +129,7 @@ public class CertificateCheckServiceImpl extends BaseHeader implements ICertific
         //更新修改
         Integer update = certificateCheckMapper.update(updateDO);
         if (update > ROWS_ZERO) {
-            log.info("CertificateCheckServiceImpl check - DO : {}", updateDO);
+            log.info("CertificateCheckServiceImpl check - DO : {}", JSON.toJSONString(updateDO));
             //发送消息
             sendMsg(oldDO, dto.getStatus());
             return BaseResponse.success();

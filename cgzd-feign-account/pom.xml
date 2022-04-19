@@ -9,7 +9,7 @@
     </parent>
     <packaging>jar</packaging>
     <artifactId>cgzd-feign-account</artifactId>
-    <version>1.0.2-RELEASE</version>
+    <version>1.0.3-RELEASE</version>
     <name>cgzd-feign-account</name>
     <description>cgzd-feign-account</description>
 
@@ -28,7 +28,7 @@
         <dependency>
             <groupId>com.cgzd</groupId>
             <artifactId>cgzd-common-account</artifactId>
-            <version>1.0.2-RELEASE</version>
+            <version>1.0.3-RELEASE</version>
         </dependency>
 
         <dependency>
