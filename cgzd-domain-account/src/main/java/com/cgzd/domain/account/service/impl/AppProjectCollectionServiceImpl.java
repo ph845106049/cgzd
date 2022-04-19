@@ -10,8 +10,8 @@ import com.cgzd.common.account.vo.CollectionCommonVo;
 import com.cgzd.common.base.RequestInfoUtil;
 import com.cgzd.common.exception.CgzdBaseException;
 import com.cgzd.domain.account.convert.AppProjectCollectionConvert;
-import com.cgzd.domain.account.mapper.primary.AppProjectCollectionMapper;
 import com.cgzd.domain.account.entity.AppProjectCollection;
+import com.cgzd.domain.account.mapper.primary.AppProjectCollectionMapper;
 import com.cgzd.domain.account.service.AppProjectCollectionService;
 import com.cgzd.domain.account.service.UniqueService;
 import lombok.RequiredArgsConstructor;
@@ -93,7 +93,7 @@ public class AppProjectCollectionServiceImpl implements AppProjectCollectionServ
         }
         List<Integer> statusList = Arrays.asList(AppCollectionStatusEnum.ALREADY_COLLECTED.getCode(), AppCollectionStatusEnum.CANCEL_COLLECTED.getCode());
         //只查询已收藏状态
-        if (collectionDto.getFlag() == FLAG) {
+        if (collectionDto.getFlag().equals(FLAG)) {
             statusList = Arrays.asList(AppCollectionStatusEnum.ALREADY_COLLECTED.getCode());
         }
         int pageNum = (collectionDto.getPageNum() - 1) * collectionDto.getPageSize();

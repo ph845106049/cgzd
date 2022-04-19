@@ -1,6 +1,7 @@
 package com.cgzd.feign.account.feign;
 
 import com.cgzd.common.account.dto.AppUserInfoDto;
+import com.cgzd.common.account.dto.SysAccountUserBalanceDTO;
 import com.cgzd.common.account.dto.SysUserInfoDto;
 import com.cgzd.common.account.dto.sysuser.SysUserSearchParamDto;
 import com.cgzd.common.account.vo.*;
@@ -8,6 +9,7 @@ import com.cgzd.common.pojo.account.entity.SysUserInfo;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.feign.account.fallback.AccountFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
@@ -194,7 +196,7 @@ public interface AccountFeign {
      */
     @PostMapping("/bindWechaTPhoneNum/v1")
     BaseResponse<AppUserInfoVo> bindWechaTPhoneNum(@RequestBody AppUserInfoDto dto);
-    
+
      /* @Description 根据用户Id查询数据库中是否存在改用户
      * @param: userId
      * @return: com.cgzd.common.pojo.base.vo.BaseResponse<java.util.Map>
@@ -205,6 +207,14 @@ public interface AccountFeign {
     BaseResponse<Map<String,Integer>> getCountByUserId(@PathVariable("userId") Long userId);
 
     /**
+     * 用户和币余额消费
+     * @param userBalanceDTO
+     * @return
+     */
+    @PostMapping("/balance/consume/v1/")
+    public BaseResponse<Boolean> balanceConsume(@Validated SysAccountUserBalanceDTO userBalanceDTO);
+
+     /**
      * 批量查询用户名称
      * @param userIds
      * @return

@@ -27,11 +27,9 @@ public enum AuditFlagEnum {
      * @return
      */
     public static String getFlagLabel(Integer flag) {
-        for(AuditFlagEnum _flag : values())
-        {
-            if(flag.equals(_flag.getFlag()))
-            {
-                return _flag.getDesc();
+        for (AuditFlagEnum flagEnum : values()) {
+            if (flag.equals(flagEnum.getFlag())) {
+                return flagEnum.getDesc();
             }
         }
 

@@ -1,5 +1,6 @@
 package com.cgzd.domain.account.controller.integral;
 
+import com.alibaba.fastjson.JSON;
 import com.cgzd.common.account.dto.IntegralListQueryDTO;
 import com.cgzd.common.pojo.base.vo.BaseResponse;
 import com.cgzd.domain.account.service.integral.IIntegralRecordService;
@@ -33,7 +34,7 @@ public class IntegralRecordController {
      */
     @PostMapping(value = "list/v1")
     public BaseResponse list(@RequestBody @Validated IntegralListQueryDTO queryDTO) {
-        log.info("IntegralRecordController list - queryDTO : {}", queryDTO);
+        log.info("IntegralRecordController list - queryDTO : {}", JSON.toJSONString(queryDTO));
         return integralRecordService.selectList(queryDTO);
     }
 
